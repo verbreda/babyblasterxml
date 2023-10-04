@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.13)
+project(netviewconsole VERSION 1.0 LANGUAGES CXX)
+
+FILE(GLOB C_SOURCES src/*.c)
+FILE(GLOB CPP_SOURCES src/*.cpp)
+
+add_executable(netviewconsole ${C_SOURCES} ${CPP_SOURCES})
+target_link_libraries(netviewconsole pcap ncurses)

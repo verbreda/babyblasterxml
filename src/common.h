@@ -1,0 +1,102 @@
+/*
+The MIT License (MIT)
+
+Copyright (c) 2019 David Verbree
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of 
+this software and associated documentation files (the "Software"), to deal in 
+the Software without restriction, including without limitation the rights to 
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software is furnished to do so, 
+subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all 
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR 
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, 
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE 
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER 
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, 
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE 
+SOFTWARE.
+*/
+
+#ifndef COMMON_H
+#define COMMON_H
+
+#include <stdint.h>
+#include <stdbool.h>
+#include <stddef.h>
+#include "debug.h"
+
+typedef enum Status_e
+{
+    STATUS_ERROR = -1,
+    STATUS_OK = 0
+} Status_t;
+
+#define PACK_U16(b0, b1) \
+    (\
+        ((((uint16_t)(b0))&0x00FF)<< 8) | \
+        ((((uint16_t)(b1))&0x00FF)<< 0) \
+    )
+
+#define PACK_U32(b0, b1, b2, b3) \
+    (\
+        ((((uint32_t)(b0))&0x000000FF)<< 24) | \
+        ((((uint32_t)(b1))&0x000000FF)<< 16) | \
+        ((((uint32_t)(b2))&0x000000FF)<< 8) | \
+        ((((uint32_t)(b3))&0x000000FF)<< 0) \
+    )
+
+#define PACK_U32_ARR(buf, bOff) \
+    PACK_U32((buf)[(bOff)],(buf)[(bOff)+1],(buf)[(bOff)+2],(buf)[(bOff)+3])
+
+#define UNPACK_U32(w, bOff) \
+    ((uint8_t)(((w) >> ((3-(bOff))*8)) & 0xFF))
+
+#define UNPACK_U32_ARR(buf, bOff, w) \
+        (buf)[(bOff)+0] = UNPACK_U32((w), 0); \
+        (buf)[(bOff)+1] = UNPACK_U32((w), 1); \
+        (buf)[(bOff)+2] = UNPACK_U32((w), 2); \
+        (buf)[(bOff)+3] = UNPACK_U32((w), 3);
+
+
+#define UNPACK_U16(w, bOff) \
+    ((uint8_t)(((w) >> ((1-(bOff))*8)) & 0xFF))
+
+
+#define UNPACK_U8(b, bOff) \
+    ((bool)(((b) >> (bOff)) & 0x01))
+
+#define PACK_U8(b7, b6, b5, b4, b3, b2, b1, b0) \
+    ( \
+        (b0<<0) | \
+        (b1<<1) | \
+        (b2<<2) | \
+        (b3<<3) | \
+        (b4<<4) | \
+        (b5<<5) | \
+        (b6<<6) | \
+        (b7<<7) \
+    )
+
+#define MAX(a,b)             \
+({                           \
+    __typeof__ (a) _a = (a); \
+    __typeof__ (b) _b = (b); \
+    _a > _b ? _a : _b;       \
+})
+
+#define MIN(a,b)             \
+({                           \
+    __typeof__ (a) _a = (a); \
+    __typeof__ (b) _b = (b); \
+    _a < _b ? _a : _b;       \
+})
+
+
+uint64_t getTimeUS();
+
+#endif
