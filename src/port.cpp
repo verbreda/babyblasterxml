@@ -45,7 +45,7 @@ Status_t PortInit(PortHandle_t *pHandle, const char *ifName)
     strncpy(pHandle->ifName, ifName, IFNAMSIZ);
 
     pHandle->pcap_errbuf[0] = '\0';
-    pHandle->pcap = pcap_open_live(pHandle->ifName, 66000, 1, 1, pHandle->pcap_errbuf);
+    pHandle->pcap = pcap_open_live(pHandle->ifName, 66000, 1, 10, pHandle->pcap_errbuf);
     if (pHandle->pcap_errbuf[0] != '\0')
     {
         fprintf(stderr, "%s", pHandle->pcap_errbuf);
@@ -57,9 +57,8 @@ Status_t PortInit(PortHandle_t *pHandle, const char *ifName)
         return STATUS_ERROR;
     }
 
-    pcap_setnonblock(pHandle->pcap, 1, pHandle->pcap_errbuf);
+    //pcap_setnonblock(pHandle->pcap, 1, pHandle->pcap_errbuf);
     pcap_set_promisc(pHandle->pcap, 1);
-
 
     return STATUS_OK;
 }

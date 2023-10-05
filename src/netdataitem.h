@@ -16,13 +16,11 @@ struct NetDataItem
     uint32_t lastBinIdx;
     uint32_t lastUpdateTimeMS;
     uint64_t lastRxTimeUS;
-    bool isChanged;
-    bool isNew;
-    bool isDeleted;
 
     uint32_t bps;
 
     EthHdr_t ethHdr;
+    IPHdr_t ipHdr;
     uint8_t srcIP[4];
     uint8_t dstIP[4];
     uint8_t protocol;

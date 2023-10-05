@@ -30,3 +30,10 @@ uint64_t getTimeUS()
     gettimeofday(&tv, NULL);
     return tv.tv_sec * 1000000u + tv.tv_usec;
 }
+
+uint64_t getTimeS()
+{
+    struct timeval tv;
+    gettimeofday(&tv, NULL);
+    return tv.tv_sec;
+}

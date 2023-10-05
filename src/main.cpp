@@ -27,8 +27,9 @@
 #include "ethhdr.h"
 #include <unistd.h>
 #include "netdatalist.h"
-
 #include <ncurses.h>
+#include "iphdr.h"
+#include "ip_parser.h"
 
 static NetDataList m_list;
 
@@ -57,23 +58,99 @@ static NetDataList m_list;
 #define COL_6 (COL_5 + COL_5_WIDTH + COL_GAP)
 #define COL_7 (COL_6 + COL_6_WIDTH + COL_GAP)
 
+short curs_color(int fg)
+{
+    switch (7 & fg) {           /* RGB */
+    case 0:                     /* 000 */
+        return (COLOR_BLACK);
+    case 1:                     /* 001 */
+        return (COLOR_BLUE);
+    case 2:                     /* 010 */
+        return (COLOR_GREEN);
+    case 3:                     /* 011 */
+        return (COLOR_CYAN);
+    case 4:                     /* 100 */
+        return (COLOR_RED);
+    case 5:                     /* 101 */
+        return (COLOR_MAGENTA);
+    case 6:                     /* 110 */
+        return (COLOR_YELLOW);
+    case 7:                     /* 111 */
+        return (COLOR_WHITE);
+    }
+    return COLOR_WHITE;
+}
+
+int colornum(int fg, int bg)
+{
+    int B, bbb, ffff;
+
+    B = 1 << 7;
+    bbb = (7 & bg) << 4;
+    ffff = 7 & fg;
+
+    return (B | bbb | ffff);
+}
+void init_colorpairs(void)
+{
+    int fg, bg;
+    int colorpair;
+
+    for (bg = 0; bg <= 7; bg++) {
+        for (fg = 0; fg <= 7; fg++) {
+            colorpair = colornum(fg, bg);
+            init_pair(colorpair, curs_color(fg), curs_color(bg));
+        }
+    }
+}
+
+int is_bold(int fg)
+{
+    /* return the intensity bit */
+
+    int i;
+
+    i = 1 << 3;
+    return (i & fg);
+}
+
+void setcolor(WINDOW *win, int fg, int bg)
+{
+    /* set the color pair (colornum) and bold/bright (A_BOLD) */
+
+    wattron(win, COLOR_PAIR(colornum(fg, bg)));
+    if (is_bold(fg)) {
+        wattron(win, A_BOLD);
+    }
+}
+
+void unsetcolor(WINDOW *win, int fg, int bg)
+{
+    /* unset the color pair (colornum) and
+       bold/bright (A_BOLD) */
+
+    wattroff(win, COLOR_PAIR(colornum(fg, bg)));
+    if (is_bold(fg)) {
+        wattroff(win, A_BOLD);
+    }
+}
 
 void GuiThread(void)
 {   
-    
     initscr();
     start_color();
     cbreak();
     keypad(stdscr, TRUE);
     noecho();
 
-
-    init_pair(1, COLOR_CYAN, COLOR_BLACK);
+    init_colorpairs();
 
     WINDOW *win = newwin(LINES, COLS, 0, 0);
-    wattron(win, COLOR_PAIR(1));
+    
+    setcolor(win, 3, 0);
+
     box(win, 0 , 0);
-    wborder(win, '|', '|', '-', '-', '+', '+', '+', '+');
+    wborder(win, ' ', ' ', '-', '-', '+', '+', '+', '+');
     
     int row =1;
 	mvwprintw(win, row, COL_0, "%s", "Dst MAC");
@@ -84,43 +161,57 @@ void GuiThread(void)
     mvwprintw(win, row, COL_5, "%s", "Pkts");
     mvwprintw(win, row, COL_6, "%s", "Bytes");
     mvwprintw(win, row, COL_7, "%s", "bps");
-    wattroff(win, COLOR_PAIR(1));
+
+    unsetcolor(win, 3, 0);
+
     row++;
-	wrefresh(win);
 
     while(1)
     {
         int row =2;
+
+        uint64_t nowS = getTimeS();
         m_list.Lock();
 
-        bool newEntry = false;
         FOREACHNETDATAITEM(i)
         {
             struct NetDataItem *pItem = m_list.GetItem(i);
-            
+
             if(pItem->isInUse)
             {
-                if((pItem->isChanged || pItem->isNew))
+                uint32_t ageS = nowS - (pItem->lastRxTimeUS/1000000);
+                if(ageS <=3)
+                setcolor(win, 15, 0);
+                else if(ageS < 5)
+                setcolor(win, 7, 0);
+                else
+                setcolor(win, 8, 0);
+                
+                mvwprintw(win, row, COL_0, MAC_FORMAT, MAC_VARS(pItem->ethHdr.dstMac));
+                mvwprintw(win, row, COL_1, MAC_FORMAT, MAC_VARS(pItem->ethHdr.srcMac));
+                mvwprintw(win, row, COL_2, "%4u", pItem->ethHdr.vid);
+                mvwprintw(win, row, COL_3, "%3u", pItem->ethHdr.pcp);
+                mvwprintw(win, row, COL_4, "%04x", pItem->ethHdr.ethType);
+                mvwprintw(win, row, COL_5, "%7" PRIu64, pItem->totalPktCount);
+                mvwprintw(win, row, COL_6, "%9" PRIu64, pItem->totalByteCount);
+                mvwprintw(win, row, COL_7, "%9" PRIu32, m_list.GetBandwidth(pItem, 5000));
+                row++;
+
+                if(pItem->ethHdr.ethType == ETH_TYPE_IPV4)
                 {
-                    mvwprintw(win, row, COL_0, MAC_FORMAT, MAC_VARS(pItem->ethHdr.dstMac));
-                    mvwprintw(win, row, COL_1, MAC_FORMAT, MAC_VARS(pItem->ethHdr.srcMac));
-                    mvwprintw(win, row, COL_2, "%4u", pItem->ethHdr.vid);
-                    mvwprintw(win, row, COL_3, "%3u", pItem->ethHdr.pcp);
-                    mvwprintw(win, row, COL_4, "%04x", pItem->ethHdr.ethType);
-                    mvwprintw(win, row, COL_5, "%7" PRIu64, pItem->totalPktCount);
-                    mvwprintw(win, row, COL_6, "%9" PRIu64, pItem->totalByteCount);
-                    mvwprintw(win, row, COL_7, "%9" PRIu32, m_list.GetBandwidth(pItem, 5000));
+                    mvwprintw(win, row, COL_1, "Src IP: 0x%08x Dst IP: 0x%08x", pItem->ipHdr.dstIpAddress, pItem->ipHdr.srcIpAddress);
                 }
+                row++;
             }
             else
             {
                 wmove(win, row, COL_0);
                 wclrtoeol(win);
+                row++;
+                wmove(win, row, COL_0);
+                wclrtoeol(win);
+                row++;
             }
-
-            pItem->isChanged = false;
-            pItem->isNew = false;
-            row++;
         }
 
         m_list.Unlock();
@@ -161,9 +252,27 @@ void CaptureThread(const char * iface)
         {
             EthHdr_t ethHdr = {0};
 
-            if(EthParseHeader(pPacket, packetLen, &ethHdr, NULL, NULL) == STATUS_OK)
+            const uint8_t *pPayload;
+            uint32_t payloadLen;
+            if(EthParseHeader(pPacket, packetLen, &ethHdr, &pPayload, &payloadLen) == STATUS_OK)
             {
-                m_list.AddOrUpdate(&ethHdr, packetLen);
+
+                if(ethHdr.ethType == ETH_TYPE_IPV4)
+                {
+                    IPHdr_t ipHdr = {0};
+                    if(STATUS_OK == IPParsePacket(pPayload, payloadLen, &ipHdr))
+                    {
+                        m_list.AddOrUpdate(&ethHdr, &ipHdr, packetLen);
+                    }
+                    else
+                    {
+                        m_list.AddOrUpdate(&ethHdr, NULL, packetLen);
+                    }
+                }
+                else
+                {
+                    m_list.AddOrUpdate(&ethHdr, NULL, packetLen);
+                }
             }
         }
 

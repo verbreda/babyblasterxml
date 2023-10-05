@@ -98,5 +98,6 @@ typedef enum Status_e
 
 
 uint64_t getTimeUS();
+uint64_t getTimeS();
 
 #endif

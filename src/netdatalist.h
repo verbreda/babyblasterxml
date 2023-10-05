@@ -20,10 +20,10 @@ public:
     void Lock(){m_mutex.lock();}
     void Unlock(){m_mutex.unlock();}
     void RemoveOldEntries(void);
-    void AddOrUpdate(EthHdr_t *pEthHdr, uint32_t pktLenB);
+    void AddOrUpdate(EthHdr_t *pEthHdr, IPHdr_t *pIpHdr, uint32_t pktLenB);
     bool EthHdrMatch(EthHdr_t *pEthHdr1, EthHdr_t *pEthHdr2);
     void UpdateEntry(struct NetDataItem *pItem, uint32_t pktLenB);
-    void AddEntry(EthHdr_t *pEthHdr, uint32_t pktLenB);
+    void AddEntry(EthHdr_t *pEthHdr, IPHdr_t *pIpHdr, uint32_t pktLenB);
     void UpdateTime(struct NetDataItem *pItem);
 
     uint32_t GetBandwidth(struct NetDataItem *pItem, uint32_t windowMS);
