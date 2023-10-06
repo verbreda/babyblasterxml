@@ -14,19 +14,6 @@ NetDataList::NetDataList()
 
 
 
-bool NetDataList::EthHdrMatch(EthHdr_t *pEthHdr1, EthHdr_t *pEthHdr2)
-{
-    if(memcmp(pEthHdr1, pEthHdr2, sizeof(EthHdr_t)) == 0)
-    {
-        return true;
-    }
-    else
-    {
-        return false;
-    }
-}
-
-
 void NetDataList::updateTime(struct NetDataItem *pItem)
 {
     uint64_t timeUS = getTimeUS();
@@ -95,18 +82,13 @@ void NetDataList::updateEntry(struct NetDataItem *pItem, uint32_t pktLenB)
     pItem->lastRxTimeUS = getTimeUS();
 }
 
-void NetDataList::addEntry(EthHdr_t *pEthHdr, IPHdr_t *pIpHdr, uint32_t pktLenB)
+void NetDataList::addEntry(const PktParser &pktParser, uint32_t pktLenB)
 {
     FOREACHNETDATAITEM(i)
     {
         if(!m_list[i].isInUse)
         {
-            memset(&m_list[i], 0, sizeof(NetDataItem));
-            memcpy(&m_list[i].ethHdr, pEthHdr, sizeof(EthHdr_t));
-            if(pIpHdr != NULL)
-            {
-                memcpy(&m_list[i].ipHdr, pIpHdr, sizeof(IPHdr_t));
-            }
+            memcpy(&m_list[i].parsedPkt, &pktParser, sizeof(PktParser));
             m_list[i].lastUpdateTimeMS = getTimeUS()/1000;
             m_list[i].isInUse = true;
             
@@ -116,7 +98,8 @@ void NetDataList::addEntry(EthHdr_t *pEthHdr, IPHdr_t *pIpHdr, uint32_t pktLenB)
     }
 }
 
-void NetDataList::AddOrUpdate(EthHdr_t *pEthHdr, IPHdr_t *pIpHdr, uint32_t pktLenB)
+
+void NetDataList::AddOrUpdate(const PktParser &pktParser, uint32_t pktLenB)
 {
     //Add pkt len to sum
     pktLenB += (8+12+4);
@@ -124,29 +107,15 @@ void NetDataList::AddOrUpdate(EthHdr_t *pEthHdr, IPHdr_t *pIpHdr, uint32_t pktLe
     m_mutex.lock();
     FOREACHNETDATAITEM(i)
     {
-        if( (m_list[i].isInUse) && 
-        (EthHdrMatch(pEthHdr, &m_list[i].ethHdr)))
+        if( (m_list[i].isInUse) && m_list[i].parsedPkt.IsEqual(pktParser))
         {
-            if(pEthHdr->ethType == ETH_TYPE_IPV4)
-            {
-                if(
-                (m_list[i].ipHdr.srcIpAddress == pIpHdr->srcIpAddress) &&
-                (m_list[i].ipHdr.dstIpAddress == pIpHdr->dstIpAddress))
-                {
-                    updateEntry(&m_list[i], pktLenB);
-                    m_mutex.unlock();
-                    return;
-                }
-            }
-            else
-            {   
-                updateEntry(&m_list[i], pktLenB);
-                m_mutex.unlock();
-                return;
-            }
+            updateEntry(&m_list[i], pktLenB);
+            m_mutex.unlock();
+            return;
         }
     }
 
-    addEntry(pEthHdr, pIpHdr, pktLenB);
+    addEntry(pktParser, pktLenB);
     m_mutex.unlock();
 }
+

@@ -4,6 +4,7 @@
 #include <list>
 #include <mutex>
 #include "netdataitem.h"
+#include "pkt_parser.h"
 
 #define NET_DATA_MAX_COUNT 20
 
@@ -19,8 +20,7 @@ public:
     NetDataList();
     void Lock(){m_mutex.lock();}
     void Unlock(){m_mutex.unlock();}
-    void AddOrUpdate(EthHdr_t *pEthHdr, IPHdr_t *pIpHdr, uint32_t pktLenB);
-    bool EthHdrMatch(EthHdr_t *pEthHdr1, EthHdr_t *pEthHdr2);
+    void AddOrUpdate(const PktParser &pktParser, uint32_t pktLenB);
     
     void Update(struct NetDataItem *pItem);
 
@@ -28,7 +28,7 @@ public:
 private:
     void updateTime(struct NetDataItem *pItem);
     void updateEntry(struct NetDataItem *pItem, uint32_t pktLenB);
-    void addEntry(EthHdr_t *pEthHdr, IPHdr_t *pIpHdr, uint32_t pktLenB);
+    void addEntry(const PktParser &pktParser, uint32_t pktLenB);
 
 public:
 

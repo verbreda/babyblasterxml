@@ -23,13 +23,11 @@
 #include <iostream>
 #include <thread>
 #include "port.h"
-#include "ether.h"
-#include "ethhdr.h"
 #include <unistd.h>
 #include "netdatalist.h"
 #include <ncurses.h>
-#include "iphdr.h"
-#include "ip_parser.h"
+#include "pkt_parser.h"
+
 
 static NetDataList m_list;
 
@@ -195,29 +193,32 @@ void GuiThread(void)
                 else
                 setcolor(win, 8, 0);
                 
-                mvwprintw(win, row, COL_0, MAC_FORMAT, MAC_VARS(pItem->ethHdr.dstMac));
-                mvwprintw(win, row, COL_1, MAC_FORMAT, MAC_VARS(pItem->ethHdr.srcMac));
-                mvwprintw(win, row, COL_2, "%4u", pItem->ethHdr.vid);
-                mvwprintw(win, row, COL_3, "%3u", pItem->ethHdr.pcp);
-                mvwprintw(win, row, COL_4, "%04x", pItem->ethHdr.ethType);
+                mvwprintw(win, row, COL_0, MAC_FORMAT, MAC_VARS(pItem->parsedPkt.ethHdr.dstMac));
+                mvwprintw(win, row, COL_1, MAC_FORMAT, MAC_VARS(pItem->parsedPkt.ethHdr.srcMac));
+                mvwprintw(win, row, COL_2, "%4u", pItem->parsedPkt.ethHdr.vid);
+                mvwprintw(win, row, COL_3, "%3u", pItem->parsedPkt.ethHdr.pcp);
+                mvwprintw(win, row, COL_4, "%04x", pItem->parsedPkt.ethHdr.ethType);
                 mvwprintw(win, row, COL_5, "%7" PRIu64, pItem->totalPktCount);
                 mvwprintw(win, row, COL_6, "%9" PRIu64, pItem->totalByteCount);
                 mvwprintw(win, row, COL_7, "%9" PRIu32, pItem->bps);
                 row++;
 
-                if(pItem->ethHdr.ethType == ETH_TYPE_IPV4)
+                if(pItem->parsedPkt.ipHdr.isValid)
                 {
                     setcolor(win, 1, 0);
                     mvwprintw(win, row, COL_0, "SrcIP: " IP_FORMAT " DstIP: " IP_FORMAT " Proto: %u", 
-                        IP_VARS(pItem->ipHdr.dstIpAddress), IP_VARS(pItem->ipHdr.srcIpAddress), pItem->ipHdr.protocol);
+                        IP_VARS(pItem->parsedPkt.ipHdr.dstIpAddress), IP_VARS(pItem->parsedPkt.ipHdr.srcIpAddress), pItem->parsedPkt.ipHdr.protocol);
 
-                    if(pItem->ipHdr.protocol == IPPROTO_UDP)
+                    if(pItem->parsedPkt.udpHdr.isValid)
                     {
                         setcolor(win, 2, 0);
-                        mvwprintw(win, row, COL_4, "UDP Src: %u UDP Dst: %u",
-                        (uint16_t)pItem->ipHdr.pPayload[0]<<8 |(uint16_t)pItem->ipHdr.pPayload[1],
-                        (uint16_t)pItem->ipHdr.pPayload[2]<<8 |(uint16_t)pItem->ipHdr.pPayload[3]
-                        );
+                        char srcPortStr[10];
+                        char dstPortStr[10];
+                        UDPPortToStr(pItem->parsedPkt.udpHdr.srcPort, srcPortStr);
+                        UDPPortToStr(pItem->parsedPkt.udpHdr.dstPort, dstPortStr);
+
+                        mvwprintw(win, row, COL_4, "UDP Src: %s UDP Dst: %s",
+                        srcPortStr, srcPortStr);
                     }
                 }
                 row++;
@@ -255,6 +256,8 @@ void CaptureThread(const char * iface)
 
     uint8_t pPacket[66000];
     
+    PktParser parser;
+
     while(1)
     {
         int packetLen = PortRecvRawPacket(&portCaptureHandle, pPacket);
@@ -266,29 +269,9 @@ void CaptureThread(const char * iface)
         }
         else
         {
-            EthHdr_t ethHdr = {0};
-
-            const uint8_t *pPayload;
-            uint32_t payloadLen;
-            if(EthParseHeader(pPacket, packetLen, &ethHdr, &pPayload, &payloadLen) == STATUS_OK)
+            if(parser.Parse(pPacket, packetLen) == STATUS_OK)
             {
-
-                if(ethHdr.ethType == ETH_TYPE_IPV4)
-                {
-                    IPHdr_t ipHdr = {0};
-                    if(STATUS_OK == IPParsePacket(pPayload, payloadLen, &ipHdr))
-                    {
-                        m_list.AddOrUpdate(&ethHdr, &ipHdr, packetLen);
-                    }
-                    else
-                    {
-                        m_list.AddOrUpdate(&ethHdr, NULL, packetLen);
-                    }
-                }
-                else
-                {
-                    m_list.AddOrUpdate(&ethHdr, NULL, packetLen);
-                }
+                m_list.AddOrUpdate(parser, packetLen);
             }
         }
     }

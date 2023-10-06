@@ -1,0 +1,62 @@
+#include "eth_parser.h"
+#include <cstring>
+#include <cstdlib>
+
+Status_t EthParser::Parse(const uint8_t * const pRawPacket, 
+    uint32_t packetLenBytes, const uint8_t **pPayload, uint32_t *pPayloadLen)
+{
+    Clear();
+
+    if((pRawPacket != NULL)&&(packetLenBytes>=14))
+    {  
+        memcpy(dstMac, pRawPacket, ETH_ADDR_LEN_B);
+        memcpy(srcMac, pRawPacket+ETH_ADDR_LEN_B, ETH_ADDR_LEN_B);
+
+        ethType = PACK_U16(pRawPacket[12], pRawPacket[13]);
+            
+        if(ethType == ETH_TYPE_VLAN)
+        {
+            if(packetLenBytes>=18)
+            {
+                isTagged = true;
+                pcp = pRawPacket[14]>>5;
+                dei = (pRawPacket[14]>>4)&0x1;
+                vid = 
+                    ((uint16_t)(pRawPacket[14]&0xF)<<8) | 
+                    (uint16_t)(pRawPacket[15]);
+                ethType = PACK_U16(pRawPacket[16], pRawPacket[17]);
+
+                if(pPayload != NULL)
+                {
+                    *pPayload = &pRawPacket[18];
+                }
+                if(pPayloadLen != NULL)
+                {
+                    *pPayloadLen = packetLenBytes-18;
+                }
+                isValid = true;
+                return STATUS_OK;
+            }
+            else
+            {
+                return STATUS_ERROR;
+            }
+        }
+        else
+        {
+            isTagged = false;
+            if(pPayload != NULL)
+            {
+                *pPayload = &pRawPacket[14];
+            }
+            if(pPayloadLen != NULL)
+            {
+                *pPayloadLen = packetLenBytes-14;
+            }
+            isValid = true;
+            return STATUS_OK;
+        }
+    }
+
+    return STATUS_ERROR;
+}

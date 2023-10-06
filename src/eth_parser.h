@@ -22,10 +22,12 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
-#ifndef ETH_HDR_H
-#define ETH_HDR_H
+#ifndef ETH_PARSER_H
+#define ETH_PARSER_H
 
 #include "common.h"
+#include <cstdlib>
+#include <cstring>
 
 #define ETH_ADDR_LEN_B 6
 #define ETH_MAX_PKT_LEN_B 1522
@@ -51,7 +53,7 @@ typedef enum EthType_e
 } EthType_t;
 
 
-typedef struct EthHdr_s
+struct EthParser
 {
     uint8_t dstMac[ETH_ADDR_LEN_B];
     uint8_t srcMac[ETH_ADDR_LEN_B];
@@ -60,7 +62,45 @@ typedef struct EthHdr_s
     bool dei;
     uint16_t vid;
     uint16_t ethType;
-} EthHdr_t;
+    bool isValid;
+
+    EthParser()
+    {
+        Clear();
+    }
+
+    void Clear(void)
+    {
+        memset(dstMac, 0, ETH_ADDR_LEN_B);
+        memset(srcMac, 0, ETH_ADDR_LEN_B);
+        isTagged = false;
+        pcp = 0;
+        dei = false;
+        vid = 0;
+        ethType = 0;
+        isValid = false;
+    }
+
+    bool IsEqual(const EthParser &pOther)
+    {
+        if( (isValid == pOther.isValid) &&
+            (memcmp(dstMac, pOther.dstMac, ETH_ADDR_LEN_B) == 0) &&
+            (memcmp(srcMac, pOther.srcMac, ETH_ADDR_LEN_B) == 0) &&
+            (vid == pOther.vid) &&
+            (ethType == pOther.ethType))
+            {
+                return true;
+            }
+            else
+            {
+                return false;
+            }
+    }
+
+    Status_t Parse(const uint8_t * const pRawPacket, 
+        uint32_t packetLenBytes, const uint8_t **pPayload, uint32_t *pPayloadLen);
+
+};
 
 
 #endif

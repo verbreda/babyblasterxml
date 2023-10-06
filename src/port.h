@@ -26,7 +26,6 @@ SOFTWARE.
 #define PORT_H
 
 #include "common.h"
-#include "ether.h"
 #include <net/if.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -46,9 +45,5 @@ typedef struct PortHandle_s
 Status_t PortInit(PortHandle_t *pHandle, const char *ifName);
 uint32_t PortRecvRawPacket(PortHandle_t *pHandle, uint8_t *pBuffer);
 
-
-
-Status_t PortSendRawPacket(struct PortHandle_s *pHandle, 
-  const uint8_t * const pRawPacket, uint32_t packetSizeB);
 
 #endif

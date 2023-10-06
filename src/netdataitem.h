@@ -2,9 +2,7 @@
 #define NET_DATA_ITEM_H
 
 #include "common.h"
-#include "ethhdr.h"
-#include "iphdr.h"
-
+#include "pkt_parser.h"
 #include <mutex>
 
 #define BIN_CNT 5000 // one sum per ms for 5 s
@@ -20,14 +18,8 @@ struct NetDataItem
     uint32_t bps;
     uint32_t windowMS;
 
-    EthHdr_t ethHdr;
-    IPHdr_t ipHdr;
-    uint8_t srcIP[4];
-    uint8_t dstIP[4];
-    uint8_t protocol;
-    uint32_t srcPort;
-    uint32_t dstPort;
-
+    PktParser parsedPkt;
+    
     uint64_t totalPktCount;
     uint64_t totalByteCount;
 };

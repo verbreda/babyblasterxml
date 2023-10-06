@@ -50,6 +50,9 @@ typedef enum Status_e
         ((((uint32_t)(b3))&0x000000FF)<< 0) \
     )
 
+#define PACK_U16_ARR(buf, bOff) \
+    PACK_U16((buf)[(bOff)],(buf)[(bOff)+1])
+
 #define PACK_U32_ARR(buf, bOff) \
     PACK_U32((buf)[(bOff)],(buf)[(bOff)+1],(buf)[(bOff)+2],(buf)[(bOff)+3])
 
