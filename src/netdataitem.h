@@ -18,6 +18,7 @@ struct NetDataItem
     uint64_t lastRxTimeUS;
 
     uint32_t bps;
+    uint32_t windowMS;
 
     EthHdr_t ethHdr;
     IPHdr_t ipHdr;

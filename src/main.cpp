@@ -36,6 +36,9 @@ static NetDataList m_list;
 #define MAC_FORMAT "%02x:%02x:%02x:%02x:%02x:%02x"
 #define MAC_VARS(var) (var)[0],(var)[1],(var)[2],(var)[3],(var)[4],(var)[5]
 
+#define IP_FORMAT "%u.%u.%u.%u"
+#define IP_VARS(var)  (((var)>>24)&0xff), (((var)>>16)&0xff), (((var)>>8)&0xff), (((var)>>0)&0xff)
+
 #define MAC_STR_LEN 17
 
 #define COL_GAP 1
@@ -122,6 +125,10 @@ void setcolor(WINDOW *win, int fg, int bg)
     if (is_bold(fg)) {
         wattron(win, A_BOLD);
     }
+    else
+    {
+        wattroff(win, A_BOLD);
+    }
 }
 
 void unsetcolor(WINDOW *win, int fg, int bg)
@@ -150,7 +157,7 @@ void GuiThread(void)
     setcolor(win, 3, 0);
 
     box(win, 0 , 0);
-    wborder(win, ' ', ' ', '-', '-', '+', '+', '+', '+');
+    wborder(win, ' ', ' ', '-', ' ', ' ', ' ', ' ', ' ');
     
     int row =1;
 	mvwprintw(win, row, COL_0, "%s", "Dst MAC");
@@ -161,7 +168,6 @@ void GuiThread(void)
     mvwprintw(win, row, COL_5, "%s", "Pkts");
     mvwprintw(win, row, COL_6, "%s", "Bytes");
     mvwprintw(win, row, COL_7, "%s", "bps");
-
     unsetcolor(win, 3, 0);
 
     row++;
@@ -179,10 +185,12 @@ void GuiThread(void)
 
             if(pItem->isInUse)
             {
+                m_list.Update(pItem);
                 uint32_t ageS = nowS - (pItem->lastRxTimeUS/1000000);
-                if(ageS <=3)
+                
+                if(ageS <= 2)
                 setcolor(win, 15, 0);
-                else if(ageS < 5)
+                else if(ageS <= 4)
                 setcolor(win, 7, 0);
                 else
                 setcolor(win, 8, 0);
@@ -194,12 +202,23 @@ void GuiThread(void)
                 mvwprintw(win, row, COL_4, "%04x", pItem->ethHdr.ethType);
                 mvwprintw(win, row, COL_5, "%7" PRIu64, pItem->totalPktCount);
                 mvwprintw(win, row, COL_6, "%9" PRIu64, pItem->totalByteCount);
-                mvwprintw(win, row, COL_7, "%9" PRIu32, m_list.GetBandwidth(pItem, 5000));
+                mvwprintw(win, row, COL_7, "%9" PRIu32, pItem->bps);
                 row++;
 
                 if(pItem->ethHdr.ethType == ETH_TYPE_IPV4)
                 {
-                    mvwprintw(win, row, COL_1, "Src IP: 0x%08x Dst IP: 0x%08x", pItem->ipHdr.dstIpAddress, pItem->ipHdr.srcIpAddress);
+                    setcolor(win, 1, 0);
+                    mvwprintw(win, row, COL_0, "SrcIP: " IP_FORMAT " DstIP: " IP_FORMAT " Proto: %u", 
+                        IP_VARS(pItem->ipHdr.dstIpAddress), IP_VARS(pItem->ipHdr.srcIpAddress), pItem->ipHdr.protocol);
+
+                    if(pItem->ipHdr.protocol == IPPROTO_UDP)
+                    {
+                        setcolor(win, 2, 0);
+                        mvwprintw(win, row, COL_4, "UDP Src: %u UDP Dst: %u",
+                        (uint16_t)pItem->ipHdr.pPayload[0]<<8 |(uint16_t)pItem->ipHdr.pPayload[1],
+                        (uint16_t)pItem->ipHdr.pPayload[2]<<8 |(uint16_t)pItem->ipHdr.pPayload[3]
+                        );
+                    }
                 }
                 row++;
             }
@@ -236,9 +255,6 @@ void CaptureThread(const char * iface)
 
     uint8_t pPacket[66000];
     
-    
-    uint64_t next1HzTimeoutUS = getTimeUS() + 1000000;
-
     while(1)
     {
         int packetLen = PortRecvRawPacket(&portCaptureHandle, pPacket);
@@ -274,13 +290,6 @@ void CaptureThread(const char * iface)
                     m_list.AddOrUpdate(&ethHdr, NULL, packetLen);
                 }
             }
-        }
-
-        uint64_t now = getTimeUS();
-        if(now >= next1HzTimeoutUS)
-        {
-            m_list.RemoveOldEntries();
-            next1HzTimeoutUS = now + 1000000;
         }
     }
 }

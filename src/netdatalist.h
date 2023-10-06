@@ -12,21 +12,25 @@
 class NetDataList
 {
     NetDataItem m_list[NET_DATA_MAX_COUNT];
-
+    uint32_t m_windowMS;
     std::mutex m_mutex;
 
 public:
     NetDataList();
     void Lock(){m_mutex.lock();}
     void Unlock(){m_mutex.unlock();}
-    void RemoveOldEntries(void);
     void AddOrUpdate(EthHdr_t *pEthHdr, IPHdr_t *pIpHdr, uint32_t pktLenB);
     bool EthHdrMatch(EthHdr_t *pEthHdr1, EthHdr_t *pEthHdr2);
-    void UpdateEntry(struct NetDataItem *pItem, uint32_t pktLenB);
-    void AddEntry(EthHdr_t *pEthHdr, IPHdr_t *pIpHdr, uint32_t pktLenB);
-    void UpdateTime(struct NetDataItem *pItem);
+    
+    void Update(struct NetDataItem *pItem);
 
-    uint32_t GetBandwidth(struct NetDataItem *pItem, uint32_t windowMS);
+
+private:
+    void updateTime(struct NetDataItem *pItem);
+    void updateEntry(struct NetDataItem *pItem, uint32_t pktLenB);
+    void addEntry(EthHdr_t *pEthHdr, IPHdr_t *pIpHdr, uint32_t pktLenB);
+
+public:
 
     struct NetDataItem * GetItem(uint32_t idx)
     {
