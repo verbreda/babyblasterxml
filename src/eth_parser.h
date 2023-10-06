@@ -103,4 +103,7 @@ struct EthParser
 };
 
 
+void EthTypeToStr(uint16_t ethType, char * ethTypeStr);
+
+
 #endif

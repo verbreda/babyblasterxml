@@ -24,33 +24,31 @@
 #include <thread>
 #include "port.h"
 #include <unistd.h>
-#include "netdatalist.h"
 #include <ncurses.h>
+
+#include "common.h"
+#include "netdatalist.h"
+
 #include "pkt_parser.h"
 
 
 static NetDataList m_list;
 
-#define MAC_FORMAT "%02x:%02x:%02x:%02x:%02x:%02x"
-#define MAC_VARS(var) (var)[0],(var)[1],(var)[2],(var)[3],(var)[4],(var)[5]
-
-#define IP_FORMAT "%u.%u.%u.%u"
-#define IP_VARS(var)  (((var)>>24)&0xff), (((var)>>16)&0xff), (((var)>>8)&0xff), (((var)>>0)&0xff)
-
-#define MAC_STR_LEN 17
 
 #define COL_GAP 1
 
+#define COL_S_WIDTH 1
 #define COL_0_WIDTH MAC_STR_LEN //dst mac
 #define COL_1_WIDTH MAC_STR_LEN //src mac
-#define COL_2_WIDTH 4 //vid
-#define COL_3_WIDTH 3 //pcp
-#define COL_4_WIDTH 4 //ethtype
+#define COL_2_WIDTH 4 //ethtype
+#define COL_3_WIDTH 4 //vid
+#define COL_4_WIDTH 3 //pcp
 #define COL_5_WIDTH 7 //pkt count
 #define COL_6_WIDTH 9 //byte count
 #define COL_7_WIDTH 9 //bandwidth bps
 
-#define COL_0 2
+#define COL_S 0
+#define COL_0 (COL_S + COL_S_WIDTH + COL_GAP)
 #define COL_1 (COL_0 + COL_0_WIDTH + COL_GAP)
 #define COL_2 (COL_1 + COL_1_WIDTH + COL_GAP)
 #define COL_3 (COL_2 + COL_2_WIDTH + COL_GAP)
@@ -158,14 +156,15 @@ void GuiThread(void)
     wborder(win, ' ', ' ', '-', ' ', ' ', ' ', ' ', ' ');
     
     int row =1;
-	mvwprintw(win, row, COL_0, "%s", "Dst MAC");
-    mvwprintw(win, row, COL_1, "%s", "Src MAC");
-    mvwprintw(win, row, COL_2, "%s", "VID");
-    mvwprintw(win, row, COL_3, "%s", "PCP");
-    mvwprintw(win, row, COL_4, "%s", "Type");
+    mvwprintw(win, row, COL_S, "%s", "L");
+	mvwprintw(win, row, COL_0, "%s", "Dst");
+    mvwprintw(win, row, COL_1, "%s", "Src");
+    mvwprintw(win, row, COL_2, "%s", "Type");
+    mvwprintw(win, row, COL_3, "%s", "VID");
+    mvwprintw(win, row, COL_4, "%s", "PCP");
     mvwprintw(win, row, COL_5, "%s", "Pkts");
     mvwprintw(win, row, COL_6, "%s", "Bytes");
-    mvwprintw(win, row, COL_7, "%s", "bps");
+    mvwprintw(win, row, COL_7, "%s", "BPS");
     unsetcolor(win, 3, 0);
 
     row++;
@@ -174,7 +173,7 @@ void GuiThread(void)
     {
         int row =2;
 
-        uint64_t nowS = getTimeS();
+        uint64_t nowUS = getTimeUS();
         m_list.Lock();
 
         FOREACHNETDATAITEM(i)
@@ -184,20 +183,27 @@ void GuiThread(void)
             if(pItem->isInUse)
             {
                 m_list.Update(pItem);
-                uint32_t ageS = nowS - (pItem->lastRxTimeUS/1000000);
+                uint32_t ageUS = nowUS - pItem->lastRxTimeUS;
                 
-                if(ageS <= 2)
-                setcolor(win, 15, 0);
-                else if(ageS <= 4)
-                setcolor(win, 7, 0);
+                //If new entry, make brighter
+                if(ageUS <= ENTRY_EXPIRE_US/2)
+                {
+                    setcolor(win, 15, 0);
+                }
                 else
-                setcolor(win, 8, 0);
+                {
+                    setcolor(win, 7, 0);
+                    //setcolor(win, 8, 0);
+                }
                 
+                mvwprintw(win, row, COL_S, "2");
                 mvwprintw(win, row, COL_0, MAC_FORMAT, MAC_VARS(pItem->parsedPkt.ethHdr.dstMac));
                 mvwprintw(win, row, COL_1, MAC_FORMAT, MAC_VARS(pItem->parsedPkt.ethHdr.srcMac));
-                mvwprintw(win, row, COL_2, "%4u", pItem->parsedPkt.ethHdr.vid);
-                mvwprintw(win, row, COL_3, "%3u", pItem->parsedPkt.ethHdr.pcp);
-                mvwprintw(win, row, COL_4, "%04x", pItem->parsedPkt.ethHdr.ethType);
+                char ethTypeStr[10];
+                EthTypeToStr(pItem->parsedPkt.ethHdr.ethType, ethTypeStr);
+                mvwprintw(win, row, COL_2, "%s", ethTypeStr);
+                mvwprintw(win, row, COL_3, "%4u", pItem->parsedPkt.ethHdr.vid);
+                mvwprintw(win, row, COL_4, "%3u", pItem->parsedPkt.ethHdr.pcp);
                 mvwprintw(win, row, COL_5, "%7" PRIu64, pItem->totalPktCount);
                 mvwprintw(win, row, COL_6, "%9" PRIu64, pItem->totalByteCount);
                 mvwprintw(win, row, COL_7, "%9" PRIu32, pItem->bps);
@@ -205,30 +211,58 @@ void GuiThread(void)
 
                 if(pItem->parsedPkt.ipHdr.isValid)
                 {
-                    setcolor(win, 1, 0);
-                    mvwprintw(win, row, COL_0, "SrcIP: " IP_FORMAT " DstIP: " IP_FORMAT " Proto: %u", 
-                        IP_VARS(pItem->parsedPkt.ipHdr.dstIpAddress), IP_VARS(pItem->parsedPkt.ipHdr.srcIpAddress), pItem->parsedPkt.ipHdr.protocol);
-
-                    if(pItem->parsedPkt.udpHdr.isValid)
+                    //If new entry, make brighter
+                    if(ageUS <= ENTRY_EXPIRE_US/2)
+                    {
+                        setcolor(win, 10, 0);
+                    }
+                    else
                     {
                         setcolor(win, 2, 0);
-                        char srcPortStr[10];
-                        char dstPortStr[10];
-                        UDPPortToStr(pItem->parsedPkt.udpHdr.srcPort, srcPortStr);
-                        UDPPortToStr(pItem->parsedPkt.udpHdr.dstPort, dstPortStr);
-
-                        mvwprintw(win, row, COL_4, "UDP Src: %s UDP Dst: %s",
-                        srcPortStr, srcPortStr);
                     }
+
+                    mvwprintw(win, row, COL_S, "3");
+                    mvwprintw(win, row, COL_0, IP_FORMAT, 
+                        IP_VARS(pItem->parsedPkt.ipHdr.dstIpAddress));
+                    mvwprintw(win, row, COL_1, IP_FORMAT,
+                        IP_VARS(pItem->parsedPkt.ipHdr.srcIpAddress));
+                    mvwprintw(win, row, COL_2, "%u",
+                        pItem->parsedPkt.ipHdr.protocol);
                 }
+                row++;
+
+                if(pItem->parsedPkt.udpHdr.isValid)
+                {
+                    //If new entry, make brighter
+                    if(ageUS <= ENTRY_EXPIRE_US/2)
+                    {
+                        setcolor(win, 11, 0);
+                    }
+                    else
+                    {
+                        setcolor(win, 3, 0);
+                    }
+
+                    char srcPortStr[10];
+                    char dstPortStr[10];
+                    UDPPortToStr(pItem->parsedPkt.udpHdr.srcPort, srcPortStr);
+                    UDPPortToStr(pItem->parsedPkt.udpHdr.dstPort, dstPortStr);
+                    mvwprintw(win, row, COL_S, "4");
+                    mvwprintw(win, row, COL_0, "%s", dstPortStr);
+                    mvwprintw(win, row, COL_1, "%s",srcPortStr);
+                }
+                
                 row++;
             }
             else
             {
-                wmove(win, row, COL_0);
+                wmove(win, row, COL_S);
                 wclrtoeol(win);
                 row++;
-                wmove(win, row, COL_0);
+                wmove(win, row, COL_S);
+                wclrtoeol(win);
+                row++;
+                wmove(win, row, COL_S);
                 wclrtoeol(win);
                 row++;
             }

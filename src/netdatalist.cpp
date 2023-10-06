@@ -1,3 +1,4 @@
+#include "common.h"
 #include "netdatalist.h"
 #include <list>
 #include "netdataitem.h"
@@ -38,7 +39,7 @@ void NetDataList::Update(struct NetDataItem *pItem)
     uint32_t elapseMS = timeMS - pItem->lastUpdateTimeMS;
 
     //Remove old entries
-    if((timeUS - pItem->lastRxTimeUS > 8000000))
+    if((timeUS - pItem->lastRxTimeUS >= ENTRY_EXPIRE_US))
     {
         pItem->isInUse = false;
     }

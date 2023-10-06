@@ -25,6 +25,8 @@ SOFTWARE.
 #ifndef COMMON_H
 #define COMMON_H
 
+#include "config.h"
+
 #include <stdint.h>
 #include <stdbool.h>
 #include <stddef.h>
@@ -99,6 +101,14 @@ typedef enum Status_e
     _a < _b ? _a : _b;       \
 })
 
+
+#define MAC_FORMAT "%02x:%02x:%02x:%02x:%02x:%02x"
+#define MAC_VARS(var) (var)[0],(var)[1],(var)[2],(var)[3],(var)[4],(var)[5]
+
+#define IP_FORMAT "%u.%u.%u.%u"
+#define IP_VARS(var)  (((var)>>24)&0xff), (((var)>>16)&0xff), (((var)>>8)&0xff), (((var)>>0)&0xff)
+
+#define MAC_STR_LEN 17
 
 uint64_t getTimeUS();
 uint64_t getTimeS();

@@ -1,6 +1,7 @@
 #include "eth_parser.h"
 #include <cstring>
 #include <cstdlib>
+#include <cstdio>
 
 Status_t EthParser::Parse(const uint8_t * const pRawPacket, 
     uint32_t packetLenBytes, const uint8_t **pPayload, uint32_t *pPayloadLen)
@@ -59,4 +60,31 @@ Status_t EthParser::Parse(const uint8_t * const pRawPacket,
     }
 
     return STATUS_ERROR;
+}
+
+
+void EthTypeToStr(uint16_t ethType, char * ethTypeStr)
+{
+    switch(ethType)
+    {
+        case ETH_TYPE_ARP:
+        strcpy(ethTypeStr, "ARP");
+        return;
+        case ETH_TYPE_IPV4:
+        strcpy(ethTypeStr, "IPV4");
+        return;
+        case ETH_TYPE_VLAN:
+        strcpy(ethTypeStr, "VLAN");
+        return;
+        case ETH_TYPE_IPV6:
+        strcpy(ethTypeStr, "IPV6");
+        return;
+        case ETH_TYPE_PTP:
+        strcpy(ethTypeStr, "PTP");
+        return;
+
+        default:
+        sprintf(ethTypeStr, "%04x", ethType);
+        break;
+    }
 }
