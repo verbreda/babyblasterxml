@@ -34,6 +34,7 @@
 
 static NetDataList m_list;
 
+static PortHandle_t portCaptureHandle;
 
 #define COL_GAP 2
 
@@ -75,6 +76,18 @@ static bool g_pause = false;
 #define HEADER_ROW_START 2
 #define DATA_ROW_START 5
 
+
+bool IsMacMe(uint8_t *pMac)
+{
+    if(memcmp(pMac, portCaptureHandle.myMac, 6) == 0)
+    {
+        return true;
+    }
+    else
+    {
+        return false;
+    }
+}
 
 void init_colorpairs(void)
 {
@@ -233,7 +246,24 @@ void DrawL2Data(WINDOW *win)
                 }
                 
                 mvwprintw(win, row, COL_S, "%u", i);
+
+                if(IsMacMe(pItem->parsedPkt.ethHdr.dstMac))
+                {
+                    setcolor(win, 5, 0);
+                }
+
                 mvwprintw(win, row, COL_0, MAC_FORMAT, MAC_VARS(pItem->parsedPkt.ethHdr.dstMac));
+
+                if(ageUS <= ENTRY_EXPIRE_US/2)
+                {
+                    setcolor(win, COLOR_BRIGHT_WHITE, COLOR_BLACK);
+                }
+                else
+                {
+                    setcolor(win, COLOR_WHITE, COLOR_BLACK);
+                    //setcolor(win, 8, 0);
+                }
+
                 char ethTypeStr[10];
                 EthTypeToStr(pItem->parsedPkt.ethHdr.ethType, ethTypeStr);
                 mvwprintw(win, row, COL_1, "%s", ethTypeStr);
@@ -246,7 +276,21 @@ void DrawL2Data(WINDOW *win)
                 mvwprintw(win, row, COL_6, "%*s", COL_6_WIDTH, bpsStr);
                 row++;
 
+
+                if(IsMacMe(pItem->parsedPkt.ethHdr.srcMac))
+                {
+                    setcolor(win, 5, 0);
+                }
                 mvwprintw(win, row, COL_0, MAC_FORMAT, MAC_VARS(pItem->parsedPkt.ethHdr.srcMac));
+                if(ageUS <= ENTRY_EXPIRE_US/2)
+                {
+                    setcolor(win, COLOR_BRIGHT_WHITE, COLOR_BLACK);
+                }
+                else
+                {
+                    setcolor(win, COLOR_WHITE, COLOR_BLACK);
+                    //setcolor(win, 8, 0);
+                }
                 row++;
             }
             else
@@ -308,19 +352,29 @@ void DrawL3Data(WINDOW *win)
                     char bpsStr[10];
                     BPSToStr(pItem->bps, bpsStr);
                     mvwprintw(win, row, COL_6, "%*s", COL_6_WIDTH, bpsStr);
+
+                    if(pItem->parsedPkt.udpHdr.isValid)
+                    {
+                        char srcPortStr[10];
+                        char dstPortStr[10];
+                        UDPPortToStr(pItem->parsedPkt.udpHdr.srcPort, srcPortStr);
+                        UDPPortToStr(pItem->parsedPkt.udpHdr.dstPort, dstPortStr);
+                        
+                        mvwprintw(win, row, COL_1, "%*s", COL_1_WIDTH, dstPortStr);
+                        mvwprintw(win, row+1, COL_1, "%*s", COL_1_WIDTH, srcPortStr);
+                    }
+                    else if(pItem->parsedPkt.tcpHdr.isValid)
+                    {
+                        char srcPortStr[10];
+                        char dstPortStr[10];
+                        TCPPortToStr(pItem->parsedPkt.tcpHdr.srcPort, srcPortStr);
+                        TCPPortToStr(pItem->parsedPkt.tcpHdr.dstPort, dstPortStr);
+                        
+                        mvwprintw(win, row, COL_1, "%*s", COL_1_WIDTH, dstPortStr);
+                        mvwprintw(win, row+1, COL_1, "%*s", COL_1_WIDTH, srcPortStr);
+                    }
                 }
 
-                if(pItem->parsedPkt.udpHdr.isValid)
-                {
-                    char srcPortStr[10];
-                    char dstPortStr[10];
-                    UDPPortToStr(pItem->parsedPkt.udpHdr.srcPort, srcPortStr);
-                    UDPPortToStr(pItem->parsedPkt.udpHdr.dstPort, dstPortStr);
-                    
-                    mvwprintw(win, row, COL_1, "%*s", COL_1_WIDTH, dstPortStr);
-                    mvwprintw(win, row+1, COL_1, "%*s", COL_1_WIDTH, srcPortStr);
-                }
-                
                 row+=2;
             }
             else
@@ -561,7 +615,6 @@ void CaptureThread(const char * iface)
     std::cout << "Running capture thread" <<std::endl;
 
 
-    PortHandle_t portCaptureHandle;
     Status_t status = PortInit(&portCaptureHandle, iface);
     if(status != STATUS_OK)
     {

@@ -39,11 +39,16 @@ typedef struct PortHandle_s
     pcap_t* pcap;
     char pcap_errbuf[PCAP_ERRBUF_SIZE];
     uint8_t *pRxBuffer;
+    uint32_t myIp;
+    uint32_t myNetMask;
+    uint8_t myMac[6];
 } PortHandle_t;
 
 
 Status_t PortInit(PortHandle_t *pHandle, const char *ifName);
 uint32_t PortRecvRawPacket(PortHandle_t *pHandle, uint8_t *pBuffer);
+
+Status_t GetMyMacAddress(const char * ifName, uint8_t *pMyMacAddress);
 
 
 #endif

@@ -39,12 +39,57 @@ SOFTWARE.
 #include <unistd.h>
 #include <pcap.h>
 
+Status_t GetMyMacAddress(const char * ifName, uint8_t *pMyMacAddress)
+{
+    struct ifreq ifr;
+    size_t if_name_len=strlen(ifName);
+    if (if_name_len<sizeof(ifr.ifr_name)) 
+    {
+        memcpy(ifr.ifr_name,ifName,if_name_len);
+        ifr.ifr_name[if_name_len]=0;
+
+        int fd=socket(AF_UNIX,SOCK_DGRAM,0);
+        if (fd==-1) 
+        {
+            return STATUS_ERROR;
+        }
+        else if (ioctl(fd,SIOCGIFHWADDR,&ifr)==-1) 
+        {
+            close(fd);
+            return STATUS_ERROR;
+        }
+        else if (ifr.ifr_hwaddr.sa_family!=ARPHRD_ETHER) 
+        {
+            close(fd);
+            return STATUS_ERROR;
+        }
+        else
+        {
+            const unsigned char* mac=(unsigned char*)ifr.ifr_hwaddr.sa_data;
+            memcpy(pMyMacAddress, mac, 6);
+            return STATUS_OK;
+        }
+    }
+    else 
+    {
+        return STATUS_ERROR;
+    }
+}
+
+
 Status_t PortInit(PortHandle_t *pHandle, const char *ifName)
 {
+    GetMyMacAddress(ifName, pHandle->myMac);
+
     // int packetSize;
     strncpy(pHandle->ifName, ifName, IFNAMSIZ);
 
     pHandle->pcap_errbuf[0] = '\0';
+
+    //Try to get my ip and netmask if set
+    pcap_lookupnet(ifName, &pHandle->myIp,
+        &pHandle->myNetMask, pHandle->pcap_errbuf);
+
     pHandle->pcap = pcap_open_live(pHandle->ifName, 66000, 1, 10, pHandle->pcap_errbuf);
     if (pHandle->pcap_errbuf[0] != '\0')
     {

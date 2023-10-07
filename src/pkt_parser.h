@@ -5,6 +5,7 @@
 #include "eth_parser.h"
 #include "ip_parser.h"
 #include "udp_parser.h"
+#include "tcp_parser.h"
 
 struct PktParser
 {
@@ -12,6 +13,7 @@ struct PktParser
     EthParser ethHdr;
     IPParser ipHdr;
     UDPParser udpHdr;
+    TCPParser tcpHdr;
 
     uint8_t lastPacket[ETH_MAX_PKT_LEN_B];
     const uint8_t * pPayload;
@@ -27,6 +29,7 @@ struct PktParser
         ethHdr.Clear();
         ipHdr.Clear();
         udpHdr.Clear();
+        tcpHdr.Clear();
         payloadLen = 0;
         pktLenB = 0;
         pPayload = NULL;

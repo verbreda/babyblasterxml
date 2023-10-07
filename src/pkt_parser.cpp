@@ -21,6 +21,12 @@ Status_t PktParser::Parse(uint8_t * pPkt, uint32_t pktLen)
             {
 
             }
+            else if((this->ipHdr.protocol == IPV4_PROTOCOL_TCP) &&
+            (STATUS_OK == tcpHdr.Parse(this->pPayload, this->payloadLen, 
+                &this->pPayload, &this->payloadLen)))
+            {
+
+            }
         }
         return STATUS_OK;
     }
