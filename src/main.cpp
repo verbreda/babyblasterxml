@@ -32,9 +32,6 @@
 #include "pkt_parser.h"
 
 
-static NetDataList m_list;
-
-static PortHandle_t portCaptureHandle;
 
 #define COL_GAP 2
 
@@ -56,9 +53,6 @@ static PortHandle_t portCaptureHandle;
 #define COL_5 (COL_4 + COL_4_WIDTH + COL_GAP)
 #define COL_6 (COL_5 + COL_5_WIDTH + COL_GAP)
 
-static int startDataIdx = 0;
-static int mode = 2;
-static bool g_pause = false;
 
 #define COLOR_BRIGHT 0x8
 
@@ -75,6 +69,17 @@ static bool g_pause = false;
 #define MODE_ROW 0
 #define HEADER_ROW_START 2
 #define DATA_ROW_START 5
+
+
+static NetDataList m_list;
+
+static PortHandle_t portCaptureHandle;
+
+static bool running = true;
+static int startDataIdx = 0;
+static int mode = 2;
+static bool g_pause = false;
+
 
 
 bool IsMacMe(uint8_t *pMac)
@@ -249,7 +254,7 @@ void DrawL2Data(WINDOW *win)
 
                 if(IsMacMe(pItem->parsedPkt.ethHdr.dstMac))
                 {
-                    setcolor(win, 5, 0);
+                    setcolor(win, COLOR_BRIGHT_YELLOW, COLOR_BLACK);
                 }
 
                 mvwprintw(win, row, COL_0, MAC_FORMAT, MAC_VARS(pItem->parsedPkt.ethHdr.dstMac));
@@ -279,7 +284,7 @@ void DrawL2Data(WINDOW *win)
 
                 if(IsMacMe(pItem->parsedPkt.ethHdr.srcMac))
                 {
-                    setcolor(win, 5, 0);
+                    setcolor(win, COLOR_BRIGHT_YELLOW, COLOR_BLACK);
                 }
                 mvwprintw(win, row, COL_0, MAC_FORMAT, MAC_VARS(pItem->parsedPkt.ethHdr.srcMac));
                 if(ageUS <= ENTRY_EXPIRE_US/2)
@@ -515,11 +520,13 @@ void ChangeScroll(WINDOW *win, int newStartDataIdx)
     DrawHeaders(win, mode);
 }
 
+#define ctrl(x)           ((x) & 0x1f)
+
 void GuiThread(void)
 {   
     WINDOW *win = initscr();
     start_color();
-    cbreak();
+    raw();  //instead of cbreak(); so we can capture ctrl-c and exit gracefully
     noecho();
     init_colorpairs();
     keypad(win, TRUE);
@@ -529,52 +536,59 @@ void GuiThread(void)
     
     ChangeMode(win, 2);
 
-    while(1)
+    while(running)
     {
         int ch = toupper(wgetch(win));
-        if(ch == '2')
+
+        switch(ch)
         {
+            case ctrl('c'):
+            case 'Q':
+            running = false;
+            break;
+
+            case '2':
             ChangeMode(win, 2);
-        }
-        else if(ch == '3')
-        {
+            break;
+
+            case '3':
             ChangeMode(win, 3);
-        }
-        else if((ch =='R') || (ch == '4'))
-        {
+            break;
+
+            case 'R':
+            case '4':
             ChangeMode(win, 4);
-            
-        }
-        else if(ch == KEY_PPAGE)
-        {
+            break;
+
+            case KEY_PPAGE:
             if(startDataIdx >= 8)
             {
                 ChangeScroll(win, startDataIdx-8);
             }
-        }
-        else if(ch == KEY_NPAGE)
-        {
+            break;
+
+            case KEY_NPAGE:
             if(startDataIdx <NET_DATA_MAX_COUNT-9)
             {
                 ChangeScroll(win, startDataIdx+8);
             }
-        }
-        else if(ch == KEY_UP)
-        {
+            break;
+
+            case KEY_UP:
             if(startDataIdx > 0)
             {
                 ChangeScroll(win, startDataIdx-1);
             }
-        }
-        else if(ch == KEY_DOWN)
-        {
+            break;
+
+            case KEY_DOWN:
             if(startDataIdx <NET_DATA_MAX_COUNT-1)
             {
                 ChangeScroll(win, startDataIdx+1);
             }
-        }
-        else if(ch == KEY_LEFT)
-        {
+            break;
+
+            case KEY_LEFT:
             if(mode == 3)
             {
                 ChangeMode(win, 2);
@@ -583,9 +597,9 @@ void GuiThread(void)
             {
                 ChangeMode(win, 3);
             }
-        }
-        else if(ch == KEY_RIGHT)
-        {
+            break;
+
+            case KEY_RIGHT:
             if(mode == 2)
             {
                 ChangeMode(win, 3);
@@ -594,10 +608,14 @@ void GuiThread(void)
             {
                 ChangeMode(win, 4);
             }
-        }
-        else if(ch == 'P')
-        {
+            break;
+
+            case 'P':
             g_pause = !g_pause;
+            break;
+
+            default:
+            break;
         }
 
         if(!g_pause)
@@ -607,14 +625,12 @@ void GuiThread(void)
         }
         usleep(50000);
     }
+    endwin();
 }
 
 
 void CaptureThread(const char * iface)
 {
-    std::cout << "Running capture thread" <<std::endl;
-
-
     Status_t status = PortInit(&portCaptureHandle, iface);
     if(status != STATUS_OK)
     {
@@ -626,7 +642,7 @@ void CaptureThread(const char * iface)
     
     PktParser parser;
 
-    while(1)
+    while(running)
     {
         int packetLen = PortRecvRawPacket(&portCaptureHandle, pPacket);
         
@@ -643,6 +659,8 @@ void CaptureThread(const char * iface)
             }
         }
     }
+
+    PortClose(&portCaptureHandle);
 }
 
 
@@ -654,4 +672,6 @@ int main(int argc, char *argv[])
 
     captureThread.join();
     guiThread.join();
+
+    return 0;
 }

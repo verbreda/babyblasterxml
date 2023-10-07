@@ -77,6 +77,12 @@ Status_t GetMyMacAddress(const char * ifName, uint8_t *pMyMacAddress)
 }
 
 
+Status_t PortClose(PortHandle_t *pHandle)
+{
+    pcap_close(pHandle->pcap);
+    return STATUS_OK;
+}
+
 Status_t PortInit(PortHandle_t *pHandle, const char *ifName)
 {
     GetMyMacAddress(ifName, pHandle->myMac);

@@ -46,6 +46,7 @@ typedef struct PortHandle_s
 
 
 Status_t PortInit(PortHandle_t *pHandle, const char *ifName);
+Status_t PortClose(PortHandle_t *pHandle);
 uint32_t PortRecvRawPacket(PortHandle_t *pHandle, uint8_t *pBuffer);
 
 Status_t GetMyMacAddress(const char * ifName, uint8_t *pMyMacAddress);
