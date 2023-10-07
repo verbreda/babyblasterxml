@@ -31,7 +31,7 @@ SOFTWARE.
 
 #include "debug.h"
 #include <stdio.h>
-
+#include <ncurses.h>
 
 /**
  *  @brief Print a nicely formatted hex+ASCII dump of memory
@@ -39,7 +39,7 @@ SOFTWARE.
  *  @param [in] addr Pointer to buffer to dump
  *  @param [in] len Number of bytes to dump
  */
-void DebugPrintMem(const void * const addr, uint32_t len)
+void DebugPrintMem(WINDOW *win, int startCol, const void * const addr, uint32_t len)
 {
 	uint32_t i;
 	unsigned char buff[17];
@@ -53,14 +53,14 @@ void DebugPrintMem(const void * const addr, uint32_t len)
 		if ((i % 16) == 0) {
 			// Do not print ASCII for the zeroth line.
 			if (i != 0)
-				printf (ANSI_COLOR_YELLOW "  %s" ANSI_COLOR_RESET "\r\n", buff);
+				wprintw(win,  "  %s"  "\n", buff);
 
 			// Output the address.
-			printf (ANSI_COLOR_RED "  %08lx " ANSI_COLOR_RESET, (unsigned long)addr+i);
+			wprintw(win,  "  %08lx " , (unsigned long)addr+i);
 		}
 
 		// Print hex code for character.
-		printf (ANSI_COLOR_GREEN " %02x" ANSI_COLOR_RESET, pc[i]);
+		wprintw(win,  " %02x" , pc[i]);
 
 		// Store a printable ASCII character for later output
 		if ((pc[i] < 0x20) || (pc[i] > 0x7e))
@@ -78,14 +78,14 @@ void DebugPrintMem(const void * const addr, uint32_t len)
 	// Pad out last line if not exactly 16 characters.
 	while ((i % 16) != 0)
 	{
-		printf ("   ");
+		wprintw(win, "   ");
 		i++;
 	}
 
 	// Print the final ASCII bit.
-	printf (ANSI_COLOR_YELLOW "  %s" ANSI_COLOR_RESET "\r\n", buff);
+	wprintw(win,  "  %s"  "\n", buff);
 
 	//Reset the color to normal
-	printf(ANSI_COLOR_RESET "\r\n");
+	printf( "\n");
 
 }

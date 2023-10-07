@@ -7,7 +7,9 @@ Status_t PktParser::Parse(uint8_t * pPkt, uint32_t pktLen)
 {
     Clear();
     
-    this->pktLen=pktLen;
+    this->pktLenB = pktLen;
+
+    memcpy(this->lastPacket, pPkt, pktLen);
 
     if(ethHdr.Parse(pPkt, pktLen, &this->pPayload, &this->payloadLen) == STATUS_OK)
     {

@@ -8,11 +8,12 @@
 
 struct PktParser
 {
-    uint32_t pktLen;
+    uint32_t pktLenB;
     EthParser ethHdr;
     IPParser ipHdr;
     UDPParser udpHdr;
 
+    uint8_t lastPacket[ETH_MAX_PKT_LEN_B];
     const uint8_t * pPayload;
     uint32_t payloadLen;
 
@@ -27,7 +28,7 @@ struct PktParser
         ipHdr.Clear();
         udpHdr.Clear();
         payloadLen = 0;
-        pktLen = 0;
+        pktLenB = 0;
         pPayload = NULL;
     }
 

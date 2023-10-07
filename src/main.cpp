@@ -35,17 +35,16 @@
 static NetDataList m_list;
 
 
-#define COL_GAP 1
+#define COL_GAP 2
 
-#define COL_S_WIDTH 1
-#define COL_0_WIDTH MAC_STR_LEN //dst mac
-#define COL_1_WIDTH MAC_STR_LEN //src mac
-#define COL_2_WIDTH 4 //ethtype
-#define COL_3_WIDTH 4 //vid
-#define COL_4_WIDTH 3 //pcp
-#define COL_5_WIDTH 7 //pkt count
-#define COL_6_WIDTH 9 //byte count
-#define COL_7_WIDTH 9 //bandwidth bps
+#define COL_S_WIDTH 3
+#define COL_0_WIDTH MAC_STR_LEN //mac/ip
+#define COL_1_WIDTH 6           //ethtype/ports
+#define COL_2_WIDTH 4           //vid
+#define COL_3_WIDTH 3           //pcp
+#define COL_4_WIDTH 7 //pkt count
+#define COL_5_WIDTH 9 //byte count
+#define COL_6_WIDTH 9 //bandwidth bps
 
 #define COL_S 0
 #define COL_0 (COL_S + COL_S_WIDTH + COL_GAP)
@@ -55,70 +54,48 @@ static NetDataList m_list;
 #define COL_4 (COL_3 + COL_3_WIDTH + COL_GAP)
 #define COL_5 (COL_4 + COL_4_WIDTH + COL_GAP)
 #define COL_6 (COL_5 + COL_5_WIDTH + COL_GAP)
-#define COL_7 (COL_6 + COL_6_WIDTH + COL_GAP)
 
-short curs_color(int fg)
-{
-    switch (7 & fg) {           /* RGB */
-    case 0:                     /* 000 */
-        return (COLOR_BLACK);
-    case 1:                     /* 001 */
-        return (COLOR_BLUE);
-    case 2:                     /* 010 */
-        return (COLOR_GREEN);
-    case 3:                     /* 011 */
-        return (COLOR_CYAN);
-    case 4:                     /* 100 */
-        return (COLOR_RED);
-    case 5:                     /* 101 */
-        return (COLOR_MAGENTA);
-    case 6:                     /* 110 */
-        return (COLOR_YELLOW);
-    case 7:                     /* 111 */
-        return (COLOR_WHITE);
-    }
-    return COLOR_WHITE;
-}
+static int startDataIdx = 0;
+static int mode = 2;
+static bool g_pause = false;
 
-int colornum(int fg, int bg)
-{
-    int B, bbb, ffff;
+#define COLOR_BRIGHT 0x8
 
-    B = 1 << 7;
-    bbb = (7 & bg) << 4;
-    ffff = 7 & fg;
+/* colors */
+#define COLOR_BRIGHT_BLACK    (COLOR_BLACK  | COLOR_BRIGHT)
+#define COLOR_BRIGHT_RED	  (COLOR_RED	| COLOR_BRIGHT)
+#define COLOR_BRIGHT_GREEN	  (COLOR_GREEN	| COLOR_BRIGHT)
+#define COLOR_BRIGHT_YELLOW   (COLOR_YELLOW | COLOR_BRIGHT)
+#define COLOR_BRIGHT_BLUE	  (COLOR_BLUE	| COLOR_BRIGHT)
+#define COLOR_BRIGHT_MAGENTA  (COLOR_MAGENTA| COLOR_BRIGHT)
+#define COLOR_BRIGHT_CYAN	  (COLOR_CYAN	| COLOR_BRIGHT)
+#define COLOR_BRIGHT_WHITE	  (COLOR_WHITE	| COLOR_BRIGHT)
 
-    return (B | bbb | ffff);
-}
+#define MODE_ROW 0
+#define HEADER_ROW_START 2
+#define DATA_ROW_START 5
+
+
 void init_colorpairs(void)
 {
-    int fg, bg;
-    int colorpair;
-
-    for (bg = 0; bg <= 7; bg++) {
-        for (fg = 0; fg <= 7; fg++) {
-            colorpair = colornum(fg, bg);
-            init_pair(colorpair, curs_color(fg), curs_color(bg));
+    for (int bg = 0; bg <= 7; bg++) 
+    {
+        for (int fg = 0; fg <= 7; fg++) 
+        {
+            int fgbg = (fg<<3) | bg;
+            init_pair(fgbg, fg, bg);
         }
     }
 }
 
-int is_bold(int fg)
-{
-    /* return the intensity bit */
-
-    int i;
-
-    i = 1 << 3;
-    return (i & fg);
-}
 
 void setcolor(WINDOW *win, int fg, int bg)
 {
-    /* set the color pair (colornum) and bold/bright (A_BOLD) */
+    int fgbg = ((fg & 0x7) << 3) | (bg & 0x7);
 
-    wattron(win, COLOR_PAIR(colornum(fg, bg)));
-    if (is_bold(fg)) {
+    wattron(win, COLOR_PAIR(fgbg));
+    if (fg & COLOR_BRIGHT) 
+    {
         wattron(win, A_BOLD);
     }
     else
@@ -127,56 +104,115 @@ void setcolor(WINDOW *win, int fg, int bg)
     }
 }
 
-void unsetcolor(WINDOW *win, int fg, int bg)
+void DrawModeBar(WINDOW *win, int mode)
 {
-    /* unset the color pair (colornum) and
-       bold/bright (A_BOLD) */
+    wclear(win);
 
-    wattroff(win, COLOR_PAIR(colornum(fg, bg)));
-    if (is_bold(fg)) {
-        wattroff(win, A_BOLD);
+    setcolor(win, COLOR_BLACK, COLOR_CYAN);
+
+    int row = MODE_ROW;
+    int col = COL_S;
+
+    if(mode == 2)
+    {
+        setcolor(win, COLOR_BLACK, COLOR_CYAN);
     }
+    else
+    {
+        setcolor(win, COLOR_CYAN, COLOR_BLACK);
+    }
+    mvwprintw(win, row, col, "   L2   ");
+    col+=8;
+
+    if(mode == 3)
+    {
+        setcolor(win, COLOR_BLACK, COLOR_CYAN);
+    }
+    else
+    {
+        setcolor(win, COLOR_CYAN, COLOR_BLACK);
+    }
+    mvwprintw(win, row, col, "   L3   ");
+    col+=8;
+    
+    if(mode == 4)
+    {
+        setcolor(win, COLOR_BLACK, COLOR_CYAN);
+    }
+    else
+    {
+        setcolor(win, COLOR_CYAN, COLOR_BLACK);
+    }
+    
+    mvwprintw(win, row, col, "   HEX   ");
+    col+=8;
+    row++;
+    
+    setcolor(win, COLOR_CYAN, COLOR_BLACK);
+    mvwhline(win, row, COL_S, '-', COLS);
 }
 
-void GuiThread(void)
-{   
-    initscr();
-    start_color();
-    cbreak();
-    keypad(stdscr, TRUE);
-    noecho();
+void DrawL2Headers(WINDOW * win)
+{
+    int row = HEADER_ROW_START;       
+    setcolor(win, COLOR_CYAN, COLOR_BLACK);
+    mvwprintw(win, row, COL_S, "%*s", COL_S_WIDTH, "Idx");
+	mvwprintw(win, row, COL_0, "%s", "Dst MAC");
+    mvwprintw(win, row+1, COL_0, "%s", "Src MAC");
+    mvwprintw(win, row, COL_1, "%s", "Type");
+    mvwprintw(win, row, COL_2, "%*s", COL_2_WIDTH, "VID");
+    mvwprintw(win, row, COL_3, "%*s", COL_2_WIDTH, "PCP");
+    mvwprintw(win, row, COL_4, "%*s", COL_4_WIDTH, "Pkts");
+    mvwprintw(win, row, COL_5, "%*s", COL_5_WIDTH, "Bytes");
+    mvwprintw(win, row, COL_6, "%*s", COL_6_WIDTH, "bps");
+    row+=2;
+    mvwhline(win, row, COL_S, '-', COLS);    
+}
 
-    init_colorpairs();
+void DrawL3Headers(WINDOW * win)
+{  
+    int row = HEADER_ROW_START;
+    setcolor(win, COLOR_CYAN, COLOR_BLACK);
+    mvwprintw(win, row, COL_S, "%*s", COL_S_WIDTH, "Idx");
+	mvwprintw(win, row, COL_0, "%s", "Dst IP");
+    mvwprintw(win, row+1, COL_0, "%s", "Src IP");   
 
-    WINDOW *win = newwin(LINES, COLS, 0, 0);
-    
-    setcolor(win, 3, 0);
+    mvwprintw(win, row, COL_1, "%*s", COL_1_WIDTH, "DPort");
+    mvwprintw(win, row+1, COL_1, "%*s", COL_1_WIDTH, "SPort");
 
-    box(win, 0 , 0);
-    wborder(win, ' ', ' ', '-', ' ', ' ', ' ', ' ', ' ');
-    
-    int row =1;
-    mvwprintw(win, row, COL_S, "%s", "L");
-	mvwprintw(win, row, COL_0, "%s", "Dst");
-    mvwprintw(win, row, COL_1, "%s", "Src");
-    mvwprintw(win, row, COL_2, "%s", "Type");
-    mvwprintw(win, row, COL_3, "%s", "VID");
-    mvwprintw(win, row, COL_4, "%s", "PCP");
-    mvwprintw(win, row, COL_5, "%s", "Pkts");
-    mvwprintw(win, row, COL_6, "%s", "Bytes");
-    mvwprintw(win, row, COL_7, "%s", "BPS");
-    unsetcolor(win, 3, 0);
+    mvwprintw(win, row, COL_2, "%*s", COL_2_WIDTH, "Prot");
+    mvwprintw(win, row, COL_4, "%*s", COL_4_WIDTH, "Pkts");
+    mvwprintw(win, row, COL_5, "%*s", COL_5_WIDTH, "Bytes");
+    mvwprintw(win, row, COL_6, "%*s", COL_6_WIDTH, "bps");
+    row+=2;
+    mvwhline(win, row, COL_S, '-', COLS);
+}
 
-    row++;
 
-    while(1)
+void DrawRawHeaders(WINDOW * win)
+{
+    int row = HEADER_ROW_START;
+
+    setcolor(win, COLOR_CYAN, COLOR_BLACK);
+    mvwprintw(win, row, COL_S, "%s", "Idx");
+	mvwprintw(win, row, COL_0, "%s", "Dst MAC");
+    mvwprintw(win, row+1, COL_0, "%s", "Src MAC");
+    mvwprintw(win, row, COL_1, "%s", "PktLen (B)");
+    row+=2;
+    mvwhline(win, row, COL_S, '-', COLS);
+}
+
+void DrawL2Data(WINDOW *win)
+{
+    int row = DATA_ROW_START;
+
+    uint64_t nowUS = getTimeUS();
+
+    m_list.Lock();
+
+    FOREACHNETDATAITEM(i)
     {
-        int row =2;
-
-        uint64_t nowUS = getTimeUS();
-        m_list.Lock();
-
-        FOREACHNETDATAITEM(i)
+        if(i>=startDataIdx)
         {
             struct NetDataItem *pItem = m_list.GetItem(i);
 
@@ -188,70 +224,29 @@ void GuiThread(void)
                 //If new entry, make brighter
                 if(ageUS <= ENTRY_EXPIRE_US/2)
                 {
-                    setcolor(win, 15, 0);
+                    setcolor(win, COLOR_BRIGHT_WHITE, COLOR_BLACK);
                 }
                 else
                 {
-                    setcolor(win, 7, 0);
+                    setcolor(win, COLOR_WHITE, COLOR_BLACK);
                     //setcolor(win, 8, 0);
                 }
                 
-                mvwprintw(win, row, COL_S, "2");
+                mvwprintw(win, row, COL_S, "%u", i);
                 mvwprintw(win, row, COL_0, MAC_FORMAT, MAC_VARS(pItem->parsedPkt.ethHdr.dstMac));
-                mvwprintw(win, row, COL_1, MAC_FORMAT, MAC_VARS(pItem->parsedPkt.ethHdr.srcMac));
                 char ethTypeStr[10];
                 EthTypeToStr(pItem->parsedPkt.ethHdr.ethType, ethTypeStr);
-                mvwprintw(win, row, COL_2, "%s", ethTypeStr);
-                mvwprintw(win, row, COL_3, "%4u", pItem->parsedPkt.ethHdr.vid);
-                mvwprintw(win, row, COL_4, "%3u", pItem->parsedPkt.ethHdr.pcp);
-                mvwprintw(win, row, COL_5, "%7" PRIu64, pItem->totalPktCount);
-                mvwprintw(win, row, COL_6, "%9" PRIu64, pItem->totalByteCount);
-                mvwprintw(win, row, COL_7, "%9" PRIu32, pItem->bps);
+                mvwprintw(win, row, COL_1, "%s", ethTypeStr);
+                mvwprintw(win, row, COL_2, "%4u", pItem->parsedPkt.ethHdr.vid);
+                mvwprintw(win, row, COL_3, "%3u", pItem->parsedPkt.ethHdr.pcp);
+                mvwprintw(win, row, COL_4, "%7" PRIu64, pItem->totalPktCount);
+                mvwprintw(win, row, COL_5, "%9" PRIu64, pItem->totalByteCount);
+                char bpsStr[10];
+                BPSToStr(pItem->bps, bpsStr);
+                mvwprintw(win, row, COL_6, "%*s", COL_6_WIDTH, bpsStr);
                 row++;
 
-                if(pItem->parsedPkt.ipHdr.isValid)
-                {
-                    //If new entry, make brighter
-                    if(ageUS <= ENTRY_EXPIRE_US/2)
-                    {
-                        setcolor(win, 10, 0);
-                    }
-                    else
-                    {
-                        setcolor(win, 2, 0);
-                    }
-
-                    mvwprintw(win, row, COL_S, "3");
-                    mvwprintw(win, row, COL_0, IP_FORMAT, 
-                        IP_VARS(pItem->parsedPkt.ipHdr.dstIpAddress));
-                    mvwprintw(win, row, COL_1, IP_FORMAT,
-                        IP_VARS(pItem->parsedPkt.ipHdr.srcIpAddress));
-                    mvwprintw(win, row, COL_2, "%u",
-                        pItem->parsedPkt.ipHdr.protocol);
-                }
-                row++;
-
-                if(pItem->parsedPkt.udpHdr.isValid)
-                {
-                    //If new entry, make brighter
-                    if(ageUS <= ENTRY_EXPIRE_US/2)
-                    {
-                        setcolor(win, 11, 0);
-                    }
-                    else
-                    {
-                        setcolor(win, 3, 0);
-                    }
-
-                    char srcPortStr[10];
-                    char dstPortStr[10];
-                    UDPPortToStr(pItem->parsedPkt.udpHdr.srcPort, srcPortStr);
-                    UDPPortToStr(pItem->parsedPkt.udpHdr.dstPort, dstPortStr);
-                    mvwprintw(win, row, COL_S, "4");
-                    mvwprintw(win, row, COL_0, "%s", dstPortStr);
-                    mvwprintw(win, row, COL_1, "%s",srcPortStr);
-                }
-                
+                mvwprintw(win, row, COL_0, MAC_FORMAT, MAC_VARS(pItem->parsedPkt.ethHdr.srcMac));
                 row++;
             }
             else
@@ -262,15 +257,301 @@ void GuiThread(void)
                 wmove(win, row, COL_S);
                 wclrtoeol(win);
                 row++;
+            }
+        }
+    }
+
+    m_list.Unlock();
+}
+
+void DrawL3Data(WINDOW *win)
+{
+    int row = DATA_ROW_START;
+
+    uint64_t nowUS = getTimeUS();
+
+    m_list.Lock();
+
+    FOREACHNETDATAITEM(i)
+    {
+        if(i>=startDataIdx)
+        {
+            struct NetDataItem *pItem = m_list.GetItem(i);
+
+            if(pItem->isInUse)
+            {
+                m_list.Update(pItem);
+                uint32_t ageUS = nowUS - pItem->lastRxTimeUS;
+                
+                //If new entry, make brighter
+                if(ageUS <= ENTRY_EXPIRE_US/2)
+                {
+                    setcolor(win, COLOR_BRIGHT_WHITE, COLOR_BLACK);
+                }
+                else
+                {
+                    setcolor(win, COLOR_WHITE, COLOR_BLACK);
+                }
+                
+                mvwprintw(win, row, COL_S, "%u", i);
+
+                if(pItem->parsedPkt.ipHdr.isValid)
+                {
+                    mvwprintw(win, row, COL_0, IP_FORMAT, 
+                        IP_VARS(pItem->parsedPkt.ipHdr.dstIpAddress));
+                    mvwprintw(win, row+1, COL_0, IP_FORMAT,
+                        IP_VARS(pItem->parsedPkt.ipHdr.srcIpAddress));
+                    mvwprintw(win, row, COL_2, "%*u", COL_2_WIDTH,
+                        pItem->parsedPkt.ipHdr.protocol);
+                    mvwprintw(win, row, COL_4, "%7" PRIu64, pItem->totalPktCount);
+                    mvwprintw(win, row, COL_5, "%9" PRIu64, pItem->totalByteCount);
+                    char bpsStr[10];
+                    BPSToStr(pItem->bps, bpsStr);
+                    mvwprintw(win, row, COL_6, "%*s", COL_6_WIDTH, bpsStr);
+                }
+
+                if(pItem->parsedPkt.udpHdr.isValid)
+                {
+                    char srcPortStr[10];
+                    char dstPortStr[10];
+                    UDPPortToStr(pItem->parsedPkt.udpHdr.srcPort, srcPortStr);
+                    UDPPortToStr(pItem->parsedPkt.udpHdr.dstPort, dstPortStr);
+                    
+                    mvwprintw(win, row, COL_1, "%*s", COL_1_WIDTH, dstPortStr);
+                    mvwprintw(win, row+1, COL_1, "%*s", COL_1_WIDTH, srcPortStr);
+                }
+                
+                row+=2;
+            }
+            else
+            {
+                wmove(win, row, COL_S);
+                wclrtoeol(win);
+                row++;
                 wmove(win, row, COL_S);
                 wclrtoeol(win);
                 row++;
             }
         }
+    }
 
-        m_list.Unlock();
-        wrefresh(win);
-        usleep(100000);
+    m_list.Unlock();
+}
+
+
+void DrawRawData(WINDOW *win)
+{
+    int row = DATA_ROW_START;
+
+    uint64_t nowUS = getTimeUS();
+
+    m_list.Lock();
+
+    FOREACHNETDATAITEM(i)
+    {
+        if(i>=startDataIdx)
+        {
+            struct NetDataItem *pItem = m_list.GetItem(i);
+            setcolor(win, COLOR_BRIGHT_WHITE, COLOR_BLACK);
+            mvwprintw(win, row, COL_S, "%u", i);
+            wclrtobot(win);
+
+            if(pItem->isInUse)
+            {
+                m_list.Update(pItem);
+                uint32_t ageUS = nowUS - pItem->lastRxTimeUS;
+                
+                //If new entry, make brighter
+                if(ageUS <= ENTRY_EXPIRE_US/2)
+                {
+                    setcolor(win, COLOR_BRIGHT_WHITE, COLOR_BLACK);
+                }
+                else
+                {
+                    setcolor(win, COLOR_WHITE, COLOR_BLACK);
+                }
+                mvwprintw(win, row, COL_0, MAC_FORMAT, MAC_VARS(pItem->parsedPkt.ethHdr.dstMac));
+                mvwprintw(win, row+1, COL_0, MAC_FORMAT, MAC_VARS(pItem->parsedPkt.ethHdr.srcMac));
+                mvwprintw(win, row, COL_2, "%u", pItem->parsedPkt.pktLenB);
+                row+=2;
+
+                uint8_t *pPtr = (uint8_t *)pItem->parsedPkt.lastPacket;
+                
+                int col = 4;
+                for(uint32_t b = 0; b < pItem->parsedPkt.pktLenB; b++)
+                {
+                    if(b % 16 == 0)
+                    {
+                        setcolor(win, COLOR_BRIGHT_BLUE, COLOR_BLACK);
+
+                        row++;
+                        col = 2;
+                        mvwprintw(win, row, col, "%4u ", b);
+                        col+=6;
+                    }
+                    if(b % 8 == 0)
+                    {
+                        col+=3;
+                    }
+                    setcolor(win, COLOR_WHITE, COLOR_BLACK);
+                    mvwprintw(win, row, col, "%02x ", *pPtr);
+                    col+=3;
+                    pPtr++;  
+                }
+            }
+            break;
+        }
+    }
+
+    m_list.Unlock();
+}
+
+
+
+void DrawHeaders(WINDOW *win, int mode)
+{
+    DrawModeBar(win, mode);
+
+    switch(mode)
+    {
+        case 2:
+        DrawL2Headers(win);
+        break;
+        case 3:
+        DrawL3Headers(win);
+        break;
+        case 4:
+        DrawRawHeaders(win);
+        break;
+        default:
+        break;
+    };
+}
+
+void DrawData(WINDOW *win, int mode)
+{
+    switch(mode)
+    {
+        case 2:
+        DrawL2Data(win);
+        break;
+        case 3:
+        DrawL3Data(win);
+        break;
+        case 4:
+        DrawRawData(win);
+        break;
+        default:
+        break;
+    };
+}
+
+void ChangeMode(WINDOW *win, int newmode)
+{
+    mode = newmode;
+    startDataIdx = 0;
+    wclear(win);
+    DrawHeaders(win, mode);
+}
+
+void ChangeScroll(WINDOW *win, int newStartDataIdx)
+{
+    startDataIdx = newStartDataIdx;
+    wclear(win);
+    DrawHeaders(win, mode);
+}
+
+void GuiThread(void)
+{   
+    WINDOW *win = initscr();
+    start_color();
+    cbreak();
+    noecho();
+    init_colorpairs();
+    keypad(win, TRUE);
+    nodelay(win, TRUE);
+
+    startDataIdx = 0;
+    
+    ChangeMode(win, 2);
+
+    while(1)
+    {
+        int ch = toupper(wgetch(win));
+        if(ch == '2')
+        {
+            ChangeMode(win, 2);
+        }
+        else if(ch == '3')
+        {
+            ChangeMode(win, 3);
+        }
+        else if((ch =='R') || (ch == '4'))
+        {
+            ChangeMode(win, 4);
+            
+        }
+        else if(ch == KEY_PPAGE)
+        {
+            if(startDataIdx >= 8)
+            {
+                ChangeScroll(win, startDataIdx-8);
+            }
+        }
+        else if(ch == KEY_NPAGE)
+        {
+            if(startDataIdx <NET_DATA_MAX_COUNT-9)
+            {
+                ChangeScroll(win, startDataIdx+8);
+            }
+        }
+        else if(ch == KEY_UP)
+        {
+            if(startDataIdx > 0)
+            {
+                ChangeScroll(win, startDataIdx-1);
+            }
+        }
+        else if(ch == KEY_DOWN)
+        {
+            if(startDataIdx <NET_DATA_MAX_COUNT-1)
+            {
+                ChangeScroll(win, startDataIdx+1);
+            }
+        }
+        else if(ch == KEY_LEFT)
+        {
+            if(mode == 3)
+            {
+                ChangeMode(win, 2);
+            }
+            else if(mode == 4)
+            {
+                ChangeMode(win, 3);
+            }
+        }
+        else if(ch == KEY_RIGHT)
+        {
+            if(mode == 2)
+            {
+                ChangeMode(win, 3);
+            }
+            else if(mode == 3)
+            {
+                ChangeMode(win, 4);
+            }
+        }
+        else if(ch == 'P')
+        {
+            g_pause = !g_pause;
+        }
+
+        if(!g_pause)
+        {
+            DrawData(win, mode);
+            wrefresh(win);
+        }
+        usleep(50000);
     }
 }
 
@@ -305,7 +586,7 @@ void CaptureThread(const char * iface)
         {
             if(parser.Parse(pPacket, packetLen) == STATUS_OK)
             {
-                m_list.AddOrUpdate(parser, packetLen);
+                m_list.AddOrUpdate(parser);
             }
         }
     }

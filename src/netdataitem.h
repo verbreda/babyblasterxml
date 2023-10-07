@@ -5,17 +5,17 @@
 #include "pkt_parser.h"
 #include <mutex>
 
-#define BIN_CNT 5000 // one sum per ms for 5 s
+#define BIN_CNT 10000 // one sum per ms for 5 s
 
 struct NetDataItem
 {
     bool isInUse;
-    uint32_t sumsB[BIN_CNT];
+    uint64_t sumsB[BIN_CNT];
     uint32_t lastBinIdx;
     uint32_t lastUpdateTimeMS;
     uint64_t lastRxTimeUS;
 
-    uint32_t bps;
+    uint64_t bps;
     uint32_t windowMS;
 
     PktParser parsedPkt;
@@ -25,5 +25,6 @@ struct NetDataItem
 };
 
 
+void BPSToStr(uint64_t bps, char * bpsStr);
 
 #endif

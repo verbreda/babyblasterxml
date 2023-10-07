@@ -44,17 +44,10 @@ void NetDataList::Update(struct NetDataItem *pItem)
         pItem->isInUse = false;
     }
 
-    for(uint32_t i = 0; i < elapseMS; i++)
-    {
-        pItem->lastBinIdx = (pItem->lastBinIdx + 1) % BIN_CNT;
-        pItem->sumsB[pItem->lastBinIdx] = 0;
-    }
-    pItem->lastUpdateTimeMS = timeMS;
-
     //Update bandwidth
     uint32_t binIdx = pItem->lastBinIdx;
 
-    double sum = 0;
+    uint64_t sum = 0;
 
     for (uint32_t i = 0; i < m_windowMS; i++)
     {
@@ -70,53 +63,50 @@ void NetDataList::Update(struct NetDataItem *pItem)
         }
     }
 
-    pItem->bps = (uint32_t)(1000.0 * sum * 8 / m_windowMS);
+    pItem->bps = (uint64_t)(1000.0 * sum * 8.0 / (double)m_windowMS);
 }
 
-void NetDataList::updateEntry(struct NetDataItem *pItem, uint32_t pktLenB)
+void NetDataList::updateEntry(struct NetDataItem *pItem, const PktParser &pktParser)
 {
     updateTime(pItem);
-  
-    pItem->sumsB[pItem->lastBinIdx] += pktLenB;
-    pItem->totalByteCount += pktLenB;
+    memcpy(&pItem->parsedPkt, &pktParser, sizeof(PktParser));
+    uint32_t pktLen = pktParser.pktLenB + 8 + 12 + 4; //add pkt overhead
+    pItem->sumsB[pItem->lastBinIdx] += pktLen;
+    pItem->totalByteCount += pktLen;
     pItem->totalPktCount ++;
     pItem->lastRxTimeUS = getTimeUS();
 }
 
-void NetDataList::addEntry(const PktParser &pktParser, uint32_t pktLenB)
+void NetDataList::addEntry(const PktParser &pktParser)
 {
     FOREACHNETDATAITEM(i)
     {
         if(!m_list[i].isInUse)
         {
-            memcpy(&m_list[i].parsedPkt, &pktParser, sizeof(PktParser));
             m_list[i].lastUpdateTimeMS = getTimeUS()/1000;
             m_list[i].isInUse = true;
             
-            updateEntry(&m_list[i], pktLenB);
+            updateEntry(&m_list[i], pktParser);
             return;
         }
     }
 }
 
 
-void NetDataList::AddOrUpdate(const PktParser &pktParser, uint32_t pktLenB)
+void NetDataList::AddOrUpdate(const PktParser &pktParser)
 {
-    //Add pkt len to sum
-    pktLenB += (8+12+4);
-
     m_mutex.lock();
     FOREACHNETDATAITEM(i)
     {
         if( (m_list[i].isInUse) && m_list[i].parsedPkt.IsEqual(pktParser))
         {
-            updateEntry(&m_list[i], pktLenB);
+            updateEntry(&m_list[i], pktParser);
             m_mutex.unlock();
             return;
         }
     }
 
-    addEntry(pktParser, pktLenB);
+    addEntry(pktParser);
     m_mutex.unlock();
 }
 

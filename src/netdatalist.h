@@ -6,7 +6,7 @@
 #include "netdataitem.h"
 #include "pkt_parser.h"
 
-#define NET_DATA_MAX_COUNT 20
+#define NET_DATA_MAX_COUNT 30
 
 #define FOREACHNETDATAITEM(var) for(uint32_t (var)=0; (var)<NET_DATA_MAX_COUNT; (var)++)
 
@@ -20,15 +20,15 @@ public:
     NetDataList();
     void Lock(){m_mutex.lock();}
     void Unlock(){m_mutex.unlock();}
-    void AddOrUpdate(const PktParser &pktParser, uint32_t pktLenB);
+    void AddOrUpdate(const PktParser &pktParser);
     
     void Update(struct NetDataItem *pItem);
 
 
 private:
     void updateTime(struct NetDataItem *pItem);
-    void updateEntry(struct NetDataItem *pItem, uint32_t pktLenB);
-    void addEntry(const PktParser &pktParser, uint32_t pktLenB);
+    void updateEntry(struct NetDataItem *pItem, const PktParser &pktParser);
+    void addEntry(const PktParser &pktParser);
 
 public:
 

@@ -33,6 +33,7 @@ SOFTWARE.
 #define _DEBUG_H_
 
 #include "common.h"
+#include "ncurses.h"
 
 /** ANSI color codes for pretty printing output */
 #define ANSI_COLOR_BLACK   "\x1b[30m"
@@ -71,7 +72,7 @@ SOFTWARE.
  *  @param [in] addr Pointer to buffer to dump
  *  @param [in] len Number of bytes to dump
  */
-void DebugPrintMem(const void * const addr, uint32_t len);
+void DebugPrintMem(WINDOW *win, int startCol, const void * const addr, uint32_t len);
 
 
 #endif
