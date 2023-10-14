@@ -78,7 +78,7 @@ static int startDataIdx = 0;
 static int mode = 2;
 static bool g_pause = false;
 
-
+static PktStats m_totalStats;
 
 bool IsMacMe(uint8_t *pMac)
 {
@@ -162,6 +162,19 @@ void DrawModeBar(WINDOW *win, int mode)
     
     mvwprintw(win, row, col, "   HEX   ");
     col+=8;
+
+    if(mode == 5)
+    {
+        setcolor(win, COLOR_BLACK, COLOR_CYAN);
+    }
+    else
+    {
+        setcolor(win, COLOR_CYAN, COLOR_BLACK);
+    }
+    
+    mvwprintw(win, row, col, "  STATS  ");
+    col+=8;
+
     row++;
     
     setcolor(win, COLOR_CYAN, COLOR_BLACK);
@@ -241,6 +254,17 @@ void DrawRawHeaders(WINDOW * win)
     row+=2;
     mvwhline(win, row, COL_S, '-', COLS);
 }
+
+
+void DrawStatsHeaders(WINDOW * win)
+{
+    int row = HEADER_ROW_START;
+
+    setcolor(win, COLOR_CYAN, COLOR_BLACK);
+    mvwprintw(win, row++, COL_S, "%s", "Cummulative Statistics");
+    mvwhline(win, row, COL_S, '-', COLS);
+}
+
 
 void DrawL2Data(WINDOW *win)
 {
@@ -483,6 +507,32 @@ void DrawRawData(WINDOW *win)
 }
 
 
+void DrawStatsData(WINDOW *win)
+{
+    int row = 4;
+
+    char tmpStr[10];
+    setcolor(win, COLOR_BRIGHT_WHITE, COLOR_BLACK);
+
+
+    mvwprintw(win, row, COL_0, "%s", "Total pkts");
+    mvwprintw(win, row++, COL_5, "%*u", COL_5_WIDTH, m_totalStats.TotalPkts());
+
+	mvwprintw(win, row, COL_0, "%s", "Total bytes");
+    Base10ToSIStr(m_totalStats.TotalBytes(), tmpStr);
+    mvwprintw(win, row++, COL_5, "%*s", COL_5_WIDTH, tmpStr);
+
+    mvwprintw(win, row, COL_0, "%s", "Current Bandwidth (bps)");
+    Base10ToSIStr(m_totalStats.Bandwidth(), tmpStr);
+    mvwprintw(win, row++, COL_5, "%*s", COL_5_WIDTH, tmpStr);
+
+
+    mvwprintw(win, row, COL_0, "%s", "Peak Bandwidth (bps)");
+    Base10ToSIStr(m_totalStats.PeakBandwidth(), tmpStr);
+    mvwprintw(win, row++, COL_5, "%*s", COL_5_WIDTH, tmpStr);
+
+}
+
 
 void DrawHeaders(WINDOW *win, int mode)
 {
@@ -499,6 +549,8 @@ void DrawHeaders(WINDOW *win, int mode)
         case 4:
         DrawRawHeaders(win);
         break;
+        case 5:
+        DrawStatsHeaders(win);
         default:
         break;
     };
@@ -518,6 +570,8 @@ void DrawData(WINDOW *win, int mode)
         case 4:
         DrawRawData(win);
         break;
+        case 5:
+        DrawStatsData(win);
         default:
         break;
     };
@@ -525,10 +579,13 @@ void DrawData(WINDOW *win, int mode)
 
 void ChangeMode(WINDOW *win, int newmode)
 {
-    mode = newmode;
-    startDataIdx = 0;
-    wclear(win);
-    DrawHeaders(win, mode);
+    if((newmode >= 2) && (newmode <=5))
+    {
+        mode = newmode;
+        startDataIdx = 0;
+        wclear(win);
+        DrawHeaders(win, mode);
+    }
 }
 
 void ChangeScroll(WINDOW *win, int newStartDataIdx)
@@ -578,6 +635,11 @@ void GuiThread(void)
             ChangeMode(win, 4);
             break;
 
+            case 'S':
+            case '5':
+            ChangeMode(win, 5);
+            break;
+
             case KEY_PPAGE:
             if(startDataIdx >= 8)
             {
@@ -607,25 +669,11 @@ void GuiThread(void)
             break;
 
             case KEY_LEFT:
-            if(mode == 3)
-            {
-                ChangeMode(win, 2);
-            }
-            else if(mode == 4)
-            {
-                ChangeMode(win, 3);
-            }
+            ChangeMode(win, mode-1);
             break;
 
             case KEY_RIGHT:
-            if(mode == 2)
-            {
-                ChangeMode(win, 3);
-            }
-            else if(mode == 3)
-            {
-                ChangeMode(win, 4);
-            }
+            ChangeMode(win, mode+1);
             break;
 
             case 'P':
@@ -674,6 +722,8 @@ void CaptureThread(const char * iface)
             if(parser.Parse(pPacket, packetLen) == STATUS_OK)
             {
                 m_list.AddOrUpdate(parser);
+                m_totalStats.AddToStats(packetLen);
+                m_totalStats.UpdateBandwidth(3000);
             }
         }
     }
