@@ -183,6 +183,9 @@ void TCPPortToStr(uint16_t portNo, char * portName)
             case 123:
             strcpy(portName, "NTP");
             break;
+            case 137:
+            strcpy(portName, "NETBIOS");
+            break;
             case 143:
             case 220:
             case 993:
@@ -214,6 +217,9 @@ void TCPPortToStr(uint16_t portNo, char * portName)
             case 832:
             case 833:
             strcpy(portName, "NETCONF");
+            break;
+            case 5353:
+            strcpy(portName, "mDNS");
             break;
             case 8009:
             strcpy(portName, "AJP13");

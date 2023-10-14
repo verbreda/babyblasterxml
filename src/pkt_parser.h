@@ -4,6 +4,7 @@
 #include "common.h"
 #include "eth_parser.h"
 #include "ip_parser.h"
+#include "ipv6_parser.h"
 #include "udp_parser.h"
 #include "tcp_parser.h"
 
@@ -12,6 +13,7 @@ struct PktParser
     uint32_t pktLenB;
     EthParser ethHdr;
     IPParser ipHdr;
+    IPV6Parser ipv6Hdr;
     UDPParser udpHdr;
     TCPParser tcpHdr;
 
@@ -28,6 +30,7 @@ struct PktParser
     {
         ethHdr.Clear();
         ipHdr.Clear();
+        ipv6Hdr.Clear();
         udpHdr.Clear();
         tcpHdr.Clear();
         payloadLen = 0;
@@ -41,16 +44,18 @@ struct PktParser
 
     bool IsEqual(const PktParser &other)
     {
-        if(ethHdr.IsEqual(other.ethHdr) &&
-          (!ipHdr.isValid || !other.ipHdr.isValid || ipHdr.IsEqual(other.ipHdr)) &&
-          (!udpHdr.isValid || !other.udpHdr.isValid || udpHdr.IsEqual(other.udpHdr)))
+        if(ethHdr.IsEqual(other.ethHdr))
         {
-            return true;
+            if(!ipHdr.isValid || !other.ipHdr.isValid || ipHdr.IsEqual(other.ipHdr) ||
+             !ipv6Hdr.isValid || !other.ipv6Hdr.isValid || ipv6Hdr.IsEqual(other.ipv6Hdr))
+            {
+                if(!udpHdr.isValid || !other.udpHdr.isValid || udpHdr.IsEqual(other.udpHdr))
+                {
+                    return true;
+                }
+            }
         }
-        else
-        {
-            return false;
-        }
+        return false;
     }
 };
 

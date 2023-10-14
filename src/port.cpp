@@ -38,6 +38,7 @@ SOFTWARE.
 #include <fcntl.h>
 #include <unistd.h>
 #include <pcap.h>
+#include "eth_parser.h"
 
 Status_t GetMyMacAddress(const char * ifName, uint8_t *pMyMacAddress)
 {
@@ -108,6 +109,7 @@ Status_t PortInit(PortHandle_t *pHandle, const char *ifName)
         return STATUS_ERROR;
     }
 
+    //pcap_set_immediate_mode(pHandle->pcap, 1);
     //pcap_setnonblock(pHandle->pcap, 1, pHandle->pcap_errbuf);
     pcap_set_promisc(pHandle->pcap, 1);
 
@@ -124,7 +126,8 @@ uint32_t PortRecvRawPacket(PortHandle_t *pHandle, uint8_t *pBuffer)
 
     if ((header.len > 0) && (header.len <= 66000) && (pBuf != NULL))
     {
-        memcpy(pBuffer, pBuf, header.len);
+        int maxToCopy = MIN(header.len, ETH_MAX_PKT_LEN_B);
+        memcpy(pBuffer, pBuf, maxToCopy);
         return (uint32_t)header.len;
     }
     return 0;

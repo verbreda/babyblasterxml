@@ -26,6 +26,7 @@ SOFTWARE.
 #define IP_PARSER_H
 
 #include "common.h"
+#include <cstring>
 
 
 #define IP_MAX_PKT_LEN_B (ETH_MAX_PKT_LEN_B-ETH_MAX_HDR_LEN_B)
@@ -35,14 +36,14 @@ SOFTWARE.
 #define IPV4_FLAG_DONT_FRAGMENT (1<<1)
 #define IPV4_FLAG_MORE_FRAGMENTS (1<<2)
 
-
+#define IPV4_ADDRESS_LEN_B 4
 typedef enum IPProtocol_e
 {
-    IPV4_PROTOCOL_ICMP      = 0x01,
-    IPV4_PROTOCOL_IGMP      = 0x02,
-    IPV4_PROTOCOL_TCP       = 0x06,
-    IPV4_PROTOCOL_UDP       = 0x11,
-    IPV4_PROTOCOL_UDPLITE   = 0x88
+    IP_PROTOCOL_ICMP      = 0x01,
+    IP_PROTOCOL_IGMP      = 0x02,
+    IP_PROTOCOL_TCP       = 0x06,
+    IP_PROTOCOL_UDP       = 0x11,
+    IP_PROTOCOL_UDPLITE   = 0x88
 } IPProtocol_t;
 
 struct IPParser
@@ -58,8 +59,8 @@ struct IPParser
     uint8_t timeToLive;
     uint8_t protocol;
     uint16_t headerChecksum;
-    uint32_t srcIpAddress;
-    uint32_t dstIpAddress;
+    uint8_t srcAddress[IPV4_ADDRESS_LEN_B];
+    uint8_t dstAddress[IPV4_ADDRESS_LEN_B];
     bool isValid;
 
     IPParser()
@@ -69,16 +70,17 @@ struct IPParser
 
     void Clear(void)
     {
-        srcIpAddress = 0;
-        dstIpAddress = 0;
+        memset(srcAddress, 0, IPV4_ADDRESS_LEN_B);
+        memset(dstAddress, 0, IPV4_ADDRESS_LEN_B);
         isValid = false;
     }
 
     bool IsEqual(const IPParser &pOther)
     {
         if( (isValid == pOther.isValid) &&
-            (srcIpAddress == pOther.srcIpAddress) &&
-            (dstIpAddress == pOther.dstIpAddress))
+            (memcmp(srcAddress, pOther.srcAddress, IPV4_ADDRESS_LEN_B)==0) &&
+            (memcmp(dstAddress, pOther.dstAddress, IPV4_ADDRESS_LEN_B)==0) &&
+            (protocol == pOther.protocol))
         {
             return true;
         }
@@ -98,5 +100,6 @@ struct IPParser
 
 
 
+void IPProtoToStr(uint8_t proto, char * protoStr);
 
 #endif

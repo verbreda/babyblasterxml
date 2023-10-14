@@ -84,7 +84,14 @@ void EthTypeToStr(uint16_t ethType, char * ethTypeStr)
         return;
 
         default:
-        sprintf(ethTypeStr, "%04x", ethType);
+        if(ethType >= 1536)
+        {
+            strcpy(ethTypeStr, "EII");
+        }
+        else
+        {
+            sprintf(ethTypeStr, "%04x", ethType);
+        }
         break;
     }
 }

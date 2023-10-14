@@ -22,18 +22,14 @@
 
 #include "common.h"
 #include <time.h>
-#include <sys/time.h>
 
 uint64_t getTimeUS()
 {
-    struct timeval tv;
-    gettimeofday(&tv, NULL);
-    return tv.tv_sec * 1000000u + tv.tv_usec;
-}
+  struct timespec ts;
+  clock_gettime(CLOCK_MONOTONIC, &ts);
 
-uint64_t getTimeS()
-{
-    struct timeval tv;
-    gettimeofday(&tv, NULL);
-    return tv.tv_sec;
+  uint64_t timeInUS = 
+    (uint64_t)ts.tv_sec * 1000000ull + 
+    ((uint64_t)ts.tv_nsec/1000ull);
+  return timeInUS;
 }

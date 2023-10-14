@@ -21,12 +21,9 @@ public:
     void Lock(){m_mutex.lock();}
     void Unlock(){m_mutex.unlock();}
     void AddOrUpdate(const PktParser &pktParser);
-    
-    void Update(struct NetDataItem *pItem);
-
+    void RemoveOld(uint64_t ageMS);
 
 private:
-    void updateTime(struct NetDataItem *pItem);
     void updateEntry(struct NetDataItem *pItem, const PktParser &pktParser);
     void addEntry(const PktParser &pktParser);
 

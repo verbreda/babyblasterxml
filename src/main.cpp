@@ -38,11 +38,10 @@
 #define COL_S_WIDTH 3
 #define COL_0_WIDTH MAC_STR_LEN //mac/ip
 #define COL_1_WIDTH 6           //ethtype/ports
-#define COL_2_WIDTH 4           //vid
-#define COL_3_WIDTH 3           //pcp
-#define COL_4_WIDTH 7 //pkt count
-#define COL_5_WIDTH 9 //byte count
-#define COL_6_WIDTH 9 //bandwidth bps
+#define COL_2_WIDTH 4           //vid/pcp
+#define COL_3_WIDTH 7 //pkt count
+#define COL_4_WIDTH 9 //byte count
+#define COL_5_WIDTH 9 //bandwidth bps
 
 #define COL_S 0
 #define COL_0 (COL_S + COL_S_WIDTH + COL_GAP)
@@ -51,7 +50,6 @@
 #define COL_3 (COL_2 + COL_2_WIDTH + COL_GAP)
 #define COL_4 (COL_3 + COL_3_WIDTH + COL_GAP)
 #define COL_5 (COL_4 + COL_4_WIDTH + COL_GAP)
-#define COL_6 (COL_5 + COL_5_WIDTH + COL_GAP)
 
 
 #define COLOR_BRIGHT 0x8
@@ -179,10 +177,12 @@ void DrawL2Headers(WINDOW * win)
     mvwprintw(win, row+1, COL_0, "%s", "Src MAC");
     mvwprintw(win, row, COL_1, "%s", "Type");
     mvwprintw(win, row, COL_2, "%*s", COL_2_WIDTH, "VID");
-    mvwprintw(win, row, COL_3, "%*s", COL_2_WIDTH, "PCP");
-    mvwprintw(win, row, COL_4, "%*s", COL_4_WIDTH, "Pkts");
-    mvwprintw(win, row, COL_5, "%*s", COL_5_WIDTH, "Bytes");
-    mvwprintw(win, row, COL_6, "%*s", COL_6_WIDTH, "bps");
+    mvwprintw(win, row+1, COL_2, "%*s", COL_2_WIDTH, "PCP");
+    mvwprintw(win, row, COL_3, "%*s", COL_3_WIDTH, "Total");
+    mvwprintw(win, row+1, COL_3, "%*s", COL_3_WIDTH, "Pkts");
+    mvwprintw(win, row, COL_4, "%*s", COL_4_WIDTH, "Total");
+    mvwprintw(win, row+1, COL_4, "%*s", COL_4_WIDTH, "Bytes");
+    mvwprintw(win, row, COL_5, "%*s", COL_5_WIDTH, "bps");
     row+=2;
     mvwhline(win, row, COL_S, '-', COLS);    
 }
@@ -199,9 +199,11 @@ void DrawL3Headers(WINDOW * win)
     mvwprintw(win, row+1, COL_1, "%*s", COL_1_WIDTH, "SPort");
 
     mvwprintw(win, row, COL_2, "%*s", COL_2_WIDTH, "Prot");
-    mvwprintw(win, row, COL_4, "%*s", COL_4_WIDTH, "Pkts");
-    mvwprintw(win, row, COL_5, "%*s", COL_5_WIDTH, "Bytes");
-    mvwprintw(win, row, COL_6, "%*s", COL_6_WIDTH, "bps");
+    mvwprintw(win, row, COL_3, "%*s", COL_3_WIDTH, "Total");
+    mvwprintw(win, row+1, COL_3, "%*s", COL_3_WIDTH, "Pkts");
+    mvwprintw(win, row, COL_4, "%*s", COL_4_WIDTH, "Total");
+    mvwprintw(win, row+1, COL_4, "%*s", COL_4_WIDTH, "Bytes");
+    mvwprintw(win, row, COL_5, "%*s", COL_5_WIDTH, "bps");
     row+=2;
     mvwhline(win, row, COL_S, '-', COLS);
 }
@@ -235,12 +237,9 @@ void DrawL2Data(WINDOW *win)
             struct NetDataItem *pItem = m_list.GetItem(i);
 
             if(pItem->isInUse)
-            {
-                m_list.Update(pItem);
-                uint32_t ageUS = nowUS - pItem->lastRxTimeUS;
-                
+            {              
                 //If new entry, make brighter
-                if(ageUS <= ENTRY_EXPIRE_US/2)
+                if(pItem->AgeMS() <= ENTRY_EXPIRE_MS/2)
                 {
                     setcolor(win, COLOR_BRIGHT_WHITE, COLOR_BLACK);
                 }
@@ -257,9 +256,10 @@ void DrawL2Data(WINDOW *win)
                     setcolor(win, COLOR_BRIGHT_YELLOW, COLOR_BLACK);
                 }
 
-                mvwprintw(win, row, COL_0, MAC_FORMAT, MAC_VARS(pItem->parsedPkt.ethHdr.dstMac));
+                mvwprintw(win, row, COL_0, MAC_FORMAT, 
+                    MAC_VARS(pItem->parsedPkt.ethHdr.dstMac));
 
-                if(ageUS <= ENTRY_EXPIRE_US/2)
+                if(pItem->AgeMS() <= ENTRY_EXPIRE_MS/2)
                 {
                     setcolor(win, COLOR_BRIGHT_WHITE, COLOR_BLACK);
                 }
@@ -273,12 +273,12 @@ void DrawL2Data(WINDOW *win)
                 EthTypeToStr(pItem->parsedPkt.ethHdr.ethType, ethTypeStr);
                 mvwprintw(win, row, COL_1, "%s", ethTypeStr);
                 mvwprintw(win, row, COL_2, "%4u", pItem->parsedPkt.ethHdr.vid);
-                mvwprintw(win, row, COL_3, "%3u", pItem->parsedPkt.ethHdr.pcp);
-                mvwprintw(win, row, COL_4, "%7" PRIu64, pItem->totalPktCount);
-                mvwprintw(win, row, COL_5, "%9" PRIu64, pItem->totalByteCount);
+                mvwprintw(win, row+1, COL_2, "%4u", pItem->parsedPkt.ethHdr.pcp);
+                mvwprintw(win, row, COL_3, "%7" PRIu64, pItem->TotalPkts());
+                mvwprintw(win, row, COL_4, "%9" PRIu64, pItem->TotalBytes());
                 char bpsStr[10];
-                BPSToStr(pItem->bps, bpsStr);
-                mvwprintw(win, row, COL_6, "%*s", COL_6_WIDTH, bpsStr);
+                BPSToStr(pItem->Bandwidth(5000), bpsStr);
+                mvwprintw(win, row, COL_5, "%*s", COL_5_WIDTH, bpsStr);
                 row++;
 
 
@@ -287,7 +287,7 @@ void DrawL2Data(WINDOW *win)
                     setcolor(win, COLOR_BRIGHT_YELLOW, COLOR_BLACK);
                 }
                 mvwprintw(win, row, COL_0, MAC_FORMAT, MAC_VARS(pItem->parsedPkt.ethHdr.srcMac));
-                if(ageUS <= ENTRY_EXPIRE_US/2)
+                if(pItem->AgeMS() <= ENTRY_EXPIRE_MS/2)
                 {
                     setcolor(win, COLOR_BRIGHT_WHITE, COLOR_BLACK);
                 }
@@ -328,12 +328,9 @@ void DrawL3Data(WINDOW *win)
             struct NetDataItem *pItem = m_list.GetItem(i);
 
             if(pItem->isInUse)
-            {
-                m_list.Update(pItem);
-                uint32_t ageUS = nowUS - pItem->lastRxTimeUS;
-                
+            {               
                 //If new entry, make brighter
-                if(ageUS <= ENTRY_EXPIRE_US/2)
+                if(pItem->AgeMS() <= ENTRY_EXPIRE_MS/2)
                 {
                     setcolor(win, COLOR_BRIGHT_WHITE, COLOR_BLACK);
                 }
@@ -347,38 +344,53 @@ void DrawL3Data(WINDOW *win)
                 if(pItem->parsedPkt.ipHdr.isValid)
                 {
                     mvwprintw(win, row, COL_0, IP_FORMAT, 
-                        IP_VARS(pItem->parsedPkt.ipHdr.dstIpAddress));
+                        IP_VARS(pItem->parsedPkt.ipHdr.dstAddress));
                     mvwprintw(win, row+1, COL_0, IP_FORMAT,
-                        IP_VARS(pItem->parsedPkt.ipHdr.srcIpAddress));
-                    mvwprintw(win, row, COL_2, "%*u", COL_2_WIDTH,
-                        pItem->parsedPkt.ipHdr.protocol);
-                    mvwprintw(win, row, COL_4, "%7" PRIu64, pItem->totalPktCount);
-                    mvwprintw(win, row, COL_5, "%9" PRIu64, pItem->totalByteCount);
-                    char bpsStr[10];
-                    BPSToStr(pItem->bps, bpsStr);
-                    mvwprintw(win, row, COL_6, "%*s", COL_6_WIDTH, bpsStr);
-
-                    if(pItem->parsedPkt.udpHdr.isValid)
-                    {
-                        char srcPortStr[10];
-                        char dstPortStr[10];
-                        UDPPortToStr(pItem->parsedPkt.udpHdr.srcPort, srcPortStr);
-                        UDPPortToStr(pItem->parsedPkt.udpHdr.dstPort, dstPortStr);
-                        
-                        mvwprintw(win, row, COL_1, "%*s", COL_1_WIDTH, dstPortStr);
-                        mvwprintw(win, row+1, COL_1, "%*s", COL_1_WIDTH, srcPortStr);
-                    }
-                    else if(pItem->parsedPkt.tcpHdr.isValid)
-                    {
-                        char srcPortStr[10];
-                        char dstPortStr[10];
-                        TCPPortToStr(pItem->parsedPkt.tcpHdr.srcPort, srcPortStr);
-                        TCPPortToStr(pItem->parsedPkt.tcpHdr.dstPort, dstPortStr);
-                        
-                        mvwprintw(win, row, COL_1, "%*s", COL_1_WIDTH, dstPortStr);
-                        mvwprintw(win, row+1, COL_1, "%*s", COL_1_WIDTH, srcPortStr);
-                    }
+                        IP_VARS(pItem->parsedPkt.ipHdr.srcAddress));
+                    char protoStr[10];
+                    IPProtoToStr(pItem->parsedPkt.ipv6Hdr.protocol, protoStr);
+                    mvwprintw(win, row, COL_2, "%*s", COL_2_WIDTH,
+                        protoStr);
                 }
+                else if(pItem->parsedPkt.ipv6Hdr.isValid)
+                {
+                    mvwprintw(win, row, COL_0, IPV6_FORMAT, 
+                        IPV6_VARS(pItem->parsedPkt.ipv6Hdr.dstAddress));
+                    mvwprintw(win, row+1, COL_0, IPV6_FORMAT,
+                        IPV6_VARS(pItem->parsedPkt.ipv6Hdr.srcAddress));
+
+                    char protoStr[10];
+                    IPProtoToStr(pItem->parsedPkt.ipv6Hdr.protocol, protoStr);
+                    mvwprintw(win, row, COL_2, "%*s", COL_2_WIDTH,
+                        protoStr);
+                }
+
+                if(pItem->parsedPkt.udpHdr.isValid)
+                {
+                    char srcPortStr[10];
+                    char dstPortStr[10];
+                    UDPPortToStr(pItem->parsedPkt.udpHdr.srcPort, srcPortStr);
+                    UDPPortToStr(pItem->parsedPkt.udpHdr.dstPort, dstPortStr);
+                    
+                    mvwprintw(win, row, COL_1, "%*s", COL_1_WIDTH, dstPortStr);
+                    mvwprintw(win, row+1, COL_1, "%*s", COL_1_WIDTH, srcPortStr);
+                }
+                else if(pItem->parsedPkt.tcpHdr.isValid)
+                {
+                    char srcPortStr[10];
+                    char dstPortStr[10];
+                    TCPPortToStr(pItem->parsedPkt.tcpHdr.srcPort, srcPortStr);
+                    TCPPortToStr(pItem->parsedPkt.tcpHdr.dstPort, dstPortStr);
+                    
+                    mvwprintw(win, row, COL_1, "%*s", COL_1_WIDTH, dstPortStr);
+                    mvwprintw(win, row+1, COL_1, "%*s", COL_1_WIDTH, srcPortStr);
+                }
+
+                mvwprintw(win, row, COL_3, "%7" PRIu64, pItem->TotalPkts());
+                mvwprintw(win, row, COL_4, "%9" PRIu64, pItem->TotalBytes());
+                char bpsStr[10];
+                BPSToStr(pItem->Bandwidth(5000), bpsStr);
+                mvwprintw(win, row, COL_5, "%*s", COL_5_WIDTH, bpsStr);
 
                 row+=2;
             }
@@ -416,12 +428,9 @@ void DrawRawData(WINDOW *win)
             wclrtobot(win);
 
             if(pItem->isInUse)
-            {
-                m_list.Update(pItem);
-                uint32_t ageUS = nowUS - pItem->lastRxTimeUS;
-                
+            {               
                 //If new entry, make brighter
-                if(ageUS <= ENTRY_EXPIRE_US/2)
+                if(pItem->AgeMS() <= ENTRY_EXPIRE_MS/2)
                 {
                     setcolor(win, COLOR_BRIGHT_WHITE, COLOR_BLACK);
                 }
@@ -437,7 +446,8 @@ void DrawRawData(WINDOW *win)
                 uint8_t *pPtr = (uint8_t *)pItem->parsedPkt.lastPacket;
                 
                 int col = 4;
-                for(uint32_t b = 0; b < pItem->parsedPkt.pktLenB; b++)
+                int copyLen = MIN(pItem->parsedPkt.pktLenB, ETH_MAX_PKT_LEN_B);
+                for(uint32_t b = 0; b < copyLen; b++)
                 {
                     if(b % 16 == 0)
                     {
@@ -489,6 +499,7 @@ void DrawHeaders(WINDOW *win, int mode)
 
 void DrawData(WINDOW *win, int mode)
 {
+    m_list.RemoveOld(ENTRY_EXPIRE_MS);
     switch(mode)
     {
         case 2:
@@ -638,15 +649,15 @@ void CaptureThread(const char * iface)
         return;
     }
 
-    uint8_t pPacket[66000];
+    uint8_t pPacket[ETH_MAX_PKT_LEN_B];
     
     PktParser parser;
 
     while(running)
     {
-        int packetLen = PortRecvRawPacket(&portCaptureHandle, pPacket);
+        uint32_t packetLen = PortRecvRawPacket(&portCaptureHandle, pPacket);
         
-        if(packetLen <=0 )
+        if(packetLen == 0 )
         {
             usleep(12300);
             

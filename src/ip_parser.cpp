@@ -52,8 +52,8 @@ Status_t IPParser::Parse(const uint8_t *const pIPPayload, uint32_t ipPayloadLen,
             protocol = pIPPayload[9];
             headerChecksum = PACK_U16(pIPPayload[10], pIPPayload[11]);
 
-            srcIpAddress = PACK_U32(pIPPayload[12], pIPPayload[13], pIPPayload[14], pIPPayload[15]);
-            dstIpAddress = PACK_U32(pIPPayload[16], pIPPayload[17], pIPPayload[18], pIPPayload[19]);
+            memcpy(srcAddress, &pIPPayload[12], IPV4_ADDRESS_LEN_B);
+            memcpy(dstAddress, &pIPPayload[16], IPV4_ADDRESS_LEN_B);
             
             if(pPayload != NULL)
             {
@@ -68,4 +68,29 @@ Status_t IPParser::Parse(const uint8_t *const pIPPayload, uint32_t ipPayloadLen,
         }
     }
     return STATUS_ERROR;
+}
+
+
+
+void IPProtoToStr(uint8_t proto, char * protoStr)
+{
+    switch(proto)
+    {
+        case 0x1:
+        strcpy(protoStr, "ICMP");
+        break;
+        case 0x2:
+        strcpy(protoStr, "IGMP");
+        break;
+        case 0x6:
+        strcpy(protoStr, "TCP");
+        break;
+        case 0x11:
+        strcpy(protoStr, "UDP");
+        break;
+
+        default:
+        sprintf(protoStr, "%u", proto);
+        break;
+    };
 }
