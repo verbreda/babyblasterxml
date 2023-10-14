@@ -97,7 +97,7 @@ Status_t PortInit(PortHandle_t *pHandle, const char *ifName)
     pcap_lookupnet(ifName, &pHandle->myIp,
         &pHandle->myNetMask, pHandle->pcap_errbuf);
 
-    pHandle->pcap = pcap_open_live(pHandle->ifName, 66000, 1, 10, pHandle->pcap_errbuf);
+    pHandle->pcap = pcap_open_live(pHandle->ifName, 66000, 1, 1, pHandle->pcap_errbuf);
     if (pHandle->pcap_errbuf[0] != '\0')
     {
         fprintf(stderr, "%s", pHandle->pcap_errbuf);
@@ -110,7 +110,7 @@ Status_t PortInit(PortHandle_t *pHandle, const char *ifName)
     }
 
     //pcap_set_immediate_mode(pHandle->pcap, 1);
-    //pcap_setnonblock(pHandle->pcap, 1, pHandle->pcap_errbuf);
+    pcap_setnonblock(pHandle->pcap, 1, pHandle->pcap_errbuf);
     pcap_set_promisc(pHandle->pcap, 1);
 
     return STATUS_OK;

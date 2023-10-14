@@ -8,14 +8,44 @@
 
 class NetDataItem : public PktStats
 {
-
+    std::mutex m_mutex;
+    bool m_isInUse;
+    PktParser m_parsedPkt;
+    
     public:
-    bool isInUse;
-    PktParser parsedPkt;
+
+    NetDataItem()
+    {
+        m_isInUse = false;
+    }
+
+    void Clear()
+    {
+        m_parsedPkt.Clear();
+        m_isInUse = false;
+    }
+
+    bool IsInUse()
+    {
+        return m_isInUse;
+    }
+    void SetInUse(bool inUse)
+    {
+        m_isInUse = inUse;
+    }
+
+    void SetParsedPkt(const PktParser & parsedPkt);
+
+    PktParser ParsedPkt()
+    {
+        return m_parsedPkt;
+    }
+
+    
+
     
 };
 
 
-void BPSToStr(uint64_t bps, char * bpsStr);
 
 #endif

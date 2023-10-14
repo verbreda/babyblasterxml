@@ -183,8 +183,18 @@ void DrawL2Headers(WINDOW * win)
     mvwprintw(win, row, COL_4, "%*s", COL_4_WIDTH, "Total");
     mvwprintw(win, row+1, COL_4, "%*s", COL_4_WIDTH, "Bytes");
     mvwprintw(win, row, COL_5, "%*s", COL_5_WIDTH, "bps");
+    mvwprintw(win, row+1, COL_5, "%*s", COL_5_WIDTH, "peak");
     row+=2;
-    mvwhline(win, row, COL_S, '-', COLS);    
+    mvwhline(win, row, COL_S, '-', COLS);
+
+    setcolor(win, COLOR_CYAN, COLOR_BLACK);
+    
+    row = DATA_ROW_START;
+    FOREACHNETDISPLAYEDDATAITEM(i)
+    {
+        mvwprintw(win, row, COL_S, "%u", i);
+        row+=2;
+    }
 }
 
 void DrawL3Headers(WINDOW * win)
@@ -204,8 +214,18 @@ void DrawL3Headers(WINDOW * win)
     mvwprintw(win, row, COL_4, "%*s", COL_4_WIDTH, "Total");
     mvwprintw(win, row+1, COL_4, "%*s", COL_4_WIDTH, "Bytes");
     mvwprintw(win, row, COL_5, "%*s", COL_5_WIDTH, "bps");
+    mvwprintw(win, row+1, COL_5, "%*s", COL_5_WIDTH, "peak");
     row+=2;
     mvwhline(win, row, COL_S, '-', COLS);
+
+    setcolor(win, COLOR_CYAN, COLOR_BLACK);
+    
+    row = DATA_ROW_START;
+    FOREACHNETDISPLAYEDDATAITEM(i)
+    {
+        mvwprintw(win, row, COL_S, "%u", i);
+        row+=2;
+    }
 }
 
 
@@ -226,187 +246,177 @@ void DrawL2Data(WINDOW *win)
 {
     int row = DATA_ROW_START;
 
-    uint64_t nowUS = getTimeUS();
+    char tmpStr[10];
 
-    m_list.Lock();
-
-    FOREACHNETDATAITEM(i)
+    FOREACHNETDISPLAYEDDATAITEM(i)
     {
-        if(i>=startDataIdx)
+        struct NetDataItem *pItem = m_list.GetItem(i);
+
+        if(pItem->IsInUse())
         {
-            struct NetDataItem *pItem = m_list.GetItem(i);
+            pItem->UpdateBandwidth(3000);
+            PktParser pkt = pItem->ParsedPkt();
 
-            if(pItem->isInUse)
-            {              
-                //If new entry, make brighter
-                if(pItem->AgeMS() <= ENTRY_EXPIRE_MS/2)
-                {
-                    setcolor(win, COLOR_BRIGHT_WHITE, COLOR_BLACK);
-                }
-                else
-                {
-                    setcolor(win, COLOR_WHITE, COLOR_BLACK);
-                    //setcolor(win, 8, 0);
-                }
-                
-                mvwprintw(win, row, COL_S, "%u", i);
-
-                if(IsMacMe(pItem->parsedPkt.ethHdr.dstMac))
-                {
-                    setcolor(win, COLOR_BRIGHT_YELLOW, COLOR_BLACK);
-                }
-
-                mvwprintw(win, row, COL_0, MAC_FORMAT, 
-                    MAC_VARS(pItem->parsedPkt.ethHdr.dstMac));
-
-                if(pItem->AgeMS() <= ENTRY_EXPIRE_MS/2)
-                {
-                    setcolor(win, COLOR_BRIGHT_WHITE, COLOR_BLACK);
-                }
-                else
-                {
-                    setcolor(win, COLOR_WHITE, COLOR_BLACK);
-                    //setcolor(win, 8, 0);
-                }
-
-                char ethTypeStr[10];
-                EthTypeToStr(pItem->parsedPkt.ethHdr.ethType, ethTypeStr);
-                mvwprintw(win, row, COL_1, "%s", ethTypeStr);
-                mvwprintw(win, row, COL_2, "%4u", pItem->parsedPkt.ethHdr.vid);
-                mvwprintw(win, row+1, COL_2, "%4u", pItem->parsedPkt.ethHdr.pcp);
-                mvwprintw(win, row, COL_3, "%7" PRIu64, pItem->TotalPkts());
-                mvwprintw(win, row, COL_4, "%9" PRIu64, pItem->TotalBytes());
-                char bpsStr[10];
-                BPSToStr(pItem->Bandwidth(5000), bpsStr);
-                mvwprintw(win, row, COL_5, "%*s", COL_5_WIDTH, bpsStr);
-                row++;
-
-
-                if(IsMacMe(pItem->parsedPkt.ethHdr.srcMac))
-                {
-                    setcolor(win, COLOR_BRIGHT_YELLOW, COLOR_BLACK);
-                }
-                mvwprintw(win, row, COL_0, MAC_FORMAT, MAC_VARS(pItem->parsedPkt.ethHdr.srcMac));
-                if(pItem->AgeMS() <= ENTRY_EXPIRE_MS/2)
-                {
-                    setcolor(win, COLOR_BRIGHT_WHITE, COLOR_BLACK);
-                }
-                else
-                {
-                    setcolor(win, COLOR_WHITE, COLOR_BLACK);
-                    //setcolor(win, 8, 0);
-                }
-                row++;
+            //If new entry, make brighter
+            if(pItem->AgeMS() <= ENTRY_EXPIRE_MS/2)
+            {
+                setcolor(win, COLOR_BRIGHT_WHITE, COLOR_BLACK);
             }
             else
             {
-                wmove(win, row, COL_S);
-                wclrtoeol(win);
-                row++;
-                wmove(win, row, COL_S);
-                wclrtoeol(win);
-                row++;
+                setcolor(win, COLOR_WHITE, COLOR_BLACK);
             }
+
+            if(IsMacMe(pkt.ethHdr.dstMac))
+            {
+                setcolor(win, COLOR_BRIGHT_YELLOW, COLOR_BLACK);
+            }
+
+            mvwprintw(win, row, COL_0, MAC_FORMAT, 
+                MAC_VARS(pkt.ethHdr.dstMac));
+
+            if(pItem->AgeMS() <= ENTRY_EXPIRE_MS/2)
+            {
+                setcolor(win, COLOR_BRIGHT_WHITE, COLOR_BLACK);
+            }
+            else
+            {
+                setcolor(win, COLOR_WHITE, COLOR_BLACK);
+            }
+            
+            EthTypeToStr(pkt.ethHdr.ethType, tmpStr);
+            mvwprintw(win, row, COL_1, "%s", tmpStr);
+            mvwprintw(win, row, COL_2, "%4u", pkt.ethHdr.vid);
+            mvwprintw(win, row+1, COL_2, "%4u", pkt.ethHdr.pcp);
+
+            mvwprintw(win, row, COL_3, "%*u", COL_3_WIDTH, pItem->TotalPkts());
+
+            Base10ToSIStr(pItem->TotalBytes(), tmpStr);
+            mvwprintw(win, row, COL_4, "%*s", COL_4_WIDTH, tmpStr);
+
+            Base10ToSIStr(pItem->Bandwidth(), tmpStr);
+            mvwprintw(win, row, COL_5, "%*s", COL_5_WIDTH, tmpStr);
+
+            Base10ToSIStr(pItem->PeakBandwidth(), tmpStr);
+            mvwprintw(win, row+1, COL_5, "%*s", COL_5_WIDTH, tmpStr);
+            row++;
+
+
+            if(IsMacMe(pkt.ethHdr.srcMac))
+            {
+                setcolor(win, COLOR_BRIGHT_YELLOW, COLOR_BLACK);
+            }
+            mvwprintw(win, row, COL_0, MAC_FORMAT, MAC_VARS(pkt.ethHdr.srcMac));
+            if(pItem->AgeMS() <= ENTRY_EXPIRE_MS/2)
+            {
+                setcolor(win, COLOR_BRIGHT_WHITE, COLOR_BLACK);
+            }
+            else
+            {
+                setcolor(win, COLOR_WHITE, COLOR_BLACK);
+            }
+            row++;
+        }
+        else
+        {
+            wmove(win, row, COL_0);
+            wclrtoeol(win);
+            row++;
+            wmove(win, row, COL_0);
+            wclrtoeol(win);
+            row++;
         }
     }
 
-    m_list.Unlock();
 }
 
 void DrawL3Data(WINDOW *win)
 {
     int row = DATA_ROW_START;
 
-    uint64_t nowUS = getTimeUS();
-
-    m_list.Lock();
-
-    FOREACHNETDATAITEM(i)
+    char tmpStr[10];
+    
+    FOREACHNETDISPLAYEDDATAITEM(i)
     {
-        if(i>=startDataIdx)
+        struct NetDataItem *pItem = m_list.GetItem(i);
+
+        if(pItem->IsInUse())
         {
-            struct NetDataItem *pItem = m_list.GetItem(i);
+            pItem->UpdateBandwidth(3000);
+            PktParser pkt = pItem->ParsedPkt();
 
-            if(pItem->isInUse)
-            {               
-                //If new entry, make brighter
-                if(pItem->AgeMS() <= ENTRY_EXPIRE_MS/2)
-                {
-                    setcolor(win, COLOR_BRIGHT_WHITE, COLOR_BLACK);
-                }
-                else
-                {
-                    setcolor(win, COLOR_WHITE, COLOR_BLACK);
-                }
-                
-                mvwprintw(win, row, COL_S, "%u", i);
-
-                if(pItem->parsedPkt.ipHdr.isValid)
-                {
-                    mvwprintw(win, row, COL_0, IP_FORMAT, 
-                        IP_VARS(pItem->parsedPkt.ipHdr.dstAddress));
-                    mvwprintw(win, row+1, COL_0, IP_FORMAT,
-                        IP_VARS(pItem->parsedPkt.ipHdr.srcAddress));
-                    char protoStr[10];
-                    IPProtoToStr(pItem->parsedPkt.ipv6Hdr.protocol, protoStr);
-                    mvwprintw(win, row, COL_2, "%*s", COL_2_WIDTH,
-                        protoStr);
-                }
-                else if(pItem->parsedPkt.ipv6Hdr.isValid)
-                {
-                    mvwprintw(win, row, COL_0, IPV6_FORMAT, 
-                        IPV6_VARS(pItem->parsedPkt.ipv6Hdr.dstAddress));
-                    mvwprintw(win, row+1, COL_0, IPV6_FORMAT,
-                        IPV6_VARS(pItem->parsedPkt.ipv6Hdr.srcAddress));
-
-                    char protoStr[10];
-                    IPProtoToStr(pItem->parsedPkt.ipv6Hdr.protocol, protoStr);
-                    mvwprintw(win, row, COL_2, "%*s", COL_2_WIDTH,
-                        protoStr);
-                }
-
-                if(pItem->parsedPkt.udpHdr.isValid)
-                {
-                    char srcPortStr[10];
-                    char dstPortStr[10];
-                    UDPPortToStr(pItem->parsedPkt.udpHdr.srcPort, srcPortStr);
-                    UDPPortToStr(pItem->parsedPkt.udpHdr.dstPort, dstPortStr);
-                    
-                    mvwprintw(win, row, COL_1, "%*s", COL_1_WIDTH, dstPortStr);
-                    mvwprintw(win, row+1, COL_1, "%*s", COL_1_WIDTH, srcPortStr);
-                }
-                else if(pItem->parsedPkt.tcpHdr.isValid)
-                {
-                    char srcPortStr[10];
-                    char dstPortStr[10];
-                    TCPPortToStr(pItem->parsedPkt.tcpHdr.srcPort, srcPortStr);
-                    TCPPortToStr(pItem->parsedPkt.tcpHdr.dstPort, dstPortStr);
-                    
-                    mvwprintw(win, row, COL_1, "%*s", COL_1_WIDTH, dstPortStr);
-                    mvwprintw(win, row+1, COL_1, "%*s", COL_1_WIDTH, srcPortStr);
-                }
-
-                mvwprintw(win, row, COL_3, "%7" PRIu64, pItem->TotalPkts());
-                mvwprintw(win, row, COL_4, "%9" PRIu64, pItem->TotalBytes());
-                char bpsStr[10];
-                BPSToStr(pItem->Bandwidth(5000), bpsStr);
-                mvwprintw(win, row, COL_5, "%*s", COL_5_WIDTH, bpsStr);
-
-                row+=2;
+            //If new entry, make brighter
+            if(pItem->AgeMS() <= ENTRY_EXPIRE_MS/2)
+            {
+                setcolor(win, COLOR_BRIGHT_WHITE, COLOR_BLACK);
             }
             else
             {
-                wmove(win, row, COL_S);
-                wclrtoeol(win);
-                row++;
-                wmove(win, row, COL_S);
-                wclrtoeol(win);
-                row++;
+                setcolor(win, COLOR_WHITE, COLOR_BLACK);
             }
+
+            if(pkt.ipHdr.isValid)
+            {
+                mvwprintw(win, row, COL_0, IP_FORMAT, 
+                    IP_VARS(pkt.ipHdr.dstAddress));
+                mvwprintw(win, row+1, COL_0, IP_FORMAT,
+                    IP_VARS(pkt.ipHdr.srcAddress));
+                IPProtoToStr(pkt.ipv6Hdr.protocol, tmpStr);
+                mvwprintw(win, row, COL_2, "%*s", COL_2_WIDTH,
+                    tmpStr);
+            }
+            else if(pkt.ipv6Hdr.isValid)
+            {
+                mvwprintw(win, row, COL_0, IPV6_FORMAT, 
+                    IPV6_VARS(pkt.ipv6Hdr.dstAddress));
+                mvwprintw(win, row+1, COL_0, IPV6_FORMAT,
+                    IPV6_VARS(pkt.ipv6Hdr.srcAddress));
+
+                IPProtoToStr(pkt.ipv6Hdr.protocol, tmpStr);
+                mvwprintw(win, row, COL_2, "%*s", COL_2_WIDTH,
+                    tmpStr);
+            }
+
+            if(pkt.udpHdr.isValid)
+            {                
+                UDPPortToStr(pkt.udpHdr.dstPort, tmpStr);
+                mvwprintw(win, row, COL_1, "%*s", COL_1_WIDTH, tmpStr);
+                
+                UDPPortToStr(pkt.udpHdr.srcPort, tmpStr);
+                mvwprintw(win, row+1, COL_1, "%*s", COL_1_WIDTH, tmpStr);
+            }
+            else if(pkt.tcpHdr.isValid)
+            {
+                TCPPortToStr(pkt.tcpHdr.dstPort, tmpStr);
+                mvwprintw(win, row, COL_1, "%*s", COL_1_WIDTH, tmpStr);
+
+                TCPPortToStr(pkt.tcpHdr.srcPort, tmpStr);
+                mvwprintw(win, row+1, COL_1, "%*s", COL_1_WIDTH, tmpStr);
+            }
+
+            mvwprintw(win, row, COL_3, "%*u", COL_3_WIDTH, pItem->TotalPkts());
+
+            Base10ToSIStr(pItem->TotalBytes(), tmpStr);
+            mvwprintw(win, row, COL_4, "%*s", COL_4_WIDTH, tmpStr);
+
+            Base10ToSIStr(pItem->Bandwidth(), tmpStr);
+            mvwprintw(win, row, COL_5, "%*s", COL_5_WIDTH, tmpStr);
+
+            Base10ToSIStr(pItem->PeakBandwidth(), tmpStr);
+            mvwprintw(win, row+1, COL_5, "%*s", COL_5_WIDTH, tmpStr);
+
+            row+=2;
+        }
+        else
+        {
+            wmove(win, row, COL_0);
+            wclrtoeol(win);
+            row++;
+            wmove(win, row, COL_0);
+            wclrtoeol(win);
+            row++;
         }
     }
-
-    m_list.Unlock();
 }
 
 
@@ -414,65 +424,62 @@ void DrawRawData(WINDOW *win)
 {
     int row = DATA_ROW_START;
 
-    uint64_t nowUS = getTimeUS();
-
-    m_list.Lock();
-
-    FOREACHNETDATAITEM(i)
+    FOREACHNETDISPLAYEDDATAITEM(i)
     {
-        if(i>=startDataIdx)
-        {
-            struct NetDataItem *pItem = m_list.GetItem(i);
-            setcolor(win, COLOR_BRIGHT_WHITE, COLOR_BLACK);
-            mvwprintw(win, row, COL_S, "%u", i);
-            wclrtobot(win);
+        struct NetDataItem *pItem = m_list.GetItem(i);
+        
+        wmove(win, row, COL_S);
+        wclrtobot(win);
 
-            if(pItem->isInUse)
-            {               
-                //If new entry, make brighter
-                if(pItem->AgeMS() <= ENTRY_EXPIRE_MS/2)
-                {
-                    setcolor(win, COLOR_BRIGHT_WHITE, COLOR_BLACK);
-                }
-                else
-                {
-                    setcolor(win, COLOR_WHITE, COLOR_BLACK);
-                }
-                mvwprintw(win, row, COL_0, MAC_FORMAT, MAC_VARS(pItem->parsedPkt.ethHdr.dstMac));
-                mvwprintw(win, row+1, COL_0, MAC_FORMAT, MAC_VARS(pItem->parsedPkt.ethHdr.srcMac));
-                mvwprintw(win, row, COL_2, "%u", pItem->parsedPkt.pktLenB);
-                row+=2;
+        setcolor(win, COLOR_CYAN, COLOR_BLACK);
+        mvwprintw(win, row, COL_S, "%u", i);
 
-                uint8_t *pPtr = (uint8_t *)pItem->parsedPkt.lastPacket;
-                
-                int col = 4;
-                int copyLen = MIN(pItem->parsedPkt.pktLenB, ETH_MAX_PKT_LEN_B);
-                for(uint32_t b = 0; b < copyLen; b++)
-                {
-                    if(b % 16 == 0)
-                    {
-                        setcolor(win, COLOR_BRIGHT_BLUE, COLOR_BLACK);
-
-                        row++;
-                        col = 2;
-                        mvwprintw(win, row, col, "%4u ", b);
-                        col+=6;
-                    }
-                    if(b % 8 == 0)
-                    {
-                        col+=3;
-                    }
-                    setcolor(win, COLOR_WHITE, COLOR_BLACK);
-                    mvwprintw(win, row, col, "%02x ", *pPtr);
-                    col+=3;
-                    pPtr++;  
-                }
+        if(pItem->IsInUse())
+        {          
+            PktParser pkt = pItem->ParsedPkt();
+        
+            //If new entry, make brighter
+            if(pItem->AgeMS() <= ENTRY_EXPIRE_MS/2)
+            {
+                setcolor(win, COLOR_BRIGHT_WHITE, COLOR_BLACK);
             }
-            break;
+            else
+            {
+                setcolor(win, COLOR_WHITE, COLOR_BLACK);
+            }
+            mvwprintw(win, row, COL_0, MAC_FORMAT, MAC_VARS(pkt.ethHdr.dstMac));
+            mvwprintw(win, row+1, COL_0, MAC_FORMAT, MAC_VARS(pkt.ethHdr.srcMac));
+            mvwprintw(win, row, COL_2, "%u", pkt.pktLenB);
+            row+=2;
+
+            uint8_t *pPtr = (uint8_t *)pkt.lastPacket;
+            
+            int col = 4;
+            int copyLen = MIN(pkt.pktLenB, ETH_MAX_PKT_LEN_B);
+            for(uint32_t b = 0; b < copyLen; b++)
+            {
+                if(b % 16 == 0)
+                {
+                    setcolor(win, COLOR_BRIGHT_BLUE, COLOR_BLACK);
+
+                    row++;
+                    col = 2;
+                    mvwprintw(win, row, col, "%4u ", b);
+                    col+=6;
+                }
+                if(b % 8 == 0)
+                {
+                    col+=3;
+                }
+                setcolor(win, COLOR_WHITE, COLOR_BLACK);
+                mvwprintw(win, row, col, "%02x ", *pPtr);
+                col+=3;
+                pPtr++;  
+            }
         }
+        break;
     }
 
-    m_list.Unlock();
 }
 
 
@@ -659,7 +666,7 @@ void CaptureThread(const char * iface)
         
         if(packetLen == 0 )
         {
-            usleep(12300);
+            usleep(6000);
             
         }
         else

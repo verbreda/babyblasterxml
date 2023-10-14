@@ -132,10 +132,6 @@ Status_t TCPParser::Parse(const uint8_t * const pIPPayload, uint32_t ipPayloadLe
 
         return STATUS_OK;
     }
-    else
-    {
-        printf("TCP: packet too short -- %d B\r\n", ipPayloadLenBytes);
-    }
 
     return STATUS_ERROR;
 }

@@ -6,20 +6,20 @@
 #include "netdataitem.h"
 #include "pkt_parser.h"
 
-#define NET_DATA_MAX_COUNT 30
+#define NET_DATA_MAX_COUNT 15
 
 #define FOREACHNETDATAITEM(var) for(uint32_t (var)=0; (var)<NET_DATA_MAX_COUNT; (var)++)
+#define FOREACHNETDISPLAYEDDATAITEM(var) for(uint32_t (var)=startDataIdx; (var)<NET_DATA_MAX_COUNT; (var)++)
 
 class NetDataList
 {
     NetDataItem m_list[NET_DATA_MAX_COUNT];
-    uint32_t m_windowMS;
     std::mutex m_mutex;
 
 public:
     NetDataList();
-    void Lock(){m_mutex.lock();}
-    void Unlock(){m_mutex.unlock();}
+    void LockList(){m_mutex.lock();}
+    void UnlockList(){m_mutex.unlock();}
     void AddOrUpdate(const PktParser &pktParser);
     void RemoveOld(uint64_t ageMS);
 
@@ -29,10 +29,7 @@ private:
 
 public:
 
-    struct NetDataItem * GetItem(uint32_t idx)
-    {
-        return &m_list[idx];
-    }
+    struct NetDataItem * GetItem(uint32_t idx);
 };
 
 #endif

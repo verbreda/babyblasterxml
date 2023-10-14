@@ -12,11 +12,13 @@ class PktStats
 
     uint64_t m_sumsB[BIN_CNT];
     uint32_t m_lastBinIdx;
-    uint64_t m_lastUpdateTimeMS;
+    uint64_t m_lastUpdateTimeUS;
     uint64_t m_lastRxTimeUS;
-    uint64_t m_ageMS;
+    uint64_t m_ageUS;
     uint64_t m_totalBytes;
     uint64_t m_totalPkts;
+    uint64_t m_bpsLast;
+    uint64_t m_bpsPeak;
 
     void updateTime(uint64_t currentTimeUS);
 
@@ -26,7 +28,7 @@ class PktStats
 
     void AddToStats(uint32_t pktLenB);
     void ClearStats();
-    uint64_t Bandwidth(uint32_t windowMS);
+    void UpdateBandwidth(uint32_t windowMS);
 
     uint64_t TotalBytes()
     {
@@ -38,9 +40,19 @@ class PktStats
     }
     uint64_t AgeMS()
     {
-        return m_ageMS;
+        return m_ageUS/1000;
+    }
+    uint64_t PeakBandwidth(void)
+    {
+        return m_bpsPeak;
+    }
+    uint64_t Bandwidth(void)
+    {
+        return m_bpsLast;
     }
 };
 
+
+void Base10ToSIStr(uint64_t cnt, char * siStr);
 
 #endif
