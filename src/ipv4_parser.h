@@ -22,8 +22,8 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
-#ifndef IP_PARSER_H
-#define IP_PARSER_H
+#ifndef IPV4_PARSER_H
+#define IPV4_PARSER_H
 
 #include "common.h"
 #include <cstring>
@@ -46,7 +46,7 @@ typedef enum IPProtocol_e
     IP_PROTOCOL_UDPLITE   = 0x88
 } IPProtocol_t;
 
-struct IPParser
+struct IPV4Parser
 {
     uint8_t version; //Must be 4
     uint8_t IHL;
@@ -63,7 +63,7 @@ struct IPParser
     uint8_t dstAddress[IPV4_ADDRESS_LEN_B];
     bool isValid;
 
-    IPParser()
+    IPV4Parser()
     {
         Clear();
     }
@@ -75,7 +75,7 @@ struct IPParser
         isValid = false;
     }
 
-    bool IsEqual(const IPParser &pOther)
+    bool IsEqual(const IPV4Parser &pOther)
     {
         if( (isValid == pOther.isValid) &&
             (memcmp(srcAddress, pOther.srcAddress, IPV4_ADDRESS_LEN_B)==0) &&

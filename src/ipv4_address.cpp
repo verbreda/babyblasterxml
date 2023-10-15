@@ -1,0 +1,54 @@
+#include "ipv4_address.h"
+#include <cstring>
+#include <cstdio>
+
+IPv4Address::IPv4Address()
+{
+    memset(ipAddr, 0, IPV4_ADDRESS_SIZE);
+}
+
+void IPv4Address::ToString(char * str)
+{
+    sprintf(str, IPV4_FORMAT, IPV4_VARS(ipAddr));
+}
+
+void IPv4Address::FromString(const char * const str)
+{
+    sscanf(str, IPV4_FORMAT, 
+        &ipAddr[0], &ipAddr[1], &ipAddr[2], &ipAddr[3]);
+}
+
+uint32_t IPv4Address::ToUint32(void)
+{
+    return PACK_U32_ARR(ipAddr, 0);
+}
+
+void IPv4Address::FromUint32(uint32_t val)
+{
+    UNPACK_U32_ARR(ipAddr, 0, val);
+}
+
+void IPv4Address::FromByteArray(const uint8_t * const pArray)
+{
+    memcpy(ipAddr, pArray, IPV4_ADDRESS_SIZE);
+}
+
+void IPv4Address::operator=(const IPv4Address& other) 
+{ 
+    memcpy(ipAddr, other.ipAddr, IPV4_ADDRESS_SIZE);
+}
+
+void IPv4Address::operator=(uint32_t val) 
+{ 
+    FromUint32(val);
+}
+
+bool IPv4Address::operator==(const IPv4Address& other) 
+{
+    return (memcmp(ipAddr, other.ipAddr, IPV4_ADDRESS_SIZE)==0);
+}
+
+bool IPv4Address::operator!=(const IPv4Address& other) 
+{
+    return (memcmp(ipAddr, other.ipAddr, IPV4_ADDRESS_SIZE)!=0);
+}

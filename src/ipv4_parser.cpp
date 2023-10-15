@@ -22,13 +22,13 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
-#include "ip_parser.h"
+#include "ipv4_parser.h"
 #include <string.h>
 #include "checksum16.h"
 
 #define IPV4_HDR_CHECKSUM_OFFSET 10
 
-Status_t IPParser::Parse(const uint8_t *const pIPPayload, uint32_t ipPayloadLen,
+Status_t IPV4Parser::Parse(const uint8_t *const pIPPayload, uint32_t ipPayloadLen,
     const uint8_t **pPayload, uint32_t *pPayloadLen)
 {
     Clear();

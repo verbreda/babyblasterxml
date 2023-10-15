@@ -65,10 +65,10 @@ void DrawL3Data(WINDOW *win, int startDataIdx,
 
             if(pkt.ipHdr.isValid)
             {
-                mvwprintw(win, row, COL_0, IP_FORMAT, 
-                    IP_VARS(pkt.ipHdr.dstAddress));
-                mvwprintw(win, row+1, COL_0, IP_FORMAT,
-                    IP_VARS(pkt.ipHdr.srcAddress));
+                mvwprintw(win, row, COL_0, IPV4_FORMAT, 
+                    IPV4_VARS(pkt.ipHdr.dstAddress));
+                mvwprintw(win, row+1, COL_0, IPV4_FORMAT,
+                    IPV4_VARS(pkt.ipHdr.srcAddress));
                 IPProtoToStr(pkt.ipv6Hdr.protocol, tmpStr);
                 mvwprintw(win, row, COL_2, "%*s", COL_2_WIDTH,
                     tmpStr);

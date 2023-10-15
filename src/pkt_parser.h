@@ -3,19 +3,21 @@
 
 #include "common.h"
 #include "eth_parser.h"
-#include "ip_parser.h"
+#include "ipv4_parser.h"
 #include "ipv6_parser.h"
 #include "udp_parser.h"
 #include "tcp_parser.h"
+#include "arp_parser.h"
 
 struct PktParser
 {
     uint32_t pktLenB;
     EthParser ethHdr;
-    IPParser ipHdr;
+    IPV4Parser ipHdr;
     IPV6Parser ipv6Hdr;
     UDPParser udpHdr;
     TCPParser tcpHdr;
+    ARPParser arpHdr;
 
     uint8_t lastPacket[ETH_MAX_PKT_LEN_B];
     const uint8_t * pPayload;

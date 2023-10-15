@@ -1,7 +1,4 @@
 #include "pkt_parser.h"
-#include "eth_parser.h"
-#include "ip_parser.h"
-#include "udp_parser.h"
 
 Status_t PktParser::Parse(uint8_t * pPkt, uint32_t pktLen)
 {
@@ -15,12 +12,8 @@ Status_t PktParser::Parse(uint8_t * pPkt, uint32_t pktLen)
 
     if(ethHdr.Parse(pPkt, pktLen, &this->pPayload, &this->payloadLen) == STATUS_OK)
     {
-        if(
-            ((this->ethHdr.ethType == ETH_TYPE_IPV4) &&
-            (STATUS_OK == ipHdr.Parse(this->pPayload, this->payloadLen, &this->pPayload, &this->payloadLen))) ||
-            ((this->ethHdr.ethType == ETH_TYPE_IPV6) &&
-            (STATUS_OK == ipv6Hdr.Parse(this->pPayload, this->payloadLen, &this->pPayload, &this->payloadLen)))
-        )
+        if((this->ethHdr.ethType == ETH_TYPE_IPV4) &&
+            (STATUS_OK == ipHdr.Parse(this->pPayload, this->payloadLen, &this->pPayload, &this->payloadLen)))
         {
             if((this->ipHdr.protocol == IP_PROTOCOL_UDP) &&
             (STATUS_OK == udpHdr.Parse(this->pPayload, this->payloadLen, &this->pPayload, &this->payloadLen)))
@@ -33,6 +26,26 @@ Status_t PktParser::Parse(uint8_t * pPkt, uint32_t pktLen)
             {
 
             }
+        }
+        else if((this->ethHdr.ethType == ETH_TYPE_IPV6) &&
+            (STATUS_OK == ipv6Hdr.Parse(this->pPayload, this->payloadLen, &this->pPayload, &this->payloadLen)))
+        {
+            if((this->ipHdr.protocol == IP_PROTOCOL_UDP) &&
+            (STATUS_OK == udpHdr.Parse(this->pPayload, this->payloadLen, &this->pPayload, &this->payloadLen)))
+            {
+
+            }
+            else if((this->ipHdr.protocol == IP_PROTOCOL_TCP) &&
+            (STATUS_OK == tcpHdr.Parse(this->pPayload, this->payloadLen, 
+                &this->pPayload, &this->payloadLen)))
+            {
+
+            }
+        }
+        else if((this->ethHdr.ethType == ETH_TYPE_ARP) &&
+            (STATUS_OK == arpHdr.Parse(this->pPayload, this->payloadLen)))
+        {
+
         }
         return STATUS_OK;
     }

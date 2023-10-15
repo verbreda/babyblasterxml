@@ -32,6 +32,8 @@ SOFTWARE.
 #include <stddef.h>
 #include "debug.h"
 
+#include "ipv4_address.h"
+
 typedef enum Status_e
 {
     STATUS_ERROR = -1,
@@ -105,8 +107,6 @@ typedef enum Status_e
 #define MAC_FORMAT "%02x:%02x:%02x:%02x:%02x:%02x"
 #define MAC_VARS(var) (var)[0],(var)[1],(var)[2],(var)[3],(var)[4],(var)[5]
 
-#define IP_FORMAT "%u.%u.%u.%u"
-#define IP_VARS(var)  (var)[0],(var)[1],(var)[2],(var)[3]
 
 #define IPV6_FORMAT "%02x%02x:%02x%02x:%02x%02x:%02x%02x"
 #define IPV6_VARS(var)  (var)[0],(var)[1],(var)[2],(var)[3], \
@@ -115,6 +115,5 @@ typedef enum Status_e
 #define MAC_STR_LEN 17
 
 uint64_t getTimeUS();
-uint64_t getTimeS();
 
 #endif
