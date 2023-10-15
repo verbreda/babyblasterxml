@@ -7,7 +7,7 @@
 #define COL_GAP 2
 
 #define COL_S_WIDTH 3
-#define COL_0_WIDTH MAC_STR_LEN //mac/ip
+#define COL_0_WIDTH MAC_ADDRESS_STR_LEN //mac/ip
 #define COL_1_WIDTH 6           //ethtype/ports
 #define COL_2_WIDTH 4           //vid/pcp
 #define COL_3_WIDTH 7 //pkt count

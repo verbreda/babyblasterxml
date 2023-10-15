@@ -33,9 +33,9 @@ Status_t ARPParser::Parse(
         plen = pARPPayload[ARP_OFF_PLEN];
         oper = PACK_U16_ARR(pARPPayload, 6);
 
-        memcpy(sha, &pARPPayload[ARP_OFF_SHA], 6);
+        sha.FromByteArray(&pARPPayload[ARP_OFF_SHA]);
         spa.FromByteArray(&pARPPayload[ARP_OFF_SPA]);
-        memcpy(tha, &pARPPayload[ARP_OFF_THA], 6);
+        tha.FromByteArray(&pARPPayload[ARP_OFF_THA]);
         tpa.FromByteArray(&pARPPayload[ARP_OFF_TPA]);
 
         isValid = true;

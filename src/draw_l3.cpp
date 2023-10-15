@@ -42,7 +42,7 @@ void DrawL3Data(WINDOW *win, int startDataIdx,
 {
     int row = DATA_ROW_START;
 
-    char tmpStr[10];
+    char tmpStr[32];
     
     FOREACHNETDISPLAYEDDATAITEM(i)
     {
@@ -65,10 +65,10 @@ void DrawL3Data(WINDOW *win, int startDataIdx,
 
             if(pkt.ipHdr.isValid)
             {
-                mvwprintw(win, row, COL_0, IPV4_FORMAT, 
-                    IPV4_VARS(pkt.ipHdr.dstAddress));
-                mvwprintw(win, row+1, COL_0, IPV4_FORMAT,
-                    IPV4_VARS(pkt.ipHdr.srcAddress));
+                pkt.ipHdr.dstAddress.ToString(tmpStr);
+                mvwprintw(win, row, COL_0, "%*s", COL_0_WIDTH, tmpStr);
+                pkt.ipHdr.srcAddress.ToString(tmpStr);
+                mvwprintw(win, row+1, COL_0,"%*s", COL_0_WIDTH, tmpStr);
                 IPProtoToStr(pkt.ipv6Hdr.protocol, tmpStr);
                 mvwprintw(win, row, COL_2, "%*s", COL_2_WIDTH,
                     tmpStr);

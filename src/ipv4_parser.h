@@ -28,7 +28,6 @@ SOFTWARE.
 #include "common.h"
 #include <cstring>
 
-
 #define IP_MAX_PKT_LEN_B (ETH_MAX_PKT_LEN_B-ETH_MAX_HDR_LEN_B)
 #define IPV4_MIN_HDR_LEN_B 20 //without options
 
@@ -59,8 +58,10 @@ struct IPV4Parser
     uint8_t timeToLive;
     uint8_t protocol;
     uint16_t headerChecksum;
-    uint8_t srcAddress[IPV4_ADDRESS_LEN_B];
-    uint8_t dstAddress[IPV4_ADDRESS_LEN_B];
+
+    IPv4Address srcAddress;
+    IPv4Address dstAddress;
+
     bool isValid;
 
     IPV4Parser()
@@ -70,16 +71,16 @@ struct IPV4Parser
 
     void Clear(void)
     {
-        memset(srcAddress, 0, IPV4_ADDRESS_LEN_B);
-        memset(dstAddress, 0, IPV4_ADDRESS_LEN_B);
+        srcAddress = 0;
+        dstAddress = 0;
         isValid = false;
     }
 
     bool IsEqual(const IPV4Parser &pOther)
     {
         if( (isValid == pOther.isValid) &&
-            (memcmp(srcAddress, pOther.srcAddress, IPV4_ADDRESS_LEN_B)==0) &&
-            (memcmp(dstAddress, pOther.dstAddress, IPV4_ADDRESS_LEN_B)==0) &&
+            (srcAddress == pOther.srcAddress) &&
+            (dstAddress == pOther.dstAddress) &&
             (protocol == pOther.protocol))
         {
             return true;
@@ -89,8 +90,6 @@ struct IPV4Parser
             return false;
         }
     }
-
-
 
     Status_t Parse(const uint8_t *const pIPPayload, uint32_t ipPayloadLen,
     const uint8_t **pPayload, uint32_t *pPayloadLen);

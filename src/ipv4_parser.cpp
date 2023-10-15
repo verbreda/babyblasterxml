@@ -52,8 +52,8 @@ Status_t IPV4Parser::Parse(const uint8_t *const pIPPayload, uint32_t ipPayloadLe
             protocol = pIPPayload[9];
             headerChecksum = PACK_U16(pIPPayload[10], pIPPayload[11]);
 
-            memcpy(srcAddress, &pIPPayload[12], IPV4_ADDRESS_LEN_B);
-            memcpy(dstAddress, &pIPPayload[16], IPV4_ADDRESS_LEN_B);
+            srcAddress.FromByteArray(&pIPPayload[12]);
+            dstAddress.FromByteArray(&pIPPayload[16]);
             
             if(pPayload != NULL)
             {

@@ -13,9 +13,9 @@ struct ARPParser
     uint8_t hlen;
     uint8_t plen;
     uint16_t oper;
-    uint8_t sha[6];
+    MACAddress sha;
     IPv4Address spa;
-    uint8_t tha[6];
+    MACAddress tha;
     IPv4Address tpa;
 
     bool isValid;
@@ -32,9 +32,9 @@ struct ARPParser
         hlen = 0;
         plen = 0;
         oper = 0;
-        memset(sha, 0, 6);
+        sha.Zero();
         spa = 0;
-        memset(tha, 0, 6);
+        tha.Zero();
         tpa = 0;
         isValid =false;
     }
@@ -43,7 +43,7 @@ struct ARPParser
     bool IsEqual(const ARPParser &pOther)
     {
         if( (isValid == pOther.isValid) &&
-           (memcmp(sha, pOther.sha, 6) == 0) &&
+           (sha == pOther.sha) &&
            (spa == pOther.spa) &&
            (tpa == pOther.tpa))
         {
