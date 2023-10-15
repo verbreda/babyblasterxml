@@ -1,0 +1,128 @@
+#include "draw_common.h"
+#include "draw_l3.h"
+#include "netdatalist.h"
+
+
+extern bool IsMacMe(uint8_t *pMac);
+
+void DrawL3Headers(WINDOW * win, int startDataIdx)
+{
+    int row = HEADER_ROW_START;
+    setcolor(win, COLOR_CYAN, COLOR_BLACK);
+    mvwprintw(win, row, COL_S, "%*s", COL_S_WIDTH, "Idx");
+	mvwprintw(win, row, COL_0, "%s", "Dst IP");
+    mvwprintw(win, row+1, COL_0, "%s", "Src IP");   
+
+    mvwprintw(win, row, COL_1, "%*s", COL_1_WIDTH, "DPort");
+    mvwprintw(win, row+1, COL_1, "%*s", COL_1_WIDTH, "SPort");
+
+    mvwprintw(win, row, COL_2, "%*s", COL_2_WIDTH, "Prot");
+    mvwprintw(win, row, COL_3, "%*s", COL_3_WIDTH, "Total");
+    mvwprintw(win, row+1, COL_3, "%*s", COL_3_WIDTH, "Pkts");
+    mvwprintw(win, row, COL_4, "%*s", COL_4_WIDTH, "Total");
+    mvwprintw(win, row+1, COL_4, "%*s", COL_4_WIDTH, "Bytes");
+    mvwprintw(win, row, COL_5, "%*s", COL_5_WIDTH, "bps");
+    mvwprintw(win, row+1, COL_5, "%*s", COL_5_WIDTH, "peak");
+    row+=2;
+    mvwhline(win, row, COL_S, '-', COLS);
+
+    setcolor(win, COLOR_CYAN, COLOR_BLACK);
+    
+    row = DATA_ROW_START;
+    FOREACHNETDISPLAYEDDATAITEM(i)
+    {
+        mvwprintw(win, row, COL_S, "%u", i);
+        row+=2;
+    }
+}
+
+
+void DrawL3Data(WINDOW *win, int startDataIdx, 
+    NetDataList & list)
+{
+    int row = DATA_ROW_START;
+
+    char tmpStr[10];
+    
+    FOREACHNETDISPLAYEDDATAITEM(i)
+    {
+        struct NetDataItem *pItem = list.GetItem(i);
+
+        if(pItem->IsInUse())
+        {
+            pItem->UpdateBandwidth(3000);
+            PktParser pkt = pItem->ParsedPkt();
+
+            //If new entry, make brighter
+            if(pItem->AgeMS() <= ENTRY_EXPIRE_MS/2)
+            {
+                setcolor(win, COLOR_BRIGHT_WHITE, COLOR_BLACK);
+            }
+            else
+            {
+                setcolor(win, COLOR_WHITE, COLOR_BLACK);
+            }
+
+            if(pkt.ipHdr.isValid)
+            {
+                mvwprintw(win, row, COL_0, IP_FORMAT, 
+                    IP_VARS(pkt.ipHdr.dstAddress));
+                mvwprintw(win, row+1, COL_0, IP_FORMAT,
+                    IP_VARS(pkt.ipHdr.srcAddress));
+                IPProtoToStr(pkt.ipv6Hdr.protocol, tmpStr);
+                mvwprintw(win, row, COL_2, "%*s", COL_2_WIDTH,
+                    tmpStr);
+            }
+            else if(pkt.ipv6Hdr.isValid)
+            {
+                mvwprintw(win, row, COL_0, IPV6_FORMAT, 
+                    IPV6_VARS(pkt.ipv6Hdr.dstAddress));
+                mvwprintw(win, row+1, COL_0, IPV6_FORMAT,
+                    IPV6_VARS(pkt.ipv6Hdr.srcAddress));
+
+                IPProtoToStr(pkt.ipv6Hdr.protocol, tmpStr);
+                mvwprintw(win, row, COL_2, "%*s", COL_2_WIDTH,
+                    tmpStr);
+            }
+
+            if(pkt.udpHdr.isValid)
+            {                
+                UDPPortToStr(pkt.udpHdr.dstPort, tmpStr);
+                mvwprintw(win, row, COL_1, "%*s", COL_1_WIDTH, tmpStr);
+                
+                UDPPortToStr(pkt.udpHdr.srcPort, tmpStr);
+                mvwprintw(win, row+1, COL_1, "%*s", COL_1_WIDTH, tmpStr);
+            }
+            else if(pkt.tcpHdr.isValid)
+            {
+                TCPPortToStr(pkt.tcpHdr.dstPort, tmpStr);
+                mvwprintw(win, row, COL_1, "%*s", COL_1_WIDTH, tmpStr);
+
+                TCPPortToStr(pkt.tcpHdr.srcPort, tmpStr);
+                mvwprintw(win, row+1, COL_1, "%*s", COL_1_WIDTH, tmpStr);
+            }
+
+            mvwprintw(win, row, COL_3, "%*u", COL_3_WIDTH, pItem->TotalPkts());
+
+            Base10ToSIStr(pItem->TotalBytes(), tmpStr);
+            mvwprintw(win, row, COL_4, "%*s", COL_4_WIDTH, tmpStr);
+
+            Base10ToSIStr(pItem->Bandwidth(), tmpStr);
+            mvwprintw(win, row, COL_5, "%*s", COL_5_WIDTH, tmpStr);
+
+            Base10ToSIStr(pItem->PeakBandwidth(), tmpStr);
+            mvwprintw(win, row+1, COL_5, "%*s", COL_5_WIDTH, tmpStr);
+
+            row+=2;
+        }
+        else
+        {
+            wmove(win, row, COL_0);
+            wclrtoeol(win);
+            row++;
+            wmove(win, row, COL_0);
+            wclrtoeol(win);
+            row++;
+        }
+    }
+}
