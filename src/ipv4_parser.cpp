@@ -25,6 +25,7 @@ SOFTWARE.
 #include "ipv4_parser.h"
 #include <string.h>
 #include "checksum16.h"
+#include <cstdio>
 
 #define IPV4_HDR_CHECKSUM_OFFSET 10
 

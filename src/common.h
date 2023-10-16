@@ -30,7 +30,6 @@ SOFTWARE.
 #include <stdint.h>
 #include <stdbool.h>
 #include <stddef.h>
-#include "debug.h"
 
 #include "ipv4_address.h"
 #include "mac_address.h"
