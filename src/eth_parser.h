@@ -28,6 +28,7 @@ SOFTWARE.
 #include "common.h"
 #include <cstdlib>
 #include <cstring>
+#include "mac_address.h"
 
 #define ETH_ADDR_LEN_B 6
 #define ETH_MAX_PKT_LEN_B 1522
@@ -55,8 +56,8 @@ typedef enum EthType_e
 
 struct EthParser
 {
-    uint8_t dstMac[ETH_ADDR_LEN_B];
-    uint8_t srcMac[ETH_ADDR_LEN_B];
+    MACAddress dstMac;
+    MACAddress srcMac;
     bool isTagged;
     uint8_t pcp;
     bool dei;
@@ -71,8 +72,8 @@ struct EthParser
 
     void Clear(void)
     {
-        memset(dstMac, 0, ETH_ADDR_LEN_B);
-        memset(srcMac, 0, ETH_ADDR_LEN_B);
+        dstMac.Zero();
+        srcMac.Zero();
         isTagged = false;
         pcp = 0;
         dei = false;
@@ -84,8 +85,8 @@ struct EthParser
     bool IsEqual(const EthParser &pOther)
     {
         if( (isValid == pOther.isValid) &&
-            (memcmp(dstMac, pOther.dstMac, ETH_ADDR_LEN_B) == 0) &&
-            (memcmp(srcMac, pOther.srcMac, ETH_ADDR_LEN_B) == 0) &&
+            (dstMac == pOther.dstMac) &&
+            (srcMac == pOther.srcMac) &&
             (vid == pOther.vid) &&
             (ethType == pOther.ethType))
             {

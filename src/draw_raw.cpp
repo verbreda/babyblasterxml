@@ -3,8 +3,6 @@
 #include "netdatalist.h"
 
 
-extern bool IsMacMe(uint8_t *pMac);
-
 void DrawRawHeaders(WINDOW * win, int startDataIdx)
 {
     int row = HEADER_ROW_START;
@@ -23,6 +21,8 @@ void DrawRawData(WINDOW *win, int startDataIdx,
     NetDataList & list)
 {
     int row = DATA_ROW_START;
+
+    char tmpStr[32];
 
     FOREACHNETDISPLAYEDDATAITEM(i)
     {
@@ -47,8 +47,13 @@ void DrawRawData(WINDOW *win, int startDataIdx,
             {
                 setcolor(win, COLOR_WHITE, COLOR_BLACK);
             }
-            mvwprintw(win, row, COL_0, MAC_FORMAT, MAC_VARS(pkt.ethHdr.dstMac));
-            mvwprintw(win, row+1, COL_0, MAC_FORMAT, MAC_VARS(pkt.ethHdr.srcMac));
+
+            pkt.ethHdr.dstMac.ToString(tmpStr);
+            mvwprintw(win, row, COL_0, "%*s", COL_0_WIDTH, tmpStr);
+            
+            pkt.ethHdr.srcMac.ToString(tmpStr);
+            mvwprintw(win, row+1, COL_0, "%*s", COL_0_WIDTH, tmpStr);
+
             mvwprintw(win, row, COL_2, "%u", pkt.pktLenB);
             row+=2;
 

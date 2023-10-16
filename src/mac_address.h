@@ -14,7 +14,7 @@
 
 class MACAddress
 {
-    uint8_t macAddr[IPV4_ADDRESS_SIZE];
+    uint8_t m_macAddr[MAC_ADDRESS_SIZE];
 
     public:
 

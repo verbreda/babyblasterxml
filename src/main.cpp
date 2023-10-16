@@ -50,19 +50,6 @@ static Mode_e m_mode = MODE_L2;
 static bool g_pause = false;
 static PktStats m_totalStats;
 
-bool IsMacMe(uint8_t *pMac)
-{
-    if(memcmp(pMac, m_port.myMac, 6) == 0)
-    {
-        return true;
-    }
-    else
-    {
-        return false;
-    }
-}
-
-
 
 void DrawHelpHeaders(WINDOW * win)
 {
@@ -258,6 +245,8 @@ void CaptureThread(const char * iface)
         std::cout << "Port init error" <<std::endl;    
         return;
     }
+
+    MACSet(m_port.myMac);
 
     uint8_t pPacket[ETH_MAX_PKT_LEN_B];
     

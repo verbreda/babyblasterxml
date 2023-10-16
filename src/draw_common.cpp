@@ -1,6 +1,19 @@
 #include "draw_common.h"
 
 
+MACAddress m_myMAC;
+
+void MACSet(MACAddress mac)
+{
+    m_myMAC = mac;
+}
+
+MACAddress MACGet(void)
+{
+    return m_myMAC;
+}
+
+
 void init_colorpairs(void)
 {
     for (int bg = 0; bg <= 7; bg++) 

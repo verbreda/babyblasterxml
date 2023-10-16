@@ -86,7 +86,15 @@ Status_t PortClose(PortHandle_t *pHandle)
 
 Status_t PortInit(PortHandle_t *pHandle, const char *ifName)
 {
-    GetMyMacAddress(ifName, pHandle->myMac);
+    uint8_t tmp[6];
+    if(STATUS_OK != GetMyMacAddress(ifName, tmp))
+    {
+        return STATUS_ERROR;
+    }
+
+    pHandle->myMac.FromByteArray(tmp);
+
+    printf("My MAC is " MAC_FORMAT "\r\n", MAC_VARS(tmp));
 
     // int packetSize;
     strncpy(pHandle->ifName, ifName, IFNAMSIZ);

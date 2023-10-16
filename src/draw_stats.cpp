@@ -3,9 +3,6 @@
 #include "netdatalist.h"
 
 
-extern bool IsMacMe(uint8_t *pMac);
-
-
 void DrawStatsHeaders(WINDOW * win)
 {
     int row = HEADER_ROW_START;

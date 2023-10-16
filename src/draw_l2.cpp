@@ -3,8 +3,6 @@
 #include "netdatalist.h"
 
 
-extern bool IsMacMe(uint8_t *pMac);
-
 void DrawL2Headers(WINDOW * win, int startDataIdx)
 {
     int row = HEADER_ROW_START;       
@@ -40,7 +38,7 @@ void DrawL2Data(WINDOW *win, int startDataIdx,
 {
     int row = DATA_ROW_START;
 
-    char tmpStr[10];
+    char tmpStr[32];
 
     FOREACHNETDISPLAYEDDATAITEM(i)
     {
@@ -61,13 +59,13 @@ void DrawL2Data(WINDOW *win, int startDataIdx,
                 setcolor(win, COLOR_WHITE, COLOR_BLACK);
             }
 
-            if(IsMacMe(pkt.ethHdr.dstMac))
+            if(pkt.ethHdr.dstMac == MACGet())
             {
                 setcolor(win, COLOR_BRIGHT_YELLOW, COLOR_BLACK);
             }
 
-            mvwprintw(win, row, COL_0, MAC_FORMAT, 
-                MAC_VARS(pkt.ethHdr.dstMac));
+            pkt.ethHdr.dstMac.ToString(tmpStr);
+            mvwprintw(win, row, COL_0, "%*s", COL_0_WIDTH, tmpStr);
 
             if(pItem->AgeMS() <= ENTRY_EXPIRE_MS/2)
             {
@@ -96,11 +94,14 @@ void DrawL2Data(WINDOW *win, int startDataIdx,
             row++;
 
 
-            if(IsMacMe(pkt.ethHdr.srcMac))
+            if(pkt.ethHdr.srcMac == MACGet())
             {
                 setcolor(win, COLOR_BRIGHT_YELLOW, COLOR_BLACK);
             }
-            mvwprintw(win, row, COL_0, MAC_FORMAT, MAC_VARS(pkt.ethHdr.srcMac));
+
+            pkt.ethHdr.srcMac.ToString(tmpStr);
+            mvwprintw(win, row, COL_0, "%*s", COL_0_WIDTH, tmpStr);
+
             if(pItem->AgeMS() <= ENTRY_EXPIRE_MS/2)
             {
                 setcolor(win, COLOR_BRIGHT_WHITE, COLOR_BLACK);

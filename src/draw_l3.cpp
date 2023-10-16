@@ -3,8 +3,6 @@
 #include "netdatalist.h"
 
 
-extern bool IsMacMe(uint8_t *pMac);
-
 void DrawL3Headers(WINDOW * win, int startDataIdx)
 {
     int row = HEADER_ROW_START;

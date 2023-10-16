@@ -10,8 +10,8 @@ Status_t EthParser::Parse(const uint8_t * const pRawPacket,
 
     if((pRawPacket != NULL)&&(packetLenBytes>=14))
     {  
-        memcpy(dstMac, pRawPacket, ETH_ADDR_LEN_B);
-        memcpy(srcMac, pRawPacket+ETH_ADDR_LEN_B, ETH_ADDR_LEN_B);
+        dstMac.FromByteArray(&pRawPacket[0]);
+        srcMac.FromByteArray(pRawPacket+ETH_ADDR_LEN_B);
 
         ethType = PACK_U16(pRawPacket[12], pRawPacket[13]);
             

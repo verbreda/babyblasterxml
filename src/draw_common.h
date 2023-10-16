@@ -2,6 +2,7 @@
 #define DRAW_COMMON_H
 
 #include <ncurses.h>
+#include "mac_address.h"
 
 
 #define COL_GAP 2
@@ -76,5 +77,8 @@ inline Mode_e& operator--(Mode_e& eDOW, int)  // <--- note -- must be a referenc
 void init_colorpairs(void);
 void setcolor(WINDOW *win, int fg, int bg);
 void DrawModeBar(WINDOW *win, int mode);
+
+void MACSet(MACAddress mac);
+MACAddress MACGet(void);
 
 #endif
