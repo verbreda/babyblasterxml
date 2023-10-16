@@ -48,6 +48,8 @@ void DrawL3Data(WINDOW *win, int startDataIdx,
 
         if(pItem->IsInUse())
         {
+            bool isL3 = false;
+
             pItem->UpdateBandwidth(3000);
             PktParser pkt = pItem->ParsedPkt();
 
@@ -62,6 +64,7 @@ void DrawL3Data(WINDOW *win, int startDataIdx,
 
             if(pkt.ipHdr.isValid)
             {
+                isL3 = true;
                 if(pkt.ipHdr.dstAddress == IPv4Get())
                 {
                     setcolor(win, COLOR_YELLOW | bright, COLOR_BLACK);
@@ -72,7 +75,7 @@ void DrawL3Data(WINDOW *win, int startDataIdx,
                 }
 
                 pkt.ipHdr.dstAddress.ToString(tmpStr);
-                mvwprintw(win, row, COL_0, "%*s", COL_0_WIDTH, tmpStr);
+                mvwprintw(win, row, COL_0, "%-*s", COL_0_WIDTH, tmpStr);
 
                 if(pkt.ipHdr.srcAddress == IPv4Get())
                 {
@@ -84,23 +87,24 @@ void DrawL3Data(WINDOW *win, int startDataIdx,
                 }
 
                 pkt.ipHdr.srcAddress.ToString(tmpStr);
-                mvwprintw(win, row+1, COL_0,"%*s", COL_0_WIDTH, tmpStr);
+                mvwprintw(win, row+1, COL_0,"%-*s", COL_0_WIDTH, tmpStr);
 
                 setcolor(win, COLOR_WHITE | bright, COLOR_BLACK);
 
                 IPProtoToStr(pkt.ipv6Hdr.protocol, tmpStr);
-                mvwprintw(win, row, COL_2, "%*s", COL_2_WIDTH,
+                mvwprintw(win, row, COL_2, "%-*s", COL_2_WIDTH,
                     tmpStr);
             }
             else if(pkt.ipv6Hdr.isValid)
             {
+                isL3 = true;
                 mvwprintw(win, row, COL_0, IPV6_FORMAT, 
                     IPV6_VARS(pkt.ipv6Hdr.dstAddress));
                 mvwprintw(win, row+1, COL_0, IPV6_FORMAT,
                     IPV6_VARS(pkt.ipv6Hdr.srcAddress));
 
                 IPProtoToStr(pkt.ipv6Hdr.protocol, tmpStr);
-                mvwprintw(win, row, COL_2, "%*s", COL_2_WIDTH,
+                mvwprintw(win, row, COL_2, "%-*s", COL_2_WIDTH,
                     tmpStr);
             }
 
@@ -121,16 +125,19 @@ void DrawL3Data(WINDOW *win, int startDataIdx,
                 mvwprintw(win, row+1, COL_1, "%*s", COL_1_WIDTH, tmpStr);
             }
 
-            mvwprintw(win, row, COL_3, "%*u", COL_3_WIDTH, pItem->TotalPkts());
+            if(isL3)
+            {
+                mvwprintw(win, row, COL_3, "%*u", COL_3_WIDTH, pItem->TotalPkts());
 
-            Base10ToSIStr(pItem->TotalBytes(), tmpStr);
-            mvwprintw(win, row, COL_4, "%*s", COL_4_WIDTH, tmpStr);
+                Base10ToSIStr(pItem->TotalBytes(), tmpStr);
+                mvwprintw(win, row, COL_4, "%*s", COL_4_WIDTH, tmpStr);
 
-            Base10ToSIStr(pItem->Bandwidth(), tmpStr);
-            mvwprintw(win, row, COL_5, "%*s", COL_5_WIDTH, tmpStr);
+                Base10ToSIStr(pItem->Bandwidth(), tmpStr);
+                mvwprintw(win, row, COL_5, "%*s", COL_5_WIDTH, tmpStr);
 
-            Base10ToSIStr(pItem->PeakBandwidth(), tmpStr);
-            mvwprintw(win, row+1, COL_5, "%*s", COL_5_WIDTH, tmpStr);
+                Base10ToSIStr(pItem->PeakBandwidth(), tmpStr);
+                mvwprintw(win, row+1, COL_5, "%*s", COL_5_WIDTH, tmpStr);
+            }
 
             row+=2;
         }

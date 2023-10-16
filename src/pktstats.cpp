@@ -10,13 +10,17 @@ PktStats::PktStats()
 void PktStats::ClearStats()
 {
     m_mutex.lock();
-    memset(m_sumsB, 0, BIN_CNT*sizeof(uint64_t));    
+    memset(m_sumsB, 0, BIN_CNT*sizeof(uint64_t));
+    memset(m_sumsWireB, 0, BIN_CNT*sizeof(uint64_t));
     m_lastBinIdx = 0;
     m_totalBytes = 0;
+    m_totalWireBytes = 0;
     m_totalPkts = 0;
     m_ageUS = 0;
     m_bpsLast = 0;
     m_bpsPeak = 0;
+    m_bpsWireLast = 0;
+    m_bpsWirePeak = 0;
 
     uint64_t nowUS = getTimeUS();
     m_lastRxTimeUS = nowUS;
@@ -32,6 +36,7 @@ void PktStats::updateTime(uint64_t currentTimeUS)
     {
         m_lastBinIdx = (m_lastBinIdx + 1) % BIN_CNT;
         m_sumsB[m_lastBinIdx] = 0;
+        m_sumsWireB[m_lastBinIdx] = 0;
     }
     m_lastUpdateTimeUS = currentTimeUS;
     m_ageUS = currentTimeUS - m_lastRxTimeUS;
@@ -43,12 +48,14 @@ void PktStats::AddToStats(uint32_t pktLenB)
 
     uint64_t nowUS = getTimeUS();
     updateTime(nowUS);
-    //Add pkt overhead: 8 preamble, 12 IPG, 4 FCS
-    pktLenB += (8+12+4);
 
     m_sumsB[m_lastBinIdx] += pktLenB;
     m_totalBytes += pktLenB;
-    m_totalPkts ++;
+
+    pktLenB += (8 + 4 + 12);
+    m_sumsWireB[m_lastBinIdx] += pktLenB;
+    m_totalWireBytes += pktLenB;
+    m_totalPkts++;
     m_lastRxTimeUS = nowUS;
 
     m_mutex.unlock();
@@ -64,11 +71,13 @@ void PktStats::UpdateBandwidth(uint32_t windowMS)
     //Get one bin before the current one
     uint32_t binIdx = (m_lastBinIdx == 0) ?  BIN_CNT-1 : m_lastBinIdx -1;
     uint64_t sum = 0;
+    uint64_t sumWire = 0;
 
     //Add the sums working from most recent to oldest
     for (uint32_t i = 0; i < windowMS; i++)
     {
         sum += m_sumsB[binIdx];
+        sumWire += m_sumsWireB[binIdx];
 
         if(binIdx == 0)
         {
@@ -86,6 +95,13 @@ void PktStats::UpdateBandwidth(uint32_t windowMS)
     {
         m_bpsPeak = m_bpsLast;
     }
+
+    m_bpsWireLast = (uint64_t)(1000ull * sumWire * 8ull / windowMS);
+
+    if(m_bpsWireLast > m_bpsWirePeak)
+    {
+        m_bpsWirePeak = m_bpsWireLast;
+    }
     m_mutex.unlock();
 }
 
@@ -100,10 +116,10 @@ void Base10ToSIStr(uint64_t cnt, char * siStr)
     {
         sprintf(siStr, "%3.2f M", (double)cnt/1000000.0);
     }
-    else if(cnt >= 1000ull)
+    /*else if(cnt >= 1000ull)
     {
         sprintf(siStr, "%3.2f k", (double)cnt/1000.0);
-    }
+    }*/
     else
     {
         sprintf(siStr, "%u", cnt);

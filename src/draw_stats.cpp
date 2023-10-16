@@ -20,21 +20,30 @@ void DrawStatsData(WINDOW *win, PktStats & totalStats)
     char tmpStr[10];
     setcolor(win, COLOR_BRIGHT_WHITE, COLOR_BLACK);
 
-
-    mvwprintw(win, row, COL_0, "%s", "Total pkts");
+    mvwprintw(win, row, COL_0, "%s", "Packets");
     mvwprintw(win, row++, COL_5, "%*u", COL_5_WIDTH, totalStats.TotalPkts());
 
-	mvwprintw(win, row, COL_0, "%s", "Total bytes");
-    Base10ToSIStr(totalStats.TotalBytes(), tmpStr);
-    mvwprintw(win, row++, COL_5, "%*s", COL_5_WIDTH, tmpStr);
+	mvwprintw(win, row, COL_0, "%s", "Data bytes");
+    mvwprintw(win, row++, COL_5, "%*u", COL_5_WIDTH, totalStats.TotalBytes());
 
-    mvwprintw(win, row, COL_0, "%s", "Current Bandwidth (bps)");
+    mvwprintw(win, row, COL_0, "%s", "Wire bytes");
+    mvwprintw(win, row++, COL_5, "%*u", COL_5_WIDTH, totalStats.TotalWireBytes());
+
+
+    mvwprintw(win, row, COL_0, "%s", "Data Bandwidth (bps)");
     Base10ToSIStr(totalStats.Bandwidth(), tmpStr);
     mvwprintw(win, row++, COL_5, "%*s", COL_5_WIDTH, tmpStr);
 
+    mvwprintw(win, row, COL_0, "%s", "Wire Bandwidth (bps)");
+    Base10ToSIStr(totalStats.WireBandwidth(), tmpStr);
+    mvwprintw(win, row++, COL_5, "%*s", COL_5_WIDTH, tmpStr);
 
-    mvwprintw(win, row, COL_0, "%s", "Peak Bandwidth (bps)");
+
+    mvwprintw(win, row, COL_0, "%s", "Peak Data Bandwidth (bps)");
     Base10ToSIStr(totalStats.PeakBandwidth(), tmpStr);
     mvwprintw(win, row++, COL_5, "%*s", COL_5_WIDTH, tmpStr);
 
+    mvwprintw(win, row, COL_0, "%s", "Peak Wire Bandwidth (bps)");
+    Base10ToSIStr(totalStats.PeakWireBandwidth(), tmpStr);
+    mvwprintw(win, row++, COL_5, "%*s", COL_5_WIDTH, tmpStr);
 }

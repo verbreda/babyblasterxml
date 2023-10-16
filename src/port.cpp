@@ -65,7 +65,7 @@ Status_t PortPCAP::GetMyMacAddress(const char * ifName)
             close(fd);
             return STATUS_ERROR;
         }
-        else if (ifr.ifr_hwaddr.sa_family!=ARPHRD_ETHER) 
+        else if((ifr.ifr_hwaddr.sa_family!=ARPHRD_ETHER) && (ifr.ifr_hwaddr.sa_family!=ARPHRD_LOOPBACK))
         {
             close(fd);
             return STATUS_ERROR;

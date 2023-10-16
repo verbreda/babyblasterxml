@@ -10,7 +10,7 @@
             "request": "launch",
             "miDebuggerPath": "${workspaceFolder}/sgdb.sh",
             "program": "${workspaceFolder}/build/netviewconsole",
-            "args": ["wlp4s0"],
+            "args": ["lo"],
             "stopAtEntry": false,
             "cwd": "${workspaceFolder}",
             "environment": [],
