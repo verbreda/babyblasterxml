@@ -51,22 +51,43 @@ void DrawL3Data(WINDOW *win, int startDataIdx,
             pItem->UpdateBandwidth(3000);
             PktParser pkt = pItem->ParsedPkt();
 
+            int bright = 0;
             //If new entry, make brighter
             if(pItem->AgeMS() <= ENTRY_EXPIRE_MS/2)
             {
-                setcolor(win, COLOR_BRIGHT_WHITE, COLOR_BLACK);
+                bright = COLOR_BRIGHT;
             }
-            else
-            {
-                setcolor(win, COLOR_WHITE, COLOR_BLACK);
-            }
+            
+            setcolor(win, COLOR_WHITE | bright, COLOR_BLACK);
 
             if(pkt.ipHdr.isValid)
             {
+                if(pkt.ipHdr.dstAddress == IPv4Get())
+                {
+                    setcolor(win, COLOR_YELLOW | bright, COLOR_BLACK);
+                }
+                else
+                {
+                    setcolor(win, COLOR_WHITE | bright, COLOR_BLACK);
+                }
+
                 pkt.ipHdr.dstAddress.ToString(tmpStr);
                 mvwprintw(win, row, COL_0, "%*s", COL_0_WIDTH, tmpStr);
+
+                if(pkt.ipHdr.srcAddress == IPv4Get())
+                {
+                    setcolor(win, COLOR_YELLOW | bright, COLOR_BLACK);
+                }
+                else
+                {
+                    setcolor(win, COLOR_WHITE | bright, COLOR_BLACK);
+                }
+
                 pkt.ipHdr.srcAddress.ToString(tmpStr);
                 mvwprintw(win, row+1, COL_0,"%*s", COL_0_WIDTH, tmpStr);
+
+                setcolor(win, COLOR_WHITE | bright, COLOR_BLACK);
+
                 IPProtoToStr(pkt.ipv6Hdr.protocol, tmpStr);
                 mvwprintw(win, row, COL_2, "%*s", COL_2_WIDTH,
                     tmpStr);

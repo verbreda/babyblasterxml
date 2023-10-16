@@ -43,7 +43,7 @@
 
 
 static NetDataList m_list;
-static PortHandle_t m_port;
+static PortPCAP m_port;
 static bool running = true;
 static int startDataIdx = 0;
 static Mode_e m_mode = MODE_L2;
@@ -237,24 +237,15 @@ void GuiThread(void)
 }
 
 
-void CaptureThread(const char * iface)
+void CaptureThread(void)
 {
-    Status_t status = PortInit(&m_port, iface);
-    if(status != STATUS_OK)
-    {
-        std::cout << "Port init error" <<std::endl;    
-        return;
-    }
-
-    MACSet(m_port.myMac);
-
     uint8_t pPacket[ETH_MAX_PKT_LEN_B];
     
     PktParser parser;
 
     while(running)
     {
-        uint32_t packetLen = PortRecvRawPacket(&m_port, pPacket);
+        uint32_t packetLen = m_port.PortRecvRawPacket(pPacket);
         
         if(packetLen == 0 )
         {
@@ -272,14 +263,23 @@ void CaptureThread(const char * iface)
         }
     }
 
-    PortClose(&m_port);
+    m_port.PortClose();
 }
 
 
 int main(int argc, char *argv[])
 {
+    Status_t status = m_port.PortInit(argv[1]);
+    if(status != STATUS_OK)
+    {
+        std::cout << "Port init error" <<std::endl;    
+        return -1;
+    }
 
-    std::thread captureThread(CaptureThread, argv[1]);
+    MACSet(m_port.GetMACAddress());
+    IPv4Set(m_port.GetIPv4Address());
+
+    std::thread captureThread(CaptureThread);
     std::thread guiThread(GuiThread);
 
     captureThread.join();

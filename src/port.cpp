@@ -40,7 +40,13 @@ SOFTWARE.
 #include <pcap.h>
 #include "eth_parser.h"
 
-Status_t GetMyMacAddress(const char * ifName, uint8_t *pMyMacAddress)
+PortPCAP::PortPCAP()
+{
+    m_ifName[0] = 0;
+    m_pcap = NULL;
+}
+
+Status_t PortPCAP::GetMyMacAddress(const char * ifName)
 {
     struct ifreq ifr;
     size_t if_name_len=strlen(ifName);
@@ -67,7 +73,8 @@ Status_t GetMyMacAddress(const char * ifName, uint8_t *pMyMacAddress)
         else
         {
             const unsigned char* mac=(unsigned char*)ifr.ifr_hwaddr.sa_data;
-            memcpy(pMyMacAddress, mac, 6);
+
+            m_myMac.FromByteArray(mac);
             return STATUS_OK;
         }
     }
@@ -78,59 +85,115 @@ Status_t GetMyMacAddress(const char * ifName, uint8_t *pMyMacAddress)
 }
 
 
-Status_t PortClose(PortHandle_t *pHandle)
+Status_t PortPCAP::PortClose()
 {
-    pcap_close(pHandle->pcap);
+    pcap_close(m_pcap);
     return STATUS_OK;
 }
 
-Status_t PortInit(PortHandle_t *pHandle, const char *ifName)
+Status_t PortPCAP::PortInit(const char *ifName)
 {
-    uint8_t tmp[6];
-    if(STATUS_OK != GetMyMacAddress(ifName, tmp))
+    char tmpStr[32];
+
+    m_pcap_errbuf[0] = '\0';
+
+
+    pcap_if_t *alldevsp;       /* list of interfaces */
+
+    if (pcap_findalldevs (&alldevsp, m_pcap_errbuf) < 0)   
     {
+        fprintf (stderr, "%s", m_pcap_errbuf);
+        exit (1);
+    }
+
+    bool deviceFound = false;
+    bool ipAddressFound = false;
+
+    while((alldevsp != NULL) && (deviceFound == false))
+    {
+        if(strcmp(alldevsp->name, ifName) == 0)
+        {
+            deviceFound = true;
+            struct pcap_addr * pcapaddr = alldevsp->addresses;
+            while((pcapaddr != NULL)&&(ipAddressFound == false))
+            {
+                if(pcapaddr->addr->sa_family  == AF_PACKET)
+                {
+                    sockaddr *ifsaddr = (sockaddr*) pcapaddr->addr;
+                }
+                if(pcapaddr->addr->sa_family  == AF_INET)
+                {
+                    sockaddr_in *ipsaddr = (sockaddr_in *)pcapaddr->addr;
+                    m_myIp.FromUint32(htonl(ipsaddr->sin_addr.s_addr));
+                    m_myIp.ToString(tmpStr);
+                    ipAddressFound = true;
+                }
+                else if(pcapaddr->addr->sa_family  == AF_INET6)
+                {
+                    sockaddr_in6 *ip6saddr = (sockaddr_in6 *)pcapaddr->addr;
+                }
+                pcapaddr = pcapaddr->next;
+            }
+        }
+
+        alldevsp = alldevsp->next;
+    }
+
+    if(deviceFound == false)
+    {
+        printf("Device %s not found\r\n", ifName);
+        return STATUS_ERROR;
+    }
+    strncpy(m_ifName, ifName, IFNAMSIZ);
+
+    printf("My interface: %s\r\n", m_ifName);
+
+    if(STATUS_OK != GetMyMacAddress(m_ifName))
+    {
+        printf("MAC address for device %s not found\r\n", m_ifName);
         return STATUS_ERROR;
     }
 
-    pHandle->myMac.FromByteArray(tmp);
+    m_myMac.ToString(tmpStr);
+    printf("My MAC: %s\r\n", tmpStr);
 
-    printf("My MAC is " MAC_FORMAT "\r\n", MAC_VARS(tmp));
-
-    // int packetSize;
-    strncpy(pHandle->ifName, ifName, IFNAMSIZ);
-
-    pHandle->pcap_errbuf[0] = '\0';
-
-    //Try to get my ip and netmask if set
-    pcap_lookupnet(ifName, &pHandle->myIp,
-        &pHandle->myNetMask, pHandle->pcap_errbuf);
-
-    pHandle->pcap = pcap_open_live(pHandle->ifName, 66000, 1, 1, pHandle->pcap_errbuf);
-    if (pHandle->pcap_errbuf[0] != '\0')
+    if(!ipAddressFound)
     {
-        fprintf(stderr, "%s", pHandle->pcap_errbuf);
-        return STATUS_ERROR;
+        printf("WARNING: IPv4 address for device %s not found\r\n", m_ifName);
+        //return STATUS_ERROR;
     }
-    if (!pHandle->pcap)
+    else
     {
-        printf("Failed to init pcap device %s\r\n", pHandle->ifName);
-        return STATUS_ERROR;
+        m_myIp.ToString(tmpStr);
+        printf("My IPv4 address: %s\r\n", tmpStr);
     }
 
-    //pcap_set_immediate_mode(pHandle->pcap, 1);
-    pcap_setnonblock(pHandle->pcap, 1, pHandle->pcap_errbuf);
-    pcap_set_promisc(pHandle->pcap, 1);
+    m_pcap = pcap_open_live(m_ifName, 66000, 1, 1, m_pcap_errbuf);
+    if (m_pcap_errbuf[0] != '\0')
+    {
+        fprintf(stderr, "%s", m_pcap_errbuf);
+        return STATUS_ERROR;
+    }
+    if (!m_pcap)
+    {
+        printf("Failed to init pcap device %s\r\n", m_ifName);
+        return STATUS_ERROR;
+    }
+
+    //pcap_set_immediate_mode(pcap, 1);
+    pcap_setnonblock(m_pcap, 1, m_pcap_errbuf);
+    pcap_set_promisc(m_pcap, 1);
 
     return STATUS_OK;
 }
 
-uint32_t PortRecvRawPacket(PortHandle_t *pHandle, uint8_t *pBuffer)
+uint32_t PortPCAP::PortRecvRawPacket(uint8_t *pBuffer)
 {
     struct pcap_pkthdr header; /* The header that pcap gives us */
     const uint8_t *pBuf;       /* The actual packet */
 
     /* Grab a packet */
-    pBuf = pcap_next(pHandle->pcap, &header);
+    pBuf = pcap_next(m_pcap, &header);
 
     if ((header.len > 0) && (header.len <= 66000) && (pBuf != NULL))
     {

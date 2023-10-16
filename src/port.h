@@ -31,24 +31,31 @@ SOFTWARE.
 #include <stdlib.h>
 #include <pcap.h>
 
-typedef Status_t (*PortRecvCallback_t)(const uint8_t*const pPacket, uint32_t packetLen);
-
-typedef struct PortHandle_s
+class PortPCAP
 {
-    char ifName[IFNAMSIZ];
-    pcap_t* pcap;
-    char pcap_errbuf[PCAP_ERRBUF_SIZE];
-    uint8_t *pRxBuffer;
-    uint32_t myIp;
-    uint32_t myNetMask;
-    MACAddress myMac;
-} PortHandle_t;
+    char m_ifName[IFNAMSIZ];
+    pcap_t* m_pcap;
+    char m_pcap_errbuf[PCAP_ERRBUF_SIZE];
+    IPv4Address m_myIp;
+    MACAddress m_myMac;
 
+    public:
+    PortPCAP();
+    Status_t PortInit(const char *ifName);
+    Status_t PortClose();
+    uint32_t PortRecvRawPacket(uint8_t *pBuffer);
+    MACAddress GetMACAddress()
+    {
+        return m_myMac;
+    }
+    IPv4Address GetIPv4Address()
+    {
+        return m_myIp;
+    }
 
+    private:
+    Status_t GetMyMacAddress(const char * ifName);
+};
 
-Status_t PortInit(PortHandle_t *pHandle, const char *ifName);
-Status_t PortClose(PortHandle_t *pHandle);
-uint32_t PortRecvRawPacket(PortHandle_t *pHandle, uint8_t *pBuffer);
-Status_t GetMyMacAddress(const char * ifName, uint8_t *pMyMacAddress);
 
 #endif

@@ -6,3 +6,5 @@ FILE(GLOB CPP_SOURCES src/*.cpp)
 
 add_executable(netviewconsole ${C_SOURCES} ${CPP_SOURCES})
 target_link_libraries(netviewconsole pcap ncurses)
+
+set( CMAKE_CXX_FLAGS_DEBUG_INIT "-Wall -g -O0" )

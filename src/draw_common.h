@@ -81,4 +81,7 @@ void DrawModeBar(WINDOW *win, int mode);
 void MACSet(MACAddress mac);
 MACAddress MACGet(void);
 
+void IPv4Set(IPv4Address ipv4);
+IPv4Address IPv4Get(void);
+
 #endif

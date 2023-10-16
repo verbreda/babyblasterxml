@@ -2,6 +2,8 @@
 
 
 MACAddress m_myMAC;
+IPv4Address m_myIPv4;
+
 
 void MACSet(MACAddress mac)
 {
@@ -13,6 +15,16 @@ MACAddress MACGet(void)
     return m_myMAC;
 }
 
+
+void IPv4Set(IPv4Address ipv4)
+{
+    m_myIPv4 = ipv4;
+}
+
+IPv4Address IPv4Get(void)
+{
+    return m_myIPv4;
+}
 
 void init_colorpairs(void)
 {

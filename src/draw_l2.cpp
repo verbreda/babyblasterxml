@@ -49,32 +49,26 @@ void DrawL2Data(WINDOW *win, int startDataIdx,
             pItem->UpdateBandwidth(3000);
             PktParser pkt = pItem->ParsedPkt();
 
+            int bright = 0;
             //If new entry, make brighter
             if(pItem->AgeMS() <= ENTRY_EXPIRE_MS/2)
             {
-                setcolor(win, COLOR_BRIGHT_WHITE, COLOR_BLACK);
-            }
-            else
-            {
-                setcolor(win, COLOR_WHITE, COLOR_BLACK);
+                bright = COLOR_BRIGHT;
             }
 
             if(pkt.ethHdr.dstMac == MACGet())
             {
-                setcolor(win, COLOR_BRIGHT_YELLOW, COLOR_BLACK);
+                setcolor(win, COLOR_YELLOW | bright, COLOR_BLACK);
+            }
+            else
+            {
+                setcolor(win, COLOR_WHITE | bright, COLOR_BLACK);
             }
 
             pkt.ethHdr.dstMac.ToString(tmpStr);
             mvwprintw(win, row, COL_0, "%*s", COL_0_WIDTH, tmpStr);
 
-            if(pItem->AgeMS() <= ENTRY_EXPIRE_MS/2)
-            {
-                setcolor(win, COLOR_BRIGHT_WHITE, COLOR_BLACK);
-            }
-            else
-            {
-                setcolor(win, COLOR_WHITE, COLOR_BLACK);
-            }
+            setcolor(win, COLOR_WHITE | bright, COLOR_BLACK);
             
             EthTypeToStr(pkt.ethHdr.ethType, tmpStr);
             mvwprintw(win, row, COL_1, "%s", tmpStr);
@@ -96,20 +90,18 @@ void DrawL2Data(WINDOW *win, int startDataIdx,
 
             if(pkt.ethHdr.srcMac == MACGet())
             {
-                setcolor(win, COLOR_BRIGHT_YELLOW, COLOR_BLACK);
+                setcolor(win, COLOR_YELLOW | bright, COLOR_BLACK);
+            }
+            else
+            {
+                setcolor(win, COLOR_WHITE | bright, COLOR_BLACK);
             }
 
             pkt.ethHdr.srcMac.ToString(tmpStr);
             mvwprintw(win, row, COL_0, "%*s", COL_0_WIDTH, tmpStr);
 
-            if(pItem->AgeMS() <= ENTRY_EXPIRE_MS/2)
-            {
-                setcolor(win, COLOR_BRIGHT_WHITE, COLOR_BLACK);
-            }
-            else
-            {
-                setcolor(win, COLOR_WHITE, COLOR_BLACK);
-            }
+            setcolor(win, COLOR_WHITE | bright, COLOR_BLACK);
+            
             row++;
         }
         else
