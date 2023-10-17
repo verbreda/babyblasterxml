@@ -269,10 +269,17 @@ void CaptureThread(void)
 
 int main(int argc, char *argv[])
 {
+    if(argc != 2)
+    {
+        std:: cout << "Invalid number or parameters." << std::endl;
+        std:: cout << "Syntax is: \"nv <inteface>\"" << std::endl;
+        return -1;
+    }
+
     Status_t status = m_port.PortInit(argv[1]);
     if(status != STATUS_OK)
     {
-        std::cout << "Port init error" <<std::endl;    
+        std::cout << "Could not initialize capture on interface" <<std::endl;
         return -1;
     }
 
