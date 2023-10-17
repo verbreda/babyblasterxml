@@ -29,6 +29,10 @@ void DrawL2Headers(WINDOW * win, int startDataIdx)
     {
         mvwprintw(win, row, COL_S, "%u", i);
         row+=2;
+        if(row >= LINES)
+        {
+            break;
+        }
     }
 }
 

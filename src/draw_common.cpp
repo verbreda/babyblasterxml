@@ -32,7 +32,7 @@ void init_colorpairs(void)
     {
         for (int fg = 0; fg <= 7; fg++) 
         {
-            int fgbg = (fg<<3) | bg;
+            int fgbg = (fg<<4) | bg;
             init_pair(fgbg, fg, bg);
         }
     }
@@ -41,7 +41,7 @@ void init_colorpairs(void)
 
 void setcolor(WINDOW *win, int fg, int bg)
 {
-    int fgbg = ((fg & 0x7) << 3) | (bg & 0x7);
+    int fgbg = ((fg & 0x7) << 4) | (bg & 0x7);
 
     wattron(win, COLOR_PAIR(fgbg));
     if (fg & COLOR_BRIGHT) 

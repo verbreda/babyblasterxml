@@ -12,10 +12,6 @@
 #define ARP_OFF_THA 18
 #define ARP_OFF_TPA 24
 
-#define ARP_HTYPE_ETHERNET 1
-#define ARP_PTYPE_IPV4 0x0800
-#define ARP_OPER_REQUEST 1
-#define ARP_OPER_REPLY 2
 
 Status_t ARPParser::Parse(
     const uint8_t *const pARPPayload, uint32_t arpPayloadLen)

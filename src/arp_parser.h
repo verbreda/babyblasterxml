@@ -5,6 +5,10 @@
 #include "common.h"
 #include <cstring>
 
+#define ARP_HTYPE_ETHERNET 1
+#define ARP_PTYPE_IPV4 0x0800
+#define ARP_OPER_REQUEST 1
+#define ARP_OPER_REPLY 2
 
 struct ARPParser
 {
@@ -13,10 +17,10 @@ struct ARPParser
     uint8_t hlen;
     uint8_t plen;
     uint16_t oper;
-    MACAddress sha;
-    IPv4Address spa;
-    MACAddress tha;
-    IPv4Address tpa;
+    MACAddress sha; //MAC of requester or MAC of response
+    IPv4Address spa; //Sender IP
+    MACAddress tha; //MAC of requester
+    IPv4Address tpa; //IP looking for
 
     bool isValid;
 

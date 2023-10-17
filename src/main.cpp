@@ -28,7 +28,7 @@
 
 #include "common.h"
 #include "netdatalist.h"
-
+#include "arpdata.h"
 #include "pkt_parser.h"
 
 #include "draw_common.h"
@@ -37,6 +37,7 @@
 #include "draw_raw.h"
 #include "draw_arp.h"
 #include "draw_stats.h"
+#include "draw_help.h"
 
 
 #define ctrl(x)           ((x) & 0x1f)
@@ -50,16 +51,7 @@ static Mode_e m_mode = MODE_L2;
 static bool g_pause = false;
 static PktStats m_totalStats;
 
-
-void DrawHelpHeaders(WINDOW * win)
-{
-    int row = HEADER_ROW_START;
-
-    setcolor(win, COLOR_CYAN, COLOR_BLACK);
-    mvwprintw(win, row++, COL_S, "%s", "Help");
-    mvwhline(win, row, COL_S, '-', COLS);
-}
-
+static ARPData m_arpData;
 
 
 void DrawHeaders(WINDOW *win, Mode_e mode)
@@ -84,7 +76,7 @@ void DrawHeaders(WINDOW *win, Mode_e mode)
         DrawHelpHeaders(win);
         break;
         case MODE_ARP:
-        DrawARPHeaders(win);
+        DrawARPHeaders(win, startDataIdx);
         break;
         default:
         break;
@@ -109,10 +101,9 @@ void DrawData(WINDOW *win, Mode_e mode)
         DrawStatsData(win, m_totalStats);
         break;
         case MODE_ARP:
-        DrawARPData(win);
+        DrawARPData(win, startDataIdx, m_arpData);
         break;
         case MODE_HELP:
-        //DrawHelpData(win);
         break;
         default:
         break;
@@ -180,6 +171,11 @@ void GuiThread(void)
 
             case 'A':
             ChangeMode(win, MODE_ARP);
+            break;
+
+            case 'H':
+            case '?':
+            ChangeMode(win, MODE_HELP);
             break;
 
             case KEY_PPAGE:
@@ -259,6 +255,10 @@ void CaptureThread(void)
                 m_list.AddOrUpdate(parser);
                 m_totalStats.AddToStats(packetLen);
                 m_totalStats.UpdateBandwidth(3000);
+                if(parser.arpHdr.isValid)
+                {
+                    m_arpData.AddMessage(parser.arpHdr);
+                }
             }
         }
     }
