@@ -22,17 +22,22 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
-#ifndef DRAW_RAW_H
-#define DRAW_RAW_H
+#ifndef PAGE_STATS_H
+#define PAGE_STATS_H
 
 #include "common.h"
 #include "draw_common.h"
+#include "page_base.h"
 #include "netdatalist.h"
+#include "pktstats.h"
 
 
-void DrawRawHeaders(WINDOW * win, int startDataIndex);
-
-void DrawRawData(WINDOW *win, int startDataIndex, 
-    NetDataList & list);
-
+class PageStats : public PageBase
+{
+    PktStats *m_pStats;
+public:
+    PageStats(WINDOW *pWin, PktStats *pStats);
+    void DrawHeaders();
+    void DrawData(uint32_t startDataIdx);
+};
 #endif

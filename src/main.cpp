@@ -32,100 +32,70 @@
 #include "pkt_parser.h"
 
 #include "draw_common.h"
-#include "draw_l2.h"
-#include "draw_l3.h"
-#include "draw_raw.h"
-#include "draw_arp.h"
-#include "draw_stats.h"
-#include "draw_help.h"
+#include "page_l2.h"
+#include "page_l3.h"
+#include "page_raw.h"
+#include "page_arp.h"
+#include "page_stats.h"
+#include "page_help.h"
 
 
 #define ctrl(x)           ((x) & 0x1f)
 
-
 static NetDataList m_list;
 static PortPCAP m_port;
 static bool g_running = true;
-static int g_startDataIdx = 0;
+static uint32_t g_startDataIdx = 0;
 static Mode_e g_mode = MODE_L2;
 static bool g_pause = false;
 static PktStats m_totalStats;
 
 static ARPData m_arpData;
 
+PageL2 * m_pPageL2;
+PageL3 * m_pPageL3;
+PageRaw * m_pPageRaw;
+PageARP * m_pPageARP;
+PageStats * m_pPageStats;
+PageHelp * m_pPageHelp;
 
-void DrawHeaders(WINDOW *win, Mode_e mode)
-{
-    DrawModeBar(win, mode);
+PageBase *m_pCurrentPage = m_pPageL2;
 
-    switch(mode)
-    {
-        case MODE_L2:
-        DrawL2Headers(win, g_startDataIdx);
-        break;
-        case MODE_L3:
-        DrawL3Headers(win, g_startDataIdx);
-        break;
-        case MODE_RAW:
-        DrawRawHeaders(win, g_startDataIdx);
-        break;
-        case MODE_STATS:
-        DrawStatsHeaders(win);
-        break;
-        case MODE_HELP:
-        DrawHelpHeaders(win);
-        break;
-        case MODE_ARP:
-        DrawARPHeaders(win, g_startDataIdx);
-        break;
-        default:
-        break;
-    };
-}
 
-void DrawData(WINDOW *win, Mode_e mode)
-{
-    m_list.RemoveOld(ENTRY_EXPIRE_MS);
-    switch(mode)
-    {
-        case MODE_L2:
-        DrawL2Data(win, g_startDataIdx, m_list);
-        break;
-        case MODE_L3:
-        DrawL3Data(win, g_startDataIdx, m_list);
-        break;
-        case MODE_RAW:
-        DrawRawData(win, g_startDataIdx, m_list);
-        break;
-        case MODE_STATS:
-        DrawStatsData(win, m_totalStats);
-        break;
-        case MODE_ARP:
-        DrawARPData(win, g_startDataIdx, m_arpData);
-        break;
-        case MODE_HELP:
-        break;
-        default:
-        break;
-    };
-}
+#define PAGE_SCROLL_DEFAULT_COUNT (10)
+ 
 
 void ChangeMode(WINDOW *win, Mode_e newmode)
 {
     if((newmode >= MODE_L2) && (newmode <= MODE_HELP))
     {
-        g_mode = newmode;
-        g_startDataIdx = 0;
-        wclear(win);
-        DrawHeaders(win, g_mode);
-    }
-}
+        switch(newmode)
+        {
+            case MODE_L2:
+            m_pCurrentPage = m_pPageL2;
+            break;
+            case MODE_L3:
+            m_pCurrentPage = m_pPageL3;
+            break;
+            case MODE_RAW:
+            m_pCurrentPage = m_pPageRaw;
+            break;
+            case MODE_STATS:
+            m_pCurrentPage = m_pPageStats;
+            break;
+            case MODE_HELP:
+            m_pCurrentPage = m_pPageHelp;
+            break;
+            case MODE_ARP:
+            m_pCurrentPage = m_pPageARP;
+            break;
+            default:
+            m_pCurrentPage = m_pPageL2;
+            break;
+        };
 
-void ChangeScroll(WINDOW *win, int newStartDataIdx)
-{
-    g_startDataIdx = newStartDataIdx;
-    wclear(win);
-    DrawHeaders(win, g_mode);
+        g_mode = newmode;
+    }
 }
 
 void GuiThread(void)
@@ -137,6 +107,15 @@ void GuiThread(void)
     init_colorpairs();
     keypad(win, TRUE);
     nodelay(win, TRUE);
+
+    m_pPageL2 = new PageL2(win, &m_list);
+    m_pPageL3 = new PageL3(win, &m_list);
+    m_pPageRaw = new PageRaw(win, &m_list);
+    m_pPageARP = new PageARP(win, &m_arpData);
+    m_pPageStats = new PageStats(win, &m_totalStats);
+    m_pPageHelp = new PageHelp(win);
+
+    bool pageRefresh = true;
 
     g_startDataIdx = 0;
     
@@ -155,63 +134,79 @@ void GuiThread(void)
 
             case '2':
             ChangeMode(win, MODE_L2);
+            pageRefresh = true;
             break;
 
             case '3':
             ChangeMode(win, MODE_L3);
+            pageRefresh = true;
             break;
 
             case 'R':
             ChangeMode(win, MODE_RAW);
+            pageRefresh = true;
             break;
 
             case 'S':
             ChangeMode(win, MODE_STATS);
+            pageRefresh = true;
             break;
 
             case 'A':
             ChangeMode(win, MODE_ARP);
+            pageRefresh = true;
             break;
 
             case 'H':
             case '?':
             ChangeMode(win, MODE_HELP);
+            pageRefresh = true;
             break;
 
             case KEY_PPAGE:
-            if(g_startDataIdx >= 8)
+            if(g_startDataIdx >= PAGE_SCROLL_DEFAULT_COUNT)
             {
-                ChangeScroll(win, g_startDataIdx-8);
+                g_startDataIdx -= PAGE_SCROLL_DEFAULT_COUNT;
             }
+            else
+            {
+                g_startDataIdx = 0;
+            }
+            pageRefresh = true;
             break;
 
             case KEY_NPAGE:
-            if(g_startDataIdx <NET_DATA_MAX_COUNT-9)
+            if(g_startDataIdx < NET_DATA_MAX_COUNT - PAGE_SCROLL_DEFAULT_COUNT - 1)
             {
-                ChangeScroll(win, g_startDataIdx+8);
+                g_startDataIdx += PAGE_SCROLL_DEFAULT_COUNT;
             }
+            pageRefresh = true;
             break;
 
             case KEY_UP:
             if(g_startDataIdx > 0)
             {
-                ChangeScroll(win, g_startDataIdx-1);
+                g_startDataIdx--;
             }
+            pageRefresh = true;
             break;
 
             case KEY_DOWN:
-            if(g_startDataIdx <NET_DATA_MAX_COUNT-1)
+            if(g_startDataIdx < NET_DATA_MAX_COUNT - 1)
             {
-                ChangeScroll(win, g_startDataIdx+1);
+                g_startDataIdx++;
             }
+            pageRefresh = true;
             break;
 
             case KEY_LEFT:
             ChangeMode(win, g_mode--);
+            pageRefresh = true;
             break;
 
             case KEY_RIGHT:
             ChangeMode(win, g_mode++);
+            pageRefresh = true;
             break;
 
             case 'P':
@@ -224,7 +219,17 @@ void GuiThread(void)
 
         if(!g_pause)
         {
-            DrawData(win, g_mode);
+            if(pageRefresh)
+            {
+                pageRefresh = false;
+                wclear(win);
+                DrawModeBar(win, g_mode);
+                m_pCurrentPage->DrawHeaders();
+            }
+            
+            m_list.RemoveOld(ENTRY_EXPIRE_MS);
+            m_pCurrentPage->DrawData(g_startDataIdx);
+            
             wrefresh(win);
         }
         usleep(50000);
@@ -291,6 +296,14 @@ int main(int argc, char *argv[])
 
     captureThread.join();
     guiThread.join();
+
+
+    delete m_pPageL2;
+    delete m_pPageL3;
+    delete m_pPageRaw;
+    delete m_pPageARP;
+    delete m_pPageStats;
+    delete m_pPageHelp;
 
     return 0;
 }

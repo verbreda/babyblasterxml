@@ -65,7 +65,6 @@ SOFTWARE.
 #define DATA_ROW_START 5
 
 
-
 enum Mode_e
 {
     MODE_L2 = 0,
@@ -77,7 +76,7 @@ enum Mode_e
     MODE_COUNT
 };
 
-inline Mode_e& operator++(Mode_e& eDOW, int)  // <--- note -- must be a reference
+inline Mode_e& operator++(Mode_e& eDOW, int)
 {
    const int i = static_cast<int>(eDOW);
    if(i < MODE_COUNT)
@@ -87,7 +86,7 @@ inline Mode_e& operator++(Mode_e& eDOW, int)  // <--- note -- must be a referenc
    return eDOW;
 }
 
-inline Mode_e& operator--(Mode_e& eDOW, int)  // <--- note -- must be a reference
+inline Mode_e& operator--(Mode_e& eDOW, int)
 {
    const int i = static_cast<int>(eDOW);
    if(i > 0)

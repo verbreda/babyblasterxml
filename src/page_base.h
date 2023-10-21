@@ -22,14 +22,30 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
-#ifndef DRAW_HELP_H
-#define DRAW_HELP_H
+#ifndef PAGE_BASE_H
+#define PAGE_BASE_H
 
-#include "common.h"
-#include "draw_common.h"
+#include <ncurses.h>
 
 
-void DrawHelpHeaders(WINDOW * win);
+#define FOREACHDISPLAYEDITEMONPAGE(x) for(uint32_t (x) = startDataIdx; (x) < m_maxItems; (x)++)
+
+class PageBase
+{
+protected:
+    WINDOW * m_pWin;
+    uint32_t m_maxItems = 0;
+
+public:
+    PageBase(WINDOW *pWin, uint32_t maxItems);
+
+    void DrawPage(uint32_t startDataIdx);
+    uint32_t PageMaxItems(void);
+
+    virtual void DrawHeaders() = 0;
+    virtual void DrawData(uint32_t startDataIdx) = 0;
+
+};
 
 
 #endif

@@ -27,5 +27,6 @@ SOFTWARE.
 
 #define ENTRY_EXPIRE_MS 5000
 
+#define NET_DATA_MAX_COUNT 50
 
 #endif

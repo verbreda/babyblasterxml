@@ -23,41 +23,45 @@ SOFTWARE.
 */
 
 #include "draw_common.h"
-#include "draw_raw.h"
+#include "page_raw.h"
 #include "netdatalist.h"
 
 
-void DrawRawHeaders(WINDOW * win, int startDataIdx)
+PageRaw::PageRaw(WINDOW *pWin, NetDataList *pList) : PageBase(pWin, NET_DATA_MAX_COUNT)
+{
+    m_pList = pList;
+}
+
+void PageRaw::DrawHeaders()
 {
     int row = HEADER_ROW_START;
 
-    setcolor(win, COLOR_CYAN, COLOR_BLACK);
-    mvwprintw(win, row, COL_S, "%s", "Idx");
-	mvwprintw(win, row, COL_0, "%s", "Dst MAC");
-    mvwprintw(win, row+1, COL_0, "%s", "Src MAC");
-    mvwprintw(win, row, COL_1, "%s", "PktLen (B)");
+    setcolor(m_pWin, COLOR_CYAN, COLOR_BLACK);
+    mvwprintw(m_pWin, row, COL_S, "%s", "Idx");
+	mvwprintw(m_pWin, row, COL_0, "%s", "Dst MAC");
+    mvwprintw(m_pWin, row+1, COL_0, "%s", "Src MAC");
+    mvwprintw(m_pWin, row, COL_1, "%s", "PktLen (B)");
     row+=2;
-    mvwhline(win, row, COL_S, '-', COLS);
+    mvwhline(m_pWin, row, COL_S, '-', COLS);
 }
 
 
-void DrawRawData(WINDOW *win, int startDataIdx, 
-    NetDataList & list)
+void PageRaw::DrawData(uint32_t startDataIdx)
 {
     int row = DATA_ROW_START;
 
     char tmpStr[32];
 
-    FOREACHNETDISPLAYEDDATAITEM(i)
+    wmove(m_pWin, row, COL_S);
+    wclrtobot(m_pWin);
+
+    FOREACHDISPLAYEDITEMONPAGE(i)
     {
-        struct NetDataItem *pItem = list.GetItem(i);
+        struct NetDataItem *pItem = m_pList->GetItem(i);
+
+        setcolor(m_pWin, COLOR_CYAN, COLOR_BLACK);
+        mvwprintw(m_pWin, row, COL_S, "%u", i);
         
-        wmove(win, row, COL_S);
-        wclrtobot(win);
-
-        setcolor(win, COLOR_CYAN, COLOR_BLACK);
-        mvwprintw(win, row, COL_S, "%u", i);
-
         if(pItem->IsInUse())
         {          
             PktParser pkt = pItem->ParsedPkt();
@@ -65,20 +69,20 @@ void DrawRawData(WINDOW *win, int startDataIdx,
             //If new entry, make brighter
             if(pItem->AgeMS() <= ENTRY_EXPIRE_MS/2)
             {
-                setcolor(win, COLOR_BRIGHT_WHITE, COLOR_BLACK);
+                setcolor(m_pWin, COLOR_BRIGHT_WHITE, COLOR_BLACK);
             }
             else
             {
-                setcolor(win, COLOR_WHITE, COLOR_BLACK);
+                setcolor(m_pWin, COLOR_WHITE, COLOR_BLACK);
             }
 
             pkt.ethHdr.dstMac.ToString(tmpStr);
-            mvwprintw(win, row, COL_0, "%*s", COL_0_WIDTH, tmpStr);
+            mvwprintw(m_pWin, row, COL_0, "%*s", COL_0_WIDTH, tmpStr);
             
             pkt.ethHdr.srcMac.ToString(tmpStr);
-            mvwprintw(win, row+1, COL_0, "%*s", COL_0_WIDTH, tmpStr);
+            mvwprintw(m_pWin, row+1, COL_0, "%*s", COL_0_WIDTH, tmpStr);
 
-            mvwprintw(win, row, COL_2, "%u", pkt.pktLenB);
+            mvwprintw(m_pWin, row, COL_2, "%u", pkt.pktLenB);
             row+=2;
 
             uint8_t *pPtr = (uint8_t *)pkt.lastPacket;
@@ -89,19 +93,19 @@ void DrawRawData(WINDOW *win, int startDataIdx,
             {
                 if(b % 16 == 0)
                 {
-                    setcolor(win, COLOR_BRIGHT_BLUE, COLOR_BLACK);
+                    setcolor(m_pWin, COLOR_BRIGHT_BLUE, COLOR_BLACK);
 
                     row++;
                     col = 2;
-                    mvwprintw(win, row, col, "%4u ", b);
+                    mvwprintw(m_pWin, row, col, "%4u ", b);
                     col+=6;
                 }
                 if(b % 8 == 0)
                 {
                     col+=3;
                 }
-                setcolor(win, COLOR_WHITE, COLOR_BLACK);
-                mvwprintw(win, row, col, "%02x ", *pPtr);
+                setcolor(m_pWin, COLOR_WHITE, COLOR_BLACK);
+                mvwprintw(m_pWin, row, col, "%02x ", *pPtr);
                 col+=3;
                 pPtr++;  
             }

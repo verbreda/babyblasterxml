@@ -1,0 +1,133 @@
+/*
+The MIT License (MIT)
+
+Copyright (c) 2023 David Verbree
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of 
+this software and associated documentation files (the "Software"), to deal in 
+the Software without restriction, including without limitation the rights to 
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software is furnished to do so, 
+subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all 
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR 
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, 
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE 
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER 
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, 
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE 
+SOFTWARE.
+*/
+
+#include "draw_common.h"
+#include "page_arp.h"
+#include "page_arp.h"
+#include "netdatalist.h"
+
+PageARP::PageARP(WINDOW *pWin, ARPData *pARPData) : PageBase(pWin, NET_DATA_MAX_COUNT)
+{
+    m_pARPData = pARPData;
+}
+
+void PageARP::DrawHeaders()
+{
+    int row = HEADER_ROW_START;
+
+    setcolor(m_pWin, COLOR_CYAN, COLOR_BLACK);
+    mvwprintw(m_pWin, row, COL_0, "%-*s", COL_0_WIDTH, "Requested IP");
+    mvwprintw(m_pWin, row+1, COL_0, "%-*s", COL_0_WIDTH, "Requester IP");
+    mvwprintw(m_pWin, row, COL_1, "%-*s", COL_1_WIDTH, "Response MAC");
+    mvwprintw(m_pWin, row, COL_3, "%*s", COL_3_WIDTH, "Request");
+    mvwprintw(m_pWin, row+1, COL_3, "%*s", COL_3_WIDTH, "Count");
+    mvwprintw(m_pWin, row, COL_4, "%*s", COL_4_WIDTH, "Response");
+    mvwprintw(m_pWin, row+1, COL_4, "%*s", COL_4_WIDTH, "Count");
+    mvwprintw(m_pWin, row, COL_5, "%*s", COL_5_WIDTH, "Req Age (s)");
+    mvwprintw(m_pWin, row+1, COL_5, "%*s", COL_5_WIDTH, "Resp Age (s)");
+
+    row+=2;
+    mvwhline(m_pWin, row, COL_S, '-', COLS);
+}
+
+
+void PageARP::DrawData(uint32_t startDataIdx)
+{
+    m_pARPData->Lock();
+
+    int row = DATA_ROW_START;
+    
+    wmove(m_pWin, row, COL_S);
+    wclrtobot(m_pWin);
+
+
+    char tmpStr[32];
+
+    FOREACHDISPLAYEDITEMONPAGE(i)
+    {
+        setcolor(m_pWin, COLOR_CYAN, COLOR_BLACK);
+        mvwprintw(m_pWin, row, COL_S, "%u", i);
+
+        if(i < m_pARPData->size())
+        {
+            ARPEntry arpEntry = m_pARPData->at(i);
+
+            uint64_t nowUS = getTimeUS();
+            uint32_t requestAgeS  = (arpEntry.lastRequestTimeUS == 0) ? 0:
+                (nowUS - arpEntry.lastRequestTimeUS) /1000000ull;
+
+            uint32_t responseAgeS  = (arpEntry.lastResponseTimeUS == 0) ? 0:
+                (nowUS - arpEntry.lastResponseTimeUS) /1000000ull;
+
+            if(requestAgeS > 5)
+            {
+                setcolor(m_pWin, COLOR_WHITE, COLOR_BLACK);
+            }
+            else
+            {
+                setcolor(m_pWin, COLOR_BRIGHT_WHITE, COLOR_BLACK);
+            }
+
+            arpEntry.requestedIP.ToString(tmpStr);
+            mvwprintw(m_pWin, row, COL_0, "%-*s", COL_0_WIDTH, tmpStr);
+
+            Base10ToSIStr(arpEntry.requestCount, tmpStr);
+            mvwprintw(m_pWin, row, COL_3, "%*s", COL_3_WIDTH, tmpStr);
+
+            mvwprintw(m_pWin, row, COL_5, "%*u", COL_5_WIDTH, requestAgeS);
+
+            setcolor(m_pWin, COLOR_CYAN, COLOR_BLACK);
+            arpEntry.requesterIP.ToString(tmpStr);
+            mvwprintw(m_pWin, row+1, COL_0, "%-*s", COL_0_WIDTH, tmpStr);
+
+            if(responseAgeS > 5)
+            {
+                setcolor(m_pWin, COLOR_WHITE, COLOR_BLACK);
+            }
+            else
+            {
+                setcolor(m_pWin, COLOR_BRIGHT_WHITE, COLOR_BLACK);
+            }
+
+            if(arpEntry.responseValid)
+            {
+                arpEntry.responseMAC.ToString(tmpStr);
+                mvwprintw(m_pWin, row, COL_1, "%-*s", COL_1_WIDTH, tmpStr);
+
+                Base10ToSIStr(arpEntry.responseCount, tmpStr);
+                mvwprintw(m_pWin, row, COL_4, "%*s", COL_4_WIDTH, tmpStr);
+
+                mvwprintw(m_pWin, row+1, COL_5, "%*u", COL_5_WIDTH, responseAgeS);
+            }
+        }
+        
+        row+=2;
+        if(row >= LINES)
+        {
+            break;
+        }
+    }
+
+    m_pARPData->Unlock();
+}

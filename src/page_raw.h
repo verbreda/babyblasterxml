@@ -22,17 +22,21 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
-#ifndef DRAW_ARP_H
-#define DRAW_ARP_H
+#ifndef PAGE_RAW_H
+#define PAGE_RAW_H
 
 #include "common.h"
 #include "draw_common.h"
+#include "page_base.h"
 #include "netdatalist.h"
-#include "arpdata.h"
 
-
-void DrawARPHeaders(WINDOW * win, int startDataIdx);
-
-void DrawARPData(WINDOW *win, int startDataIdx, ARPData & arpData);
+class PageRaw : public PageBase
+{
+    NetDataList *m_pList;
+public:
+    PageRaw(WINDOW *pWin, NetDataList *pList);
+    void DrawHeaders();
+    void DrawData(uint32_t startDataIdx);
+};
 
 #endif

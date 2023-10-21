@@ -23,53 +23,51 @@ SOFTWARE.
 */
 
 #include "draw_common.h"
-#include "draw_l3.h"
+#include "page_l3.h"
 #include "netdatalist.h"
 
 
-void DrawL3Headers(WINDOW * win, int startDataIdx)
+PageL3::PageL3(WINDOW *pWin, NetDataList *pList) : PageBase(pWin, NET_DATA_MAX_COUNT)
+{
+    m_pList = pList;
+}
+
+void PageL3::DrawHeaders()
 {
     int row = HEADER_ROW_START;
-    setcolor(win, COLOR_CYAN, COLOR_BLACK);
-    mvwprintw(win, row, COL_S, "%*s", COL_S_WIDTH, "Idx");
-	mvwprintw(win, row, COL_0, "%s", "Dst IP");
-    mvwprintw(win, row+1, COL_0, "%s", "Src IP");   
+    setcolor(m_pWin, COLOR_CYAN, COLOR_BLACK);
+    mvwprintw(m_pWin, row, COL_S, "%*s", COL_S_WIDTH, "Idx");
+	mvwprintw(m_pWin, row, COL_0, "%s", "Dst IP");
+    mvwprintw(m_pWin, row+1, COL_0, "%s", "Src IP");   
 
-    mvwprintw(win, row, COL_1, "%*s", COL_1_WIDTH, "DPort");
-    mvwprintw(win, row+1, COL_1, "%*s", COL_1_WIDTH, "SPort");
+    mvwprintw(m_pWin, row, COL_1, "%*s", COL_1_WIDTH, "DPort");
+    mvwprintw(m_pWin, row+1, COL_1, "%*s", COL_1_WIDTH, "SPort");
 
-    mvwprintw(win, row, COL_2, "%*s", COL_2_WIDTH, "Prot");
-    mvwprintw(win, row, COL_3, "%*s", COL_3_WIDTH, "Total");
-    mvwprintw(win, row+1, COL_3, "%*s", COL_3_WIDTH, "Pkts");
-    mvwprintw(win, row, COL_4, "%*s", COL_4_WIDTH, "Total");
-    mvwprintw(win, row+1, COL_4, "%*s", COL_4_WIDTH, "Bytes");
-    mvwprintw(win, row, COL_5, "%*s", COL_5_WIDTH, "bps");
-    mvwprintw(win, row+1, COL_5, "%*s", COL_5_WIDTH, "peak");
+    mvwprintw(m_pWin, row, COL_2, "%*s", COL_2_WIDTH, "Prot");
+    mvwprintw(m_pWin, row, COL_3, "%*s", COL_3_WIDTH, "Total");
+    mvwprintw(m_pWin, row+1, COL_3, "%*s", COL_3_WIDTH, "Pkts");
+    mvwprintw(m_pWin, row, COL_4, "%*s", COL_4_WIDTH, "Total");
+    mvwprintw(m_pWin, row+1, COL_4, "%*s", COL_4_WIDTH, "Bytes");
+    mvwprintw(m_pWin, row, COL_5, "%*s", COL_5_WIDTH, "bps");
+    mvwprintw(m_pWin, row+1, COL_5, "%*s", COL_5_WIDTH, "peak");
     row+=2;
-    mvwhline(win, row, COL_S, '-', COLS);
-
-    setcolor(win, COLOR_CYAN, COLOR_BLACK);
-    
-    row = DATA_ROW_START;
-    FOREACHNETDISPLAYEDDATAITEM(i)
-    {
-        mvwprintw(win, row, COL_S, "%u", i);
-        row+=2;
-    }
+    mvwhline(m_pWin, row, COL_S, '-', COLS);
 }
 
 
-void DrawL3Data(WINDOW *win, int startDataIdx, 
-    NetDataList & list)
+void PageL3::DrawData(uint32_t startDataIdx)
 {
     int row = DATA_ROW_START;
 
     char tmpStr[32];
     
-    FOREACHNETDISPLAYEDDATAITEM(i)
+    FOREACHDISPLAYEDITEMONPAGE(i)
     {
-        struct NetDataItem *pItem = list.GetItem(i);
+        struct NetDataItem *pItem = m_pList->GetItem(i);
 
+        setcolor(m_pWin, COLOR_CYAN, COLOR_BLACK);
+        mvwprintw(m_pWin, row, COL_S, "%u", i);
+        
         if(pItem->IsInUse())
         {
             bool isL3 = false;
@@ -84,94 +82,94 @@ void DrawL3Data(WINDOW *win, int startDataIdx,
                 bright = COLOR_BRIGHT;
             }
             
-            setcolor(win, COLOR_WHITE | bright, COLOR_BLACK);
+            setcolor(m_pWin, COLOR_WHITE | bright, COLOR_BLACK);
 
             if(pkt.ipHdr.isValid)
             {
                 isL3 = true;
                 if(pkt.ipHdr.dstAddress == IPv4Get())
                 {
-                    setcolor(win, COLOR_YELLOW | bright, COLOR_BLACK);
+                    setcolor(m_pWin, COLOR_YELLOW | bright, COLOR_BLACK);
                 }
                 else
                 {
-                    setcolor(win, COLOR_WHITE | bright, COLOR_BLACK);
+                    setcolor(m_pWin, COLOR_WHITE | bright, COLOR_BLACK);
                 }
 
                 pkt.ipHdr.dstAddress.ToString(tmpStr);
-                mvwprintw(win, row, COL_0, "%-*s", COL_0_WIDTH, tmpStr);
+                mvwprintw(m_pWin, row, COL_0, "%-*s", COL_0_WIDTH, tmpStr);
 
                 if(pkt.ipHdr.srcAddress == IPv4Get())
                 {
-                    setcolor(win, COLOR_YELLOW | bright, COLOR_BLACK);
+                    setcolor(m_pWin, COLOR_YELLOW | bright, COLOR_BLACK);
                 }
                 else
                 {
-                    setcolor(win, COLOR_WHITE | bright, COLOR_BLACK);
+                    setcolor(m_pWin, COLOR_WHITE | bright, COLOR_BLACK);
                 }
 
                 pkt.ipHdr.srcAddress.ToString(tmpStr);
-                mvwprintw(win, row+1, COL_0,"%-*s", COL_0_WIDTH, tmpStr);
+                mvwprintw(m_pWin, row+1, COL_0,"%-*s", COL_0_WIDTH, tmpStr);
 
-                setcolor(win, COLOR_WHITE | bright, COLOR_BLACK);
+                setcolor(m_pWin, COLOR_WHITE | bright, COLOR_BLACK);
 
                 IPProtoToStr(pkt.ipv6Hdr.protocol, tmpStr);
-                mvwprintw(win, row, COL_2, "%-*s", COL_2_WIDTH,
+                mvwprintw(m_pWin, row, COL_2, "%-*s", COL_2_WIDTH,
                     tmpStr);
             }
             else if(pkt.ipv6Hdr.isValid)
             {
                 isL3 = true;
-                mvwprintw(win, row, COL_0, IPV6_FORMAT, 
+                mvwprintw(m_pWin, row, COL_0, IPV6_FORMAT, 
                     IPV6_VARS(pkt.ipv6Hdr.dstAddress));
-                mvwprintw(win, row+1, COL_0, IPV6_FORMAT,
+                mvwprintw(m_pWin, row+1, COL_0, IPV6_FORMAT,
                     IPV6_VARS(pkt.ipv6Hdr.srcAddress));
 
                 IPProtoToStr(pkt.ipv6Hdr.protocol, tmpStr);
-                mvwprintw(win, row, COL_2, "%-*s", COL_2_WIDTH,
+                mvwprintw(m_pWin, row, COL_2, "%-*s", COL_2_WIDTH,
                     tmpStr);
             }
 
             if(pkt.udpHdr.isValid)
             {                
                 UDPPortToStr(pkt.udpHdr.dstPort, tmpStr);
-                mvwprintw(win, row, COL_1, "%*s", COL_1_WIDTH, tmpStr);
+                mvwprintw(m_pWin, row, COL_1, "%*s", COL_1_WIDTH, tmpStr);
                 
                 UDPPortToStr(pkt.udpHdr.srcPort, tmpStr);
-                mvwprintw(win, row+1, COL_1, "%*s", COL_1_WIDTH, tmpStr);
+                mvwprintw(m_pWin, row+1, COL_1, "%*s", COL_1_WIDTH, tmpStr);
             }
             else if(pkt.tcpHdr.isValid)
             {
                 TCPPortToStr(pkt.tcpHdr.dstPort, tmpStr);
-                mvwprintw(win, row, COL_1, "%*s", COL_1_WIDTH, tmpStr);
+                mvwprintw(m_pWin, row, COL_1, "%*s", COL_1_WIDTH, tmpStr);
 
                 TCPPortToStr(pkt.tcpHdr.srcPort, tmpStr);
-                mvwprintw(win, row+1, COL_1, "%*s", COL_1_WIDTH, tmpStr);
+                mvwprintw(m_pWin, row+1, COL_1, "%*s", COL_1_WIDTH, tmpStr);
             }
 
             if(isL3)
             {
-                mvwprintw(win, row, COL_3, "%*u", COL_3_WIDTH, pItem->TotalPkts());
+                mvwprintw(m_pWin, row, COL_3, "%*u", COL_3_WIDTH, pItem->TotalPkts());
 
                 Base10ToSIStr(pItem->TotalBytes(), tmpStr);
-                mvwprintw(win, row, COL_4, "%*s", COL_4_WIDTH, tmpStr);
+                mvwprintw(m_pWin, row, COL_4, "%*s", COL_4_WIDTH, tmpStr);
 
                 Base10ToSIStr(pItem->Bandwidth(), tmpStr);
-                mvwprintw(win, row, COL_5, "%*s", COL_5_WIDTH, tmpStr);
+                mvwprintw(m_pWin, row, COL_5, "%*s", COL_5_WIDTH, tmpStr);
 
                 Base10ToSIStr(pItem->PeakBandwidth(), tmpStr);
-                mvwprintw(win, row+1, COL_5, "%*s", COL_5_WIDTH, tmpStr);
+                mvwprintw(m_pWin, row+1, COL_5, "%*s", COL_5_WIDTH, tmpStr);
             }
 
             row+=2;
         }
         else
         {
-            wmove(win, row, COL_0);
-            wclrtoeol(win);
+            wmove(m_pWin, row, COL_0);
+            wclrtoeol(m_pWin);
             row++;
-            wmove(win, row, COL_0);
-            wclrtoeol(win);
+            wmove(m_pWin, row, COL_0);
+            wclrtoeol(m_pWin);
             row++;
         }
     }

@@ -30,7 +30,6 @@ SOFTWARE.
 #include "netdataitem.h"
 #include "pkt_parser.h"
 
-#define NET_DATA_MAX_COUNT 50
 
 #define FOREACHNETDATAITEM(var) for(uint32_t (var)=0; (var)<NET_DATA_MAX_COUNT; (var)++)
 #define FOREACHNETDISPLAYEDDATAITEM(var) for(uint32_t (var)=startDataIdx; (var)<NET_DATA_MAX_COUNT; (var)++)

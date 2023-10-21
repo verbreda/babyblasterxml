@@ -22,17 +22,22 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
-#ifndef DRAW_L2_H
-#define DRAW_L2_H
-
-#include "common.h"
-#include "draw_common.h"
-#include "netdatalist.h"
+#include "page_base.h"
 
 
-void DrawL2Headers(WINDOW * win, int startDataIndex);
+PageBase::PageBase(WINDOW *pWin, uint32_t maxItems)
+{
+    m_pWin = pWin;
+    m_maxItems = maxItems;
+}
 
-void DrawL2Data(WINDOW *win, int startDataIndex, 
-    NetDataList & list);
+void PageBase::DrawPage(uint32_t startDataIdx)
+{
+    DrawHeaders();
+    DrawData(startDataIdx);
+}
 
-#endif
+uint32_t PageBase::PageMaxItems(void)
+{
+    return m_maxItems;
+}
