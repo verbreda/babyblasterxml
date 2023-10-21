@@ -50,6 +50,8 @@ class MACAddress
 
     void FromString(const char *const str);
 
+    void ToByteArray(uint8_t * const pArray);
+
     void FromByteArray(const uint8_t * const pArray);
 
     void operator=(const MACAddress& other);

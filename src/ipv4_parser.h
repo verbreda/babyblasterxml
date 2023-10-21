@@ -92,7 +92,10 @@ struct IPV4Parser
     }
 
     Status_t Parse(const uint8_t *const pIPPayload, uint32_t ipPayloadLen,
-    const uint8_t **pPayload, uint32_t *pPayloadLen);
+        const uint8_t **pPayload, uint32_t *pPayloadLen);
+
+    uint32_t Build(uint8_t * const pPacket, uint32_t packetMaxLen, 
+        uint8_t * const pPayload, uint32_t payloadLenBytes);
 
 };
 

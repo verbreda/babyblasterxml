@@ -101,6 +101,10 @@ struct EthParser
     Status_t Parse(const uint8_t * const pRawPacket, 
         uint32_t packetLenBytes, const uint8_t **pPayload, uint32_t *pPayloadLen);
 
+
+    uint32_t Build(
+        uint8_t *pPacket, uint32_t packetMaxLen, 
+        uint8_t *pPayload, uint32_t payloadLenBytes);
 };
 
 

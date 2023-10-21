@@ -52,6 +52,8 @@ class IPv4Address
 
     void FromByteArray(const uint8_t * const pArray);
 
+    void ToByteArray(uint8_t * const pArray);
+
     void operator=(const IPv4Address& other);
 
     void operator=(uint32_t val) ;

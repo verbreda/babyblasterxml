@@ -72,6 +72,42 @@ Status_t IPV4Parser::Parse(const uint8_t *const pIPPayload, uint32_t ipPayloadLe
 }
 
 
+uint32_t IPV4Parser::Build(uint8_t * const pPacket, uint32_t packetMaxLen, 
+    uint8_t * const pPayload, uint32_t payloadLenBytes)
+{
+    uint32_t pktLen = 0;
+
+    pPacket[pktLen++] = (version << 4) | (IHL & 0x0F);
+    pPacket[pktLen++] = (DSCP << 2) | (ECN & 0x03);
+    pPacket[pktLen++] = UNPACK_U16(totalLength, 0);
+    pPacket[pktLen++] = UNPACK_U16(totalLength, 1);
+    pPacket[pktLen++] = UNPACK_U16(identification, 0);
+    pPacket[pktLen++] = UNPACK_U16(identification, 1);
+    uint32_t tmp = (((uint16_t)flags)<<13) | fragmentOffset;
+    pPacket[pktLen++] = UNPACK_U16(tmp, 0);
+    pPacket[pktLen++] = UNPACK_U16(tmp, 1);
+    pPacket[pktLen++] = timeToLive;
+    pPacket[pktLen++] = protocol;
+    pPacket[pktLen++] = 0;
+    pPacket[pktLen++] = 0;
+
+    srcAddress.ToByteArray(&pPacket[pktLen]);
+    pktLen += 4;
+
+    dstAddress.ToByteArray(&pPacket[pktLen]);
+    pktLen += 4;
+
+    //No options currently supported
+    memcpy(&pPacket[pktLen], pPayload, payloadLenBytes);
+    pktLen += payloadLenBytes;
+
+    uint16_t ipChecksum = checksum16(0, pPacket, IPV4_MIN_HDR_LEN_B);
+    pPacket[IPV4_HDR_CHECKSUM_OFFSET] = UNPACK_U16(ipChecksum, 0);
+    pPacket[IPV4_HDR_CHECKSUM_OFFSET+1] = UNPACK_U16(ipChecksum, 1);
+    
+    return pktLen;
+}
+
 
 void IPProtoToStr(uint8_t proto, char * protoStr)
 {

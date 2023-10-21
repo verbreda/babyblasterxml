@@ -53,6 +53,11 @@ void MACAddress::FromByteArray(const uint8_t * const pArray)
     memcpy(m_macAddr, pArray, MAC_ADDRESS_SIZE);
 }
 
+void MACAddress::ToByteArray(uint8_t * const pArray)
+{
+    memcpy(pArray, m_macAddr, MAC_ADDRESS_SIZE);
+}
+
 void MACAddress::operator=(const MACAddress& other) 
 { 
     memcpy(m_macAddr, other.m_macAddr, MAC_ADDRESS_SIZE);

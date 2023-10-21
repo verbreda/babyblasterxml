@@ -57,6 +57,11 @@ void IPv4Address::FromByteArray(const uint8_t * const pArray)
     memcpy(ipAddr, pArray, IPV4_ADDRESS_SIZE);
 }
 
+void IPv4Address::ToByteArray(uint8_t * const pArray)
+{
+    memcpy(pArray, ipAddr, IPV4_ADDRESS_SIZE);
+}
+
 void IPv4Address::operator=(const IPv4Address& other) 
 { 
     memcpy(ipAddr, other.ipAddr, IPV4_ADDRESS_SIZE);

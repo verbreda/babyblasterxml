@@ -87,6 +87,34 @@ Status_t EthParser::Parse(const uint8_t * const pRawPacket,
 }
 
 
+uint32_t EthParser::Build(
+    uint8_t *pPacket, uint32_t packetMaxLen, uint8_t *pPayload, uint32_t payloadLenBytes)
+{
+    uint32_t pktLen = 0;
+    
+    dstMac.ToByteArray(&pPacket[pktLen]);
+    pktLen += ETH_ADDR_LEN_B;
+    srcMac.ToByteArray(&pPacket[pktLen]);
+    pktLen += ETH_ADDR_LEN_B;
+
+    if(isTagged)
+    {
+        uint32_t vlanTag = ETH_PACK_VLAN_TAG(pcp, dei, 
+            vid);
+        pPacket[pktLen++] = UNPACK_U32(vlanTag, 0);
+        pPacket[pktLen++] = UNPACK_U32(vlanTag, 1);
+        pPacket[pktLen++] = UNPACK_U32(vlanTag, 2);
+        pPacket[pktLen++] = UNPACK_U32(vlanTag, 3);
+    }
+    
+    pPacket[pktLen++] = UNPACK_U16(ethType, 0);
+    pPacket[pktLen++] = UNPACK_U16(ethType, 1);
+    memcpy(&pPacket[pktLen], pPayload, payloadLenBytes);
+    pktLen += payloadLenBytes;
+    
+    return pktLen;    
+}
+
 void EthTypeToStr(uint16_t ethType, char * ethTypeStr)
 {
     switch(ethType)
