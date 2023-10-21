@@ -45,9 +45,9 @@
 
 static NetDataList m_list;
 static PortPCAP m_port;
-static bool running = true;
-static int startDataIdx = 0;
-static Mode_e m_mode = MODE_L2;
+static bool g_running = true;
+static int g_startDataIdx = 0;
+static Mode_e g_mode = MODE_L2;
 static bool g_pause = false;
 static PktStats m_totalStats;
 
@@ -61,13 +61,13 @@ void DrawHeaders(WINDOW *win, Mode_e mode)
     switch(mode)
     {
         case MODE_L2:
-        DrawL2Headers(win, startDataIdx);
+        DrawL2Headers(win, g_startDataIdx);
         break;
         case MODE_L3:
-        DrawL3Headers(win, startDataIdx);
+        DrawL3Headers(win, g_startDataIdx);
         break;
         case MODE_RAW:
-        DrawRawHeaders(win, startDataIdx);
+        DrawRawHeaders(win, g_startDataIdx);
         break;
         case MODE_STATS:
         DrawStatsHeaders(win);
@@ -76,7 +76,7 @@ void DrawHeaders(WINDOW *win, Mode_e mode)
         DrawHelpHeaders(win);
         break;
         case MODE_ARP:
-        DrawARPHeaders(win, startDataIdx);
+        DrawARPHeaders(win, g_startDataIdx);
         break;
         default:
         break;
@@ -89,19 +89,19 @@ void DrawData(WINDOW *win, Mode_e mode)
     switch(mode)
     {
         case MODE_L2:
-        DrawL2Data(win, startDataIdx, m_list);
+        DrawL2Data(win, g_startDataIdx, m_list);
         break;
         case MODE_L3:
-        DrawL3Data(win, startDataIdx, m_list);
+        DrawL3Data(win, g_startDataIdx, m_list);
         break;
         case MODE_RAW:
-        DrawRawData(win, startDataIdx, m_list);
+        DrawRawData(win, g_startDataIdx, m_list);
         break;
         case MODE_STATS:
         DrawStatsData(win, m_totalStats);
         break;
         case MODE_ARP:
-        DrawARPData(win, startDataIdx, m_arpData);
+        DrawARPData(win, g_startDataIdx, m_arpData);
         break;
         case MODE_HELP:
         break;
@@ -114,18 +114,18 @@ void ChangeMode(WINDOW *win, Mode_e newmode)
 {
     if((newmode >= MODE_L2) && (newmode <= MODE_HELP))
     {
-        m_mode = newmode;
-        startDataIdx = 0;
+        g_mode = newmode;
+        g_startDataIdx = 0;
         wclear(win);
-        DrawHeaders(win, m_mode);
+        DrawHeaders(win, g_mode);
     }
 }
 
 void ChangeScroll(WINDOW *win, int newStartDataIdx)
 {
-    startDataIdx = newStartDataIdx;
+    g_startDataIdx = newStartDataIdx;
     wclear(win);
-    DrawHeaders(win, m_mode);
+    DrawHeaders(win, g_mode);
 }
 
 void GuiThread(void)
@@ -138,11 +138,11 @@ void GuiThread(void)
     keypad(win, TRUE);
     nodelay(win, TRUE);
 
-    startDataIdx = 0;
+    g_startDataIdx = 0;
     
     ChangeMode(win, MODE_L2);
 
-    while(running)
+    while(g_running)
     {
         int ch = toupper(wgetch(win));
 
@@ -150,7 +150,7 @@ void GuiThread(void)
         {
             case ctrl('c'):
             case 'Q':
-            running = false;
+            g_running = false;
             break;
 
             case '2':
@@ -179,39 +179,39 @@ void GuiThread(void)
             break;
 
             case KEY_PPAGE:
-            if(startDataIdx >= 8)
+            if(g_startDataIdx >= 8)
             {
-                ChangeScroll(win, startDataIdx-8);
+                ChangeScroll(win, g_startDataIdx-8);
             }
             break;
 
             case KEY_NPAGE:
-            if(startDataIdx <NET_DATA_MAX_COUNT-9)
+            if(g_startDataIdx <NET_DATA_MAX_COUNT-9)
             {
-                ChangeScroll(win, startDataIdx+8);
+                ChangeScroll(win, g_startDataIdx+8);
             }
             break;
 
             case KEY_UP:
-            if(startDataIdx > 0)
+            if(g_startDataIdx > 0)
             {
-                ChangeScroll(win, startDataIdx-1);
+                ChangeScroll(win, g_startDataIdx-1);
             }
             break;
 
             case KEY_DOWN:
-            if(startDataIdx <NET_DATA_MAX_COUNT-1)
+            if(g_startDataIdx <NET_DATA_MAX_COUNT-1)
             {
-                ChangeScroll(win, startDataIdx+1);
+                ChangeScroll(win, g_startDataIdx+1);
             }
             break;
 
             case KEY_LEFT:
-            ChangeMode(win, m_mode--);
+            ChangeMode(win, g_mode--);
             break;
 
             case KEY_RIGHT:
-            ChangeMode(win, m_mode++);
+            ChangeMode(win, g_mode++);
             break;
 
             case 'P':
@@ -224,7 +224,7 @@ void GuiThread(void)
 
         if(!g_pause)
         {
-            DrawData(win, m_mode);
+            DrawData(win, g_mode);
             wrefresh(win);
         }
         usleep(50000);
@@ -239,7 +239,7 @@ void CaptureThread(void)
     
     PktParser parser;
 
-    while(running)
+    while(g_running)
     {
         uint32_t packetLen = m_port.PortRecvRawPacket(pPacket);
         
