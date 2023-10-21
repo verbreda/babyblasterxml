@@ -1,0 +1,85 @@
+/*
+The MIT License (MIT)
+
+Copyright (c) 2019 David Verbree
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of 
+this software and associated documentation files (the "Software"), to deal in 
+the Software without restriction, including without limitation the rights to 
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software is furnished to do so, 
+subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all 
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR 
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, 
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE 
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER 
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, 
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE 
+SOFTWARE.
+*/
+
+#include "port_list.h"
+#include "port.h"
+#include <net/if.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <pcap.h>
+#include <cstring>
+
+
+PortList::PortList()
+{
+    char tmpStr[32];
+    char pcap_errbuf[PCAP_ERRBUF_SIZE];
+    pcap_errbuf[0] = '\0';
+
+
+    pcap_if_t *alldevsp;       /* list of interfaces */
+
+    if (pcap_findalldevs (&alldevsp, pcap_errbuf) < 0)   
+    {
+        fprintf (stderr, "%s", pcap_errbuf);
+        exit (1);
+    }
+
+    while(alldevsp != NULL)
+    {
+        PortEntry entry;
+        strcpy(entry.ifName, alldevsp->name);
+
+        struct pcap_addr * pcapaddr = alldevsp->addresses;
+
+        if(STATUS_OK != GetMacAddress(entry.ifName, entry.macAddress))
+        {
+            //printf("MAC address for device %s not found\r\n", entry.ifName);
+            //continue;
+        }
+        
+        while(pcapaddr != NULL)
+        {
+            if(pcapaddr->addr->sa_family  == AF_PACKET)
+            {
+                sockaddr *ifsaddr = (sockaddr*) pcapaddr->addr;
+            }
+            if(pcapaddr->addr->sa_family  == AF_INET)
+            {
+                sockaddr_in *ipsaddr = (sockaddr_in *)pcapaddr->addr;
+                entry.ipAddress.FromUint32(htonl(ipsaddr->sin_addr.s_addr));
+                break;
+            }
+            else if(pcapaddr->addr->sa_family  == AF_INET6)
+            {
+                sockaddr_in6 *ip6saddr = (sockaddr_in6 *)pcapaddr->addr;
+            }
+            pcapaddr = pcapaddr->next;
+        }
+
+        alldevsp = alldevsp->next;
+
+        push_back(entry);
+    }
+}

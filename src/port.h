@@ -30,6 +30,7 @@ SOFTWARE.
 #include <stdio.h>
 #include <stdlib.h>
 #include <pcap.h>
+#include "mac_address.h"
 
 class PortPCAP
 {
@@ -53,9 +54,9 @@ class PortPCAP
         return m_myIp;
     }
 
-    private:
-    Status_t GetMyMacAddress(const char * ifName);
 };
+
+Status_t GetMacAddress(const char * ifName, MACAddress &mac);
 
 
 #endif

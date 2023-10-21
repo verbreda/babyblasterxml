@@ -46,7 +46,7 @@ PortPCAP::PortPCAP()
     m_pcap = NULL;
 }
 
-Status_t PortPCAP::GetMyMacAddress(const char * ifName)
+Status_t GetMacAddress(const char * ifName, MACAddress &mac)
 {
     struct ifreq ifr;
     size_t if_name_len=strlen(ifName);
@@ -72,9 +72,9 @@ Status_t PortPCAP::GetMyMacAddress(const char * ifName)
         }
         else
         {
-            const unsigned char* mac=(unsigned char*)ifr.ifr_hwaddr.sa_data;
+            const unsigned char* macStr=(unsigned char*)ifr.ifr_hwaddr.sa_data;
 
-            m_myMac.FromByteArray(mac);
+            mac.FromByteArray(macStr);
             return STATUS_OK;
         }
     }
@@ -148,7 +148,7 @@ Status_t PortPCAP::PortInit(const char *ifName)
 
     printf("My interface: %s\r\n", m_ifName);
 
-    if(STATUS_OK != GetMyMacAddress(m_ifName))
+    if(STATUS_OK != GetMacAddress(m_ifName, m_myMac))
     {
         printf("MAC address for device %s not found\r\n", m_ifName);
         return STATUS_ERROR;

@@ -87,6 +87,17 @@ void DrawModeBar(WINDOW *win, int mode)
     int row = MODE_ROW;
     int col = COL_S;
 
+    if(mode == MODE_IFACES)
+    {
+        setcolor(win, COLOR_BLACK, COLOR_CYAN);
+    }
+    else
+    {
+        setcolor(win, COLOR_CYAN, COLOR_BLACK);
+    }
+    mvwprintw(win, row, col, "  IFaces  ");
+    col+=8;
+
     if(mode == MODE_L2)
     {
         setcolor(win, COLOR_BLACK, COLOR_CYAN);

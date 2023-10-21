@@ -67,7 +67,8 @@ SOFTWARE.
 
 enum Mode_e
 {
-    MODE_L2 = 0,
+    MODE_IFACES = 0,
+    MODE_L2,
     MODE_L3,
     MODE_RAW,
     MODE_STATS,

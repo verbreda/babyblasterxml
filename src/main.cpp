@@ -38,6 +38,8 @@
 #include "page_arp.h"
 #include "page_stats.h"
 #include "page_help.h"
+#include "page_ifaces.h"
+#include "port_list.h"
 
 
 #define ctrl(x)           ((x) & 0x1f)
@@ -49,15 +51,16 @@ static uint32_t g_startDataIdx = 0;
 static Mode_e g_mode = MODE_L2;
 static bool g_pause = false;
 static PktStats m_totalStats;
-
 static ARPData m_arpData;
+static PortList m_portList;
 
-PageL2 * m_pPageL2;
-PageL3 * m_pPageL3;
-PageRaw * m_pPageRaw;
-PageARP * m_pPageARP;
-PageStats * m_pPageStats;
-PageHelp * m_pPageHelp;
+static PageIfaces * m_pPageIfaces;
+static PageL2 * m_pPageL2;
+static PageL3 * m_pPageL3;
+static PageRaw * m_pPageRaw;
+static PageARP * m_pPageARP;
+static PageStats * m_pPageStats;
+static PageHelp * m_pPageHelp;
 
 PageBase *m_pCurrentPage = m_pPageL2;
 
@@ -67,10 +70,13 @@ PageBase *m_pCurrentPage = m_pPageL2;
 
 void ChangeMode(WINDOW *win, Mode_e newmode)
 {
-    if((newmode >= MODE_L2) && (newmode <= MODE_HELP))
+    if((newmode >= MODE_IFACES) && (newmode <= MODE_HELP))
     {
         switch(newmode)
         {
+            case MODE_IFACES:
+            m_pCurrentPage = m_pPageIfaces;
+            break;
             case MODE_L2:
             m_pCurrentPage = m_pPageL2;
             break;
@@ -89,6 +95,7 @@ void ChangeMode(WINDOW *win, Mode_e newmode)
             case MODE_ARP:
             m_pCurrentPage = m_pPageARP;
             break;
+            
             default:
             m_pCurrentPage = m_pPageL2;
             break;
@@ -108,6 +115,7 @@ void GuiThread(void)
     keypad(win, TRUE);
     nodelay(win, TRUE);
 
+    m_pPageIfaces = new PageIfaces(win, &m_portList);
     m_pPageL2 = new PageL2(win, &m_list);
     m_pPageL3 = new PageL3(win, &m_list);
     m_pPageRaw = new PageRaw(win, &m_list);
@@ -287,6 +295,8 @@ int main(int argc, char *argv[])
         std::cout << "Could not initialize capture on interface" <<std::endl;
         return -1;
     }
+
+    
 
     MACSet(m_port.GetMACAddress());
     IPv4Set(m_port.GetIPv4Address());
