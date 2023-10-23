@@ -88,7 +88,7 @@ void PageRaw::DrawData(uint32_t startDataIdx)
             uint8_t *pPtr = (uint8_t *)pkt.lastPacket;
             
             int col = 4;
-            int copyLen = MIN(pkt.pktLenB, ETH_MAX_PKT_LEN_B);
+            uint32_t copyLen = MIN(pkt.pktLenB, ETH_MAX_PKT_LEN_B);
             for(uint32_t b = 0; b < copyLen; b++)
             {
                 if(b % 16 == 0)

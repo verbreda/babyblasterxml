@@ -49,13 +49,13 @@ void PageStats::DrawData(uint32_t startDataIdx)
     setcolor(m_pWin, COLOR_BRIGHT_WHITE, COLOR_BLACK);
 
     mvwprintw(m_pWin, row, COL_0, "%s", "Packets");
-    mvwprintw(m_pWin, row++, COL_5, "%*u", COL_5_WIDTH, m_pStats->TotalPkts());
+    mvwprintw(m_pWin, row++, COL_5, "%*" PRIu64, COL_5_WIDTH, m_pStats->TotalPkts());
 
 	mvwprintw(m_pWin, row, COL_0, "%s", "Data bytes");
-    mvwprintw(m_pWin, row++, COL_5, "%*u", COL_5_WIDTH, m_pStats->TotalBytes());
+    mvwprintw(m_pWin, row++, COL_5, "%*" PRIu64, COL_5_WIDTH, m_pStats->TotalBytes());
 
     mvwprintw(m_pWin, row, COL_0, "%s", "Wire bytes");
-    mvwprintw(m_pWin, row++, COL_5, "%*u", COL_5_WIDTH, m_pStats->TotalWireBytes());
+    mvwprintw(m_pWin, row++, COL_5, "%*" PRIu64, COL_5_WIDTH, m_pStats->TotalWireBytes());
 
 
     mvwprintw(m_pWin, row, COL_0, "%s", "Data Bandwidth (bps)");

@@ -65,47 +65,11 @@ SOFTWARE.
 #define DATA_ROW_START 5
 
 
-enum Mode_e
-{
-    MODE_IFACES = 0,
-    MODE_L2,
-    MODE_L3,
-    MODE_RAW,
-    MODE_STATS,
-    MODE_ARP,
-    MODE_HELP,
-    MODE_COUNT
-};
-
-inline Mode_e& operator++(Mode_e& eDOW, int)
-{
-   const int i = static_cast<int>(eDOW);
-   if(i < MODE_COUNT)
-   {
-        eDOW = static_cast<Mode_e>(i+1);
-   }
-   return eDOW;
-}
-
-inline Mode_e& operator--(Mode_e& eDOW, int)
-{
-   const int i = static_cast<int>(eDOW);
-   if(i > 0)
-   {
-        eDOW = static_cast<Mode_e>(i-1);
-   }
-   return eDOW;
-}
+#define ctrl(x)           ((x) & 0x1f)
 
 
 void init_colorpairs(void);
 void setcolor(WINDOW *win, int fg, int bg);
-void DrawModeBar(WINDOW *win, int mode);
 
-void MACSet(MACAddress mac);
-MACAddress MACGet(void);
-
-void IPv4Set(IPv4Address ipv4);
-IPv4Address IPv4Get(void);
 
 #endif

@@ -26,34 +26,32 @@ SOFTWARE.
 #define PORT_H
 
 #include "common.h"
-#include <net/if.h>
-#include <stdio.h>
-#include <stdlib.h>
 #include <pcap.h>
+#include <net/if.h>
 #include "mac_address.h"
+#include "ipv4_address.h"
+#include <mutex>
 
 class PortPCAP
 {
-    char m_ifName[IFNAMSIZ];
+    std::mutex m_mutex;
     pcap_t* m_pcap;
     char m_pcap_errbuf[PCAP_ERRBUF_SIZE];
-    IPv4Address m_myIp;
-    MACAddress m_myMac;
+
+    public:
+    char ifName[IFNAMSIZ];
+    
+    
+    IPv4Address ipAddress;
+    MACAddress macAddress;
+
+    bool isActive = false;
 
     public:
     PortPCAP();
-    Status_t PortInit(const char *ifName);
+    Status_t PortOpen();
     Status_t PortClose();
     uint32_t PortRecvRawPacket(uint8_t *pBuffer);
-    MACAddress GetMACAddress()
-    {
-        return m_myMac;
-    }
-    IPv4Address GetIPv4Address()
-    {
-        return m_myIp;
-    }
-
 };
 
 Status_t GetMacAddress(const char * ifName, MACAddress &mac);

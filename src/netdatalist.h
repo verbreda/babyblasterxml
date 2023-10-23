@@ -31,8 +31,8 @@ SOFTWARE.
 #include "pkt_parser.h"
 
 
-#define FOREACHNETDATAITEM(var) for(uint32_t (var)=0; (var)<NET_DATA_MAX_COUNT; (var)++)
-#define FOREACHNETDISPLAYEDDATAITEM(var) for(uint32_t (var)=startDataIdx; (var)<NET_DATA_MAX_COUNT; (var)++)
+#define FOREACHNETDATAITEM(var) for(uint32_t var=0; (var)<NET_DATA_MAX_COUNT; (var)++)
+#define FOREACHNETDISPLAYEDDATAITEM(var) for(uint32_t var=startDataIdx; (var)<NET_DATA_MAX_COUNT; (var)++)
 
 class NetDataList
 {

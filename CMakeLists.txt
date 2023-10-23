@@ -8,3 +8,6 @@ add_executable(netviewconsole ${C_SOURCES} ${CPP_SOURCES})
 target_link_libraries(netviewconsole pcap ncurses)
 
 set( CMAKE_CXX_FLAGS_DEBUG_INIT "-Wall -g -O0" )
+set( CMAKE_CXX_FLAGS_DEBUG "-Wall -g -O0" )
+
+SET(CMAKE_COLOR_DIAGNOSTICS ON)

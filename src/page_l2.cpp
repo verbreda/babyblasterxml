@@ -25,6 +25,7 @@ SOFTWARE.
 #include "draw_common.h"
 #include "page_l2.h"
 #include "netdatalist.h"
+#include "data.h"
 
 PageL2::PageL2(WINDOW *pWin, NetDataList *pList) : PageBase(pWin, NET_DATA_MAX_COUNT)
 {
@@ -79,7 +80,7 @@ void PageL2::DrawData(uint32_t startDataIdx)
                 bright = COLOR_BRIGHT;
             }
 
-            if(pkt.ethHdr.dstMac == MACGet())
+            if(IsMACMe(pkt.ethHdr.dstMac))
             {
                 setcolor(m_pWin, COLOR_YELLOW | bright, COLOR_BLACK);
             }
@@ -98,7 +99,7 @@ void PageL2::DrawData(uint32_t startDataIdx)
             mvwprintw(m_pWin, row, COL_2, "%4u", pkt.ethHdr.vid);
             mvwprintw(m_pWin, row+1, COL_2, "%4u", pkt.ethHdr.pcp);
 
-            mvwprintw(m_pWin, row, COL_3, "%*u", COL_3_WIDTH, pItem->TotalPkts());
+            mvwprintw(m_pWin, row, COL_3, "%*" PRIu64, COL_3_WIDTH, pItem->TotalPkts());
 
             Base10ToSIStr(pItem->TotalBytes(), tmpStr);
             mvwprintw(m_pWin, row, COL_4, "%*s", COL_4_WIDTH, tmpStr);
@@ -111,7 +112,7 @@ void PageL2::DrawData(uint32_t startDataIdx)
             row++;
 
 
-            if(pkt.ethHdr.srcMac == MACGet())
+            if(IsMACMe(pkt.ethHdr.srcMac))
             {
                 setcolor(m_pWin, COLOR_YELLOW | bright, COLOR_BLACK);
             }

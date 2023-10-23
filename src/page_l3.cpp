@@ -25,7 +25,7 @@ SOFTWARE.
 #include "draw_common.h"
 #include "page_l3.h"
 #include "netdatalist.h"
-
+#include "data.h"
 
 PageL3::PageL3(WINDOW *pWin, NetDataList *pList) : PageBase(pWin, NET_DATA_MAX_COUNT)
 {
@@ -87,7 +87,7 @@ void PageL3::DrawData(uint32_t startDataIdx)
             if(pkt.ipHdr.isValid)
             {
                 isL3 = true;
-                if(pkt.ipHdr.dstAddress == IPv4Get())
+                if(IsIPv4Me(pkt.ipHdr.dstAddress))
                 {
                     setcolor(m_pWin, COLOR_YELLOW | bright, COLOR_BLACK);
                 }
@@ -99,7 +99,7 @@ void PageL3::DrawData(uint32_t startDataIdx)
                 pkt.ipHdr.dstAddress.ToString(tmpStr);
                 mvwprintw(m_pWin, row, COL_0, "%-*s", COL_0_WIDTH, tmpStr);
 
-                if(pkt.ipHdr.srcAddress == IPv4Get())
+                if(IsIPv4Me(pkt.ipHdr.srcAddress))
                 {
                     setcolor(m_pWin, COLOR_YELLOW | bright, COLOR_BLACK);
                 }
@@ -149,7 +149,7 @@ void PageL3::DrawData(uint32_t startDataIdx)
 
             if(isL3)
             {
-                mvwprintw(m_pWin, row, COL_3, "%*u", COL_3_WIDTH, pItem->TotalPkts());
+                mvwprintw(m_pWin, row, COL_3, "%*" PRIu64, COL_3_WIDTH, pItem->TotalPkts());
 
                 Base10ToSIStr(pItem->TotalBytes(), tmpStr);
                 mvwprintw(m_pWin, row, COL_4, "%*s", COL_4_WIDTH, tmpStr);

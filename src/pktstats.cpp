@@ -22,6 +22,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
+#include "common.h"
 #include "pktstats.h"
 
 #include <cstring>
@@ -146,6 +147,6 @@ void Base10ToSIStr(uint64_t cnt, char * siStr)
     }*/
     else
     {
-        sprintf(siStr, "%u", cnt);
+        sprintf(siStr, "%" PRIu64, cnt);
     }
 }

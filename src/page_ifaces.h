@@ -32,12 +32,14 @@ SOFTWARE.
 
 class PageIfaces : public PageBase
 {
+    uint32_t m_selectedPort = 0;
     PortList *m_pPorts;
 
 public:
     PageIfaces(WINDOW *pWin, PortList *pPorts);
     void DrawHeaders();
     void DrawData(uint32_t startDataIdx);
+    void OnKeyPress(int ch) override;
 };
 
 #endif

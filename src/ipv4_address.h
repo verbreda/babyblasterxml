@@ -28,7 +28,7 @@ SOFTWARE.
 #define IPV4_ADDRESS_SIZE 4
 #define IPV4_MAX_STR_LEN 16 //includes null
 
-#define IPV4_FORMAT "%u.%u.%u.%u"
+#define IPV4_FORMAT "%hhu.%hhu.%hhu.%hhu"
 #define IPV4_VARS(var)  (var)[0],(var)[1],(var)[2],(var)[3]
 
 #include "common.h"

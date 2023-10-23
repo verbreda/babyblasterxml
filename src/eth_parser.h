@@ -30,9 +30,9 @@ SOFTWARE.
 #include <cstring>
 #include "mac_address.h"
 
-#define ETH_ADDR_LEN_B 6
-#define ETH_MAX_PKT_LEN_B 1522
-#define ETH_MAX_HDR_LEN_B 18
+#define ETH_ADDR_LEN_B 6u
+#define ETH_MAX_PKT_LEN_B 1522u
+#define ETH_MAX_HDR_LEN_B 18u
 
 #define ETH_PACK_VLAN_TAG(pcp, dei, vid) (\
     (((uint32_t)ETH_TYPE_VLAN)<<16) | \

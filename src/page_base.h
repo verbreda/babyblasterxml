@@ -28,7 +28,7 @@ SOFTWARE.
 #include <ncurses.h>
 
 
-#define FOREACHDISPLAYEDITEMONPAGE(x) for(uint32_t (x) = startDataIdx; (x) < m_maxItems; (x)++)
+#define FOREACHDISPLAYEDITEMONPAGE(x) for(uint32_t x = startDataIdx; (x) < m_maxItems; (x)++)
 
 class PageBase
 {
@@ -38,12 +38,15 @@ protected:
 
 public:
     PageBase(WINDOW *pWin, uint32_t maxItems);
+    virtual ~PageBase(){}
 
     void DrawPage(uint32_t startDataIdx);
     uint32_t PageMaxItems(void);
 
     virtual void DrawHeaders() = 0;
     virtual void DrawData(uint32_t startDataIdx) = 0;
+
+    virtual void OnKeyPress(int ch) {}
 
 };
 

@@ -33,7 +33,6 @@ SOFTWARE.
 
 PortList::PortList()
 {
-    char tmpStr[32];
     char pcap_errbuf[PCAP_ERRBUF_SIZE];
     pcap_errbuf[0] = '\0';
 
@@ -48,14 +47,14 @@ PortList::PortList()
 
     while(alldevsp != NULL)
     {
-        PortEntry entry;
-        strcpy(entry.ifName, alldevsp->name);
+        PortPCAP *pEntry = new PortPCAP();
+        strcpy(pEntry->ifName, alldevsp->name);
 
         struct pcap_addr * pcapaddr = alldevsp->addresses;
 
-        if(STATUS_OK != GetMacAddress(entry.ifName, entry.macAddress))
+        if(STATUS_OK != GetMacAddress(pEntry->ifName, pEntry->macAddress))
         {
-            //printf("MAC address for device %s not found\r\n", entry.ifName);
+            //printf("MAC address for device %s not found\r\n", pEntry->ifName);
             //continue;
         }
         
@@ -63,23 +62,23 @@ PortList::PortList()
         {
             if(pcapaddr->addr->sa_family  == AF_PACKET)
             {
-                sockaddr *ifsaddr = (sockaddr*) pcapaddr->addr;
+                //TODO? sockaddr *ifsaddr = (sockaddr*) pcapaddr->addr;
             }
             if(pcapaddr->addr->sa_family  == AF_INET)
             {
                 sockaddr_in *ipsaddr = (sockaddr_in *)pcapaddr->addr;
-                entry.ipAddress.FromUint32(htonl(ipsaddr->sin_addr.s_addr));
+                pEntry->ipAddress.FromUint32(htonl(ipsaddr->sin_addr.s_addr));
                 break;
             }
             else if(pcapaddr->addr->sa_family  == AF_INET6)
             {
-                sockaddr_in6 *ip6saddr = (sockaddr_in6 *)pcapaddr->addr;
+                //TODO: sockaddr_in6 *ip6saddr = (sockaddr_in6 *)pcapaddr->addr;
             }
             pcapaddr = pcapaddr->next;
         }
 
         alldevsp = alldevsp->next;
 
-        push_back(entry);
+        push_back(pEntry);
     }
 }

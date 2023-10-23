@@ -29,23 +29,45 @@ SOFTWARE.
 #include <net/if.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <pcap.h>
+#include "port.h"
 #include <vector>
+#include <mutex>
 
-struct PortEntry
+
+
+class PortList : public std::vector<PortPCAP*>
 {
-    MACAddress macAddress;
-    IPv4Address ipAddress;
-    char ifName[IFNAMSIZ];
-};
+    std::mutex m_mutex;
 
-
-class PortList : public std::vector<PortEntry>
-{
     public:
     
     PortList();
 
+    void LockPortList(){m_mutex.lock();}
+    void UnlockPortList(){m_mutex.unlock();}
+
+    bool IsMACMe(MACAddress mac)
+    {
+        for(auto it = begin(); it != end(); it++)
+        {
+            if((*it)->macAddress == mac)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+    bool IsIPv4Me(IPv4Address ip)
+    {
+        for(auto it = begin(); it != end(); it++)
+        {
+            if((*it)->ipAddress == ip)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
 };
 
 

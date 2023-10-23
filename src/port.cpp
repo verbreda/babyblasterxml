@@ -42,7 +42,7 @@ SOFTWARE.
 
 PortPCAP::PortPCAP()
 {
-    m_ifName[0] = 0;
+    ifName[0] = 0;
     m_pcap = NULL;
 }
 
@@ -87,102 +87,41 @@ Status_t GetMacAddress(const char * ifName, MACAddress &mac)
 
 Status_t PortPCAP::PortClose()
 {
-    pcap_close(m_pcap);
+    m_mutex.lock();
+    if(m_pcap != NULL)
+    {
+        pcap_close(m_pcap);
+        m_pcap = NULL;
+    }
+    isActive = false;
+    m_mutex.unlock();
     return STATUS_OK;
 }
 
-Status_t PortPCAP::PortInit(const char *ifName)
+Status_t PortPCAP::PortOpen()
 {
-    char tmpStr[32];
-
-    m_pcap_errbuf[0] = '\0';
-
-
-    pcap_if_t *alldevsp;       /* list of interfaces */
-
-    if (pcap_findalldevs (&alldevsp, m_pcap_errbuf) < 0)   
-    {
-        fprintf (stderr, "%s", m_pcap_errbuf);
-        exit (1);
-    }
-
-    bool deviceFound = false;
-    bool ipAddressFound = false;
-
-    while((alldevsp != NULL) && (deviceFound == false))
-    {
-        if(strcmp(alldevsp->name, ifName) == 0)
-        {
-            deviceFound = true;
-            struct pcap_addr * pcapaddr = alldevsp->addresses;
-            while((pcapaddr != NULL)&&(ipAddressFound == false))
-            {
-                if(pcapaddr->addr->sa_family  == AF_PACKET)
-                {
-                    sockaddr *ifsaddr = (sockaddr*) pcapaddr->addr;
-                }
-                if(pcapaddr->addr->sa_family  == AF_INET)
-                {
-                    sockaddr_in *ipsaddr = (sockaddr_in *)pcapaddr->addr;
-                    m_myIp.FromUint32(htonl(ipsaddr->sin_addr.s_addr));
-                    m_myIp.ToString(tmpStr);
-                    ipAddressFound = true;
-                }
-                else if(pcapaddr->addr->sa_family  == AF_INET6)
-                {
-                    sockaddr_in6 *ip6saddr = (sockaddr_in6 *)pcapaddr->addr;
-                }
-                pcapaddr = pcapaddr->next;
-            }
-        }
-
-        alldevsp = alldevsp->next;
-    }
-
-    if(deviceFound == false)
-    {
-        printf("Device %s not found\r\n", ifName);
-        return STATUS_ERROR;
-    }
-    strncpy(m_ifName, ifName, IFNAMSIZ);
-
-    printf("My interface: %s\r\n", m_ifName);
-
-    if(STATUS_OK != GetMacAddress(m_ifName, m_myMac))
-    {
-        printf("MAC address for device %s not found\r\n", m_ifName);
-        return STATUS_ERROR;
-    }
-
-    m_myMac.ToString(tmpStr);
-    printf("My MAC: %s\r\n", tmpStr);
-
-    if(!ipAddressFound)
-    {
-        printf("WARNING: IPv4 address for device %s not found\r\n", m_ifName);
-        //return STATUS_ERROR;
-    }
-    else
-    {
-        m_myIp.ToString(tmpStr);
-        printf("My IPv4 address: %s\r\n", tmpStr);
-    }
-
-    m_pcap = pcap_open_live(m_ifName, 66000, 1, 1, m_pcap_errbuf);
+    m_mutex.lock();
+    m_pcap_errbuf[0] = 0;
+    m_pcap = pcap_open_live(ifName, 66000, 1, 1, m_pcap_errbuf);
     if (m_pcap_errbuf[0] != '\0')
     {
         fprintf(stderr, "%s", m_pcap_errbuf);
+        m_mutex.unlock();
         return STATUS_ERROR;
     }
     if (!m_pcap)
     {
-        printf("Failed to init pcap device %s\r\n", m_ifName);
+        printf("Failed to init pcap device %s\r\n", ifName);
+        m_mutex.unlock();
         return STATUS_ERROR;
     }
 
     //pcap_set_immediate_mode(pcap, 1);
     pcap_setnonblock(m_pcap, 1, m_pcap_errbuf);
     pcap_set_promisc(m_pcap, 1);
+
+    isActive = true;
+    m_mutex.unlock();
 
     return STATUS_OK;
 }
@@ -192,14 +131,23 @@ uint32_t PortPCAP::PortRecvRawPacket(uint8_t *pBuffer)
     struct pcap_pkthdr header; /* The header that pcap gives us */
     const uint8_t *pBuf;       /* The actual packet */
 
-    /* Grab a packet */
-    pBuf = pcap_next(m_pcap, &header);
+    uint32_t ret = 0;
 
-    if ((header.len > 0) && (header.len <= 66000) && (pBuf != NULL))
+    m_mutex.lock();
+
+    if(m_pcap != NULL)
     {
-        int maxToCopy = MIN(header.len, ETH_MAX_PKT_LEN_B);
-        memcpy(pBuffer, pBuf, maxToCopy);
-        return (uint32_t)header.len;
+        /* Grab a packet */
+        pBuf = pcap_next(m_pcap, &header);
+
+        if ((header.len > 0) && (header.len <= 66000) && (pBuf != NULL))
+        {
+            int maxToCopy = MIN(header.len, ETH_MAX_PKT_LEN_B);
+            memcpy(pBuffer, pBuf, maxToCopy);
+            ret = (uint32_t)header.len;
+        }
     }
-    return 0;
+    m_mutex.unlock();
+
+    return ret;
 }

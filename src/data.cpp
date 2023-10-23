@@ -1,0 +1,79 @@
+/*
+The MIT License (MIT)
+
+Copyright (c) 2023 David Verbree
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of 
+this software and associated documentation files (the "Software"), to deal in 
+the Software without restriction, including without limitation the rights to 
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software is furnished to do so, 
+subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all 
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR 
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, 
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE 
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER 
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, 
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE 
+SOFTWARE.
+*/
+
+#include "data.h"
+
+#include "common.h"
+#include "netdatalist.h"
+#include "arpdata.h"
+#include "pkt_parser.h"
+#include "port_list.h"
+
+
+static NetDataList g_list;
+static bool g_running = true;
+
+static PktStats g_totalStats;
+static ARPData g_arpData;
+static PortList g_portList;
+
+bool IsMACMe(MACAddress mac)
+{
+    return g_portList.IsMACMe(mac);
+}
+
+bool IsIPv4Me(IPv4Address ipv4)
+{
+    return g_portList.IsIPv4Me(ipv4);
+}
+
+bool IsRunning(void)
+{
+    return g_running;
+}
+
+void StopThreads(void)
+{
+    g_running = false;
+}
+
+PortList * GetPortList()
+{
+    return &g_portList;
+}
+
+NetDataList * GetNetDataList()
+{
+    return &g_list;
+}
+
+PktStats * GetTotalStats()
+{
+    return & g_totalStats;
+}
+
+ARPData * GetARPData()
+{
+    return &g_arpData;
+}
