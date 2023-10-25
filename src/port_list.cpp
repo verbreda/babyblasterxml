@@ -45,12 +45,14 @@ PortList::PortList()
         exit (1);
     }
 
-    while(alldevsp != NULL)
+    
+
+    for(pcap_if_t *pDev = alldevsp; pDev != NULL; pDev= pDev->next)
     {
         PortPCAP *pEntry = new PortPCAP();
-        strcpy(pEntry->ifName, alldevsp->name);
+        strcpy(pEntry->ifName, pDev->name);
 
-        struct pcap_addr * pcapaddr = alldevsp->addresses;
+        struct pcap_addr * pcapaddr = pDev->addresses;
 
         if(STATUS_OK != GetMacAddress(pEntry->ifName, pEntry->macAddress))
         {
@@ -77,8 +79,8 @@ PortList::PortList()
             pcapaddr = pcapaddr->next;
         }
 
-        alldevsp = alldevsp->next;
-
         push_back(pEntry);
     }
+
+    pcap_freealldevs(alldevsp);
 }
