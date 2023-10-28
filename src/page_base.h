@@ -46,7 +46,7 @@ public:
     virtual void DrawHeaders() = 0;
     virtual void DrawData(uint32_t startDataIdx) = 0;
 
-    virtual void OnKeyPress(int ch) {}
+    virtual bool OnKeyPress(int ch) {return false;}
 
 };
 

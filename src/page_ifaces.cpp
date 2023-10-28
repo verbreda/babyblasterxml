@@ -120,7 +120,7 @@ void PageIfaces::DrawData(uint32_t startDataIdx)
     mvwprintw(m_pWin, row, 0, "[Press spacebar to activate selected interface]");
 }
 
-void PageIfaces::OnKeyPress(int ch) 
+bool PageIfaces::OnKeyPress(int ch) 
 {
     if(ch == ' ')
     {
@@ -132,6 +132,7 @@ void PageIfaces::OnKeyPress(int ch)
         {
             m_pPorts->at(m_selectedPort)->PortOpen();
         }
+        return true;
     }
     else if(ch == KEY_UP)
     {
@@ -139,6 +140,7 @@ void PageIfaces::OnKeyPress(int ch)
         {
             m_selectedPort --;
         }
+        return true;
     }
     else if(ch == KEY_DOWN)
     {   
@@ -146,8 +148,11 @@ void PageIfaces::OnKeyPress(int ch)
         {
             m_selectedPort++;
         }
+        return true;
     }
 
     DrawPage(0);
+
+    return false;
 
 }

@@ -180,6 +180,13 @@ void Pages::GuiThread(void)
     {
         int ch = toupper(wgetch(m_pWin));
 
+
+        //If consumed by the page, do not do further processing
+        if(m_pCurrentPage->OnKeyPress(ch))
+        {
+            continue;
+        }
+
         switch(ch)
         {
             case ctrl('c'):
@@ -272,7 +279,6 @@ void Pages::GuiThread(void)
             break;
         }
 
-        m_pCurrentPage->OnKeyPress(ch);
 
         if(!m_pause)
         {

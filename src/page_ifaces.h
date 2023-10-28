@@ -39,7 +39,7 @@ public:
     PageIfaces(WINDOW *pWin, PortList *pPorts);
     void DrawHeaders();
     void DrawData(uint32_t startDataIdx);
-    void OnKeyPress(int ch) override;
+    bool OnKeyPress(int ch) override;
 };
 
 #endif
