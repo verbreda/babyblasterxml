@@ -30,6 +30,17 @@ MACAddress::MACAddress()
 {
     Zero();
 }
+MACAddress::MACAddress(uint8_t *pByteArray)
+{
+    Zero();
+    FromByteArray(pByteArray);
+}
+
+MACAddress::MACAddress(const char * const str)
+{
+    Zero();
+    FromString(str);
+}
 
 void MACAddress::Zero()
 {

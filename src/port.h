@@ -32,18 +32,22 @@ SOFTWARE.
 #include "ipv4_address.h"
 #include <mutex>
 #include <thread>
-
+#include "pkt_parser.h"
 
 class PortPCAP;
 typedef void(*fPCAPRecvCallback)(PortPCAP *, uint8_t *, uint32_t);
 
 class PortPCAP
 {
+    uint8_t m_payload[ETH_MAX_PKT_LEN_B];
     std::mutex m_mutex;
     pcap_t* m_pcap;
     char m_pcap_errbuf[PCAP_ERRBUF_SIZE];
 
+    PktParser m_txPacket;
+
     std::thread m_captureThreadRef;
+    std::thread m_transmitThreadRef;
 
     fPCAPRecvCallback m_rxCallback;
 
@@ -55,6 +59,10 @@ class PortPCAP
     MACAddress macAddress;
 
     bool isActive = false;
+    bool isTxActive = false;
+
+    void captureThread();
+    void transmitThread();
 
     public:
     PortPCAP(fPCAPRecvCallback rxCallback);
@@ -63,8 +71,10 @@ class PortPCAP
     uint32_t PortRecvRawPacket(uint8_t *pBuffer);
     void StartCapture();
     void StopCapture();
+    void StartTransmit();
+    void StopTransmit();
 
-    void captureThread();
+    
 };
 
 Status_t GetMacAddress(const char * ifName, MACAddress &mac);

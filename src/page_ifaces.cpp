@@ -37,9 +37,10 @@ SOFTWARE.
 #define PAGE_IFACE_COL_2_WIDTH IPV4_MAX_STR_LEN
 
 #define PAGE_IFACE_COL_3 (PAGE_IFACE_COL_2 + PAGE_IFACE_COL_2_WIDTH + COL_GAP)
-#define PAGE_IFACE_COL_3_WIDTH 15
+#define PAGE_IFACE_COL_3_WIDTH 9
 
-
+#define PAGE_IFACE_COL_4 (PAGE_IFACE_COL_3 + PAGE_IFACE_COL_3_WIDTH + COL_GAP)
+#define PAGE_IFACE_COL_4_WIDTH 9
 
 PageIfaces::PageIfaces(WINDOW *pWin, PortList *pPorts) : PageBase(pWin, pPorts->size())
 {
@@ -56,7 +57,8 @@ void PageIfaces::DrawHeaders()
     mvwprintw(m_pWin, row, PAGE_IFACE_COL_0, "%-*s", PAGE_IFACE_COL_0_WIDTH, "Interface");
     mvwprintw(m_pWin, row, PAGE_IFACE_COL_1, "%-*s", PAGE_IFACE_COL_1_WIDTH, "MAC address");
     mvwprintw(m_pWin, row, PAGE_IFACE_COL_2, "%-*s", PAGE_IFACE_COL_2_WIDTH, "IPv4 address");
-    mvwprintw(m_pWin, row, PAGE_IFACE_COL_3, "%-*s", PAGE_IFACE_COL_3_WIDTH, "Status");
+    mvwprintw(m_pWin, row, PAGE_IFACE_COL_3, "%-*s", PAGE_IFACE_COL_3_WIDTH, "RX Status");
+    mvwprintw(m_pWin, row, PAGE_IFACE_COL_4, "%-*s", PAGE_IFACE_COL_4_WIDTH, "TX Status");
     
     row+=2;
     mvwhline(m_pWin, row, COL_S, '-', COLS);
@@ -112,17 +114,30 @@ void PageIfaces::DrawData(uint32_t startDataIdx)
             mvwprintw(m_pWin, row, PAGE_IFACE_COL_3, "%-*s", PAGE_IFACE_COL_3_WIDTH, "Inactive");
         }
 
+        if(pEntry->isTxActive)
+        {
+            setcolor(m_pWin, COLOR_BRIGHT_GREEN, COLOR_BLACK);
+            mvwprintw(m_pWin, row, PAGE_IFACE_COL_4, "%-*s", PAGE_IFACE_COL_4_WIDTH, "Active");
+        }
+        else
+        {
+            setcolor(m_pWin, COLOR_BRIGHT_RED, COLOR_BLACK);
+            mvwprintw(m_pWin, row, PAGE_IFACE_COL_4, "%-*s", PAGE_IFACE_COL_4_WIDTH, "Inactive");
+        }
+
         row++;
     }
 
     row++;
     setcolor(m_pWin, COLOR_WHITE, COLOR_BLACK);
-    mvwprintw(m_pWin, row, 0, "[Press spacebar to activate selected interface]");
+    mvwprintw(m_pWin, row, 0, "[Press spacebar or R to receive on selected interface]");
+    row++;
+    mvwprintw(m_pWin, row, 0, "[Press T to start transmit on selected interface]");
 }
 
 bool PageIfaces::OnKeyPress(int ch) 
 {
-    if(ch == ' ')
+    if((ch == ' ')||(ch == 'R'))
     {
         if(m_pPorts->at(m_selectedPort)->isActive)
         {
@@ -131,6 +146,23 @@ bool PageIfaces::OnKeyPress(int ch)
         else
         {
             m_pPorts->at(m_selectedPort)->PortOpen();
+        }
+        return true;
+    }
+    if(ch == 'T')
+    {
+        if(!m_pPorts->at(m_selectedPort)->isActive)
+        {
+            m_pPorts->at(m_selectedPort)->PortOpen();
+        }
+
+        if(!m_pPorts->at(m_selectedPort)->isTxActive)
+        {
+            m_pPorts->at(m_selectedPort)->StartTransmit();
+        }
+        else
+        {
+            m_pPorts->at(m_selectedPort)->StopTransmit();
         }
         return true;
     }

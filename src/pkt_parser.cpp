@@ -79,3 +79,26 @@ Status_t PktParser::Parse(uint8_t * pPkt, uint32_t pktLen)
         return STATUS_ERROR;
     }
 }
+
+uint32_t PktParser::Build(uint8_t *pPktBuffer, uint8_t * pPayload, uint32_t payloadLen)
+{
+    uint8_t ethPayload[ETH_MAX_PKT_LEN_B];
+    uint8_t ipPayload[ETH_MAX_PKT_LEN_B];
+
+    if((udpHdr.isValid) && (ipHdr.isValid) && ethHdr.isValid)
+    {
+        uint32_t ipPayloadLen = udpHdr.Build(pPayload, payloadLen, ipPayload);
+        uint32_t ethPayloadLen = ipHdr.Build(ethPayload, ETH_MAX_PKT_LEN_B, ipPayload, ipPayloadLen);
+        uint32_t ethPktLen = ethHdr.Build(pPktBuffer, ETH_MAX_PKT_LEN_B, ethPayload, ethPayloadLen);
+        return ethPktLen;
+    }
+    else if(ethHdr.isValid)
+    {
+        uint32_t ethPktLen = ethHdr.Build(pPktBuffer, ETH_MAX_PKT_LEN_B, pPayload, payloadLen);
+        return ethPktLen;
+    }
+    else
+    {
+        return 0;
+    }
+}

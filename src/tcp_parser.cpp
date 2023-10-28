@@ -140,90 +140,83 @@ Status_t TCPParser::Parse(const uint8_t * const pIPPayload, uint32_t ipPayloadLe
 
 void TCPPortToStr(uint16_t portNo, char * portName)
 {
-    if(portNo >= 49152)
+    switch(portNo)
     {
-        strcpy(portName, "EPH");
-    }    
-    else
-    {
-        switch(portNo)
-        {
-            case 20:
-            case 21:
-            strcpy(portName, "FTP");
-            break;
-            case 22:
-            strcpy(portName, "SSH");
-            break;
-            case 23:
-            case 992:
-            strcpy(portName, "TELNET");
-            break;
-            case 25:
-            case 587:
-            strcpy(portName, "SMTP");
-            break;
-            case 53:
-            case 853:
-            strcpy(portName, "DNS");
-            break;
-            case 69:
-            strcpy(portName, "TFTP");
-            break;
-            case 80:
-            strcpy(portName, "HTTP");
-            break;
-            case 115:
-            strcpy(portName, "SFTP");
-            break;
-            case 123:
-            strcpy(portName, "NTP");
-            break;
-            case 137:
-            strcpy(portName, "NETBIOS");
-            break;
-            case 143:
-            case 220:
-            case 993:
-            strcpy(portName, "IMAP");
-            break;
-            case 161:
-            case 162:
-            strcpy(portName, "IMAP");
-            break;
-            case 389:
-            strcpy(portName, "LDAP");
-            break;
-            case 443:
-            strcpy(portName, "HTTPS");
-            break;
-            case 530:
-            strcpy(portName, "RPC");
-            break;
-            case 546:
-            case 547:
-            case 847:
-            strcpy(portName, "DHCP");
-            break;
-            case 554:
-            strcpy(portName, "RTSP");
-            break;
-            case 830:
-            case 831:
-            case 832:
-            case 833:
-            strcpy(portName, "NETCONF");
-            break;
-            case 5353:
-            strcpy(portName, "mDNS");
-            break;
-            case 8009:
-            strcpy(portName, "AJP13");
-            break;
+        case 20:
+        case 21:
+        strcpy(portName, "FTP");
+        break;
+        case 22:
+        strcpy(portName, "SSH");
+        break;
+        case 23:
+        case 992:
+        strcpy(portName, "TELNET");
+        break;
+        case 25:
+        case 587:
+        strcpy(portName, "SMTP");
+        break;
+        case 53:
+        case 853:
+        strcpy(portName, "DNS");
+        break;
+        case 69:
+        strcpy(portName, "TFTP");
+        break;
+        case 80:
+        strcpy(portName, "HTTP");
+        break;
+        case 115:
+        strcpy(portName, "SFTP");
+        break;
+        case 123:
+        strcpy(portName, "NTP");
+        break;
+        case 137:
+        strcpy(portName, "NETBIOS");
+        break;
+        case 143:
+        case 220:
+        case 993:
+        strcpy(portName, "IMAP");
+        break;
+        case 161:
+        case 162:
+        strcpy(portName, "IMAP");
+        break;
+        case 389:
+        strcpy(portName, "LDAP");
+        break;
+        case 443:
+        strcpy(portName, "HTTPS");
+        break;
+        case 530:
+        strcpy(portName, "RPC");
+        break;
+        case 546:
+        case 547:
+        case 847:
+        strcpy(portName, "DHCP");
+        break;
+        case 554:
+        strcpy(portName, "RTSP");
+        break;
+        case 830:
+        case 831:
+        case 832:
+        case 833:
+        strcpy(portName, "NETCONF");
+        break;
+        case 5353:
+        strcpy(portName, "mDNS");
+        break;
+        case 8009:
+        strcpy(portName, "AJP13");
+        break;
 
-            default:
-            sprintf(portName, "%u", portNo);
-            break;
-        };
-    }
+        default:
+        sprintf(portName, "%u", portNo);
+        break;
+    };
 }

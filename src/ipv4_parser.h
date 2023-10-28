@@ -27,6 +27,8 @@ SOFTWARE.
 
 #include "common.h"
 #include <cstring>
+#include <stdlib.h>
+#include <time.h>
 
 #define IP_MAX_PKT_LEN_B (ETH_MAX_PKT_LEN_B-ETH_MAX_HDR_LEN_B)
 #define IPV4_MIN_HDR_LEN_B 20 //without options
@@ -66,6 +68,7 @@ struct IPV4Parser
 
     IPV4Parser()
     {
+        srand(arc4random());
         Clear();
     }
 
@@ -73,6 +76,18 @@ struct IPV4Parser
     {
         srcAddress = 0;
         dstAddress = 0;
+        version = 4;
+        IHL = 5; //20 B header
+        DSCP = 0;
+        ECN = 0;
+        totalLength = 20;
+        identification = rand();
+        flags = 0;
+        fragmentOffset = 0;
+        timeToLive = 128;
+        protocol = IP_PROTOCOL_UDP;
+        headerChecksum = 0;
+
         isValid = false;
     }
 

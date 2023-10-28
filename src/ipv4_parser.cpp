@@ -77,6 +77,8 @@ uint32_t IPV4Parser::Build(uint8_t * const pPacket, uint32_t packetMaxLen,
 {
     uint32_t pktLen = 0;
 
+    totalLength = 20 + payloadLenBytes;
+
     pPacket[pktLen++] = (version << 4) | (IHL & 0x0F);
     pPacket[pktLen++] = (DSCP << 2) | (ECN & 0x03);
     pPacket[pktLen++] = UNPACK_U16(totalLength, 0);

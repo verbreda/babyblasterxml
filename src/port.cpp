@@ -41,6 +41,9 @@ SOFTWARE.
 #include "eth_parser.h"
 #include <thread>
 
+#define DEFAULT_DST_MAC "0a:0b:0c:0d:0e:01"
+#define DEFAULT_PAYLOAD_LEN 108
+
 PortPCAP::PortPCAP(fPCAPRecvCallback rxCallback)
 {
     m_rxCallback = rxCallback;
@@ -90,6 +93,7 @@ Status_t GetMacAddress(const char * ifName, MACAddress &mac)
 Status_t PortPCAP::PortClose()
 {
     StopCapture();
+    StopTransmit();
     m_mutex.lock();
     if(m_pcap != NULL)
     {
@@ -135,7 +139,6 @@ void PortPCAP::captureThread()
     uint8_t pPacket[ETH_MAX_PKT_LEN_B];
     while(isActive)
     {
-        
         uint32_t packetLen = PortRecvRawPacket(pPacket);
                 
         if(packetLen > 0)
@@ -150,6 +153,43 @@ void PortPCAP::captureThread()
             usleep(12);
         }
         
+    }
+}
+
+void PortPCAP::transmitThread()
+{
+    static uint32_t seqNo = 0;
+    
+    uint8_t pPacket[ETH_MAX_PKT_LEN_B];
+
+    m_txPacket.Clear();
+    m_txPacket.ethHdr.dstMac.FromString(DEFAULT_DST_MAC);
+    m_txPacket.ethHdr.srcMac = macAddress;
+    m_txPacket.ethHdr.ethType = ETH_TYPE_IPV4;
+    m_txPacket.ethHdr.vid = 1;
+    m_txPacket.ethHdr.pcp = 7;
+    m_txPacket.ethHdr.isTagged = true;
+    m_txPacket.ethHdr.isValid = true;
+    m_txPacket.ipHdr.srcAddress = ipAddress;
+    m_txPacket.ipHdr.dstAddress.FromString("239.0.0.1");
+    m_txPacket.ipHdr.isValid = true;
+    m_txPacket.udpHdr.srcPort = 1234;
+    m_txPacket.udpHdr.dstPort = 1234;
+    m_txPacket.udpHdr.isValid = true;
+   
+    while(isTxActive)
+    {
+        UNPACK_U32_ARR(m_payload, 0, seqNo);
+        for(uint32_t i=4; i< ETH_MAX_PKT_LEN_B; i++)
+        {
+            m_payload[i] = (uint8_t)(seqNo+i)%255;
+        }
+
+        uint32_t pktLen = m_txPacket.Build(pPacket, m_payload, 128);
+
+        pcap_inject(m_pcap, pPacket, pktLen);
+        sleep(1);
+        seqNo ++;
     }
 }
 
@@ -192,4 +232,20 @@ uint32_t PortPCAP::PortRecvRawPacket(uint8_t *pBuffer)
     m_mutex.unlock();
 
     return ret;
+}
+
+
+void PortPCAP::StartTransmit()
+{
+    isTxActive = true;
+    m_transmitThreadRef = std::thread (&PortPCAP::transmitThread, this);
+}
+
+void PortPCAP::StopTransmit()
+{
+    isTxActive = false;
+    if (m_transmitThreadRef.joinable())
+    {
+        m_transmitThreadRef.join();
+    }
 }

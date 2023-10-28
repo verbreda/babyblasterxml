@@ -43,6 +43,8 @@ class MACAddress
     public:
 
     MACAddress();
+    MACAddress(uint8_t *pByteArray);
+    MACAddress(const char * const str);
 
     void Zero();
 
