@@ -73,15 +73,29 @@ struct PktParser
     {
         if(ethHdr.IsEqual(other.ethHdr))
         {
-            if(!ipHdr.isValid || !other.ipHdr.isValid || ipHdr.IsEqual(other.ipHdr) ||
-             !ipv6Hdr.isValid || !other.ipv6Hdr.isValid || ipv6Hdr.IsEqual(other.ipv6Hdr))
+            if( (ipHdr.isValid && (ipHdr.IsEqual(other.ipHdr))) ||
+                (ipv6Hdr.isValid && (ipv6Hdr.IsEqual(other.ipv6Hdr)))
+              )
             {
-                if(!udpHdr.isValid || !other.udpHdr.isValid || udpHdr.IsEqual(other.udpHdr))
+                if(udpHdr.isValid && udpHdr.IsEqual(other.udpHdr))
+                {
+                    return true;
+                }
+                //both invalid
+                else if(!udpHdr.isValid && !other.udpHdr.isValid)
                 {
                     return true;
                 }
             }
+            //Else if both are invalid
+            else if((!ipHdr.isValid && !other.ipHdr.isValid) &&
+                (!ipv6Hdr.isValid && !other.ipv6Hdr.isValid))
+            {
+
+                return true;
+            }
         }
+        
         return false;
     }
 };

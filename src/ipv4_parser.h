@@ -78,7 +78,7 @@ struct IPV4Parser
 
     bool IsEqual(const IPV4Parser &pOther)
     {
-        if( (isValid == pOther.isValid) &&
+        if( isValid  && pOther.isValid &&
             (srcAddress == pOther.srcAddress) &&
             (dstAddress == pOther.dstAddress) &&
             (protocol == pOther.protocol))

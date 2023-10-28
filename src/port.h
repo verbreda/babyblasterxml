@@ -31,12 +31,21 @@ SOFTWARE.
 #include "mac_address.h"
 #include "ipv4_address.h"
 #include <mutex>
+#include <thread>
+
+
+class PortPCAP;
+typedef void(*fPCAPRecvCallback)(PortPCAP *, uint8_t *, uint32_t);
 
 class PortPCAP
 {
     std::mutex m_mutex;
     pcap_t* m_pcap;
     char m_pcap_errbuf[PCAP_ERRBUF_SIZE];
+
+    std::thread m_captureThreadRef;
+
+    fPCAPRecvCallback m_rxCallback;
 
     public:
     char ifName[IFNAMSIZ];
@@ -48,10 +57,14 @@ class PortPCAP
     bool isActive = false;
 
     public:
-    PortPCAP();
+    PortPCAP(fPCAPRecvCallback rxCallback);
     Status_t PortOpen();
     Status_t PortClose();
     uint32_t PortRecvRawPacket(uint8_t *pBuffer);
+    void StartCapture();
+    void StopCapture();
+
+    void captureThread();
 };
 
 Status_t GetMacAddress(const char * ifName, MACAddress &mac);

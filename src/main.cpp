@@ -33,70 +33,14 @@
 
 #include "pages.h"
 
-void CaptureThread(void)
-{
-    uint8_t pPacket[ETH_MAX_PKT_LEN_B];
-    
-    PktParser parser;
-    PortList * pPortList = GetPortList();
-    PktStats *pStats = GetTotalStats();
-    NetDataList *pList = GetNetDataList();
-    ARPData * pARPData = GetARPData();
-
-    while(IsRunning())
-    {
-        bool gotPacket = false;
-        
-        for(auto it = pPortList->begin(); it != pPortList->end(); it++)
-        {
-            if((*it)->isActive)
-            {
-                uint32_t packetLen = (*it)->PortRecvRawPacket(pPacket);
-                
-                if(packetLen > 0 )
-                {
-                    gotPacket = true;
-                    if(parser.Parse(pPacket, packetLen) == STATUS_OK)
-                    {
-                        pList->AddOrUpdate(parser);
-                        pStats->AddToStats(packetLen);
-                        pStats->UpdateBandwidth(3000);
-                        if(parser.arpHdr.isValid)
-                        {
-
-                            pARPData->AddMessage(parser.arpHdr);
-                        }
-                    }
-                }
-            }
-        }
-        if(gotPacket == false)
-        {
-            usleep(6000);
-        }
-    }
-
-    for(auto it = pPortList->begin(); it != pPortList->end(); it++)
-    {
-        if((*it)->isActive)
-        {
-            (*it)->PortClose();
-        }
-    }
-            
-}
-
 
 int main(int argc, char *argv[])
 {
     Pages pages;
 
-    std::thread captureThread(CaptureThread);
     std::thread guiThread(&Pages::GuiThread, &pages);
 
-    captureThread.join();
     guiThread.join();
-
 
     return 0;
 }

@@ -54,16 +54,21 @@ struct UDPParser
 
     bool IsEqual(const UDPParser &pOther)
     {
-        if( (isValid == pOther.isValid) &&
-            ((srcPort >= 49152) || (pOther.srcPort >= 49152) || (srcPort == pOther.srcPort)) &&
-            ((dstPort >= 49152) ||(pOther.dstPort >= 49152) || (dstPort == pOther.dstPort)) )
+        if(isValid && pOther.isValid)
         {
-            return true;
+            if(
+                (((srcPort >= 49152) && (pOther.srcPort >= 49152)) || (srcPort == pOther.srcPort)) &&
+                (((dstPort >= 49152) && (pOther.dstPort >= 49152)) || (dstPort == pOther.dstPort)) 
+              )
+            {
+                return true;
+            }
+            else
+            {
+                return false;
+            }
         }
-        else
-        {
-            return false;
-        }
+        return false;
     }
 
     Status_t Parse(

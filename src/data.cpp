@@ -30,13 +30,35 @@ SOFTWARE.
 #include "pkt_parser.h"
 #include "port_list.h"
 
+void captureCallback(PortPCAP *pPort, uint8_t *pPacket, uint32_t packetLen);
+
 
 static NetDataList g_list;
 static bool g_running = true;
 
 static PktStats g_totalStats;
 static ARPData g_arpData;
-static PortList g_portList;
+static PortList g_portList(captureCallback);
+
+
+void captureCallback(PortPCAP *pPort, uint8_t *pPacket, uint32_t packetLen)
+{
+    if(packetLen > 0 )
+    {
+        PktParser parser;
+        if(parser.Parse(pPacket, packetLen) == STATUS_OK)
+        {
+            g_list.AddOrUpdate(parser);
+            g_totalStats.AddToStats(packetLen);
+            g_totalStats.UpdateBandwidth(3000);
+            if(parser.arpHdr.isValid)
+            {
+                g_arpData.AddMessage(parser.arpHdr);
+            }
+        }
+    }
+}
+
 
 bool IsMACMe(MACAddress mac)
 {

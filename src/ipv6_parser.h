@@ -63,7 +63,7 @@ struct IPV6Parser
 
     bool IsEqual(const IPV6Parser &pOther)
     {
-        if( (isValid == pOther.isValid) &&
+        if( (isValid && pOther.isValid) &&
             (memcmp(srcAddress, pOther.srcAddress, IPV6_ADDRESS_LEN_B)==0) &&
             (memcmp(dstAddress, pOther.dstAddress, IPV6_ADDRESS_LEN_B)==0) &&
             (protocol == pOther.protocol)

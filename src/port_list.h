@@ -41,7 +41,8 @@ class PortList : public std::vector<PortPCAP*>
 
     public:
     
-    PortList();
+    PortList(fPCAPRecvCallback rxCallback);
+    virtual ~PortList();
 
     void LockPortList(){m_mutex.lock();}
     void UnlockPortList(){m_mutex.unlock();}

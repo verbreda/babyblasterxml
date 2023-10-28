@@ -39,9 +39,11 @@ SOFTWARE.
 #include <unistd.h>
 #include <pcap.h>
 #include "eth_parser.h"
+#include <thread>
 
-PortPCAP::PortPCAP()
+PortPCAP::PortPCAP(fPCAPRecvCallback rxCallback)
 {
+    m_rxCallback = rxCallback;
     ifName[0] = 0;
     m_pcap = NULL;
 }
@@ -87,6 +89,7 @@ Status_t GetMacAddress(const char * ifName, MACAddress &mac)
 
 Status_t PortPCAP::PortClose()
 {
+    StopCapture();
     m_mutex.lock();
     if(m_pcap != NULL)
     {
@@ -120,10 +123,49 @@ Status_t PortPCAP::PortOpen()
     pcap_setnonblock(m_pcap, 1, m_pcap_errbuf);
     pcap_set_promisc(m_pcap, 1);
 
-    isActive = true;
     m_mutex.unlock();
 
+    StartCapture();
+
     return STATUS_OK;
+}
+
+void PortPCAP::captureThread()
+{
+    uint8_t pPacket[ETH_MAX_PKT_LEN_B];
+    while(isActive)
+    {
+        
+        uint32_t packetLen = PortRecvRawPacket(pPacket);
+                
+        if(packetLen > 0)
+        {
+            if(m_rxCallback != NULL)
+            {
+                m_rxCallback(this, pPacket, packetLen);
+            }
+        }
+        else
+        {
+            usleep(12);
+        }
+        
+    }
+}
+
+void PortPCAP::StartCapture()
+{
+    isActive = true;
+    m_captureThreadRef = std::thread (&PortPCAP::captureThread, this);
+}
+
+void PortPCAP::StopCapture()
+{
+    isActive = false;
+    if (m_captureThreadRef.joinable())
+    {
+        m_captureThreadRef.join();
+    }
 }
 
 uint32_t PortPCAP::PortRecvRawPacket(uint8_t *pBuffer)

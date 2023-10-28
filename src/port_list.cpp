@@ -31,7 +31,7 @@ SOFTWARE.
 #include <cstring>
 
 
-PortList::PortList()
+PortList::PortList(fPCAPRecvCallback rxCallback)
 {
     char pcap_errbuf[PCAP_ERRBUF_SIZE];
     pcap_errbuf[0] = '\0';
@@ -49,7 +49,7 @@ PortList::PortList()
 
     for(pcap_if_t *pDev = alldevsp; pDev != NULL; pDev= pDev->next)
     {
-        PortPCAP *pEntry = new PortPCAP();
+        PortPCAP *pEntry = new PortPCAP(rxCallback);
         strcpy(pEntry->ifName, pDev->name);
 
         struct pcap_addr * pcapaddr = pDev->addresses;
@@ -83,4 +83,13 @@ PortList::PortList()
     }
 
     pcap_freealldevs(alldevsp);
+}
+
+PortList::~PortList()
+{
+    for(auto it = begin(); it != end(); it++)
+    {
+        (*it)->PortClose();
+        delete *it;
+    }
 }
