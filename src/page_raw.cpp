@@ -27,7 +27,7 @@ SOFTWARE.
 #include "netdatalist.h"
 
 
-PageRaw::PageRaw(WINDOW *pWin, NetDataList *pList) : PageBase(pWin, NET_DATA_MAX_COUNT)
+PageRaw::PageRaw(WINDOW *pWin, NetDataList *pList) : PageBase(pWin, "Raw", NET_DATA_MAX_COUNT)
 {
     m_pList = pList;
 }

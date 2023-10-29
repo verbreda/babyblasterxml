@@ -25,7 +25,7 @@ SOFTWARE.
 #include "page_base.h"
 
 
-PageBase::PageBase(WINDOW *pWin, uint32_t maxItems)
+PageBase::PageBase(WINDOW *pWin, const char * title, uint32_t maxItems) : m_title(title)
 {
     m_pWin = pWin;
     m_maxItems = maxItems;

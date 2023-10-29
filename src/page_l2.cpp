@@ -27,7 +27,7 @@ SOFTWARE.
 #include "netdatalist.h"
 #include "data.h"
 
-PageL2::PageL2(WINDOW *pWin, NetDataList *pList) : PageBase(pWin, NET_DATA_MAX_COUNT)
+PageL2::PageL2(WINDOW *pWin, NetDataList *pList) : PageBase(pWin, "L2", NET_DATA_MAX_COUNT)
 {
     m_pList = pList;
 }

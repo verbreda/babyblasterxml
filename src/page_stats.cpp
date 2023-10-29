@@ -26,7 +26,7 @@ SOFTWARE.
 #include "page_stats.h"
 #include "netdatalist.h"
 
-PageStats::PageStats(WINDOW *pWin, PktStats *pStats): PageBase(pWin, NET_DATA_MAX_COUNT)
+PageStats::PageStats(WINDOW *pWin, PktStats *pStats): PageBase(pWin, "Stats", NET_DATA_MAX_COUNT)
 {
     m_pStats = pStats;
 }

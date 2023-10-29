@@ -27,7 +27,7 @@ SOFTWARE.
 #include "page_arp.h"
 #include "netdatalist.h"
 
-PageARP::PageARP(WINDOW *pWin, ARPData *pARPData) : PageBase(pWin, NET_DATA_MAX_COUNT)
+PageARP::PageARP(WINDOW *pWin, ARPData *pARPData) : PageBase(pWin, "ARP", NET_DATA_MAX_COUNT)
 {
     m_pARPData = pARPData;
 }

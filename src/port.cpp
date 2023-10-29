@@ -44,11 +44,29 @@ SOFTWARE.
 #define DEFAULT_DST_MAC "0a:0b:0c:0d:0e:01"
 #define DEFAULT_PAYLOAD_LEN 108
 
-PortPCAP::PortPCAP(fPCAPRecvCallback rxCallback)
+PortPCAP::PortPCAP(const char * _name, MACAddress _mac, IPv4Address _ip, fPCAPRecvCallback rxCallback) :
+    macAddress(_mac), ipAddress(_ip), m_rxCallback(rxCallback)
 {
-    m_rxCallback = rxCallback;
-    ifName[0] = 0;
+    strcpy(ifName, _name);
     m_pcap = NULL;
+
+
+    m_txPacket.Clear();
+    m_txPacket.ethHdr.dstMac.FromString(DEFAULT_DST_MAC);
+    m_txPacket.ethHdr.srcMac = macAddress;
+    m_txPacket.ethHdr.ethType = ETH_TYPE_IPV4;
+    m_txPacket.ethHdr.vid = 1;
+    m_txPacket.ethHdr.pcp = 7;
+    m_txPacket.ethHdr.isTagged = true;
+    m_txPacket.ethHdr.isValid = true;
+    m_txPacket.ipHdr.srcAddress = ipAddress;
+    m_txPacket.ipHdr.dstAddress.FromString("239.0.0.1");
+    m_txPacket.ipHdr.isValid = true;
+    m_txPacket.udpHdr.srcPort = 1234;
+    m_txPacket.udpHdr.dstPort = 1234;
+    m_txPacket.udpHdr.isValid = true;
+    m_txPacket.pktLenB = 128;
+    m_txPeriodUS = 1000000;
 }
 
 Status_t GetMacAddress(const char * ifName, MACAddress &mac)
@@ -161,21 +179,6 @@ void PortPCAP::transmitThread()
     static uint32_t seqNo = 0;
     
     uint8_t pPacket[ETH_MAX_PKT_LEN_B];
-
-    m_txPacket.Clear();
-    m_txPacket.ethHdr.dstMac.FromString(DEFAULT_DST_MAC);
-    m_txPacket.ethHdr.srcMac = macAddress;
-    m_txPacket.ethHdr.ethType = ETH_TYPE_IPV4;
-    m_txPacket.ethHdr.vid = 1;
-    m_txPacket.ethHdr.pcp = 7;
-    m_txPacket.ethHdr.isTagged = true;
-    m_txPacket.ethHdr.isValid = true;
-    m_txPacket.ipHdr.srcAddress = ipAddress;
-    m_txPacket.ipHdr.dstAddress.FromString("239.0.0.1");
-    m_txPacket.ipHdr.isValid = true;
-    m_txPacket.udpHdr.srcPort = 1234;
-    m_txPacket.udpHdr.dstPort = 1234;
-    m_txPacket.udpHdr.isValid = true;
    
     while(isTxActive)
     {
@@ -185,7 +188,7 @@ void PortPCAP::transmitThread()
             m_payload[i] = (uint8_t)(seqNo+i)%255;
         }
 
-        uint32_t pktLen = m_txPacket.Build(pPacket, m_payload, 128);
+        uint32_t pktLen = m_txPacket.Build(pPacket, m_payload, m_txPacket.pktLenB);
 
         pcap_inject(m_pcap, pPacket, pktLen);
         sleep(1);

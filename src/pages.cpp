@@ -31,6 +31,7 @@ SOFTWARE.
 #include "page_stats.h"
 #include "page_help.h"
 #include "page_ifaces.h"
+#include "page_gen.h"
 
 #include "data.h"
 #include <unistd.h>
@@ -45,29 +46,27 @@ Pages::Pages()
     keypad(m_pWin, TRUE);
     nodelay(m_pWin, TRUE);
 
-    m_pPageIfaces = new PageIfaces(m_pWin, GetPortList());
-    m_pPageL2 = new PageL2(m_pWin, GetNetDataList());
-    m_pPageL3 = new PageL3(m_pWin, GetNetDataList());
-    m_pPageRaw = new PageRaw(m_pWin, GetNetDataList());
-    m_pPageARP = new PageARP(m_pWin, GetARPData());
-    m_pPageStats = new PageStats(m_pWin, GetTotalStats());
-    m_pPageHelp = new PageHelp(m_pWin);
+    m_pages[MODE_IFACES] = new PageIfaces(m_pWin, GetPortList());
+    m_pages[MODE_L2] = new PageL2(m_pWin, GetNetDataList());
+    m_pages[MODE_L3] =new PageL3(m_pWin, GetNetDataList());
+    m_pages[MODE_RAW] = new PageRaw(m_pWin, GetNetDataList());
+    m_pages[MODE_ARP] = new PageARP(m_pWin, GetARPData());
+    m_pages[MODE_STATS] = new PageStats(m_pWin, GetTotalStats());
+    m_pages[MODE_GEN] = new PageGen(m_pWin, GetPortList());
+    m_pages[MODE_HELP] = new PageHelp(m_pWin);
 
     m_pause = false;
     m_mode = MODE_IFACES;
     m_startDataIdx = 0;
-    m_pCurrentPage = m_pPageIfaces;
+    m_pCurrentPage = m_pages[MODE_IFACES];
 }
 
 Pages::~Pages()
 {
-    delete m_pPageIfaces;
-    delete m_pPageL2;
-    delete m_pPageL3;
-    delete m_pPageRaw;
-    delete m_pPageARP;
-    delete m_pPageStats;
-    delete m_pPageHelp;
+    for(Mode_e m = MODE_IFACES; m < MODE_COUNT; m++)
+    {
+        delete m_pages[m];
+    }
 }
 
 void Pages::DrawModeBar()
@@ -79,91 +78,21 @@ void Pages::DrawModeBar()
     int row = MODE_ROW;
     int col = COL_S;
 
-    if(m_mode == MODE_IFACES)
+    for(Mode_e m = MODE_IFACES; m < MODE_COUNT; m++)
     {
-        setcolor(m_pWin, COLOR_BLACK, COLOR_CYAN);
-    }
-    else
-    {
-        setcolor(m_pWin, COLOR_CYAN, COLOR_BLACK);
-    }
-    mvwprintw(m_pWin, row, col, "  IFaces  ");
-    col+=8;
+        if(m_mode == m)
+        {
+            setcolor(m_pWin, COLOR_BLACK, COLOR_CYAN);
+        }
+        else
+        {
+            setcolor(m_pWin, COLOR_CYAN, COLOR_BLACK);
+        }
 
-    if(m_mode == MODE_L2)
-    {
-        setcolor(m_pWin, COLOR_BLACK, COLOR_CYAN);
+        mvwprintw(m_pWin, row, col, "%-*s", 10, m_pages[m]->Title());
+        col+=10;
     }
-    else
-    {
-        setcolor(m_pWin, COLOR_CYAN, COLOR_BLACK);
-    }
-    mvwprintw(m_pWin, row, col, "   L2   ");
-    col+=8;
-
-    if(m_mode == MODE_L3)
-    {
-        setcolor(m_pWin, COLOR_BLACK, COLOR_CYAN);
-    }
-    else
-    {
-        setcolor(m_pWin, COLOR_CYAN, COLOR_BLACK);
-    }
-    mvwprintw(m_pWin, row, col, "   L3   ");
-    col+=8;
-    
-    if(m_mode == MODE_RAW)
-    {
-        setcolor(m_pWin, COLOR_BLACK, COLOR_CYAN);
-    }
-    else
-    {
-        setcolor(m_pWin, COLOR_CYAN, COLOR_BLACK);
-    }
-    
-    mvwprintw(m_pWin, row, col, "   RAW   ");
-    col+=8;
-
-    if(m_mode == MODE_STATS)
-    {
-        setcolor(m_pWin, COLOR_BLACK, COLOR_CYAN);
-    }
-    else
-    {
-        setcolor(m_pWin, COLOR_CYAN, COLOR_BLACK);
-    }
-    
-    mvwprintw(m_pWin, row, col, "  STATS  ");
-    col+=8;
-
-
-    if(m_mode == MODE_ARP)
-    {
-        setcolor(m_pWin, COLOR_BLACK, COLOR_CYAN);
-    }
-    else
-    {
-        setcolor(m_pWin, COLOR_CYAN, COLOR_BLACK);
-    }
-    
-    mvwprintw(m_pWin, row, col, "  ARP  ");
-    col+=8;
-
-
-    if(m_mode == MODE_HELP)
-    {
-        setcolor(m_pWin, COLOR_BLACK, COLOR_CYAN);
-    }
-    else
-    {
-        setcolor(m_pWin, COLOR_CYAN, COLOR_BLACK);
-    }
-    
-    mvwprintw(m_pWin, row, col, "  HELP  ");
-    col+=8;
-
     row++;
-    
     setcolor(m_pWin, COLOR_CYAN, COLOR_BLACK);
     mvwhline(m_pWin, row, COL_S, '-', COLS);
 }
@@ -192,31 +121,6 @@ void Pages::GuiThread(void)
             case ctrl('c'):
             case 'Q':
             StopThreads();
-            break;
-
-            case '2':
-            ChangeMode(MODE_L2);
-            pageRefresh = true;
-            break;
-
-            case '3':
-            ChangeMode(MODE_L3);
-            pageRefresh = true;
-            break;
-
-            case 'R':
-            ChangeMode(MODE_RAW);
-            pageRefresh = true;
-            break;
-
-            case 'S':
-            ChangeMode(MODE_STATS);
-            pageRefresh = true;
-            break;
-
-            case 'A':
-            ChangeMode(MODE_ARP);
-            pageRefresh = true;
             break;
 
             case 'H':
@@ -305,35 +209,7 @@ void Pages::ChangeMode(Mode_e newmode)
 {
     if((newmode >= MODE_IFACES) && (newmode <= MODE_HELP))
     {
-        switch(newmode)
-        {
-            case MODE_IFACES:
-            m_pCurrentPage = m_pPageIfaces;
-            break;
-            case MODE_L2:
-            m_pCurrentPage = m_pPageL2;
-            break;
-            case MODE_L3:
-            m_pCurrentPage = m_pPageL3;
-            break;
-            case MODE_RAW:
-            m_pCurrentPage = m_pPageRaw;
-            break;
-            case MODE_STATS:
-            m_pCurrentPage = m_pPageStats;
-            break;
-            case MODE_HELP:
-            m_pCurrentPage = m_pPageHelp;
-            break;
-            case MODE_ARP:
-            m_pCurrentPage = m_pPageARP;
-            break;
-            
-            default:
-            m_pCurrentPage = m_pPageL2;
-            break;
-        };
-
+        m_pCurrentPage = m_pages[newmode];
         m_mode = newmode;
     }
 }

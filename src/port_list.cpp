@@ -45,16 +45,14 @@ PortList::PortList(fPCAPRecvCallback rxCallback)
         exit (1);
     }
 
-    
-
     for(pcap_if_t *pDev = alldevsp; pDev != NULL; pDev= pDev->next)
     {
-        PortPCAP *pEntry = new PortPCAP(rxCallback);
-        strcpy(pEntry->ifName, pDev->name);
-
         struct pcap_addr * pcapaddr = pDev->addresses;
 
-        if(STATUS_OK != GetMacAddress(pEntry->ifName, pEntry->macAddress))
+        MACAddress mac;
+        IPv4Address ip;
+
+        if(STATUS_OK != GetMacAddress(pDev->name, mac))
         {
             //printf("MAC address for device %s not found\r\n", pEntry->ifName);
             //continue;
@@ -69,7 +67,7 @@ PortList::PortList(fPCAPRecvCallback rxCallback)
             if(pcapaddr->addr->sa_family  == AF_INET)
             {
                 sockaddr_in *ipsaddr = (sockaddr_in *)pcapaddr->addr;
-                pEntry->ipAddress.FromUint32(htonl(ipsaddr->sin_addr.s_addr));
+                ip.FromUint32(htonl(ipsaddr->sin_addr.s_addr));
                 break;
             }
             else if(pcapaddr->addr->sa_family  == AF_INET6)
@@ -78,6 +76,8 @@ PortList::PortList(fPCAPRecvCallback rxCallback)
             }
             pcapaddr = pcapaddr->next;
         }
+
+        PortPCAP *pEntry = new PortPCAP(pDev->name, mac, ip, rxCallback);
 
         push_back(pEntry);
     }

@@ -26,7 +26,7 @@ SOFTWARE.
 #include "page_help.h"
 
 
-PageHelp::PageHelp(WINDOW *pWin) : PageBase(pWin, NET_DATA_MAX_COUNT)
+PageHelp::PageHelp(WINDOW *pWin) : PageBase(pWin, "Help", NET_DATA_MAX_COUNT)
 {
 }
 
@@ -39,9 +39,6 @@ void PageHelp::DrawHeaders()
     mvwhline(m_pWin, row++, COL_S, '-', COLS);
     row++;
 
-    setcolor(m_pWin, COLOR_BLACK, COLOR_CYAN);
-    mvwprintw(m_pWin, row, COL_S, "%-*s", COLS, "Navigation");
-    row++;
     setcolor(m_pWin, COLOR_CYAN, COLOR_BLACK);
 
     mvwprintw(m_pWin, row, COL_S, "%s", "left arrow");
@@ -50,28 +47,6 @@ void PageHelp::DrawHeaders()
     mvwprintw(m_pWin, row, COL_S, "%s", "right arrow");
     mvwprintw(m_pWin, row, COL_1, "%s", "change view to right");
     row++;
-    mvwprintw(m_pWin, row, COL_S, "%s", "2");
-    mvwprintw(m_pWin, row, COL_1, "%s", "view Layer 2 packet data");
-    row++;
-    mvwprintw(m_pWin, row, COL_S, "%s", "3");
-    mvwprintw(m_pWin, row, COL_1, "%s", "view Layer 3 packet data");
-    row++;
-    mvwprintw(m_pWin, row, COL_S, "%s", "r/R");
-    mvwprintw(m_pWin, row, COL_1, "%s", "view raw/hex packet data");
-    row++;
-    mvwprintw(m_pWin, row, COL_S, "%s", "a/A");
-    mvwprintw(m_pWin, row, COL_1, "%s", "view ARP data");
-    row++;
-    mvwprintw(m_pWin, row, COL_S, "%s", "s/S");
-    mvwprintw(m_pWin, row, COL_1, "%s", "view cummulative stats");
-    row++;
-
-
-    setcolor(m_pWin, COLOR_BLACK, COLOR_CYAN);
-    mvwprintw(m_pWin, row, COL_S, "%-*s", COLS, "Scrolling");
-    row++;
-    setcolor(m_pWin, COLOR_CYAN, COLOR_BLACK);
-
     mvwprintw(m_pWin, row, COL_S, "%s", "up arrow");
     mvwprintw(m_pWin, row, COL_1, "%s", "move start row / scroll up");
     row++;
@@ -84,13 +59,6 @@ void PageHelp::DrawHeaders()
     mvwprintw(m_pWin, row, COL_S, "%s", "page down");
     mvwprintw(m_pWin, row, COL_1, "%s", "move start row / scroll down 8 lines");
     row++;
-
-
-    setcolor(m_pWin, COLOR_BLACK, COLOR_CYAN);
-    mvwprintw(m_pWin, row, COL_S, "%-*s", COLS, "Operation");
-    row++;
-    setcolor(m_pWin, COLOR_CYAN, COLOR_BLACK);
-
     mvwprintw(m_pWin, row, COL_S, "%s", "p/P");
     mvwprintw(m_pWin, row, COL_1, "%s", "pause data capture");
     row++;

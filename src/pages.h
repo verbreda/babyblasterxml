@@ -30,21 +30,6 @@ SOFTWARE.
 //#include "draw_common.h"
 #include <ncurses.h>
 
-// #include "page_l2.h"
-// #include "page_l3.h"
-// #include "page_raw.h"
-// #include "page_arp.h"
-// #include "page_stats.h"
-// #include "page_help.h"
-// #include "page_ifaces.h"
-
-class PageIfaces;
-class PageL2;
-class PageL3;
-class PageRaw;
-class PageARP;
-class PageStats;
-class PageHelp;
 class PageBase;
 
 #define PAGE_SCROLL_DEFAULT_COUNT (10)
@@ -58,6 +43,7 @@ enum Mode_e
     MODE_RAW,
     MODE_STATS,
     MODE_ARP,
+    MODE_GEN,
     MODE_HELP,
     MODE_COUNT
 };
@@ -89,13 +75,8 @@ class Pages
     uint32_t m_startDataIdx;
     bool m_pause;
     Mode_e m_mode;
-    PageIfaces * m_pPageIfaces;
-    PageL2 * m_pPageL2;
-    PageL3 * m_pPageL3;
-    PageRaw * m_pPageRaw;
-    PageARP * m_pPageARP;
-    PageStats * m_pPageStats;
-    PageHelp * m_pPageHelp;
+
+    PageBase * m_pages[MODE_COUNT];
 
     PageBase *m_pCurrentPage;
 

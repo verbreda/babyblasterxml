@@ -42,7 +42,7 @@ SOFTWARE.
 #define PAGE_IFACE_COL_4 (PAGE_IFACE_COL_3 + PAGE_IFACE_COL_3_WIDTH + COL_GAP)
 #define PAGE_IFACE_COL_4_WIDTH 9
 
-PageIfaces::PageIfaces(WINDOW *pWin, PortList *pPorts) : PageBase(pWin, pPorts->size())
+PageIfaces::PageIfaces(WINDOW *pWin, PortList *pPorts) : PageBase(pWin, "IFaces", pPorts->size())
 {
     m_pPorts = pPorts;
     m_selectedPort = 0;

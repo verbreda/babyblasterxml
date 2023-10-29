@@ -35,10 +35,13 @@ class PageBase
 protected:
     WINDOW * m_pWin;
     uint32_t m_maxItems = 0;
+    const char *m_title;
 
 public:
-    PageBase(WINDOW *pWin, uint32_t maxItems);
+    PageBase(WINDOW *pWin, const char * title, uint32_t maxItems);
     virtual ~PageBase(){}
+
+    const char * Title() { return m_title; }
 
     void DrawPage(uint32_t startDataIdx);
     uint32_t PageMaxItems(void);
