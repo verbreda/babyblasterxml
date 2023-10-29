@@ -54,9 +54,17 @@ void MACAddress::ToString(char * str)
 
 void MACAddress::FromString(const char * const str)
 {
-    sscanf(str, MAC_FORMAT, 
+    if(17 != sscanf(str, MAC_FORMAT, 
         &m_macAddr[0], &m_macAddr[1], &m_macAddr[2], 
-        &m_macAddr[3], &m_macAddr[4], &m_macAddr[5]);
+        &m_macAddr[3], &m_macAddr[4], &m_macAddr[5]))
+        {
+            if(12 != sscanf(str, MAC_FORMAT2, 
+                &m_macAddr[0], &m_macAddr[1], &m_macAddr[2], 
+                &m_macAddr[3], &m_macAddr[4], &m_macAddr[5]))
+            {
+
+            }
+        }
 }
 
 void MACAddress::FromByteArray(const uint8_t * const pArray)

@@ -123,7 +123,6 @@ void Pages::GuiThread(void)
             StopThreads();
             break;
 
-            case 'H':
             case '?':
             ChangeMode(MODE_HELP);
             pageRefresh = true;

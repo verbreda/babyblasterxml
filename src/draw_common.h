@@ -72,4 +72,11 @@ void init_colorpairs(void);
 void setcolor(WINDOW *win, int fg, int bg);
 
 
+Status_t InputMACAddress(WINDOW *pWin, MACAddress & mac);
+Status_t InputIPv4Address(WINDOW *pWin, IPv4Address & ip);
+Status_t InputS32(WINDOW *pWin, int32_t *pNum);
+Status_t InputU32(WINDOW *pWin, uint32_t *pNum);
+Status_t InputU8(WINDOW *pWin, uint8_t *pNum);
+Status_t InputU16(WINDOW *pWin, uint16_t *pNum);
+
 #endif

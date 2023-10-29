@@ -45,7 +45,6 @@ class PortPCAP
     char m_pcap_errbuf[PCAP_ERRBUF_SIZE];
 
     PktParser m_txPacket;
-    uint32_t m_txPeriodUS;
 
     std::thread m_captureThreadRef;
     std::thread m_transmitThreadRef;
@@ -53,13 +52,16 @@ class PortPCAP
     void captureThread();
     void transmitThread();
 
+    
+
 
     public: 
     char ifName[IFNAMSIZ]; 
     MACAddress macAddress;
     IPv4Address ipAddress;
     fPCAPRecvCallback m_rxCallback;
-    
+    uint32_t txPeriodUS;
+
     bool isActive = false;
     bool isTxActive = false;
 
@@ -76,8 +78,6 @@ class PortPCAP
     void StopCapture();
     void StartTransmit();
     void StopTransmit();
-
-    uint32_t TxPeriodUS(){ return m_txPeriodUS;}
 };
 
 Status_t GetMacAddress(const char * ifName, MACAddress &mac);

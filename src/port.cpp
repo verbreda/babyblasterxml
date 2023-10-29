@@ -66,7 +66,7 @@ PortPCAP::PortPCAP(const char * _name, MACAddress _mac, IPv4Address _ip, fPCAPRe
     m_txPacket.udpHdr.dstPort = 1234;
     m_txPacket.udpHdr.isValid = true;
     m_txPacket.pktLenB = 128;
-    m_txPeriodUS = 1000000;
+    txPeriodUS = 1000000;
 }
 
 Status_t GetMacAddress(const char * ifName, MACAddress &mac)
@@ -191,7 +191,7 @@ void PortPCAP::transmitThread()
         uint32_t pktLen = m_txPacket.Build(pPacket, m_payload, m_txPacket.pktLenB);
 
         pcap_inject(m_pcap, pPacket, pktLen);
-        sleep(1);
+        usleep(txPeriodUS);
         seqNo ++;
     }
 }

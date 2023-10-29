@@ -25,7 +25,10 @@ SOFTWARE.
 #include "draw_common.h"
 #include "data.h"
 #include <unistd.h>
-
+#include <ncurses.h>
+#include <ctype.h>
+#include <stdlib.h>
+#include <limits.h>
 
 void init_colorpairs(void)
 {
@@ -53,4 +56,129 @@ void setcolor(WINDOW *win, int fg, int bg)
     {
         wattroff(win, A_BOLD);
     }
+}
+
+Status_t InputMACAddress(WINDOW *pWin, MACAddress & mac)
+{
+    int n=0;
+    char str[MAC_ADDRESS_STR_LEN]={0};
+
+    for(;;)
+    {
+        int ch = toupper(wgetch(pWin));
+        if(ch == '\n')
+        {
+            mac.FromString(str);
+            return STATUS_OK;
+        }
+        else if((ch >= 'A' && ch <= 'F' ) || (ch >= '0' && ch <= '9' ) || ch == ':')
+        {
+            waddch(pWin, ch);
+            str[n++]=(char)ch;
+            str[n]=0;
+
+        }
+        else if(ch != -1)
+        {
+            wdeleteln(pWin);
+            break;
+        }
+    }
+    return STATUS_ERROR;
+}
+
+Status_t InputIPv4Address(WINDOW *pWin, IPv4Address & ip)
+{
+    int n=0;
+    char str[IPV4_MAX_STR_LEN]={0};
+
+    for(;;)
+    {
+        int ch = toupper(wgetch(pWin));
+        if(ch == '\n')
+        {
+            ip.FromString(str);
+            return STATUS_OK;
+        }
+        else if((ch >= '0' && ch <= '9' ) || ch == '.')
+        {
+            waddch(pWin, ch);
+            str[n++]=(char)ch;
+            str[n]=0;
+
+        }
+        else if(ch != -1)
+        {
+            wdeleteln(pWin);
+            break;
+        }
+    }
+    return STATUS_ERROR;
+}
+
+Status_t InputS32(WINDOW *pWin, int32_t *pNum)
+{
+    int n=0;
+    char str[10]={0};
+
+    for(;;)
+    {
+        int ch = toupper(wgetch(pWin));
+        if(ch == '\n')
+        {
+            long val = strtol(str, NULL, 0);
+            if((val != LONG_MIN) && (val != LONG_MAX))
+            {
+                *pNum = (int32_t) val;
+                return STATUS_OK;
+            }
+            
+        }
+        else if(ch >= '0' && ch <= '9' )
+        {
+            waddch(pWin, ch);
+            str[n++]=(char)ch;
+            str[n]=0;
+
+        }
+        else if(ch != -1)
+        {
+            wdeleteln(pWin);
+            break;
+        }
+    }
+    return STATUS_ERROR;
+}
+
+Status_t InputU32(WINDOW *pWin, uint32_t *pNum)
+{
+    int32_t val =0;
+    if(STATUS_OK == InputS32(pWin, &val))
+    {
+        *pNum = (uint32_t)val;
+        return STATUS_OK;
+    }
+    return STATUS_ERROR;
+}
+
+Status_t InputU8(WINDOW *pWin, uint8_t *pNum)
+{
+    int32_t val =0;
+    if(STATUS_OK == InputS32(pWin, &val))
+    {
+        *pNum = (uint8_t)val;
+        return STATUS_OK;
+    }
+    return STATUS_ERROR;
+}
+
+Status_t InputU16(WINDOW *pWin, uint16_t *pNum)
+{
+    int32_t val =0;
+    if(STATUS_OK == InputS32(pWin, &val))
+    {
+        *pNum = (uint16_t)val;
+        return STATUS_OK;
+    }
+    return STATUS_ERROR;
 }

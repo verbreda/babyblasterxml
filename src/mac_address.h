@@ -29,6 +29,7 @@ SOFTWARE.
 #define MAC_ADDRESS_STR_LEN 18 //includes null
 
 #define MAC_FORMAT "%02hhx:%02hhx:%02hhx:%02hhx:%02hhx:%02hhx"
+#define MAC_FORMAT2 "%02hhx%02hhx%02hhx%02hhx%02hhx%02hhx"
 #define MAC_VARS(var) (var)[0],(var)[1],(var)[2],(var)[3],(var)[4],(var)[5]
 
 
