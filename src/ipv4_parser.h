@@ -29,6 +29,7 @@ SOFTWARE.
 #include <cstring>
 #include <stdlib.h>
 #include <time.h>
+#include <sys/time.h>
 
 #define IP_MAX_PKT_LEN_B (ETH_MAX_PKT_LEN_B-ETH_MAX_HDR_LEN_B)
 #define IPV4_MIN_HDR_LEN_B 20 //without options
@@ -68,7 +69,14 @@ struct IPV4Parser
 
     IPV4Parser()
     {
+	#if HAVE_ARC4RANDOM
         srand(arc4random());
+	#else
+	struct timeval tv;
+	gettimeofday(&tv, NULL);
+	srand(tv.tv_usec);
+	#endif
+
         Clear();
     }
 
