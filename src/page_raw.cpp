@@ -27,6 +27,16 @@ SOFTWARE.
 #include "netdatalist.h"
 
 
+
+
+#define COL_0_WIDTH MAC_ADDRESS_STR_LEN //mac/ip
+#define COL_1_WIDTH 9
+
+#define COL_0 (COL_S + COL_S_WIDTH + COL_GAP)
+#define COL_1 (COL_0 + COL_0_WIDTH + COL_GAP)
+
+#define DATA_ROW_START 4
+
 PageRaw::PageRaw(WINDOW *pWin, NetDataList *pList) : PageBase(pWin, "Raw", NET_DATA_MAX_COUNT)
 {
     m_pList = pList;
@@ -36,13 +46,13 @@ void PageRaw::DrawHeaders()
 {
     int row = HEADER_ROW_START;
 
-    setcolor(m_pWin, COLOR_CYAN, COLOR_BLACK);
-    mvwprintw(m_pWin, row, COL_S, "%s", "Idx");
+    SET_HEADER_COLOR;
 	mvwprintw(m_pWin, row, COL_0, "%s", "Dst MAC");
     mvwprintw(m_pWin, row+1, COL_0, "%s", "Src MAC");
+    mvwhline(m_pWin, row+2, COL_0, 0, COL_0_WIDTH);
+
     mvwprintw(m_pWin, row, COL_1, "%s", "PktLen (B)");
-    row+=2;
-    mvwhline(m_pWin, row, COL_S, '-', COLS);
+    mvwhline(m_pWin, row+2, COL_1, 0, COL_1_WIDTH);
 }
 
 
@@ -59,7 +69,7 @@ void PageRaw::DrawData(uint32_t startDataIdx)
     {
         struct NetDataItem *pItem = m_pList->GetItem(i);
 
-        setcolor(m_pWin, COLOR_CYAN, COLOR_BLACK);
+        SET_HEADER_COLOR;
         mvwprintw(m_pWin, row, COL_S, "%u", i);
         
         if(pItem->IsInUse())
@@ -69,11 +79,11 @@ void PageRaw::DrawData(uint32_t startDataIdx)
             //If new entry, make brighter
             if(pItem->AgeMS() <= ENTRY_EXPIRE_MS/2)
             {
-                setcolor(m_pWin, COLOR_BRIGHT_WHITE, COLOR_BLACK);
+                setcolor(m_pWin, COLOR_BRIGHT_WHITE, COLOR_BLUE);
             }
             else
             {
-                setcolor(m_pWin, COLOR_WHITE, COLOR_BLACK);
+                setcolor(m_pWin, COLOR_WHITE, COLOR_BLUE);
             }
 
             pkt.ethHdr.dstMac.ToString(tmpStr);
@@ -82,7 +92,7 @@ void PageRaw::DrawData(uint32_t startDataIdx)
             pkt.ethHdr.srcMac.ToString(tmpStr);
             mvwprintw(m_pWin, row+1, COL_0, "%*s", COL_0_WIDTH, tmpStr);
 
-            mvwprintw(m_pWin, row, COL_2, "%u", pkt.pktLenB);
+            mvwprintw(m_pWin, row, COL_1, "%*u", COL_1_WIDTH, pkt.pktLenB);
             row+=2;
 
             uint8_t *pPtr = (uint8_t *)pkt.lastPacket;
@@ -93,10 +103,9 @@ void PageRaw::DrawData(uint32_t startDataIdx)
             {
                 if(b % 16 == 0)
                 {
-                    setcolor(m_pWin, COLOR_BRIGHT_BLUE, COLOR_BLACK);
-
                     row++;
                     col = 2;
+                    SET_HEADER_COLOR;
                     mvwprintw(m_pWin, row, col, "%4u ", b);
                     col+=6;
                 }
@@ -104,7 +113,8 @@ void PageRaw::DrawData(uint32_t startDataIdx)
                 {
                     col+=3;
                 }
-                setcolor(m_pWin, COLOR_WHITE, COLOR_BLACK);
+                
+                SET_NORMAL_COLOR;
                 mvwprintw(m_pWin, row, col, "%02x ", *pPtr);
                 col+=3;
                 pPtr++;  

@@ -27,18 +27,30 @@ SOFTWARE.
 #include "port.h"
 
 #define PAGE_GEN_COL_S COL_S
-#define PAGE_GEN_COL_0 COL_0
+#define PAGE_GEN_COL_0 (PAGE_GEN_COL_S + COL_S_WIDTH + COL_GAP)
 #define PAGE_GEN_COL_0_WIDTH 16
 
 #define PAGE_GEN_COL_1 (PAGE_GEN_COL_0 + PAGE_GEN_COL_0_WIDTH + COL_GAP)
 #define PAGE_GEN_COL_1_WIDTH 16
 
+
+#define PAGE_GEN_COL_2 (PAGE_GEN_COL_1 + PAGE_GEN_COL_1_WIDTH + COL_GAP)
+#define PAGE_GEN_COL_2_WIDTH 16
+
+#define PAGE_GEN_COL_3 (PAGE_GEN_COL_2 + PAGE_GEN_COL_2_WIDTH + COL_GAP)
+#define PAGE_GEN_COL_3_WIDTH 16
+
 #define PAGE_GEN_INPUT_ROW 20
 
-PageGen::PageGen(WINDOW *pWin, PortList *pPorts) : PageBase(pWin, "Pkt Gen", pPorts->size())
+#define DATA_ROW_START 3
+
+
+PageGen::PageGen(WINDOW *pWin, PortList *pPorts, PktDefs *pPkts) : PageBase(pWin, "Gen", pPorts->size())
 {
     m_pPorts = pPorts;
+    m_pPkts = pPkts;
     m_selectedPort = 0;
+
 }
 
 
@@ -46,239 +58,121 @@ void PageGen::DrawHeaders()
 {
     int row = HEADER_ROW_START;
 
-    setcolor(m_pWin, COLOR_CYAN, COLOR_BLACK);
-
-    PortPCAP *pEntry = m_pPorts->at(m_selectedPort);
-
+    SET_HEADER_COLOR;
     mvwprintw(m_pWin, row, PAGE_GEN_COL_0, "%-*s", PAGE_GEN_COL_0_WIDTH, "Interface");
-    mvwprintw(m_pWin, row+1, PAGE_GEN_COL_0, "%-*s", PAGE_GEN_COL_0_WIDTH, "TX Status");
-
-
-    setcolor(m_pWin, COLOR_BRIGHT_WHITE, COLOR_BLACK);
-
-    mvwprintw(m_pWin, row, PAGE_GEN_COL_1, "%-*s", PAGE_GEN_COL_1_WIDTH, pEntry->ifName);
-
-    if(pEntry->isTxActive)
-    {
-        setcolor(m_pWin, COLOR_BRIGHT_GREEN, COLOR_BLACK);
-        mvwprintw(m_pWin, row+1, PAGE_GEN_COL_1, "%-*s", PAGE_GEN_COL_1_WIDTH, "Active");
-    }
-    else
-    {
-        setcolor(m_pWin, COLOR_BRIGHT_RED, COLOR_BLACK);
-        mvwprintw(m_pWin, row+1, PAGE_GEN_COL_1, "%-*s", PAGE_GEN_COL_1_WIDTH, "Inactive");
-    }
-
-    setcolor(m_pWin, COLOR_CYAN, COLOR_BLACK);
-    
-    row+=2;
-    mvwhline(m_pWin, row, COL_S, '-', COLS);
-
-    row = DATA_ROW_START;
-    setcolor(m_pWin, COLOR_CYAN, COLOR_BLACK);
-    mvwprintw(m_pWin, row++, COL_S, "%u", m_selectedPort);
-
-    char itemNo = 'a';
-
-    mvwprintw(m_pWin, row++, PAGE_GEN_COL_0, "%c. %-*s", itemNo++, 
-        PAGE_GEN_COL_0_WIDTH, 
-        "Dst MAC");
-    mvwprintw(m_pWin, row++, PAGE_GEN_COL_0, "%c. %-*s", itemNo++, 
-        PAGE_GEN_COL_0_WIDTH, 
-        "Src MAC");
-
-    mvwprintw(m_pWin, row++, PAGE_GEN_COL_0, "%c. %-*s", itemNo++, 
-        PAGE_GEN_COL_0_WIDTH, 
-        "VLAN tagged");
-    mvwprintw(m_pWin, row++, PAGE_GEN_COL_0, "%c. %-*s", itemNo++, 
-        PAGE_GEN_COL_0_WIDTH, 
-        "VID");
-    mvwprintw(m_pWin, row++, PAGE_GEN_COL_0, "%c. %-*s", itemNo++, 
-        PAGE_GEN_COL_0_WIDTH, 
-        "PCP");
-
-    mvwprintw(m_pWin, row++, PAGE_GEN_COL_0, "%c. %-*s", itemNo++, 
-        PAGE_GEN_COL_0_WIDTH, 
-        "Dst IP");
-    mvwprintw(m_pWin, row++, PAGE_GEN_COL_0, "%c. %-*s", itemNo++, 
-        PAGE_GEN_COL_0_WIDTH, 
-        "Src IP");
-
-    mvwprintw(m_pWin, row++, PAGE_GEN_COL_0, "%c. %-*s", itemNo++, 
-        PAGE_GEN_COL_0_WIDTH, 
-        "Dst UDP Port");
-    mvwprintw(m_pWin, row++, PAGE_GEN_COL_0, "%c. %-*s", itemNo++, 
-        PAGE_GEN_COL_0_WIDTH, 
-        "Src UDP Port");
-
-    mvwprintw(m_pWin, row++, PAGE_GEN_COL_0, "%c. %-*s", itemNo++, 
-        PAGE_GEN_COL_0_WIDTH, 
-        "Pkt len (B)");
-    mvwprintw(m_pWin, row++, PAGE_GEN_COL_0, "%c. %-*s", itemNo++, 
-        PAGE_GEN_COL_0_WIDTH, 
-        "Period (us)");
+    mvwprintw(m_pWin, row, PAGE_GEN_COL_1, "%-*s", PAGE_GEN_COL_1_WIDTH, "TX Status");
+    mvwprintw(m_pWin, row, PAGE_GEN_COL_2, "%-*s", PAGE_GEN_COL_2_WIDTH, "TX Pkt");
+    mvwprintw(m_pWin, row, PAGE_GEN_COL_3, "%-*s", PAGE_GEN_COL_3_WIDTH, "Definitions");
+    row++;
+    mvwhline(m_pWin, row, COL_S, 0, COLS);
 }
 
 
 void PageGen::DrawData(uint32_t startDataIdx)
 {
+    m_selectedPort = startDataIdx;
 
-    char tmpStr[32];
+    uint32_t row = DATA_ROW_START;
 
-   int row = DATA_ROW_START+1;
+    for(uint32_t idx = 0; idx < m_pPorts->size(); idx++)
+    {
+        SET_HEADER_COLOR;
+        mvwprintw(m_pWin, row, COL_S, "%u", idx);
+
+        if(idx == startDataIdx)
+        {
+            SET_SELECTED_COLOR;
+        }
+        else
+        {
+            SET_NORMAL_COLOR;
+        }
+
+        if(idx < m_pPorts->size())
+        {
+            PortPCAP *pEntry = m_pPorts->at(idx);
+            mvwprintw(m_pWin, row, PAGE_GEN_COL_0, "%-*s", PAGE_GEN_COL_0_WIDTH, pEntry->ifName);
+
+            if(pEntry->isTxActive)
+            {
+                SET_ACTIVE_COLOR;
+                mvwprintw(m_pWin, row, PAGE_GEN_COL_1, "%-*s", PAGE_GEN_COL_1_WIDTH, "Active");
+            }
+            else
+            {
+                SET_INACTIVE_COLOR;
+                mvwprintw(m_pWin, row, PAGE_GEN_COL_1, "%-*s", PAGE_GEN_COL_1_WIDTH, "Inactive");
+            }
+            SET_NORMAL_COLOR;
+            mvwprintw(m_pWin, row, PAGE_GEN_COL_2, "%-*s", PAGE_GEN_COL_2_WIDTH, pEntry->TxPacket().name.c_str());
+        }
+
+        row++;
+    }
+
+
+    row++;
+
+    SET_HEADER_COLOR;
+    mvwprintw(m_pWin, LINES-1, 0, "[Press T to start/stop transmit on selected interface]");
     
-    wmove(m_pWin, row, COL_S);
-    
-    PortPCAP *pEntry = m_pPorts->at(m_selectedPort);   
-    setcolor(m_pWin, COLOR_BRIGHT_WHITE, COLOR_BLACK);
+    row = DATA_ROW_START;
 
-    pEntry->TxPacket().ethHdr.dstMac.ToString(tmpStr);
-    mvwprintw(m_pWin, row++, PAGE_GEN_COL_1, "%-*s", PAGE_GEN_COL_1_WIDTH, tmpStr);
-    pEntry->TxPacket().ethHdr.srcMac.ToString(tmpStr);
-    mvwprintw(m_pWin, row++, PAGE_GEN_COL_1, "%-*s", PAGE_GEN_COL_1_WIDTH, tmpStr);
+    char ch = 'A';
 
-    mvwprintw(m_pWin, row++, PAGE_GEN_COL_1, "%-*s", PAGE_GEN_COL_1_WIDTH, 
-        pEntry->TxPacket().ethHdr.isTagged ? "true": "false");
-    mvwprintw(m_pWin, row++, PAGE_GEN_COL_1, "%-*u", PAGE_GEN_COL_1_WIDTH, 
-        pEntry->TxPacket().ethHdr.vid);
-    mvwprintw(m_pWin, row++, PAGE_GEN_COL_1, "%-*u", PAGE_GEN_COL_1_WIDTH, 
-        pEntry->TxPacket().ethHdr.pcp);
-    
-    pEntry->TxPacket().ipHdr.dstAddress.ToString(tmpStr);
-    mvwprintw(m_pWin, row++, PAGE_GEN_COL_1, "%-*s", PAGE_GEN_COL_1_WIDTH, tmpStr);
-    pEntry->TxPacket().ipHdr.srcAddress.ToString(tmpStr);
-    mvwprintw(m_pWin, row++, PAGE_GEN_COL_1, "%-*s", PAGE_GEN_COL_1_WIDTH, tmpStr);
-
-
-    UDPPortToStr(pEntry->TxPacket().udpHdr.dstPort, tmpStr);
-    mvwprintw(m_pWin, row++, PAGE_GEN_COL_1, "%-*s", PAGE_GEN_COL_1_WIDTH, tmpStr);
-    UDPPortToStr(pEntry->TxPacket().udpHdr.srcPort, tmpStr);
-    mvwprintw(m_pWin, row++, PAGE_GEN_COL_1, "%-*s", PAGE_GEN_COL_1_WIDTH, tmpStr);
-
-    mvwprintw(m_pWin, row++, PAGE_GEN_COL_1, "%-*u", PAGE_GEN_COL_1_WIDTH, pEntry->TxPacket().pktLenB);
-    mvwprintw(m_pWin, row++, PAGE_GEN_COL_1, "%-*u", PAGE_GEN_COL_1_WIDTH, pEntry->txPeriodUS);
-
-    row+=2;
-
-    mvwprintw(m_pWin, row, 0, "[Press T to start/stop transmit on selected interface]");
+    for(uint32_t idx = 0; idx < m_pPkts->size(); idx++)
+    {
+        PktDef def = m_pPkts->at(idx);
+        mvwprintw(m_pWin, row, PAGE_GEN_COL_3, "%c. %-*s", ch, PAGE_GEN_COL_3_WIDTH, def.name.c_str());
+        row++;
+        ch++;
+    }
 }
 
 bool PageGen::OnKeyPress(int ch) 
 {
-    switch(ch)
+    if(m_selectedPort < m_pPorts->size())
     {
-        case 'T':
-        if(!m_pPorts->at(m_selectedPort)->isActive)
+        if((ch >= 'A') && (ch < ('A' + (int)m_pPkts->size())))
         {
-            m_pPorts->at(m_selectedPort)->PortOpen();
+            int pktDefIdx = ch - 'A';
+            m_pPorts->at(m_selectedPort)->SetTxPacket(m_pPkts->at(pktDefIdx));
         }
 
-        if(!m_pPorts->at(m_selectedPort)->isTxActive)
+        switch(ch)
         {
-            m_pPorts->at(m_selectedPort)->StartTransmit();
-        }
-        else
-        {
-            m_pPorts->at(m_selectedPort)->StopTransmit();
-        }
-        return true;
-        break;
-
-        case KEY_UP:
-            if(m_selectedPort>0)
+            case 'T':
+            if(!m_pPorts->at(m_selectedPort)->isActive)
             {
-                m_selectedPort --;
-                return true;
-                break;
+                m_pPorts->at(m_selectedPort)->PortOpen();
             }
-            break;
-        case KEY_DOWN:
 
-            if(m_selectedPort < m_pPorts->size() - 1)
+            if(!m_pPorts->at(m_selectedPort)->isTxActive)
             {
-                m_selectedPort++;
-                return true;
-                break;
+                m_pPorts->at(m_selectedPort)->StartTransmit();
             }
-            break;
-        case 'A':
-            setcolor(m_pWin, COLOR_BRIGHT_MAGENTA, COLOR_BLACK);
-            mvwprintw(m_pWin, PAGE_GEN_INPUT_ROW, PAGE_GEN_COL_0, "New destination MAC address: ");
-            InputMACAddress(m_pWin, m_pPorts->at(m_selectedPort)->TxPacket().ethHdr.dstMac);
-            wdeleteln(m_pWin);
+            else
+            {
+                m_pPorts->at(m_selectedPort)->StopTransmit();
+            }
             return true;
             break;
-        case 'B':
-            setcolor(m_pWin, COLOR_BRIGHT_MAGENTA, COLOR_BLACK);
-            mvwprintw(m_pWin, PAGE_GEN_INPUT_ROW, PAGE_GEN_COL_0, "New source MAC address: ");
-            InputMACAddress(m_pWin, m_pPorts->at(m_selectedPort)->TxPacket().ethHdr.srcMac);
-            wdeleteln(m_pWin);
-            return true;
+
+            default:
             break;
-        case 'C':
-            m_pPorts->at(m_selectedPort)->TxPacket().ethHdr.isTagged = 
-            ! m_pPorts->at(m_selectedPort)->TxPacket().ethHdr.isTagged;
-            return true;
-            break;
-        case 'D':
-            setcolor(m_pWin, COLOR_BRIGHT_MAGENTA, COLOR_BLACK);
-            mvwprintw(m_pWin, PAGE_GEN_INPUT_ROW, PAGE_GEN_COL_0, "Enter VID: ");
-            InputU16(m_pWin, &m_pPorts->at(m_selectedPort)->TxPacket().ethHdr.vid);
-            wdeleteln(m_pWin);
-            return true;
-            break;
-        case 'E':
-            setcolor(m_pWin, COLOR_BRIGHT_MAGENTA, COLOR_BLACK);
-            mvwprintw(m_pWin, PAGE_GEN_INPUT_ROW, PAGE_GEN_COL_0, "Enter PCP: ");
-            InputU8(m_pWin, &m_pPorts->at(m_selectedPort)->TxPacket().ethHdr.pcp);
-            wdeleteln(m_pWin);
-            return true;
-            break;
-        case 'F':
-            setcolor(m_pWin, COLOR_BRIGHT_MAGENTA, COLOR_BLACK);
-            mvwprintw(m_pWin, PAGE_GEN_INPUT_ROW, PAGE_GEN_COL_0, "New destination IPv4 address: ");
-            InputIPv4Address(m_pWin, m_pPorts->at(m_selectedPort)->TxPacket().ipHdr.dstAddress);
-            wdeleteln(m_pWin);
-            return true;
-            break;
-        case 'G':
-            setcolor(m_pWin, COLOR_BRIGHT_MAGENTA, COLOR_BLACK);
-            mvwprintw(m_pWin, PAGE_GEN_INPUT_ROW, PAGE_GEN_COL_0, "New source IPv4 address: ");
-            InputIPv4Address(m_pWin, m_pPorts->at(m_selectedPort)->TxPacket().ipHdr.srcAddress);
-            wdeleteln(m_pWin);
-            return true;
-            break;
-        case 'H':
-            setcolor(m_pWin, COLOR_BRIGHT_MAGENTA, COLOR_BLACK);
-            mvwprintw(m_pWin, PAGE_GEN_INPUT_ROW, PAGE_GEN_COL_0, "Dst UDP port: ");
-            InputU16(m_pWin, &m_pPorts->at(m_selectedPort)->TxPacket().udpHdr.dstPort);
-            wdeleteln(m_pWin);
-            return true;
-            break;
-        case 'I':
-            setcolor(m_pWin, COLOR_BRIGHT_MAGENTA, COLOR_BLACK);
-            mvwprintw(m_pWin, PAGE_GEN_INPUT_ROW, PAGE_GEN_COL_0, "Src UDP port: ");
-            InputU16(m_pWin, &m_pPorts->at(m_selectedPort)->TxPacket().udpHdr.srcPort);
-            wdeleteln(m_pWin);
-            return true;
-            break;
-        case 'J':
-            setcolor(m_pWin, COLOR_BRIGHT_MAGENTA, COLOR_BLACK);
-            mvwprintw(m_pWin, PAGE_GEN_INPUT_ROW, PAGE_GEN_COL_0, "Pkt len (B): ");
-            InputU32(m_pWin, &m_pPorts->at(m_selectedPort)->TxPacket().pktLenB);
-            wdeleteln(m_pWin);
-            return true;
-            break;
-        case 'K':
-            setcolor(m_pWin, COLOR_BRIGHT_MAGENTA, COLOR_BLACK);
-            mvwprintw(m_pWin, PAGE_GEN_INPUT_ROW, PAGE_GEN_COL_0, "Period (us): ");
-            InputU32(m_pWin, &m_pPorts->at(m_selectedPort)->txPeriodUS);
-            wdeleteln(m_pWin);
-            return true;
-            break;
-        default:
-        break;
-    };
+        };
+
+        if(ch =='K')
+        {
+            WINDOW *local_win;
+
+            local_win = newwin(50, 50, 8, 8);
+            box(local_win, 0 , 0);		/* 0, 0 gives default characters 
+                            * for the vertical and horizontal
+                            * lines			*/
+            wrefresh(local_win);		
+        }
+    }
 
     DrawPage(0);
 

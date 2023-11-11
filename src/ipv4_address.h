@@ -44,7 +44,7 @@ class IPv4Address
 
     void ToString(char * str);
 
-    void FromString(const char *const str);
+    Status_t FromString(const char *const str);
 
     uint32_t ToUint32(void);
 

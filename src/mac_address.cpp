@@ -47,24 +47,41 @@ void MACAddress::Zero()
     memset(m_macAddr, 0, MAC_ADDRESS_SIZE);
 }
 
+bool MACAddress::IsZero()
+{
+    MACAddress zero;
+    return (zero == *this);
+}
+
 void MACAddress::ToString(char * str)
 {
     sprintf(str, MAC_FORMAT, MAC_VARS(m_macAddr));
 }
 
-void MACAddress::FromString(const char * const str)
+Status_t MACAddress::FromString(const char * const str)
 {
-    if(17 != sscanf(str, MAC_FORMAT, 
+    if(6 == sscanf(str, MAC_FORMAT, 
         &m_macAddr[0], &m_macAddr[1], &m_macAddr[2], 
         &m_macAddr[3], &m_macAddr[4], &m_macAddr[5]))
-        {
-            if(12 != sscanf(str, MAC_FORMAT2, 
-                &m_macAddr[0], &m_macAddr[1], &m_macAddr[2], 
-                &m_macAddr[3], &m_macAddr[4], &m_macAddr[5]))
-            {
-
-            }
-        }
+    {
+        return STATUS_OK;
+    }
+    else if(6 == sscanf(str, MAC_FORMAT2, 
+        &m_macAddr[0], &m_macAddr[1], &m_macAddr[2], 
+        &m_macAddr[3], &m_macAddr[4], &m_macAddr[5]))
+    {
+        return STATUS_OK;
+    }
+    else if(6 == sscanf(str, MAC_FORMAT3, 
+        &m_macAddr[0], &m_macAddr[1], &m_macAddr[2], 
+        &m_macAddr[3], &m_macAddr[4], &m_macAddr[5]))
+    {
+        return STATUS_OK;
+    }
+    else
+    {
+        return STATUS_ERROR;
+    }
 }
 
 void MACAddress::FromByteArray(const uint8_t * const pArray)

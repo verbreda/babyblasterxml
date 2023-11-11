@@ -29,6 +29,9 @@ SOFTWARE.
 #include "common.h"
 #include <cstring>
 
+#include "ipv4_address.h"
+#include "mac_address.h"
+
 #define ARP_HTYPE_ETHERNET 1
 #define ARP_PTYPE_IPV4 0x0800
 #define ARP_OPER_REQUEST 1

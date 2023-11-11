@@ -26,27 +26,15 @@ SOFTWARE.
 #define DRAW_COMMON_H
 
 #include <ncurses.h>
+#include "common.h"
+#include "ipv4_address.h"
 #include "mac_address.h"
 
 
 #define COL_GAP 2
 
-#define COL_S_WIDTH 3
-#define COL_0_WIDTH MAC_ADDRESS_STR_LEN //mac/ip
-#define COL_1_WIDTH 6           //ethtype/ports
-#define COL_2_WIDTH 4           //vid/pcp
-#define COL_3_WIDTH 7 //pkt count
-#define COL_4_WIDTH 9 //byte count
-#define COL_5_WIDTH 9 //bandwidth bps
-
+#define COL_S_WIDTH 2
 #define COL_S 0
-#define COL_0 (COL_S + COL_S_WIDTH + COL_GAP)
-#define COL_1 (COL_0 + COL_0_WIDTH + COL_GAP)
-#define COL_2 (COL_1 + COL_1_WIDTH + COL_GAP)
-#define COL_3 (COL_2 + COL_2_WIDTH + COL_GAP)
-#define COL_4 (COL_3 + COL_3_WIDTH + COL_GAP)
-#define COL_5 (COL_4 + COL_4_WIDTH + COL_GAP)
-
 
 #define COLOR_BRIGHT 0x8
 
@@ -60,9 +48,16 @@ SOFTWARE.
 #define COLOR_BRIGHT_CYAN	  (COLOR_CYAN	| COLOR_BRIGHT)
 #define COLOR_BRIGHT_WHITE	  (COLOR_WHITE	| COLOR_BRIGHT)
 
-#define MODE_ROW 0
-#define HEADER_ROW_START 2
-#define DATA_ROW_START 5
+#define SET_MENU_COLOR setcolor(m_pWin, COLOR_BRIGHT_WHITE, COLOR_CYAN)
+#define SET_MENU_SELECTED_COLOR setcolor(m_pWin, COLOR_BRIGHT_WHITE, COLOR_BLACK)
+
+#define SET_SELECTED_COLOR setcolor(m_pWin, COLOR_BLACK, COLOR_CYAN)
+#define SET_HEADER_COLOR setcolor(m_pWin, COLOR_WHITE, COLOR_BLUE)
+#define SET_NORMAL_COLOR setcolor(m_pWin, COLOR_BRIGHT_WHITE, COLOR_BLUE)
+#define SET_ACTIVE_COLOR setcolor(m_pWin, COLOR_BRIGHT_GREEN, COLOR_BLUE)
+#define SET_INACTIVE_COLOR setcolor(m_pWin, COLOR_BRIGHT_RED, COLOR_BLUE)
+
+#define HEADER_ROW_START 1
 
 
 #define ctrl(x)           ((x) & 0x1f)
@@ -71,7 +66,10 @@ SOFTWARE.
 void init_colorpairs(void);
 void setcolor(WINDOW *win, int fg, int bg);
 
+void setbackground(WINDOW *win, int fg, int bg);
 
+
+Status_t InputStr(WINDOW *pWin, char * str, uint32_t maxLen);
 Status_t InputMACAddress(WINDOW *pWin, MACAddress & mac);
 Status_t InputIPv4Address(WINDOW *pWin, IPv4Address & ip);
 Status_t InputS32(WINDOW *pWin, int32_t *pNum);

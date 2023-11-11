@@ -29,6 +29,7 @@ SOFTWARE.
 #include "arpdata.h"
 #include "pkt_parser.h"
 #include "port_list.h"
+#include "pkt_defs.h"
 
 void captureCallback(PortPCAP *pPort, uint8_t *pPacket, uint32_t packetLen);
 
@@ -39,6 +40,7 @@ static bool g_running = true;
 static PktStats g_totalStats;
 static ARPData g_arpData;
 static PortList g_portList(captureCallback);
+static PktDefs g_pktDefs;
 
 
 void captureCallback(PortPCAP *pPort, uint8_t *pPacket, uint32_t packetLen)
@@ -98,4 +100,10 @@ PktStats * GetTotalStats()
 ARPData * GetARPData()
 {
     return &g_arpData;
+}
+
+
+PktDefs * GetPktDefs()
+{
+    return &g_pktDefs;
 }

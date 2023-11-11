@@ -36,10 +36,17 @@ void IPv4Address::ToString(char * str)
     sprintf(str, IPV4_FORMAT, IPV4_VARS(ipAddr));
 }
 
-void IPv4Address::FromString(const char * const str)
+Status_t IPv4Address::FromString(const char * const str)
 {
-    sscanf(str, IPV4_FORMAT, 
-        &ipAddr[0], &ipAddr[1], &ipAddr[2], &ipAddr[3]);
+    if(4 == sscanf(str, IPV4_FORMAT, 
+        &ipAddr[0], &ipAddr[1], &ipAddr[2], &ipAddr[3]))
+        {
+            return STATUS_OK;
+        }
+    else
+    {
+        return STATUS_ERROR;
+    }
 }
 
 uint32_t IPv4Address::ToUint32(void)

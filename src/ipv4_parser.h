@@ -31,6 +31,8 @@ SOFTWARE.
 #include <time.h>
 #include <sys/time.h>
 
+#include "ipv4_address.h"
+
 #define IP_MAX_PKT_LEN_B (ETH_MAX_PKT_LEN_B-ETH_MAX_HDR_LEN_B)
 #define IPV4_MIN_HDR_LEN_B 20 //without options
 

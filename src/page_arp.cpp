@@ -27,6 +27,23 @@ SOFTWARE.
 #include "page_arp.h"
 #include "netdatalist.h"
 
+
+#define COL_0_WIDTH IPV4_MAX_STR_LEN
+#define COL_1_WIDTH MAC_ADDRESS_STR_LEN
+#define COL_2_WIDTH 4         
+#define COL_3_WIDTH 9
+#define COL_4_WIDTH 9
+#define COL_5_WIDTH 9
+
+#define COL_0 (COL_S + COL_S_WIDTH + COL_GAP)
+#define COL_1 (COL_0 + COL_0_WIDTH + COL_GAP)
+#define COL_2 (COL_1 + COL_1_WIDTH + COL_GAP)
+#define COL_3 (COL_2 + COL_2_WIDTH + COL_GAP)
+#define COL_4 (COL_3 + COL_3_WIDTH + COL_GAP)
+#define COL_5 (COL_4 + COL_4_WIDTH + COL_GAP)
+
+#define DATA_ROW_START 4
+
 PageARP::PageARP(WINDOW *pWin, ARPData *pARPData) : PageBase(pWin, "ARP", NET_DATA_MAX_COUNT)
 {
     m_pARPData = pARPData;
@@ -36,7 +53,7 @@ void PageARP::DrawHeaders()
 {
     int row = HEADER_ROW_START;
 
-    setcolor(m_pWin, COLOR_CYAN, COLOR_BLACK);
+    SET_HEADER_COLOR;
     mvwprintw(m_pWin, row, COL_0, "%-*s", COL_0_WIDTH, "Requested IP");
     mvwprintw(m_pWin, row+1, COL_0, "%-*s", COL_0_WIDTH, "Requester IP");
     mvwprintw(m_pWin, row, COL_1, "%-*s", COL_1_WIDTH, "Response MAC");
@@ -48,7 +65,7 @@ void PageARP::DrawHeaders()
     mvwprintw(m_pWin, row+1, COL_5, "%*s", COL_5_WIDTH, "Resp Age (s)");
 
     row+=2;
-    mvwhline(m_pWin, row, COL_S, '-', COLS);
+    mvwhline(m_pWin, row, COL_S, 0, COLS);
 }
 
 
@@ -66,7 +83,7 @@ void PageARP::DrawData(uint32_t startDataIdx)
 
     FOREACHDISPLAYEDITEMONPAGE(i)
     {
-        setcolor(m_pWin, COLOR_CYAN, COLOR_BLACK);
+        SET_HEADER_COLOR;
         mvwprintw(m_pWin, row, COL_S, "%u", i);
 
         if(i < m_pARPData->size())
@@ -82,11 +99,11 @@ void PageARP::DrawData(uint32_t startDataIdx)
 
             if(requestAgeS > 5)
             {
-                setcolor(m_pWin, COLOR_WHITE, COLOR_BLACK);
+                setcolor(m_pWin, COLOR_WHITE, COLOR_BLUE);
             }
             else
             {
-                setcolor(m_pWin, COLOR_BRIGHT_WHITE, COLOR_BLACK);
+                setcolor(m_pWin, COLOR_BRIGHT_WHITE, COLOR_BLUE);
             }
 
             arpEntry.requestedIP.ToString(tmpStr);
@@ -97,17 +114,17 @@ void PageARP::DrawData(uint32_t startDataIdx)
 
             mvwprintw(m_pWin, row, COL_5, "%*u", COL_5_WIDTH, requestAgeS);
 
-            setcolor(m_pWin, COLOR_CYAN, COLOR_BLACK);
+            SET_NORMAL_COLOR;
             arpEntry.requesterIP.ToString(tmpStr);
             mvwprintw(m_pWin, row+1, COL_0, "%-*s", COL_0_WIDTH, tmpStr);
 
             if(responseAgeS > 5)
             {
-                setcolor(m_pWin, COLOR_WHITE, COLOR_BLACK);
+                setcolor(m_pWin, COLOR_WHITE, COLOR_BLUE);
             }
             else
             {
-                setcolor(m_pWin, COLOR_BRIGHT_WHITE, COLOR_BLACK);
+                setcolor(m_pWin, COLOR_BRIGHT_WHITE, COLOR_BLUE);
             }
 
             if(arpEntry.responseValid)
@@ -123,7 +140,7 @@ void PageARP::DrawData(uint32_t startDataIdx)
         }
         
         row+=2;
-        if(row >= LINES)
+        if(row >= LINES-1)
         {
             break;
         }

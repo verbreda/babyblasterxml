@@ -25,6 +25,10 @@ SOFTWARE.
 #include "draw_common.h"
 #include "page_help.h"
 
+#define COL_1 (COL_S + COL_S_WIDTH + COL_GAP)
+#define COL_1_WIDTH 16
+#define COL_2 (COL_1 + COL_1_WIDTH + COL_GAP)
+#define COL_2_WIDTH 40
 
 PageHelp::PageHelp(WINDOW *pWin) : PageBase(pWin, "Help", NET_DATA_MAX_COUNT)
 {
@@ -33,37 +37,40 @@ PageHelp::PageHelp(WINDOW *pWin) : PageBase(pWin, "Help", NET_DATA_MAX_COUNT)
 
 void PageHelp::DrawHeaders()
 {
+    SET_HEADER_COLOR;
+
     int row = HEADER_ROW_START;
     
-    mvwprintw(m_pWin, row++, COL_S, "%s", "Help");
-    mvwhline(m_pWin, row++, COL_S, '-', COLS);
-    row++;
+    mvwprintw(m_pWin, row, COL_1, "%-*s", COL_1_WIDTH, "Keystroke");
+    mvwhline(m_pWin, row+1, COL_1, 0, COL_1_WIDTH);
+    mvwprintw(m_pWin, row, COL_2, "%-*s", COL_2_WIDTH, "Description");
+    mvwhline(m_pWin, row+1, COL_2, 0, COL_2_WIDTH);
+    
+    row+=2;
 
-    setcolor(m_pWin, COLOR_CYAN, COLOR_BLACK);
-
-    mvwprintw(m_pWin, row, COL_S, "%s", "left arrow");
-    mvwprintw(m_pWin, row, COL_1, "%s", "change view to left");
+    mvwprintw(m_pWin, row, COL_1, "%s", "left arrow");
+    mvwprintw(m_pWin, row, COL_2, "%s", "change view to left");
     row++;
-    mvwprintw(m_pWin, row, COL_S, "%s", "right arrow");
-    mvwprintw(m_pWin, row, COL_1, "%s", "change view to right");
+    mvwprintw(m_pWin, row, COL_1, "%s", "right arrow");
+    mvwprintw(m_pWin, row, COL_2, "%s", "change view to right");
     row++;
-    mvwprintw(m_pWin, row, COL_S, "%s", "up arrow");
-    mvwprintw(m_pWin, row, COL_1, "%s", "move start row / scroll up");
+    mvwprintw(m_pWin, row, COL_1, "%s", "up arrow");
+    mvwprintw(m_pWin, row, COL_2, "%s", "move start row / scroll up");
     row++;
-    mvwprintw(m_pWin, row, COL_S, "%s", "down arrow");
-    mvwprintw(m_pWin, row, COL_1, "%s", "move start row / scroll down");
+    mvwprintw(m_pWin, row, COL_1, "%s", "down arrow");
+    mvwprintw(m_pWin, row, COL_2, "%s", "move start row / scroll down");
     row++;
-    mvwprintw(m_pWin, row, COL_S, "%s", "page up");
-    mvwprintw(m_pWin, row, COL_1, "%s", "move start row / scroll up 8 lines");
+    mvwprintw(m_pWin, row, COL_1, "%s", "page up");
+    mvwprintw(m_pWin, row, COL_2, "%s", "move start row / scroll up 8 lines");
     row++;
-    mvwprintw(m_pWin, row, COL_S, "%s", "page down");
-    mvwprintw(m_pWin, row, COL_1, "%s", "move start row / scroll down 8 lines");
+    mvwprintw(m_pWin, row, COL_1, "%s", "page down");
+    mvwprintw(m_pWin, row, COL_2, "%s", "move start row / scroll down 8 lines");
     row++;
-    mvwprintw(m_pWin, row, COL_S, "%s", "p/P");
-    mvwprintw(m_pWin, row, COL_1, "%s", "pause data capture");
+    mvwprintw(m_pWin, row, COL_1, "%s", "p/P");
+    mvwprintw(m_pWin, row, COL_2, "%s", "pause data capture");
     row++;
-    mvwprintw(m_pWin, row, COL_S, "%s", "q/Q/ctrl-C");
-    mvwprintw(m_pWin, row, COL_1, "%s", "quit");
+    mvwprintw(m_pWin, row, COL_1, "%s", "q/Q/ctrl-C");
+    mvwprintw(m_pWin, row, COL_2, "%s", "quit");
     row++;
     
 }

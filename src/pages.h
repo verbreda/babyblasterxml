@@ -44,6 +44,7 @@ enum Mode_e
     MODE_STATS,
     MODE_ARP,
     MODE_GEN,
+    MODE_PKTS,
     MODE_HELP,
     MODE_COUNT
 };

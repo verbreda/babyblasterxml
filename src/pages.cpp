@@ -32,13 +32,14 @@ SOFTWARE.
 #include "page_help.h"
 #include "page_ifaces.h"
 #include "page_gen.h"
-
+#include "page_pkts.h"
 #include "data.h"
 #include <unistd.h>
 
 Pages::Pages()
 {
     m_pWin = initscr();
+    
     start_color();
     raw();  //instead of cbreak(); so we can capture ctrl-c and exit gracefully
     noecho();
@@ -52,7 +53,8 @@ Pages::Pages()
     m_pages[MODE_RAW] = new PageRaw(m_pWin, GetNetDataList());
     m_pages[MODE_ARP] = new PageARP(m_pWin, GetARPData());
     m_pages[MODE_STATS] = new PageStats(m_pWin, GetTotalStats());
-    m_pages[MODE_GEN] = new PageGen(m_pWin, GetPortList());
+    m_pages[MODE_GEN] = new PageGen(m_pWin, GetPortList(), GetPktDefs());
+    m_pages[MODE_PKTS] = new PagePkts(m_pWin, GetPktDefs());
     m_pages[MODE_HELP] = new PageHelp(m_pWin);
 
     m_pause = false;
@@ -71,30 +73,31 @@ Pages::~Pages()
 
 void Pages::DrawModeBar()
 {
-    wclear(m_pWin);
+    int row = 0;
+    int col = 0;
 
-    setcolor(m_pWin, COLOR_BLACK, COLOR_CYAN);
-
-    int row = MODE_ROW;
-    int col = COL_S;
-
+    SET_MENU_COLOR;
+    mvwprintw(m_pWin, row, col, "  %-*s", 1, " ");
+    col = 1;
+    
     for(Mode_e m = MODE_IFACES; m < MODE_COUNT; m++)
     {
         if(m_mode == m)
         {
-            setcolor(m_pWin, COLOR_BLACK, COLOR_CYAN);
+            SET_MENU_SELECTED_COLOR;
         }
         else
         {
-            setcolor(m_pWin, COLOR_CYAN, COLOR_BLACK);
+            SET_MENU_COLOR;
         }
 
-        mvwprintw(m_pWin, row, col, "%-*s", 10, m_pages[m]->Title());
-        col+=10;
+        mvwprintw(m_pWin, row, col, " %-*s", 8, m_pages[m]->Title());
+        col+=8;
     }
+
+    SET_MENU_COLOR;
+    mvwprintw(m_pWin, row, col, "  %-*s", COLS-col-2, " ");
     row++;
-    setcolor(m_pWin, COLOR_CYAN, COLOR_BLACK);
-    mvwhline(m_pWin, row, COL_S, '-', COLS);
 }
 
 
@@ -108,80 +111,81 @@ void Pages::GuiThread(void)
     while(IsRunning())
     {
         int ch = toupper(wgetch(m_pWin));
-
-
-        //If consumed by the page, do not do further processing
-        if(m_pCurrentPage->OnKeyPress(ch))
+        if(ch != -1)
         {
-            continue;
+                
+            //If consumed by the page, do not do further processing
+            if(m_pCurrentPage->OnKeyPress(ch))
+            {
+                continue;
+            }
+
+            switch(ch)
+            {
+                case ctrl('c'):
+                case 'Q':
+                StopThreads();
+                break;
+
+                case '?':
+                ChangeMode(MODE_HELP);
+                pageRefresh = true;
+                break;
+
+                case KEY_PPAGE:
+                if(m_startDataIdx >= PAGE_SCROLL_DEFAULT_COUNT)
+                {
+                    m_startDataIdx -= PAGE_SCROLL_DEFAULT_COUNT;
+                }
+                else
+                {
+                    m_startDataIdx = 0;
+                }
+                pageRefresh = true;
+                break;
+
+                case KEY_NPAGE:
+                if(m_startDataIdx < m_pCurrentPage->PageMaxItems() - PAGE_SCROLL_DEFAULT_COUNT - 1)
+                {
+                    m_startDataIdx += PAGE_SCROLL_DEFAULT_COUNT;
+                }
+                pageRefresh = true;
+                break;
+
+                case KEY_UP:
+                if(m_startDataIdx > 0)
+                {
+                    m_startDataIdx--;
+                }
+                pageRefresh = true;
+                break;
+
+                case KEY_DOWN:
+                if(m_startDataIdx < m_pCurrentPage->PageMaxItems() - 1)
+                {
+                    m_startDataIdx++;
+                }
+                pageRefresh = true;
+                break;
+
+                case KEY_LEFT:
+                ChangeMode(m_mode--);
+                pageRefresh = true;
+                break;
+
+                case KEY_RIGHT:
+                ChangeMode(m_mode++);
+                pageRefresh = true;
+                break;
+
+                case 'P':
+                m_pause = !m_pause;
+                break;
+
+                default:
+                break;
+            }
         }
-
-        switch(ch)
-        {
-            case ctrl('c'):
-            case 'Q':
-            StopThreads();
-            break;
-
-            case '?':
-            ChangeMode(MODE_HELP);
-            pageRefresh = true;
-            break;
-
-            case KEY_PPAGE:
-            if(m_startDataIdx >= PAGE_SCROLL_DEFAULT_COUNT)
-            {
-                m_startDataIdx -= PAGE_SCROLL_DEFAULT_COUNT;
-            }
-            else
-            {
-                m_startDataIdx = 0;
-            }
-            pageRefresh = true;
-            break;
-
-            case KEY_NPAGE:
-            if(m_startDataIdx < m_pCurrentPage->PageMaxItems() - PAGE_SCROLL_DEFAULT_COUNT - 1)
-            {
-                m_startDataIdx += PAGE_SCROLL_DEFAULT_COUNT;
-            }
-            pageRefresh = true;
-            break;
-
-            case KEY_UP:
-            if(m_startDataIdx > 0)
-            {
-                m_startDataIdx--;
-            }
-            pageRefresh = true;
-            break;
-
-            case KEY_DOWN:
-            if(m_startDataIdx < m_pCurrentPage->PageMaxItems() - 1)
-            {
-                m_startDataIdx++;
-            }
-            pageRefresh = true;
-            break;
-
-            case KEY_LEFT:
-            ChangeMode(m_mode--);
-            pageRefresh = true;
-            break;
-
-            case KEY_RIGHT:
-            ChangeMode(m_mode++);
-            pageRefresh = true;
-            break;
-
-            case 'P':
-            m_pause = !m_pause;
-            break;
-
-            default:
-            break;
-        }
-
 
         if(!m_pause)
         {
@@ -189,6 +193,9 @@ void Pages::GuiThread(void)
             {
                 pageRefresh = false;
                 wclear(m_pWin);
+
+                setbackground(m_pWin, COLOR_BRIGHT_WHITE, COLOR_BLUE);
+                
                 DrawModeBar();
                 m_pCurrentPage->DrawHeaders();
             }
