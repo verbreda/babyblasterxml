@@ -142,7 +142,7 @@ Status_t InputStr(WINDOW *pWin, char * str, uint32_t maxLen)
         }
         else if(IsValidChar(ch))
         {
-            if(n < maxLen-1)
+            if(n < (int)maxLen-1)
             {
                 waddch(pWin, ch);
                 str[n++]=(char)ch;

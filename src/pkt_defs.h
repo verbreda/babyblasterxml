@@ -8,10 +8,6 @@
 #include "tinyxml2.h"
 using namespace tinyxml2;
 
-#define DEFAULT_SRC_MAC "0a:0b:0c:0d:0e:02"
-#define DEFAULT_DST_MAC "0a:0b:0c:0d:0e:01"
-#define DEFAULT_PAYLOAD_LEN 108
-
 
 struct PktDef
 {
@@ -21,7 +17,7 @@ struct PktDef
 
     PktDef()
     {
-        name = "";
+        name = "undefined";
         
         def.Clear();
         def.ethHdr.dstMac.FromString(DEFAULT_DST_MAC);

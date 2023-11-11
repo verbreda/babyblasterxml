@@ -75,10 +75,7 @@ void PageIfaces::DrawData(uint32_t startDataIdx)
 
     char tmpStr[32];
 
-   int row = DATA_ROW_START;
-    
-    //wmove(m_pWin, row, COL_S);
-    //wclrtobot(m_pWin);
+    int row = DATA_ROW_START;
     
     for(uint32_t i = 0; i < m_pPorts->size(); i++)
     {

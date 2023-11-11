@@ -47,6 +47,12 @@ void MACAddress::Zero()
     memset(m_macAddr, 0, MAC_ADDRESS_SIZE);
 }
 
+bool MACAddress::IsZero()
+{
+    MACAddress zero;
+    return (zero == *this);
+}
+
 void MACAddress::ToString(char * str)
 {
     sprintf(str, MAC_FORMAT, MAC_VARS(m_macAddr));

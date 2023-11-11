@@ -45,7 +45,7 @@ class PortPCAP
     pcap_t* m_pcap;
     char m_pcap_errbuf[PCAP_ERRBUF_SIZE];
 
-    PktDef *m_pTxPktDef;
+    PktDef m_txPktDef;
 
     std::thread m_captureThreadRef;
     std::thread m_transmitThreadRef;
@@ -61,7 +61,6 @@ class PortPCAP
     MACAddress macAddress;
     IPv4Address ipAddress;
     fPCAPRecvCallback m_rxCallback;
-    uint32_t txPeriodUS;
 
     bool isActive = false;
     bool isTxActive = false;
@@ -71,8 +70,8 @@ class PortPCAP
 
     PortPCAP(const char * _name, MACAddress _mac, IPv4Address _ip, fPCAPRecvCallback rxCallback);
 
-    PktDef * TxPacket() { return m_pTxPktDef; }
-    void SetTxPacket(PktDef * txPktDef) { m_pTxPktDef = txPktDef; }
+    PktDef TxPacket() { return m_txPktDef; }
+    void SetTxPacket(PktDef txPktDef);
     Status_t PortOpen();
     Status_t PortClose();
     uint32_t PortRecvRawPacket(uint8_t *pBuffer);

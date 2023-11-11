@@ -49,6 +49,7 @@ class MACAddress
     MACAddress(const char * const str);
 
     void Zero();
+    bool IsZero();
 
     void ToString(char * str);
 

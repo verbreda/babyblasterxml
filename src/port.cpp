@@ -41,16 +41,12 @@ SOFTWARE.
 #include "eth_parser.h"
 #include <thread>
 
-#define DEFAULT_DST_MAC "0a:0b:0c:0d:0e:01"
-#define DEFAULT_PAYLOAD_LEN 108
 
 PortPCAP::PortPCAP(const char * _name, MACAddress _mac, IPv4Address _ip, fPCAPRecvCallback rxCallback) :
     macAddress(_mac), ipAddress(_ip), m_rxCallback(rxCallback)
 {
     strcpy(ifName, _name);
     m_pcap = NULL;
-
-    m_pTxPktDef = NULL;
 }
 
 Status_t GetMacAddress(const char * ifName, MACAddress &mac)
@@ -172,18 +168,11 @@ void PortPCAP::transmitThread()
             m_payload[i] = (uint8_t)(seqNo+i)%255;
         }
 
-        if(m_pTxPktDef != NULL)
-        {
-            uint32_t pktLen = m_pTxPktDef->def.Build(pPacket, m_payload, m_pTxPktDef->def.pktLenB);
-        
-            pcap_inject(m_pcap, pPacket, pktLen);
-            usleep(txPeriodUS);
-            seqNo ++;
-        }
-        else
-        {
-            isTxActive = false;
-        }
+        uint32_t pktLen = m_txPktDef.def.Build(pPacket, m_payload, m_txPktDef.def.pktLenB);
+    
+        pcap_inject(m_pcap, pPacket, pktLen);
+        usleep(m_txPktDef.periodUS);
+        seqNo ++;
     }
 }
 
@@ -231,7 +220,7 @@ uint32_t PortPCAP::PortRecvRawPacket(uint8_t *pBuffer)
 
 void PortPCAP::StartTransmit()
 {
-    if(m_pTxPktDef != NULL)
+    if(m_txPktDef.name != "undefined")
     {
         isTxActive = true;
         m_transmitThreadRef = std::thread (&PortPCAP::transmitThread, this);
@@ -244,5 +233,18 @@ void PortPCAP::StopTransmit()
     if (m_transmitThreadRef.joinable())
     {
         m_transmitThreadRef.join();
+    }
+}
+
+void PortPCAP::SetTxPacket(PktDef txPktDef) 
+{ 
+    m_txPktDef = txPktDef; 
+    if(m_txPktDef.def.ethHdr.srcMac.IsZero())
+    {
+        m_txPktDef.def.ethHdr.srcMac = macAddress;
+    }
+    if(m_txPktDef.def.ipHdr.srcAddress.ToUint32() == 0)
+    {
+        m_txPktDef.def.ipHdr.srcAddress = ipAddress;
     }
 }
