@@ -27,6 +27,23 @@ SOFTWARE.
 #include "netdatalist.h"
 #include "data.h"
 
+
+#define COL_0_WIDTH MAC_ADDRESS_STR_LEN //mac/ip
+#define COL_1_WIDTH 6           //ethtype/ports
+#define COL_2_WIDTH 4           //vid/pcp
+#define COL_3_WIDTH 7 //pkt count
+#define COL_4_WIDTH 9 //byte count
+#define COL_5_WIDTH 9 //bandwidth bps
+
+#define COL_0 (COL_S + COL_S_WIDTH + COL_GAP)
+#define COL_1 (COL_0 + COL_0_WIDTH + COL_GAP)
+#define COL_2 (COL_1 + COL_1_WIDTH + COL_GAP)
+#define COL_3 (COL_2 + COL_2_WIDTH + COL_GAP)
+#define COL_4 (COL_3 + COL_3_WIDTH + COL_GAP)
+#define COL_5 (COL_4 + COL_4_WIDTH + COL_GAP)
+
+#define DATA_ROW_START 4
+
 PageL3::PageL3(WINDOW *pWin, NetDataList *pList) : PageBase(pWin, "L3", NET_DATA_MAX_COUNT)
 {
     m_pList = pList;
@@ -35,23 +52,31 @@ PageL3::PageL3(WINDOW *pWin, NetDataList *pList) : PageBase(pWin, "L3", NET_DATA
 void PageL3::DrawHeaders()
 {
     int row = HEADER_ROW_START;
-    setcolor(m_pWin, COLOR_CYAN, COLOR_BLACK);
-    mvwprintw(m_pWin, row, COL_S, "%*s", COL_S_WIDTH, "Idx");
+    SET_HEADER_COLOR;
+    
 	mvwprintw(m_pWin, row, COL_0, "%s", "Dst IP");
     mvwprintw(m_pWin, row+1, COL_0, "%s", "Src IP");   
+    mvwhline(m_pWin, row+2, COL_0, 0, COL_0_WIDTH);
 
     mvwprintw(m_pWin, row, COL_1, "%*s", COL_1_WIDTH, "DPort");
     mvwprintw(m_pWin, row+1, COL_1, "%*s", COL_1_WIDTH, "SPort");
+    mvwhline(m_pWin, row+2, COL_1, 0, COL_1_WIDTH);
 
     mvwprintw(m_pWin, row, COL_2, "%*s", COL_2_WIDTH, "Prot");
+    mvwhline(m_pWin, row+2, COL_2, 0, COL_2_WIDTH);
+
     mvwprintw(m_pWin, row, COL_3, "%*s", COL_3_WIDTH, "Total");
     mvwprintw(m_pWin, row+1, COL_3, "%*s", COL_3_WIDTH, "Pkts");
+    mvwhline(m_pWin, row+2, COL_3, 0, COL_3_WIDTH);
+
     mvwprintw(m_pWin, row, COL_4, "%*s", COL_4_WIDTH, "Total");
     mvwprintw(m_pWin, row+1, COL_4, "%*s", COL_4_WIDTH, "Bytes");
+    mvwhline(m_pWin, row+2, COL_4, 0, COL_4_WIDTH);
+
     mvwprintw(m_pWin, row, COL_5, "%*s", COL_5_WIDTH, "bps");
     mvwprintw(m_pWin, row+1, COL_5, "%*s", COL_5_WIDTH, "peak");
-    row+=2;
-    mvwhline(m_pWin, row, COL_S, '-', COLS);
+    mvwhline(m_pWin, row+2, COL_5, 0, COL_5_WIDTH);
+    
 }
 
 
@@ -65,7 +90,7 @@ void PageL3::DrawData(uint32_t startDataIdx)
     {
         struct NetDataItem *pItem = m_pList->GetItem(i);
 
-        setcolor(m_pWin, COLOR_CYAN, COLOR_BLACK);
+        SET_HEADER_COLOR;
         mvwprintw(m_pWin, row, COL_S, "%u", i);
         
         if(pItem->IsInUse())
@@ -82,18 +107,18 @@ void PageL3::DrawData(uint32_t startDataIdx)
                 bright = COLOR_BRIGHT;
             }
             
-            setcolor(m_pWin, COLOR_WHITE | bright, COLOR_BLACK);
+            setcolor(m_pWin, COLOR_WHITE | bright, COLOR_BLUE);
 
             if(pkt.ipHdr.isValid)
             {
                 isL3 = true;
                 if(IsIPv4Me(pkt.ipHdr.dstAddress))
                 {
-                    setcolor(m_pWin, COLOR_YELLOW | bright, COLOR_BLACK);
+                    setcolor(m_pWin, COLOR_YELLOW | bright, COLOR_BLUE);
                 }
                 else
                 {
-                    setcolor(m_pWin, COLOR_WHITE | bright, COLOR_BLACK);
+                    setcolor(m_pWin, COLOR_WHITE | bright, COLOR_BLUE);
                 }
 
                 pkt.ipHdr.dstAddress.ToString(tmpStr);
@@ -101,17 +126,17 @@ void PageL3::DrawData(uint32_t startDataIdx)
 
                 if(IsIPv4Me(pkt.ipHdr.srcAddress))
                 {
-                    setcolor(m_pWin, COLOR_YELLOW | bright, COLOR_BLACK);
+                    setcolor(m_pWin, COLOR_YELLOW | bright, COLOR_BLUE);
                 }
                 else
                 {
-                    setcolor(m_pWin, COLOR_WHITE | bright, COLOR_BLACK);
+                    setcolor(m_pWin, COLOR_WHITE | bright, COLOR_BLUE);
                 }
 
                 pkt.ipHdr.srcAddress.ToString(tmpStr);
                 mvwprintw(m_pWin, row+1, COL_0,"%-*s", COL_0_WIDTH, tmpStr);
 
-                setcolor(m_pWin, COLOR_WHITE | bright, COLOR_BLACK);
+                setcolor(m_pWin, COLOR_WHITE | bright, COLOR_BLUE);
 
                 IPProtoToStr(pkt.ipv6Hdr.protocol, tmpStr);
                 mvwprintw(m_pWin, row, COL_2, "%-*s", COL_2_WIDTH,

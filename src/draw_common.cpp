@@ -42,6 +42,21 @@ void init_colorpairs(void)
     }
 }
 
+void setbackground(WINDOW *win, int fg, int bg)
+{
+    int fgbg = ((fg & 0x7) << 4) | (bg & 0x7);
+
+    wbkgd(win, COLOR_PAIR(fgbg));
+    wattron(win, COLOR_PAIR(fgbg));
+    if (fg & COLOR_BRIGHT) 
+    {
+        wattron(win, A_BOLD);
+    }
+    else
+    {
+        wattroff(win, A_BOLD);
+    }
+}
 
 void setcolor(WINDOW *win, int fg, int bg)
 {
@@ -60,34 +75,44 @@ void setcolor(WINDOW *win, int fg, int bg)
 
 Status_t InputMACAddress(WINDOW *pWin, MACAddress & mac)
 {
-    int n=0;
     char str[MAC_ADDRESS_STR_LEN]={0};
 
-    for(;;)
+    if(STATUS_OK == InputStr(pWin, str, MAC_ADDRESS_STR_LEN))
     {
-        int ch = toupper(wgetch(pWin));
-        if(ch == '\n')
+        if(STATUS_OK == mac.FromString(str))
         {
-            mac.FromString(str);
             return STATUS_OK;
-        }
-        else if((ch >= 'A' && ch <= 'F' ) || (ch >= '0' && ch <= '9' ) || ch == ':')
-        {
-            waddch(pWin, ch);
-            str[n++]=(char)ch;
-            str[n]=0;
-
-        }
-        else if(ch != -1)
-        {
-            wdeleteln(pWin);
-            break;
         }
     }
     return STATUS_ERROR;
 }
 
-Status_t InputStr(WINDOW *pWin, char * str)
+static bool IsValidChar(int ch)
+{
+    if((ch < 0) || (ch > 255))
+    {
+        return false;
+    }
+
+    if((ch >= 'a' && ch <= 'z') || 
+    (ch >= 'A' && ch <= 'Z') ||
+    (ch >= '0' && ch <= '9') ||
+    (ch == '_') ||
+    (ch == '-') ||
+    (ch == ':') ||
+    (ch == '-') ||
+    (ch == '.') ||
+    (ch == ' '))
+    {
+        return true;
+    }
+    else
+    {
+        return false;
+    }
+}
+
+Status_t InputStr(WINDOW *pWin, char * str, uint32_t maxLen)
 {
     int n=0;
 
@@ -98,11 +123,31 @@ Status_t InputStr(WINDOW *pWin, char * str)
         {
             return STATUS_OK;
         }
-        else if(ch != -1)
+        else if(ch == 0x8) //backspace
         {
-            waddch(pWin, ch);
-            str[n++]=(char)ch;
-            str[n]=0;
+            if(n > 0)
+            {
+                n--;
+                str[n]=0;
+
+                int x,y;
+                getyx(stdscr,y,x);
+                wmove(pWin, y, x-1);
+                wdelch(pWin);
+            }
+        }
+        else if(ch == 0x1b) //escape
+        {
+            return STATUS_ERROR;
+        }
+        else if(IsValidChar(ch))
+        {
+            if(n < maxLen-1)
+            {
+                waddch(pWin, ch);
+                str[n++]=(char)ch;
+                str[n]=0;
+            }
         }
     }
     return STATUS_ERROR;
@@ -110,28 +155,13 @@ Status_t InputStr(WINDOW *pWin, char * str)
 
 Status_t InputIPv4Address(WINDOW *pWin, IPv4Address & ip)
 {
-    int n=0;
     char str[IPV4_MAX_STR_LEN]={0};
 
-    for(;;)
+    if(STATUS_OK == InputStr(pWin, str, IPV4_MAX_STR_LEN))
     {
-        int ch = toupper(wgetch(pWin));
-        if(ch == '\n')
+        if(STATUS_OK == ip.FromString(str))
         {
-            ip.FromString(str);
             return STATUS_OK;
-        }
-        else if((ch >= '0' && ch <= '9' ) || ch == '.')
-        {
-            waddch(pWin, ch);
-            str[n++]=(char)ch;
-            str[n]=0;
-
-        }
-        else if(ch != -1)
-        {
-            wdeleteln(pWin);
-            break;
         }
     }
     return STATUS_ERROR;
@@ -139,35 +169,17 @@ Status_t InputIPv4Address(WINDOW *pWin, IPv4Address & ip)
 
 Status_t InputS32(WINDOW *pWin, int32_t *pNum)
 {
-    int n=0;
     char str[10]={0};
-
-    for(;;)
+    if(STATUS_OK == InputStr(pWin, str, 10))
     {
-        int ch = toupper(wgetch(pWin));
-        if(ch == '\n')
+        long val = strtol(str, NULL, 0);
+        if((val != LONG_MIN) && (val != LONG_MAX))
         {
-            long val = strtol(str, NULL, 0);
-            if((val != LONG_MIN) && (val != LONG_MAX))
-            {
-                *pNum = (int32_t) val;
-                return STATUS_OK;
-            }
-            
-        }
-        else if(ch >= '0' && ch <= '9' )
-        {
-            waddch(pWin, ch);
-            str[n++]=(char)ch;
-            str[n]=0;
-
-        }
-        else if(ch != -1)
-        {
-            wdeleteln(pWin);
-            break;
+            *pNum = (int32_t) val;
+            return STATUS_OK;
         }
     }
+
     return STATUS_ERROR;
 }
 

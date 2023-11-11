@@ -39,6 +39,7 @@ SOFTWARE.
 Pages::Pages()
 {
     m_pWin = initscr();
+    
     start_color();
     raw();  //instead of cbreak(); so we can capture ctrl-c and exit gracefully
     noecho();
@@ -72,30 +73,31 @@ Pages::~Pages()
 
 void Pages::DrawModeBar()
 {
-    wclear(m_pWin);
+    int row = 0;
+    int col = 0;
 
-    setcolor(m_pWin, COLOR_BLACK, COLOR_CYAN);
-
-    int row = MODE_ROW;
-    int col = COL_S;
-
+    SET_MENU_COLOR;
+    mvwprintw(m_pWin, row, col, "  %-*s", 1, " ");
+    col = 1;
+    
     for(Mode_e m = MODE_IFACES; m < MODE_COUNT; m++)
     {
         if(m_mode == m)
         {
-            setcolor(m_pWin, COLOR_BLACK, COLOR_CYAN);
+            SET_MENU_SELECTED_COLOR;
         }
         else
         {
-            setcolor(m_pWin, COLOR_CYAN, COLOR_BLACK);
+            SET_MENU_COLOR;
         }
 
-        mvwprintw(m_pWin, row, col, "%-*s", 10, m_pages[m]->Title());
-        col+=10;
+        mvwprintw(m_pWin, row, col, " %-*s", 8, m_pages[m]->Title());
+        col+=8;
     }
+
+    SET_MENU_COLOR;
+    mvwprintw(m_pWin, row, col, "  %-*s", COLS-col-2, " ");
     row++;
-    setcolor(m_pWin, COLOR_CYAN, COLOR_BLACK);
-    mvwhline(m_pWin, row, COL_S, '-', COLS);
 }
 
 
@@ -191,6 +193,9 @@ void Pages::GuiThread(void)
             {
                 pageRefresh = false;
                 wclear(m_pWin);
+
+                setbackground(m_pWin, COLOR_BRIGHT_WHITE, COLOR_BLUE);
+                
                 DrawModeBar();
                 m_pCurrentPage->DrawHeaders();
             }

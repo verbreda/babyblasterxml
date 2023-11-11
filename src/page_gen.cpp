@@ -27,7 +27,7 @@ SOFTWARE.
 #include "port.h"
 
 #define PAGE_GEN_COL_S COL_S
-#define PAGE_GEN_COL_0 COL_0
+#define PAGE_GEN_COL_0 (PAGE_GEN_COL_S + COL_S_WIDTH + COL_GAP)
 #define PAGE_GEN_COL_0_WIDTH 16
 
 #define PAGE_GEN_COL_1 (PAGE_GEN_COL_0 + PAGE_GEN_COL_0_WIDTH + COL_GAP)
@@ -43,11 +43,15 @@ SOFTWARE.
 
 #define PAGE_GEN_INPUT_ROW 20
 
+#define DATA_ROW_START 3
+
+
 PageGen::PageGen(WINDOW *pWin, PortList *pPorts, PktDefs *pPkts) : PageBase(pWin, "Gen", pPorts->size())
 {
     m_pPorts = pPorts;
     m_pPkts = pPkts;
     m_selectedPort = 0;
+
 }
 
 
@@ -55,14 +59,12 @@ void PageGen::DrawHeaders()
 {
     int row = HEADER_ROW_START;
 
-    setcolor(m_pWin, COLOR_CYAN, COLOR_BLACK);
-
+    SET_HEADER_COLOR;
     mvwprintw(m_pWin, row, PAGE_GEN_COL_0, "%-*s", PAGE_GEN_COL_0_WIDTH, "Interface");
     mvwprintw(m_pWin, row, PAGE_GEN_COL_1, "%-*s", PAGE_GEN_COL_1_WIDTH, "TX Status");
     mvwprintw(m_pWin, row, PAGE_GEN_COL_2, "%-*s", PAGE_GEN_COL_2_WIDTH, "TX Pkt Def");
-    
     row++;
-    mvwhline(m_pWin, row, COL_S, '-', COLS);
+    mvwhline(m_pWin, row, COL_S, 0, COLS);
 }
 
 
@@ -74,16 +76,16 @@ void PageGen::DrawData(uint32_t startDataIdx)
 
     for(uint32_t idx = 0; idx < m_pPorts->size(); idx++)
     {
-        setcolor(m_pWin, COLOR_CYAN, COLOR_BLACK);
+        SET_HEADER_COLOR;
         mvwprintw(m_pWin, row, COL_S, "%u", idx);
 
         if(idx == startDataIdx)
         {
-            setcolor(m_pWin, COLOR_BRIGHT_BLACK, COLOR_WHITE);
+            SET_SELECTED_COLOR;
         }
         else
         {
-            setcolor(m_pWin, COLOR_BRIGHT_WHITE, COLOR_BLACK);
+            SET_NORMAL_COLOR;
         }
 
         if(idx < m_pPorts->size())
@@ -91,27 +93,32 @@ void PageGen::DrawData(uint32_t startDataIdx)
             PortPCAP *pEntry = m_pPorts->at(idx);
             mvwprintw(m_pWin, row, PAGE_GEN_COL_0, "%-*s", PAGE_GEN_COL_0_WIDTH, pEntry->ifName);
 
-            setcolor(m_pWin, COLOR_BRIGHT_WHITE, COLOR_BLACK);
-
             if(pEntry->isTxActive)
             {
-                setcolor(m_pWin, COLOR_BRIGHT_GREEN, COLOR_BLACK);
+                SET_ACTIVE_COLOR;
                 mvwprintw(m_pWin, row, PAGE_GEN_COL_1, "%-*s", PAGE_GEN_COL_1_WIDTH, "Active");
             }
             else
             {
-                setcolor(m_pWin, COLOR_BRIGHT_RED, COLOR_BLACK);
+                SET_INACTIVE_COLOR;
                 mvwprintw(m_pWin, row, PAGE_GEN_COL_1, "%-*s", PAGE_GEN_COL_1_WIDTH, "Inactive");
             }
 
             if(pEntry->TxPacket() != NULL)
             {
+                SET_NORMAL_COLOR;
                 mvwprintw(m_pWin, row, PAGE_GEN_COL_2, "%-*s", PAGE_GEN_COL_2_WIDTH, pEntry->TxPacket()->name.c_str());
             }
         }
 
         row++;
     }
+
+
+    row++;
+
+    SET_HEADER_COLOR;
+    mvwprintw(m_pWin, LINES-1, 0, "[Press T to start/stop transmit on selected interface]");
     
     row = DATA_ROW_START;
 
@@ -137,7 +144,6 @@ void PageGen::DrawData(uint32_t startDataIdx)
         }
     }
 
-    mvwprintw(m_pWin, LINES-1, 0, "[Press T to start/stop transmit on selected interface]");
 }
 
 bool PageGen::OnKeyPress(int ch) 
@@ -166,6 +172,17 @@ bool PageGen::OnKeyPress(int ch)
             default:
             break;
         };
+
+        if(ch =='K')
+        {
+            WINDOW *local_win;
+
+            local_win = newwin(50, 50, 8, 8);
+            box(local_win, 0 , 0);		/* 0, 0 gives default characters 
+                            * for the vertical and horizontal
+                            * lines			*/
+            wrefresh(local_win);		
+        }
     }
 
     DrawPage(0);

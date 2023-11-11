@@ -27,20 +27,23 @@ SOFTWARE.
 #include "port.h"
 
 #define PAGE_IFACE_COL_S COL_S
-#define PAGE_IFACE_COL_0 COL_0
+#define PAGE_IFACE_COL_0 (PAGE_IFACE_COL_S + COL_S_WIDTH + COL_GAP)
 #define PAGE_IFACE_COL_0_WIDTH IFNAMSIZ
 
 #define PAGE_IFACE_COL_1 (PAGE_IFACE_COL_0 + PAGE_IFACE_COL_0_WIDTH + COL_GAP)
-#define PAGE_IFACE_COL_1_WIDTH MAC_ADDRESS_STR_LEN
+#define PAGE_IFACE_COL_1_WIDTH (MAC_ADDRESS_STR_LEN-1)
 
 #define PAGE_IFACE_COL_2 (PAGE_IFACE_COL_1 + PAGE_IFACE_COL_1_WIDTH + COL_GAP)
-#define PAGE_IFACE_COL_2_WIDTH IPV4_MAX_STR_LEN
+#define PAGE_IFACE_COL_2_WIDTH (IPV4_MAX_STR_LEN-1)
 
 #define PAGE_IFACE_COL_3 (PAGE_IFACE_COL_2 + PAGE_IFACE_COL_2_WIDTH + COL_GAP)
 #define PAGE_IFACE_COL_3_WIDTH 9
 
 #define PAGE_IFACE_COL_4 (PAGE_IFACE_COL_3 + PAGE_IFACE_COL_3_WIDTH + COL_GAP)
 #define PAGE_IFACE_COL_4_WIDTH 9
+
+#define DATA_ROW_START 3
+
 
 PageIfaces::PageIfaces(WINDOW *pWin, PortList *pPorts) : PageBase(pWin, "IFaces", pPorts->size())
 {
@@ -53,16 +56,17 @@ void PageIfaces::DrawHeaders()
 {
     int row = HEADER_ROW_START;
 
-    setcolor(m_pWin, COLOR_CYAN, COLOR_BLACK);
+    SET_HEADER_COLOR;
     mvwprintw(m_pWin, row, PAGE_IFACE_COL_0, "%-*s", PAGE_IFACE_COL_0_WIDTH, "Interface");
+    mvwhline(m_pWin, row+1, PAGE_IFACE_COL_0, 0, PAGE_IFACE_COL_0_WIDTH);
     mvwprintw(m_pWin, row, PAGE_IFACE_COL_1, "%-*s", PAGE_IFACE_COL_1_WIDTH, "MAC address");
+    mvwhline(m_pWin, row+1, PAGE_IFACE_COL_1, 0, PAGE_IFACE_COL_1_WIDTH);
     mvwprintw(m_pWin, row, PAGE_IFACE_COL_2, "%-*s", PAGE_IFACE_COL_2_WIDTH, "IPv4 address");
+    mvwhline(m_pWin, row+1, PAGE_IFACE_COL_2, 0, PAGE_IFACE_COL_2_WIDTH);
     mvwprintw(m_pWin, row, PAGE_IFACE_COL_3, "%-*s", PAGE_IFACE_COL_3_WIDTH, "RX Status");
+    mvwhline(m_pWin, row+1, PAGE_IFACE_COL_3, 0, PAGE_IFACE_COL_3_WIDTH);
     mvwprintw(m_pWin, row, PAGE_IFACE_COL_4, "%-*s", PAGE_IFACE_COL_4_WIDTH, "TX Status");
-    
-    row++;
-    mvwhline(m_pWin, row, COL_S, '-', COLS);
-    
+    mvwhline(m_pWin, row+1, PAGE_IFACE_COL_4, 0, PAGE_IFACE_COL_4_WIDTH);
 }
 
 
@@ -73,29 +77,28 @@ void PageIfaces::DrawData(uint32_t startDataIdx)
 
    int row = DATA_ROW_START;
     
-    wmove(m_pWin, row, COL_S);
-    wclrtobot(m_pWin);
+    //wmove(m_pWin, row, COL_S);
+    //wclrtobot(m_pWin);
     
     for(uint32_t i = 0; i < m_pPorts->size(); i++)
     {
         PortPCAP *pEntry = m_pPorts->at(i);
 
-        setcolor(m_pWin, COLOR_CYAN, COLOR_BLACK);
+        SET_HEADER_COLOR;
         mvwprintw(m_pWin, row, COL_S, "%u", i);
 
         if(i == m_selectedPort)
         {
-            setcolor(m_pWin, COLOR_BLACK, COLOR_CYAN);
-
+            SET_SELECTED_COLOR;
         }
         else
         {
-            setcolor(m_pWin, COLOR_BRIGHT_WHITE, COLOR_BLACK);
+            SET_NORMAL_COLOR;
         }
 
         mvwprintw(m_pWin, row, PAGE_IFACE_COL_0, "%-*s", PAGE_IFACE_COL_0_WIDTH, pEntry->ifName);
 
-        setcolor(m_pWin, COLOR_BRIGHT_WHITE, COLOR_BLACK);
+        SET_NORMAL_COLOR;
 
         pEntry->macAddress.ToString(tmpStr);
         mvwprintw(m_pWin, row, PAGE_IFACE_COL_1, "%-*s", PAGE_IFACE_COL_1_WIDTH, tmpStr);
@@ -105,34 +108,32 @@ void PageIfaces::DrawData(uint32_t startDataIdx)
 
         if(pEntry->isActive)
         {
-            setcolor(m_pWin, COLOR_BRIGHT_GREEN, COLOR_BLACK);
+            SET_ACTIVE_COLOR;
             mvwprintw(m_pWin, row, PAGE_IFACE_COL_3, "%-*s", PAGE_IFACE_COL_3_WIDTH, "Active");
         }
         else
         {
-            setcolor(m_pWin, COLOR_BRIGHT_RED, COLOR_BLACK);
+            SET_INACTIVE_COLOR;
             mvwprintw(m_pWin, row, PAGE_IFACE_COL_3, "%-*s", PAGE_IFACE_COL_3_WIDTH, "Inactive");
         }
 
         if(pEntry->isTxActive)
         {
-            setcolor(m_pWin, COLOR_BRIGHT_GREEN, COLOR_BLACK);
+            SET_ACTIVE_COLOR;
             mvwprintw(m_pWin, row, PAGE_IFACE_COL_4, "%-*s", PAGE_IFACE_COL_4_WIDTH, "Active");
         }
         else
         {
-            setcolor(m_pWin, COLOR_BRIGHT_RED, COLOR_BLACK);
+            SET_INACTIVE_COLOR;
             mvwprintw(m_pWin, row, PAGE_IFACE_COL_4, "%-*s", PAGE_IFACE_COL_4_WIDTH, "Inactive");
         }
 
         row++;
     }
 
-    row++;
-    setcolor(m_pWin, COLOR_WHITE, COLOR_BLACK);
-    mvwprintw(m_pWin, row, 0, "[Press spacebar or R to receive on selected interface]");
-    row++;
-    mvwprintw(m_pWin, row, 0, "[Press T to start transmit on selected interface]");
+    SET_HEADER_COLOR;
+    mvwprintw(m_pWin, LINES-2, 0, "[Press spacebar or R to receive on selected interface]");
+    mvwprintw(m_pWin, LINES-1, 0, "[Press T to start transmit on selected interface]");
 }
 
 bool PageIfaces::OnKeyPress(int ch) 

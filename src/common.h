@@ -32,8 +32,6 @@ SOFTWARE.
 #include <stdbool.h>
 #include <stddef.h>
 
-#include "ipv4_address.h"
-#include "mac_address.h"
 
 typedef enum Status_e
 {

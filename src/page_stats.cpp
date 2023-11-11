@@ -26,6 +26,14 @@ SOFTWARE.
 #include "page_stats.h"
 #include "netdatalist.h"
 
+
+#define COL_0 (COL_S + COL_S_WIDTH + COL_GAP)
+#define COL_0_WIDTH 32
+#define COL_1 (COL_0 + COL_0_WIDTH + COL_GAP)
+#define COL_1_WIDTH 9
+
+#define DATA_ROW_START 3
+
 PageStats::PageStats(WINDOW *pWin, PktStats *pStats): PageBase(pWin, "Stats", NET_DATA_MAX_COUNT)
 {
     m_pStats = pStats;
@@ -35,43 +43,47 @@ void PageStats::DrawHeaders()
 {
     int row = HEADER_ROW_START;
 
-    setcolor(m_pWin, COLOR_CYAN, COLOR_BLACK);
-    mvwprintw(m_pWin, row++, COL_S, "%s", "Cummulative Statistics");
-    mvwhline(m_pWin, row, COL_S, '-', COLS);
+    SET_HEADER_COLOR;
+    mvwprintw(m_pWin, row, COL_0, "%s", "Cummulative Statistic");
+    mvwhline(m_pWin, row+1, COL_0, 0, COL_0_WIDTH);
+
+    mvwprintw(m_pWin, row, COL_1, "%s", "Value");
+    mvwhline(m_pWin, row+1, COL_1, 0, COL_1_WIDTH);
 }
 
 
 void PageStats::DrawData(uint32_t startDataIdx)
 {
-    int row = 4;
+    int row = DATA_ROW_START;
 
     char tmpStr[10];
-    setcolor(m_pWin, COLOR_BRIGHT_WHITE, COLOR_BLACK);
+
+    SET_NORMAL_COLOR;
 
     mvwprintw(m_pWin, row, COL_0, "%s", "Packets");
-    mvwprintw(m_pWin, row++, COL_5, "%*" PRIu64, COL_5_WIDTH, m_pStats->TotalPkts());
+    mvwprintw(m_pWin, row++, COL_1, "%*" PRIu64, COL_1_WIDTH, m_pStats->TotalPkts());
 
 	mvwprintw(m_pWin, row, COL_0, "%s", "Data bytes");
-    mvwprintw(m_pWin, row++, COL_5, "%*" PRIu64, COL_5_WIDTH, m_pStats->TotalBytes());
+    mvwprintw(m_pWin, row++, COL_1, "%*" PRIu64, COL_1_WIDTH, m_pStats->TotalBytes());
 
     mvwprintw(m_pWin, row, COL_0, "%s", "Wire bytes");
-    mvwprintw(m_pWin, row++, COL_5, "%*" PRIu64, COL_5_WIDTH, m_pStats->TotalWireBytes());
+    mvwprintw(m_pWin, row++, COL_1, "%*" PRIu64, COL_1_WIDTH, m_pStats->TotalWireBytes());
 
 
     mvwprintw(m_pWin, row, COL_0, "%s", "Data Bandwidth (bps)");
     Base10ToSIStr(m_pStats->Bandwidth(), tmpStr);
-    mvwprintw(m_pWin, row++, COL_5, "%*s", COL_5_WIDTH, tmpStr);
+    mvwprintw(m_pWin, row++, COL_1, "%*s", COL_1_WIDTH, tmpStr);
 
     mvwprintw(m_pWin, row, COL_0, "%s", "Wire Bandwidth (bps)");
     Base10ToSIStr(m_pStats->WireBandwidth(), tmpStr);
-    mvwprintw(m_pWin, row++, COL_5, "%*s", COL_5_WIDTH, tmpStr);
+    mvwprintw(m_pWin, row++, COL_1, "%*s", COL_1_WIDTH, tmpStr);
 
 
     mvwprintw(m_pWin, row, COL_0, "%s", "Peak Data Bandwidth (bps)");
     Base10ToSIStr(m_pStats->PeakBandwidth(), tmpStr);
-    mvwprintw(m_pWin, row++, COL_5, "%*s", COL_5_WIDTH, tmpStr);
+    mvwprintw(m_pWin, row++, COL_1, "%*s", COL_1_WIDTH, tmpStr);
 
     mvwprintw(m_pWin, row, COL_0, "%s", "Peak Wire Bandwidth (bps)");
     Base10ToSIStr(m_pStats->PeakWireBandwidth(), tmpStr);
-    mvwprintw(m_pWin, row++, COL_5, "%*s", COL_5_WIDTH, tmpStr);
+    mvwprintw(m_pWin, row++, COL_1, "%*s", COL_1_WIDTH, tmpStr);
 }

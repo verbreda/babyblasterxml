@@ -34,8 +34,10 @@ SOFTWARE.
 class PageGen : public PageBase
 {
     uint32_t m_selectedPort = 0;
+    
     PortList *m_pPorts;
     PktDefs *m_pPkts;
+    
 
 public:
     PageGen(WINDOW *pWin, PortList *pPorts, PktDefs *pPkts);

@@ -30,6 +30,7 @@ SOFTWARE.
 
 #define MAC_FORMAT "%02hhx:%02hhx:%02hhx:%02hhx:%02hhx:%02hhx"
 #define MAC_FORMAT2 "%02hhx%02hhx%02hhx%02hhx%02hhx%02hhx"
+#define MAC_FORMAT3 "%02hhx-%02hhx-%02hhx-%02hhx-%02hhx-%02hhx"
 #define MAC_VARS(var) (var)[0],(var)[1],(var)[2],(var)[3],(var)[4],(var)[5]
 
 
@@ -51,7 +52,7 @@ class MACAddress
 
     void ToString(char * str);
 
-    void FromString(const char *const str);
+    Status_t FromString(const char *const str);
 
     void ToByteArray(uint8_t * const pArray);
 
