@@ -123,7 +123,7 @@ void PageARP::DrawData(uint32_t startDataIdx)
         }
         
         row+=2;
-        if(row >= LINES)
+        if(row >= LINES-1)
         {
             break;
         }

@@ -29,14 +29,16 @@ SOFTWARE.
 #include "draw_common.h"
 #include "page_base.h"
 #include "port_list.h"
+#include "pkt_defs.h"
 
 class PageGen : public PageBase
 {
     uint32_t m_selectedPort = 0;
     PortList *m_pPorts;
+    PktDefs *m_pPkts;
 
 public:
-    PageGen(WINDOW *pWin, PortList *pPorts);
+    PageGen(WINDOW *pWin, PortList *pPorts, PktDefs *pPkts);
     void DrawHeaders();
     void DrawData(uint32_t startDataIdx);
     bool OnKeyPress(int ch) override;

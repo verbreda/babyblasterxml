@@ -50,23 +50,7 @@ PortPCAP::PortPCAP(const char * _name, MACAddress _mac, IPv4Address _ip, fPCAPRe
     strcpy(ifName, _name);
     m_pcap = NULL;
 
-
-    m_txPacket.Clear();
-    m_txPacket.ethHdr.dstMac.FromString(DEFAULT_DST_MAC);
-    m_txPacket.ethHdr.srcMac = macAddress;
-    m_txPacket.ethHdr.ethType = ETH_TYPE_IPV4;
-    m_txPacket.ethHdr.vid = 1;
-    m_txPacket.ethHdr.pcp = 7;
-    m_txPacket.ethHdr.isTagged = true;
-    m_txPacket.ethHdr.isValid = true;
-    m_txPacket.ipHdr.srcAddress = ipAddress;
-    m_txPacket.ipHdr.dstAddress.FromString("239.0.0.1");
-    m_txPacket.ipHdr.isValid = true;
-    m_txPacket.udpHdr.srcPort = 1234;
-    m_txPacket.udpHdr.dstPort = 1234;
-    m_txPacket.udpHdr.isValid = true;
-    m_txPacket.pktLenB = 128;
-    txPeriodUS = 1000000;
+    m_pTxPktDef = NULL;
 }
 
 Status_t GetMacAddress(const char * ifName, MACAddress &mac)
@@ -188,11 +172,18 @@ void PortPCAP::transmitThread()
             m_payload[i] = (uint8_t)(seqNo+i)%255;
         }
 
-        uint32_t pktLen = m_txPacket.Build(pPacket, m_payload, m_txPacket.pktLenB);
-
-        pcap_inject(m_pcap, pPacket, pktLen);
-        usleep(txPeriodUS);
-        seqNo ++;
+        if(m_pTxPktDef != NULL)
+        {
+            uint32_t pktLen = m_pTxPktDef->def.Build(pPacket, m_payload, m_pTxPktDef->def.pktLenB);
+        
+            pcap_inject(m_pcap, pPacket, pktLen);
+            usleep(txPeriodUS);
+            seqNo ++;
+        }
+        else
+        {
+            isTxActive = false;
+        }
     }
 }
 
@@ -240,8 +231,11 @@ uint32_t PortPCAP::PortRecvRawPacket(uint8_t *pBuffer)
 
 void PortPCAP::StartTransmit()
 {
-    isTxActive = true;
-    m_transmitThreadRef = std::thread (&PortPCAP::transmitThread, this);
+    if(m_pTxPktDef != NULL)
+    {
+        isTxActive = true;
+        m_transmitThreadRef = std::thread (&PortPCAP::transmitThread, this);
+    }
 }
 
 void PortPCAP::StopTransmit()

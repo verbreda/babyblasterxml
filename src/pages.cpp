@@ -32,7 +32,7 @@ SOFTWARE.
 #include "page_help.h"
 #include "page_ifaces.h"
 #include "page_gen.h"
-
+#include "page_pkts.h"
 #include "data.h"
 #include <unistd.h>
 
@@ -52,7 +52,8 @@ Pages::Pages()
     m_pages[MODE_RAW] = new PageRaw(m_pWin, GetNetDataList());
     m_pages[MODE_ARP] = new PageARP(m_pWin, GetARPData());
     m_pages[MODE_STATS] = new PageStats(m_pWin, GetTotalStats());
-    m_pages[MODE_GEN] = new PageGen(m_pWin, GetPortList());
+    m_pages[MODE_GEN] = new PageGen(m_pWin, GetPortList(), GetPktDefs());
+    m_pages[MODE_PKTS] = new PagePkts(m_pWin, GetPktDefs());
     m_pages[MODE_HELP] = new PageHelp(m_pWin);
 
     m_pause = false;
@@ -108,80 +109,81 @@ void Pages::GuiThread(void)
     while(IsRunning())
     {
         int ch = toupper(wgetch(m_pWin));
-
-
-        //If consumed by the page, do not do further processing
-        if(m_pCurrentPage->OnKeyPress(ch))
+        if(ch != -1)
         {
-            continue;
+                
+            //If consumed by the page, do not do further processing
+            if(m_pCurrentPage->OnKeyPress(ch))
+            {
+                continue;
+            }
+
+            switch(ch)
+            {
+                case ctrl('c'):
+                case 'Q':
+                StopThreads();
+                break;
+
+                case '?':
+                ChangeMode(MODE_HELP);
+                pageRefresh = true;
+                break;
+
+                case KEY_PPAGE:
+                if(m_startDataIdx >= PAGE_SCROLL_DEFAULT_COUNT)
+                {
+                    m_startDataIdx -= PAGE_SCROLL_DEFAULT_COUNT;
+                }
+                else
+                {
+                    m_startDataIdx = 0;
+                }
+                pageRefresh = true;
+                break;
+
+                case KEY_NPAGE:
+                if(m_startDataIdx < m_pCurrentPage->PageMaxItems() - PAGE_SCROLL_DEFAULT_COUNT - 1)
+                {
+                    m_startDataIdx += PAGE_SCROLL_DEFAULT_COUNT;
+                }
+                pageRefresh = true;
+                break;
+
+                case KEY_UP:
+                if(m_startDataIdx > 0)
+                {
+                    m_startDataIdx--;
+                }
+                pageRefresh = true;
+                break;
+
+                case KEY_DOWN:
+                if(m_startDataIdx < m_pCurrentPage->PageMaxItems() - 1)
+                {
+                    m_startDataIdx++;
+                }
+                pageRefresh = true;
+                break;
+
+                case KEY_LEFT:
+                ChangeMode(m_mode--);
+                pageRefresh = true;
+                break;
+
+                case KEY_RIGHT:
+                ChangeMode(m_mode++);
+                pageRefresh = true;
+                break;
+
+                case 'P':
+                m_pause = !m_pause;
+                break;
+
+                default:
+                break;
+            }
         }
-
-        switch(ch)
-        {
-            case ctrl('c'):
-            case 'Q':
-            StopThreads();
-            break;
-
-            case '?':
-            ChangeMode(MODE_HELP);
-            pageRefresh = true;
-            break;
-
-            case KEY_PPAGE:
-            if(m_startDataIdx >= PAGE_SCROLL_DEFAULT_COUNT)
-            {
-                m_startDataIdx -= PAGE_SCROLL_DEFAULT_COUNT;
-            }
-            else
-            {
-                m_startDataIdx = 0;
-            }
-            pageRefresh = true;
-            break;
-
-            case KEY_NPAGE:
-            if(m_startDataIdx < m_pCurrentPage->PageMaxItems() - PAGE_SCROLL_DEFAULT_COUNT - 1)
-            {
-                m_startDataIdx += PAGE_SCROLL_DEFAULT_COUNT;
-            }
-            pageRefresh = true;
-            break;
-
-            case KEY_UP:
-            if(m_startDataIdx > 0)
-            {
-                m_startDataIdx--;
-            }
-            pageRefresh = true;
-            break;
-
-            case KEY_DOWN:
-            if(m_startDataIdx < m_pCurrentPage->PageMaxItems() - 1)
-            {
-                m_startDataIdx++;
-            }
-            pageRefresh = true;
-            break;
-
-            case KEY_LEFT:
-            ChangeMode(m_mode--);
-            pageRefresh = true;
-            break;
-
-            case KEY_RIGHT:
-            ChangeMode(m_mode++);
-            pageRefresh = true;
-            break;
-
-            case 'P':
-            m_pause = !m_pause;
-            break;
-
-            default:
-            break;
-        }
-
 
         if(!m_pause)
         {

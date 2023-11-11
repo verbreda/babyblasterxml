@@ -87,6 +87,27 @@ Status_t InputMACAddress(WINDOW *pWin, MACAddress & mac)
     return STATUS_ERROR;
 }
 
+Status_t InputStr(WINDOW *pWin, char * str)
+{
+    int n=0;
+
+    for(;;)
+    {
+        int ch = wgetch(pWin);
+        if(ch == '\n')
+        {
+            return STATUS_OK;
+        }
+        else if(ch != -1)
+        {
+            waddch(pWin, ch);
+            str[n++]=(char)ch;
+            str[n]=0;
+        }
+    }
+    return STATUS_ERROR;
+}
+
 Status_t InputIPv4Address(WINDOW *pWin, IPv4Address & ip)
 {
     int n=0;

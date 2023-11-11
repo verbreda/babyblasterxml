@@ -60,7 +60,7 @@ void PageIfaces::DrawHeaders()
     mvwprintw(m_pWin, row, PAGE_IFACE_COL_3, "%-*s", PAGE_IFACE_COL_3_WIDTH, "RX Status");
     mvwprintw(m_pWin, row, PAGE_IFACE_COL_4, "%-*s", PAGE_IFACE_COL_4_WIDTH, "TX Status");
     
-    row+=2;
+    row++;
     mvwhline(m_pWin, row, COL_S, '-', COLS);
     
 }

@@ -33,6 +33,8 @@ class PortList;
 class NetDataList;
 class PktStats;
 class ARPData;
+class PktDefs;
+class PktParser;
 
 bool IsRunning(void);
 void StopThreads(void);
@@ -41,6 +43,7 @@ PortList * GetPortList();
 NetDataList * GetNetDataList();
 PktStats * GetTotalStats();
 ARPData * GetARPData();
+PktDefs * GetPktDefs();
 
 bool IsMACMe(MACAddress mac);
 bool IsIPv4Me(IPv4Address ipv4);

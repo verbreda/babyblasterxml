@@ -33,6 +33,7 @@ SOFTWARE.
 #include <mutex>
 #include <thread>
 #include "pkt_parser.h"
+#include "pkt_defs.h"
 
 class PortPCAP;
 typedef void(*fPCAPRecvCallback)(PortPCAP *, uint8_t *, uint32_t);
@@ -44,7 +45,7 @@ class PortPCAP
     pcap_t* m_pcap;
     char m_pcap_errbuf[PCAP_ERRBUF_SIZE];
 
-    PktParser m_txPacket;
+    PktDef *m_pTxPktDef;
 
     std::thread m_captureThreadRef;
     std::thread m_transmitThreadRef;
@@ -70,7 +71,8 @@ class PortPCAP
 
     PortPCAP(const char * _name, MACAddress _mac, IPv4Address _ip, fPCAPRecvCallback rxCallback);
 
-    PktParser & TxPacket() { return m_txPacket; }
+    PktDef * TxPacket() { return m_pTxPktDef; }
+    void SetTxPacket(PktDef * txPktDef) { m_pTxPktDef = txPktDef; }
     Status_t PortOpen();
     Status_t PortClose();
     uint32_t PortRecvRawPacket(uint8_t *pBuffer);
