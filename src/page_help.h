@@ -36,7 +36,7 @@ class PageHelp : public PageBase
 public:
     PageHelp(WINDOW *pWin);
     void DrawHeaders();
-    void DrawData(uint32_t startDataIdx);
+    void DrawData();
 };
 
 #endif

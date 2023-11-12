@@ -52,12 +52,45 @@ struct ARPEntry
 class ARPData : public std::vector<ARPEntry>
 {
     std::mutex m_mutex;
+    uint32_t m_selectedIdx;
 
     public:
     ARPData();
+
+    uint32_t SelectedIdx() { return m_selectedIdx; }
+
     void Lock();
     void Unlock();
     void AddMessage(ARPParser arpData);
+
+    void PageUp() 
+    { 
+        m_selectedIdx = 
+            (m_selectedIdx >= PAGE_SCROLL_DEFAULT_COUNT) ?
+            m_selectedIdx - PAGE_SCROLL_DEFAULT_COUNT :
+            0;
+    }
+    void PageDown() 
+    { 
+        m_selectedIdx = 
+            (m_selectedIdx + PAGE_SCROLL_DEFAULT_COUNT < size()) ?
+            m_selectedIdx + PAGE_SCROLL_DEFAULT_COUNT :
+            size()-1;
+    }
+    void LineUp() 
+    { 
+        m_selectedIdx = 
+            (m_selectedIdx > 0) ?
+            m_selectedIdx - 1 :
+            0;
+    }
+    void LineDown() 
+    { 
+        m_selectedIdx = 
+            (m_selectedIdx + 1 < size()) ?
+            m_selectedIdx + 1 :
+            size() - 1;
+    }
 };
 
 

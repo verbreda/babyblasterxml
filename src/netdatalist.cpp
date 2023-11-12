@@ -30,8 +30,8 @@ SOFTWARE.
 
 NetDataList::NetDataList()
 {
-    LockList();
-    FOREACHNETDATAITEM(i)
+    m_selectedIdx = 0;
+    for(uint32_t i = 0; i < NET_DATA_MAX_COUNT; i++)
     {
         m_list[i].Clear();
     }
@@ -46,7 +46,7 @@ void NetDataList::updateEntry(struct NetDataItem *pItem, const PktParser &pktPar
 
 void NetDataList::addEntry(const PktParser &pktParser)
 {
-    FOREACHNETDATAITEM(i)
+    for(uint32_t i = 0; i < NET_DATA_MAX_COUNT; i++)
     {
         if(!m_list[i].IsInUse())
         {
@@ -63,7 +63,7 @@ void NetDataList::addEntry(const PktParser &pktParser)
 void NetDataList::AddOrUpdate(const PktParser &pktParser)
 {
     LockList();
-    FOREACHNETDATAITEM(i)
+    for(uint32_t i = 0; i < NET_DATA_MAX_COUNT; i++)
     {
         if( (m_list[i].IsInUse()) && m_list[i].ParsedPkt().IsEqual(pktParser))
         {
@@ -81,7 +81,7 @@ void NetDataList::AddOrUpdate(const PktParser &pktParser)
 void NetDataList::RemoveOld(uint64_t ageMS)
 {
     LockList();
-    FOREACHNETDATAITEM(i)
+    for(uint32_t i = 0; i < NET_DATA_MAX_COUNT; i++)
     {
         if( (m_list[i].IsInUse()) && (m_list[i].AgeMS() >= ageMS))
         {

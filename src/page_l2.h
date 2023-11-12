@@ -37,7 +37,8 @@ class PageL2 : public PageBase
 public:
     PageL2(WINDOW *pWin, NetDataList *pList);
     void DrawHeaders();
-    void DrawData(uint32_t startDataIdx);
+    void DrawData();
+    bool OnKeyPress(int ch) override;
 };
 
 #endif

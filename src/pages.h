@@ -32,9 +32,6 @@ SOFTWARE.
 
 class PageBase;
 
-#define PAGE_SCROLL_DEFAULT_COUNT (10)
-
-
 enum Mode_e
 {
     MODE_IFACES = 0,
@@ -73,7 +70,6 @@ inline Mode_e& operator--(Mode_e& eDOW, int)
 class Pages
 {
     WINDOW *m_pWin;
-    uint32_t m_startDataIdx;
     bool m_pause;
     Mode_e m_mode;
 

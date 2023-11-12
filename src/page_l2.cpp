@@ -80,13 +80,13 @@ void PageL2::DrawHeaders()
 }
 
 
-void PageL2::DrawData(uint32_t startDataIdx)
+void PageL2::DrawData()
 {
     int row = DATA_ROW_START;
 
     char tmpStr[32];
 
-    FOREACHDISPLAYEDITEMONPAGE(i)
+    for(uint32_t i = m_pList->SelectedIdx(); i < NET_DATA_MAX_COUNT; i++)
     {
         struct NetDataItem *pItem = m_pList->GetItem(i);
 
@@ -164,4 +164,41 @@ void PageL2::DrawData(uint32_t startDataIdx)
         }
     }
 
+}
+
+
+
+bool PageL2::OnKeyPress(int ch) 
+{
+    switch(ch)
+    {
+        case KEY_PPAGE:
+        m_pList->PageUp();
+        DrawPage();
+        return true;
+        break;
+
+        case KEY_NPAGE:
+        m_pList->PageDown();
+        DrawPage();
+        return true;
+        break;
+
+        case KEY_UP:
+        m_pList->LineUp();
+        DrawPage();
+        return true;
+        break;
+
+        case KEY_DOWN:
+        m_pList->LineDown();
+        DrawPage();
+        return true;
+        break;
+
+        default:
+        break;
+    }
+    
+    return false;
 }

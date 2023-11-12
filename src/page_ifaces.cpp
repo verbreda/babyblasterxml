@@ -48,7 +48,6 @@ SOFTWARE.
 PageIfaces::PageIfaces(WINDOW *pWin, PortList *pPorts) : PageBase(pWin, "IFaces", pPorts->size())
 {
     m_pPorts = pPorts;
-    m_selectedPort = 0;
 }
 
 
@@ -70,7 +69,7 @@ void PageIfaces::DrawHeaders()
 }
 
 
-void PageIfaces::DrawData(uint32_t startDataIdx)
+void PageIfaces::DrawData()
 {
 
     char tmpStr[32];
@@ -84,7 +83,7 @@ void PageIfaces::DrawData(uint32_t startDataIdx)
         SET_HEADER_COLOR;
         mvwprintw(m_pWin, row, COL_S, "%u", i);
 
-        if(i == m_selectedPort)
+        if(i == m_pPorts->SelectedIdx())
         {
             SET_SELECTED_COLOR;
         }
@@ -135,53 +134,55 @@ void PageIfaces::DrawData(uint32_t startDataIdx)
 
 bool PageIfaces::OnKeyPress(int ch) 
 {
+    uint32_t selectedPort = m_pPorts->SelectedIdx();
+
     if((ch == ' ')||(ch == 'R'))
     {
-        if(m_pPorts->at(m_selectedPort)->isActive)
+        if(selectedPort < m_pPorts->size())
         {
-            m_pPorts->at(m_selectedPort)->PortClose();
-        }
-        else
-        {
-            m_pPorts->at(m_selectedPort)->PortOpen();
+            if(m_pPorts->at(selectedPort)->isActive)
+            {
+                m_pPorts->at(selectedPort)->PortClose();
+            }
+            else
+            {
+                m_pPorts->at(selectedPort)->PortOpen();
+            }
         }
         return true;
     }
     if(ch == 'T')
     {
-        if(!m_pPorts->at(m_selectedPort)->isActive)
+        if(selectedPort < m_pPorts->size())
         {
-            m_pPorts->at(m_selectedPort)->PortOpen();
-        }
+            if(!m_pPorts->at(selectedPort)->isActive)
+            {
+                m_pPorts->at(selectedPort)->PortOpen();
+            }
 
-        if(!m_pPorts->at(m_selectedPort)->isTxActive)
-        {
-            m_pPorts->at(m_selectedPort)->StartTransmit();
-        }
-        else
-        {
-            m_pPorts->at(m_selectedPort)->StopTransmit();
+            if(!m_pPorts->at(selectedPort)->isTxActive)
+            {
+                m_pPorts->at(selectedPort)->StartTransmit();
+            }
+            else
+            {
+                m_pPorts->at(selectedPort)->StopTransmit();
+            }
         }
         return true;
     }
     else if(ch == KEY_UP)
     {
-        if(m_selectedPort>0)
-        {
-            m_selectedPort --;
-        }
+        m_pPorts->LineUp();
+        DrawPage();
         return true;
     }
     else if(ch == KEY_DOWN)
     {   
-        if(m_selectedPort < m_pPorts->size() - 1)
-        {
-            m_selectedPort++;
-        }
+        m_pPorts->LineDown();
+        DrawPage();
         return true;
     }
-
-    DrawPage(0);
 
     return false;
 

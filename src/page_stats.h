@@ -38,6 +38,6 @@ class PageStats : public PageBase
 public:
     PageStats(WINDOW *pWin, PktStats *pStats);
     void DrawHeaders();
-    void DrawData(uint32_t startDataIdx);
+    void DrawData();
 };
 #endif

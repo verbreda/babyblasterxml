@@ -28,8 +28,6 @@ SOFTWARE.
 #include <ncurses.h>
 
 
-#define FOREACHDISPLAYEDITEMONPAGE(x) for(uint32_t x = startDataIdx; (x) < m_maxItems; (x)++)
-
 class PageBase
 {
 protected:
@@ -43,11 +41,11 @@ public:
 
     const char * Title() { return m_title; }
 
-    void DrawPage(uint32_t startDataIdx);
+    void DrawPage();
     uint32_t PageMaxItems(void);
 
     virtual void DrawHeaders() = 0;
-    virtual void DrawData(uint32_t startDataIdx) = 0;
+    virtual void DrawData() = 0;
 
     virtual bool OnKeyPress(int ch) {return false;}
 

@@ -59,7 +59,6 @@ Pages::Pages()
 
     m_pause = false;
     m_mode = MODE_IFACES;
-    m_startDataIdx = 0;
     m_pCurrentPage = m_pages[MODE_IFACES];
 }
 
@@ -117,78 +116,45 @@ void Pages::GuiThread(void)
             //If consumed by the page, do not do further processing
             if(m_pCurrentPage->OnKeyPress(ch))
             {
-                continue;
+                pageRefresh = true;
             }
-
-            switch(ch)
+            else
             {
-                case ctrl('c'):
-                case 'Q':
-                StopThreads();
-                break;
-
-                case '?':
-                ChangeMode(MODE_HELP);
-                pageRefresh = true;
-                break;
-
-                case KEY_PPAGE:
-                if(m_startDataIdx >= PAGE_SCROLL_DEFAULT_COUNT)
+                switch(ch)
                 {
-                    m_startDataIdx -= PAGE_SCROLL_DEFAULT_COUNT;
+                    case ctrl('c'):
+                    case 'Q':
+                    StopThreads();
+                    break;
+
+                    case '?':
+                    ChangeMode(MODE_HELP);
+                    pageRefresh = true;
+                    break;
+
+                    case KEY_LEFT:
+                    ChangeMode(m_mode--);
+                    pageRefresh = true;
+                    break;
+
+                    case KEY_RIGHT:
+                    ChangeMode(m_mode++);
+                    pageRefresh = true;
+                    break;
+
+                    case 'P':
+                    m_pause = !m_pause;
+                    break;
+
+                    default:
+                    break;
                 }
-                else
-                {
-                    m_startDataIdx = 0;
-                }
-                pageRefresh = true;
-                break;
-
-                case KEY_NPAGE:
-                if(m_startDataIdx < m_pCurrentPage->PageMaxItems() - PAGE_SCROLL_DEFAULT_COUNT - 1)
-                {
-                    m_startDataIdx += PAGE_SCROLL_DEFAULT_COUNT;
-                }
-                pageRefresh = true;
-                break;
-
-                case KEY_UP:
-                if(m_startDataIdx > 0)
-                {
-                    m_startDataIdx--;
-                }
-                pageRefresh = true;
-                break;
-
-                case KEY_DOWN:
-                if(m_startDataIdx < m_pCurrentPage->PageMaxItems() - 1)
-                {
-                    m_startDataIdx++;
-                }
-                pageRefresh = true;
-                break;
-
-                case KEY_LEFT:
-                ChangeMode(m_mode--);
-                pageRefresh = true;
-                break;
-
-                case KEY_RIGHT:
-                ChangeMode(m_mode++);
-                pageRefresh = true;
-                break;
-
-                case 'P':
-                m_pause = !m_pause;
-                break;
-
-                default:
-                break;
             }
         }
 
         if(!m_pause)
         {
+            GetNetDataList()->RemoveOld(ENTRY_EXPIRE_MS);
             if(pageRefresh)
             {
                 pageRefresh = false;
@@ -197,11 +163,12 @@ void Pages::GuiThread(void)
                 setbackground(m_pWin, COLOR_BRIGHT_WHITE, COLOR_BLUE);
                 
                 DrawModeBar();
-                m_pCurrentPage->DrawHeaders();
+                m_pCurrentPage->DrawPage();
             }
-            
-            GetNetDataList()->RemoveOld(ENTRY_EXPIRE_MS);
-            m_pCurrentPage->DrawData(m_startDataIdx);
+            else
+            {
+                m_pCurrentPage->DrawData();
+            }
             
             wrefresh(m_pWin);
         }

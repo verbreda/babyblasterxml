@@ -32,7 +32,7 @@ SOFTWARE.
 
 ARPData::ARPData()
 {
-
+    m_selectedIdx = 0;
 }
 
 void ARPData::Lock()

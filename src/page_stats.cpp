@@ -52,7 +52,7 @@ void PageStats::DrawHeaders()
 }
 
 
-void PageStats::DrawData(uint32_t startDataIdx)
+void PageStats::DrawData()
 {
     int row = DATA_ROW_START;
 

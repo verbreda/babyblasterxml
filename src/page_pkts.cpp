@@ -108,55 +108,41 @@ void PagePkts::DrawHeaders()
 }
 
 
-void PagePkts::DrawData(uint32_t startDataIdx)
+void PagePkts::DrawData()
 {
     char tmpStr[32];
 
-    uint32_t i = startDataIdx;
-    for(uint32_t row = DATA_ROW_START; row < (uint32_t)LINES-3; row++, i++)
-    {
-        if(i < PAGE_PKT_LIST_MAX_ITEMS)
-        {
-            SET_HEADER_COLOR;
-            mvwprintw(m_pWin, row, COL_S, "%u", i);
+    uint32_t row = DATA_ROW_START;
 
-            if(i == startDataIdx)
-            {
-                SET_SELECTED_COLOR;
-            }
-            else
-            {
-                SET_NORMAL_COLOR;
-            }
-            
-            if(i < m_pPkts->size())
-            {
-                strcpy(tmpStr, m_pPkts->at(i).name.c_str());
-            }
-            else
-            {
-                strcpy(tmpStr, "                 ");
-            }
-            mvwprintw(m_pWin, row, PAGE_PKTS_COL_LIST_START, "%-*s", PAGE_PKTS_COL_LIST_WIDTH,
-                    tmpStr);
+    uint32_t selectedIdx = m_pPkts->SelectedIdx();
+
+    for(uint32_t i = selectedIdx; i < m_pPkts->size(); i++)
+    {
+        SET_HEADER_COLOR;
+        mvwprintw(m_pWin, row, COL_S, "%u", i);
+
+        if(i == selectedIdx)
+        {
+            SET_SELECTED_COLOR;
         }
         else
         {
             SET_NORMAL_COLOR;
-            strcpy(tmpStr, "                 ");
-            
-            mvwprintw(m_pWin, row, COL_S, "%-*s", PAGE_PKTS_COL_LIST_WIDTH+PAGE_PKTS_COL_LIST_START,
-                    tmpStr);
         }
+        
+        strcpy(tmpStr, m_pPkts->at(i).name.c_str());
+        
+        mvwprintw(m_pWin, row, PAGE_PKTS_COL_LIST_START, "%-*s", PAGE_PKTS_COL_LIST_WIDTH,
+                tmpStr);
+    
+        row++;
     }
 
-    uint32_t row = DATA_ROW_START;
+    row = DATA_ROW_START;
     
-    if(startDataIdx < m_pPkts->size())
+    if(selectedIdx < m_pPkts->size())
     {
-        m_selectedPktIdx = startDataIdx;
-
-        PktDef &pkt = m_pPkts->at(m_selectedPktIdx);
+        PktDef &pkt = m_pPkts->at(selectedIdx);
 
         SET_NORMAL_COLOR;
 
@@ -189,11 +175,6 @@ void PagePkts::DrawData(uint32_t startDataIdx)
 
         mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*s", PAGE_PKTS_COL_VALUE_WIDTH, pkt.name.c_str());
     }
-    else
-    {
-        //Indicates invalid
-        m_selectedPktIdx = m_pPkts->size();
-    }
 
     SET_HEADER_COLOR;
     mvwprintw(m_pWin, LINES-1, COL_S, "[Press N to create new packet definition]");
@@ -204,7 +185,8 @@ bool PagePkts::OnKeyPress(int ch)
     char tmpStr[32];
     PktDef d;
 
-    if(m_selectedPktIdx < m_pPkts->size())
+    uint32_t selectedIdx = m_pPkts->SelectedIdx();
+    if(selectedIdx < m_pPkts->size())
     {
         wdeleteln(m_pWin);
         switch(ch)
@@ -212,75 +194,75 @@ bool PagePkts::OnKeyPress(int ch)
             case 'A':
                 SET_NORMAL_COLOR;
                 mvwprintw(m_pWin, PAGE_PKT_INPUT_ROW, PAGE_PKT_INPUT_COL, "Dst MAC address: ");
-                InputMACAddress(m_pWin, m_pPkts->at(m_selectedPktIdx).def.ethHdr.dstMac);
+                InputMACAddress(m_pWin, m_pPkts->at(selectedIdx).def.ethHdr.dstMac);
                 wdeleteln(m_pWin);
                 return true;
                 break;
             case 'B':
                 SET_NORMAL_COLOR;
                 mvwprintw(m_pWin, PAGE_PKT_INPUT_ROW, PAGE_PKT_INPUT_COL, "Src MAC address: ");
-                InputMACAddress(m_pWin, m_pPkts->at(m_selectedPktIdx).def.ethHdr.srcMac);
+                InputMACAddress(m_pWin, m_pPkts->at(selectedIdx).def.ethHdr.srcMac);
                 wdeleteln(m_pWin);
                 return true;
                 break;
             case 'C':
-                m_pPkts->at(m_selectedPktIdx).def.ethHdr.isTagged = 
-                ! m_pPkts->at(m_selectedPktIdx).def.ethHdr.isTagged;
+                m_pPkts->at(selectedIdx).def.ethHdr.isTagged = 
+                ! m_pPkts->at(selectedIdx).def.ethHdr.isTagged;
                 return true;
                 break;
             case 'D':
                 SET_NORMAL_COLOR;
                 mvwprintw(m_pWin, PAGE_PKT_INPUT_ROW, PAGE_PKT_INPUT_COL, "Enter VID: ");
-                InputU16(m_pWin, &m_pPkts->at(m_selectedPktIdx).def.ethHdr.vid);
+                InputU16(m_pWin, &m_pPkts->at(selectedIdx).def.ethHdr.vid);
                 wdeleteln(m_pWin);
                 return true;
                 break;
             case 'E':
                 SET_NORMAL_COLOR;
                 mvwprintw(m_pWin, PAGE_PKT_INPUT_ROW, PAGE_PKT_INPUT_COL, "Enter PCP: ");
-                InputU8(m_pWin, &m_pPkts->at(m_selectedPktIdx).def.ethHdr.pcp);
+                InputU8(m_pWin, &m_pPkts->at(selectedIdx).def.ethHdr.pcp);
                 wdeleteln(m_pWin);
                 return true;
                 break;
             case 'F':
                 SET_NORMAL_COLOR;
                 mvwprintw(m_pWin, PAGE_PKT_INPUT_ROW, PAGE_PKT_INPUT_COL, "Dst IPv4 address: ");
-                InputIPv4Address(m_pWin, m_pPkts->at(m_selectedPktIdx).def.ipHdr.dstAddress);
+                InputIPv4Address(m_pWin, m_pPkts->at(selectedIdx).def.ipHdr.dstAddress);
                 wdeleteln(m_pWin);
                 return true;
                 break;
             case 'G':
                 SET_NORMAL_COLOR;
                 mvwprintw(m_pWin, PAGE_PKT_INPUT_ROW, PAGE_PKT_INPUT_COL, "Src IPv4 address: ");
-                InputIPv4Address(m_pWin, m_pPkts->at(m_selectedPktIdx).def.ipHdr.srcAddress);
+                InputIPv4Address(m_pWin, m_pPkts->at(selectedIdx).def.ipHdr.srcAddress);
                 wdeleteln(m_pWin);
                 return true;
                 break;
             case 'H':
                 SET_NORMAL_COLOR;
                 mvwprintw(m_pWin, PAGE_PKT_INPUT_ROW, PAGE_PKT_INPUT_COL, "Dst UDP port: ");
-                InputU16(m_pWin, &m_pPkts->at(m_selectedPktIdx).def.udpHdr.dstPort);
+                InputU16(m_pWin, &m_pPkts->at(selectedIdx).def.udpHdr.dstPort);
                 wdeleteln(m_pWin);
                 return true;
                 break;
             case 'I':
                 SET_NORMAL_COLOR;
                 mvwprintw(m_pWin, PAGE_PKT_INPUT_ROW, PAGE_PKT_INPUT_COL, "Src UDP port: ");
-                InputU16(m_pWin, &m_pPkts->at(m_selectedPktIdx).def.udpHdr.srcPort);
+                InputU16(m_pWin, &m_pPkts->at(selectedIdx).def.udpHdr.srcPort);
                 wdeleteln(m_pWin);
                 return true;
                 break;
             case 'J':
                 SET_NORMAL_COLOR;
                 mvwprintw(m_pWin, PAGE_PKT_INPUT_ROW, PAGE_PKT_INPUT_COL, "Pkt len (B): ");
-                InputU32(m_pWin, &m_pPkts->at(m_selectedPktIdx).def.pktLenB);
+                InputU32(m_pWin, &m_pPkts->at(selectedIdx).def.pktLenB);
                 wdeleteln(m_pWin);
                 return true;
                 break;
             case 'K':
                 SET_NORMAL_COLOR;
                 mvwprintw(m_pWin, PAGE_PKT_INPUT_ROW, PAGE_PKT_INPUT_COL, "Period (us): ");
-                InputU32(m_pWin, &m_pPkts->at(m_selectedPktIdx).periodUS);
+                InputU32(m_pWin, &m_pPkts->at(selectedIdx).periodUS);
                 wdeleteln(m_pWin);
                 return true;
                 break;
@@ -289,7 +271,7 @@ bool PagePkts::OnKeyPress(int ch)
                 mvwprintw(m_pWin, PAGE_PKT_INPUT_ROW, PAGE_PKT_INPUT_COL, "Rename pkt def: ");
                 if(STATUS_OK == InputStr(m_pWin, tmpStr, 32))
                 {
-                    m_pPkts->at(m_selectedPktIdx).name = std::string(tmpStr);
+                    m_pPkts->at(selectedIdx).name = std::string(tmpStr);
                 }
                 wdeleteln(m_pWin);
                 return true;
@@ -313,7 +295,7 @@ bool PagePkts::OnKeyPress(int ch)
         return true;
     }
 
-    //DrawPage(0);
+    DrawPage();
 
     return false;
 

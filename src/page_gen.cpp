@@ -49,8 +49,6 @@ PageGen::PageGen(WINDOW *pWin, PortList *pPorts, PktDefs *pPkts) : PageBase(pWin
 {
     m_pPorts = pPorts;
     m_pPkts = pPkts;
-    m_selectedPort = 0;
-
 }
 
 
@@ -68,18 +66,16 @@ void PageGen::DrawHeaders()
 }
 
 
-void PageGen::DrawData(uint32_t startDataIdx)
+void PageGen::DrawData()
 {
-    m_selectedPort = startDataIdx;
-
-    uint32_t row = DATA_ROW_START;
+   uint32_t row = DATA_ROW_START;
 
     for(uint32_t idx = 0; idx < m_pPorts->size(); idx++)
     {
         SET_HEADER_COLOR;
         mvwprintw(m_pWin, row, COL_S, "%u", idx);
 
-        if(idx == startDataIdx)
+        if(idx == m_pPorts->SelectedIdx())
         {
             SET_SELECTED_COLOR;
         }
@@ -131,50 +127,57 @@ void PageGen::DrawData(uint32_t startDataIdx)
 
 bool PageGen::OnKeyPress(int ch) 
 {
-    if(m_selectedPort < m_pPorts->size())
-    {
-        if((ch >= 'A') && (ch < ('A' + (int)m_pPkts->size())))
-        {
-            int pktDefIdx = ch - 'A';
-            m_pPorts->at(m_selectedPort)->SetTxPacket(m_pPkts->at(pktDefIdx));
-        }
+    uint32_t selectedPort = m_pPorts->SelectedIdx();
 
+
+    if((ch >= 'A') && (ch < ('A' + (int)m_pPkts->size())))
+    {
+        int pktDefIdx = ch - 'A';
+        if(selectedPort < m_pPorts->size())
+        {
+            m_pPorts->at(selectedPort)->SetTxPacket(m_pPkts->at(pktDefIdx));
+            DrawPage();
+        }
+    }
+    else
+    {
         switch(ch)
         {
             case 'T':
-            if(!m_pPorts->at(m_selectedPort)->isActive)
+            if(!m_pPorts->at(selectedPort)->isActive)
             {
-                m_pPorts->at(m_selectedPort)->PortOpen();
+                m_pPorts->at(selectedPort)->PortOpen();
             }
 
-            if(!m_pPorts->at(m_selectedPort)->isTxActive)
+            if(!m_pPorts->at(selectedPort)->isTxActive)
             {
-                m_pPorts->at(m_selectedPort)->StartTransmit();
+                m_pPorts->at(selectedPort)->StartTransmit();
             }
             else
             {
-                m_pPorts->at(m_selectedPort)->StopTransmit();
+                m_pPorts->at(selectedPort)->StopTransmit();
             }
+
+            DrawPage();
+            return true;
+            break;
+
+            case KEY_UP:
+            m_pPorts->LineUp();
+            DrawPage();
+            return true;
+            break;
+
+            case KEY_DOWN:
+            m_pPorts->LineDown();
+            DrawPage();
             return true;
             break;
 
             default:
             break;
         };
-
-        if(ch =='K')
-        {
-            WINDOW *local_win;
-
-            local_win = newwin(50, 50, 8, 8);
-            box(local_win, 0 , 0);		/* 0, 0 gives default characters 
-                            * for the vertical and horizontal
-                            * lines			*/
-            wrefresh(local_win);		
-        }
     }
-
-    DrawPage(0);
 
     return false;
 

@@ -31,10 +31,10 @@ PageBase::PageBase(WINDOW *pWin, const char * title, uint32_t maxItems) : m_titl
     m_maxItems = maxItems;
 }
 
-void PageBase::DrawPage(uint32_t startDataIdx)
+void PageBase::DrawPage()
 {
     DrawHeaders();
-    DrawData(startDataIdx);
+    DrawData();
 }
 
 uint32_t PageBase::PageMaxItems(void)

@@ -34,4 +34,7 @@ SOFTWARE.
 #define DEFAULT_PAYLOAD_LEN 108
 
 
+#define PAGE_SCROLL_DEFAULT_COUNT (10)
+
+
 #endif

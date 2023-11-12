@@ -38,7 +38,7 @@ class PagePkts : public PageBase
 public:
     PagePkts(WINDOW *pWin, PktDefs *pPkts);
     void DrawHeaders();
-    void DrawData(uint32_t startDataIdx);
+    void DrawData();
     bool OnKeyPress(int ch) override;
 };
 

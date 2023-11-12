@@ -76,6 +76,6 @@ void PageHelp::DrawHeaders()
 }
 
 
-void PageHelp::DrawData(uint32_t startDataIdx)
+void PageHelp::DrawData()
 {
 }

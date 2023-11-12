@@ -32,9 +32,7 @@ SOFTWARE.
 #include "pkt_defs.h"
 
 class PageGen : public PageBase
-{
-    uint32_t m_selectedPort = 0;
-    
+{    
     PortList *m_pPorts;
     PktDefs *m_pPkts;
     
@@ -42,7 +40,7 @@ class PageGen : public PageBase
 public:
     PageGen(WINDOW *pWin, PortList *pPorts, PktDefs *pPkts);
     void DrawHeaders();
-    void DrawData(uint32_t startDataIdx);
+    void DrawData();
     bool OnKeyPress(int ch) override;
 };
 

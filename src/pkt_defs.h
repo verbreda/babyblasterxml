@@ -42,11 +42,16 @@ struct PktDef
 
 class PktDefs : public std::vector<PktDef>
 {
+    uint32_t m_selectedIdx;
+
     public:
     PktDefs(){}
     ~PktDefs()
     {
+        m_selectedIdx = 0;
     }
+
+    uint32_t SelectedIdx() { return m_selectedIdx; }
 
     Status_t LoadFromXml()
     {

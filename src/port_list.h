@@ -38,14 +38,33 @@ SOFTWARE.
 class PortList : public std::vector<PortPCAP*>
 {
     std::mutex m_mutex;
+    uint32_t m_selectedIdx;
 
     public:
     
     PortList(fPCAPRecvCallback rxCallback);
     virtual ~PortList();
 
+
+    uint32_t SelectedIdx() { return m_selectedIdx; }
+
     void LockPortList(){m_mutex.lock();}
     void UnlockPortList(){m_mutex.unlock();}
+
+    void LineUp() 
+    { 
+        m_selectedIdx = 
+            (m_selectedIdx > 0) ?
+            m_selectedIdx - 1 :
+            0;
+    }
+    void LineDown() 
+    { 
+        m_selectedIdx = 
+            (m_selectedIdx + 1 < size()) ?
+            m_selectedIdx + 1 :
+            size() - 1;
+    }
 
     bool IsMACMe(MACAddress mac)
     {

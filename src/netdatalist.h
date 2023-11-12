@@ -30,19 +30,48 @@ SOFTWARE.
 #include "netdataitem.h"
 #include "pkt_parser.h"
 
-
-#define FOREACHNETDATAITEM(var) for(uint32_t var=0; (var)<NET_DATA_MAX_COUNT; (var)++)
-#define FOREACHNETDISPLAYEDDATAITEM(var) for(uint32_t var=startDataIdx; (var)<NET_DATA_MAX_COUNT; (var)++)
-
 class NetDataList
 {
     NetDataItem m_list[NET_DATA_MAX_COUNT];
     std::mutex m_mutex;
+    uint32_t m_selectedIdx;
 
 public:
     NetDataList();
     void LockList(){m_mutex.lock();}
     void UnlockList(){m_mutex.unlock();}
+
+    uint32_t SelectedIdx() { return m_selectedIdx; }
+
+    void PageUp() 
+    { 
+        m_selectedIdx = 
+            (m_selectedIdx >= PAGE_SCROLL_DEFAULT_COUNT) ?
+            m_selectedIdx - PAGE_SCROLL_DEFAULT_COUNT :
+            0;
+    }
+    void PageDown() 
+    { 
+        m_selectedIdx = 
+            (m_selectedIdx + PAGE_SCROLL_DEFAULT_COUNT < NET_DATA_MAX_COUNT) ?
+            m_selectedIdx + PAGE_SCROLL_DEFAULT_COUNT :
+            NET_DATA_MAX_COUNT-1;
+    }
+    void LineUp() 
+    { 
+        m_selectedIdx = 
+            (m_selectedIdx > 0) ?
+            m_selectedIdx - 1 :
+            0;
+    }
+    void LineDown() 
+    { 
+        m_selectedIdx = 
+            (m_selectedIdx + 1 < NET_DATA_MAX_COUNT) ?
+            m_selectedIdx + 1 :
+            NET_DATA_MAX_COUNT - 1;
+    }
+
     void AddOrUpdate(const PktParser &pktParser);
     void RemoveOld(uint64_t ageMS);
 

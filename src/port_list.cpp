@@ -33,6 +33,8 @@ SOFTWARE.
 
 PortList::PortList(fPCAPRecvCallback rxCallback)
 {
+    m_selectedIdx = 0;
+
     char pcap_errbuf[PCAP_ERRBUF_SIZE];
     pcap_errbuf[0] = '\0';
 
