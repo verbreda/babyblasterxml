@@ -36,7 +36,7 @@ SOFTWARE.
 
 #define ETH_PACK_VLAN_TAG(pcp, dei, vid) (\
     (((uint32_t)ETH_TYPE_VLAN)<<16) | \
-    (((uint32_t)(pcp)&0x00000003)<<13) | \
+    (((uint32_t)(pcp)&0x00000007)<<13) | \
     (((uint32_t)(dei)&0x00000001)<<12) | \
     ((uint32_t)(vid)&0x00000FFF))
 
