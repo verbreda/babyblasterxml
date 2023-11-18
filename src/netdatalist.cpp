@@ -105,6 +105,7 @@ struct NetDataItem * NetDataList::GetItem(uint32_t idx)
 
 void NetDataList::Sort(NetDataSort sortType)
 {
+    LockList();
     bool swap = false;
     do
     {
@@ -132,4 +133,24 @@ void NetDataList::Sort(NetDataSort sortType)
         }
 
     } while(swap == true);
+    UnlockList();
+}
+
+void NetDataList::ClearStats()
+{
+    for(uint32_t i = 0; i < NET_DATA_MAX_COUNT; i++)
+    {
+        m_list[i]->ClearStats();
+    }
+}
+
+void NetDataList::UpdateStats()
+{
+    for(uint32_t i = 0; i < NET_DATA_MAX_COUNT; i++)
+    {
+        if(m_list[i]->IsInUse())
+        {
+            m_list[i]->UpdateBandwidth(3000);
+        }
+    }
 }

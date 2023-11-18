@@ -73,6 +73,9 @@ public:
             NET_DATA_MAX_COUNT - 1;
     }
 
+    void ClearStats();
+    void UpdateStats();
+
     void AddOrUpdate(const PktParser &pktParser);
     void RemoveOld(uint64_t ageMS);
 

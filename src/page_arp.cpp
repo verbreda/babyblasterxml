@@ -139,7 +139,10 @@ void PageARP::DrawData()
         {
             break;
         }
+        
     }
+
+    mvwprintw(m_pWin, PAGE_INPUT_ROW, PAGE_INPUT_COL, "[C]lear data");
 
     m_pARPData->Unlock();
 }
@@ -170,6 +173,12 @@ bool PageARP::OnKeyPress(int ch)
 
         case KEY_DOWN:
         m_pARPData->LineDown();
+        DrawPage();
+        return true;
+        break;
+
+        case 'C':
+        m_pARPData->clear();
         DrawPage();
         return true;
         break;

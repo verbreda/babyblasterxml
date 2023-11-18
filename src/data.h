@@ -48,4 +48,11 @@ PktDefs * GetPktDefs();
 bool IsMACMe(MACAddress mac);
 bool IsIPv4Me(IPv4Address ipv4);
 
+void UpdateStats();
+
+
+bool IsPaused();
+
+void Pause();
+
 #endif

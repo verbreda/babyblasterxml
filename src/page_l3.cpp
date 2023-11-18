@@ -34,6 +34,7 @@ SOFTWARE.
 #define COL_3_WIDTH 7 //pkt count
 #define COL_4_WIDTH 9 //byte count
 #define COL_5_WIDTH 9 //bandwidth bps
+#define COL_6_WIDTH 9 //bandwidth bps
 
 #define COL_0 (COL_S + COL_S_WIDTH + COL_GAP)
 #define COL_1 (COL_0 + COL_0_WIDTH + COL_GAP)
@@ -41,6 +42,7 @@ SOFTWARE.
 #define COL_3 (COL_2 + COL_2_WIDTH + COL_GAP)
 #define COL_4 (COL_3 + COL_3_WIDTH + COL_GAP)
 #define COL_5 (COL_4 + COL_4_WIDTH + COL_GAP)
+#define COL_6 (COL_5 + COL_5_WIDTH + COL_GAP)
 
 #define DATA_ROW_START 4
 
@@ -69,13 +71,17 @@ void PageL3::DrawHeaders()
     mvwprintw(m_pWin, row+1, COL_3, "%*s", COL_3_WIDTH, "Pkts");
     mvwhline(m_pWin, row+2, COL_3, 0, COL_3_WIDTH);
 
-    mvwprintw(m_pWin, row, COL_4, "%*s", COL_4_WIDTH, "Total");
-    mvwprintw(m_pWin, row+1, COL_4, "%*s", COL_4_WIDTH, "Bytes");
+    mvwprintw(m_pWin, row, COL_4, "%*s", COL_4_WIDTH, "Data Bytes");
+    mvwprintw(m_pWin, row+1, COL_4, "%*s", COL_4_WIDTH, "Wire Bytes");
     mvwhline(m_pWin, row+2, COL_4, 0, COL_4_WIDTH);
 
-    mvwprintw(m_pWin, row, COL_5, "%*s", COL_5_WIDTH, "bps");
-    mvwprintw(m_pWin, row+1, COL_5, "%*s", COL_5_WIDTH, "peak");
+    mvwprintw(m_pWin, row, COL_5, "%*s", COL_5_WIDTH, "data bps");
+    mvwprintw(m_pWin, row+1, COL_5, "%*s", COL_5_WIDTH, "wire bps");
     mvwhline(m_pWin, row+2, COL_5, 0, COL_5_WIDTH);
+
+    mvwprintw(m_pWin, row, COL_6, "%*s", COL_6_WIDTH, "peak bps");
+    mvwprintw(m_pWin, row+1, COL_6, "%*s", COL_6_WIDTH, "peak bps");
+    mvwhline(m_pWin, row+2, COL_6, 0, COL_6_WIDTH);
     
 }
 
@@ -96,8 +102,6 @@ void PageL3::DrawData()
         if(pItem->IsInUse())
         {
             bool isL3 = false;
-
-            pItem->UpdateBandwidth(3000);
             PktParser pkt = pItem->ParsedPkt();
 
             int bright = 0;
@@ -174,16 +178,17 @@ void PageL3::DrawData()
 
             if(isL3)
             {
-                mvwprintw(m_pWin, row, COL_3, "%*" PRIu64, COL_3_WIDTH, pItem->TotalPkts());
-
-                Base10ToSIStr(pItem->TotalBytes(), tmpStr);
-                mvwprintw(m_pWin, row, COL_4, "%*s", COL_4_WIDTH, tmpStr);
-
-                Base10ToSIStr(pItem->Bandwidth(), tmpStr);
+                Base10ToSIStr(pItem->DataBandwidth(), tmpStr);
                 mvwprintw(m_pWin, row, COL_5, "%*s", COL_5_WIDTH, tmpStr);
 
-                Base10ToSIStr(pItem->PeakBandwidth(), tmpStr);
+                Base10ToSIStr(pItem->WireBandwidth(), tmpStr);
                 mvwprintw(m_pWin, row+1, COL_5, "%*s", COL_5_WIDTH, tmpStr);
+
+                Base10ToSIStr(pItem->PeakDataBandwidth(), tmpStr);
+                mvwprintw(m_pWin, row, COL_6, "%*s", COL_6_WIDTH, tmpStr);
+
+                Base10ToSIStr(pItem->PeakWireBandwidth(), tmpStr);
+                mvwprintw(m_pWin, row+1, COL_6, "%*s", COL_6_WIDTH, tmpStr);
             }
 
             row+=2;
@@ -204,7 +209,7 @@ void PageL3::DrawData()
         }
     }
 
-    mvwprintw(m_pWin, PAGE_INPUT_ROW, PAGE_INPUT_COL, "Sort: B = bw; I = dst IP; U = dst UDP port");
+    mvwprintw(m_pWin, PAGE_INPUT_ROW, PAGE_INPUT_COL, "Sort [B]andwidth, dst [I]P, dst [U]DP port");
 }
 
 
@@ -250,7 +255,6 @@ bool PageL3::OnKeyPress(int ch)
         m_pList->Sort(SORT_UDP_DST_PORT);
         return true;
         break;
-
 
         default:
         break;

@@ -57,7 +57,6 @@ Pages::Pages()
     m_pages[MODE_PKTS] = new PagePkts(m_pWin, GetPktDefs());
     m_pages[MODE_HELP] = new PageHelp(m_pWin);
 
-    m_pause = false;
     m_mode = MODE_IFACES;
     m_pCurrentPage = m_pages[MODE_IFACES];
 }
@@ -143,7 +142,7 @@ void Pages::GuiThread(void)
                     break;
 
                     case 'P':
-                    m_pause = !m_pause;
+                    Pause();
                     break;
 
                     default:
@@ -152,26 +151,29 @@ void Pages::GuiThread(void)
             }
         }
 
-        if(!m_pause)
+        if(!IsPaused())
         {
             GetNetDataList()->RemoveOld(ENTRY_EXPIRE_MS);
-            if(pageRefresh)
-            {
-                pageRefresh = false;
-                wclear(m_pWin);
-
-                setbackground(m_pWin, COLOR_BRIGHT_WHITE, COLOR_BLUE);
-                
-                DrawModeBar();
-                m_pCurrentPage->DrawPage();
-            }
-            else
-            {
-                m_pCurrentPage->DrawData();
-            }
-            
-            wrefresh(m_pWin);
+            UpdateStats();
         }
+
+        if(pageRefresh)
+        {
+            pageRefresh = false;
+            wclear(m_pWin);
+
+            setbackground(m_pWin, COLOR_BRIGHT_WHITE, COLOR_BLUE);
+            
+            DrawModeBar();
+            m_pCurrentPage->DrawPage();
+        }
+        else
+        {
+            m_pCurrentPage->DrawData();
+        }
+        
+        wrefresh(m_pWin);
+        
         usleep(50000);
     }
     endwin();

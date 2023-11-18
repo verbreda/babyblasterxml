@@ -64,14 +64,14 @@ void PageStats::DrawData()
     mvwprintw(m_pWin, row++, COL_1, "%*" PRIu64, COL_1_WIDTH, m_pStats->TotalPkts());
 
 	mvwprintw(m_pWin, row, COL_0, "%s", "Data bytes");
-    mvwprintw(m_pWin, row++, COL_1, "%*" PRIu64, COL_1_WIDTH, m_pStats->TotalBytes());
+    mvwprintw(m_pWin, row++, COL_1, "%*" PRIu64, COL_1_WIDTH, m_pStats->TotalDataBytes());
 
     mvwprintw(m_pWin, row, COL_0, "%s", "Wire bytes");
     mvwprintw(m_pWin, row++, COL_1, "%*" PRIu64, COL_1_WIDTH, m_pStats->TotalWireBytes());
 
 
     mvwprintw(m_pWin, row, COL_0, "%s", "Data Bandwidth (bps)");
-    Base10ToSIStr(m_pStats->Bandwidth(), tmpStr);
+    Base10ToSIStr(m_pStats->DataBandwidth(), tmpStr);
     mvwprintw(m_pWin, row++, COL_1, "%*s", COL_1_WIDTH, tmpStr);
 
     mvwprintw(m_pWin, row, COL_0, "%s", "Wire Bandwidth (bps)");
@@ -80,7 +80,7 @@ void PageStats::DrawData()
 
 
     mvwprintw(m_pWin, row, COL_0, "%s", "Peak Data Bandwidth (bps)");
-    Base10ToSIStr(m_pStats->PeakBandwidth(), tmpStr);
+    Base10ToSIStr(m_pStats->PeakDataBandwidth(), tmpStr);
     mvwprintw(m_pWin, row++, COL_1, "%*s", COL_1_WIDTH, tmpStr);
 
     mvwprintw(m_pWin, row, COL_0, "%s", "Peak Wire Bandwidth (bps)");

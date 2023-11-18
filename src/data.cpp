@@ -36,6 +36,7 @@ void captureCallback(PortPCAP *pPort, uint8_t *pPacket, uint32_t packetLen);
 
 static NetDataList g_list;
 static bool g_running = true;
+static bool g_paused = false;
 
 static PktStats g_totalStats;
 static ARPData g_arpData;
@@ -45,14 +46,13 @@ static PktDefs g_pktDefs;
 
 void captureCallback(PortPCAP *pPort, uint8_t *pPacket, uint32_t packetLen)
 {
-    if(packetLen > 0 )
+    if((packetLen > 0 ) && (!g_paused))
     {
         PktParser parser;
         if(parser.Parse(pPacket, packetLen) == STATUS_OK)
         {
             g_list.AddOrUpdate(parser);
             g_totalStats.AddToStats(packetLen);
-            g_totalStats.UpdateBandwidth(3000);
             if(parser.arpHdr.isValid)
             {
                 g_arpData.AddMessage(parser.arpHdr);
@@ -106,4 +106,23 @@ ARPData * GetARPData()
 PktDefs * GetPktDefs()
 {
     return &g_pktDefs;
+}
+
+void UpdateStats()
+{
+    if(!g_paused)
+    {
+        g_totalStats.UpdateBandwidth(3000);
+        g_list.UpdateStats();
+    }
+}
+
+bool IsPaused()
+{
+    return g_paused;
+}
+
+void Pause()
+{
+    g_paused = !g_paused;
 }

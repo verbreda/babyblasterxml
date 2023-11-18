@@ -40,11 +40,11 @@ int NetDataItem::Compare(NetDataSort sortType, NetDataItem &other)
     switch(sortType)
     {
         case SORT_BANDWIDTH:
-        if(Bandwidth() > other.Bandwidth())
+        if(WireBandwidth() > other.WireBandwidth())
         {
             return -1;
         }
-        else if(Bandwidth() < other.Bandwidth())
+        else if(WireBandwidth() < other.WireBandwidth())
         {
             return 1;
         }

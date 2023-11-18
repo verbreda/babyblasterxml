@@ -35,15 +35,15 @@ PktStats::PktStats()
 void PktStats::ClearStats()
 {
     m_mutex.lock();
-    memset(m_sumsB, 0, BIN_CNT*sizeof(uint64_t));
+    memset(m_sumsDataB, 0, BIN_CNT*sizeof(uint64_t));
     memset(m_sumsWireB, 0, BIN_CNT*sizeof(uint64_t));
     m_lastBinIdx = 0;
-    m_totalBytes = 0;
+    m_totalDataBytes = 0;
     m_totalWireBytes = 0;
     m_totalPkts = 0;
     m_ageUS = 0;
-    m_bpsLast = 0;
-    m_bpsPeak = 0;
+    m_bpsDataLast = 0;
+    m_bpsDataPeak = 0;
     m_bpsWireLast = 0;
     m_bpsWirePeak = 0;
 
@@ -60,7 +60,7 @@ void PktStats::updateTime(uint64_t currentTimeUS)
     for(uint32_t i = 0; i < elapseUS/1000; i++)
     {
         m_lastBinIdx = (m_lastBinIdx + 1) % BIN_CNT;
-        m_sumsB[m_lastBinIdx] = 0;
+        m_sumsDataB[m_lastBinIdx] = 0;
         m_sumsWireB[m_lastBinIdx] = 0;
     }
     m_lastUpdateTimeUS = currentTimeUS;
@@ -74,8 +74,8 @@ void PktStats::AddToStats(uint32_t pktLenB)
     uint64_t nowUS = getTimeUS();
     updateTime(nowUS);
 
-    m_sumsB[m_lastBinIdx] += pktLenB;
-    m_totalBytes += pktLenB;
+    m_sumsDataB[m_lastBinIdx] += pktLenB;
+    m_totalDataBytes += pktLenB;
 
     pktLenB += (8 + 4 + 12);
     m_sumsWireB[m_lastBinIdx] += pktLenB;
@@ -89,19 +89,18 @@ void PktStats::AddToStats(uint32_t pktLenB)
 void PktStats::UpdateBandwidth(uint32_t windowMS)
 {
     m_mutex.lock();
-
     uint64_t nowUS = getTimeUS();
     updateTime(nowUS);
     
     //Get one bin before the current one
     uint32_t binIdx = (m_lastBinIdx == 0) ?  BIN_CNT-1 : m_lastBinIdx -1;
-    uint64_t sum = 0;
+    uint64_t sumData = 0;
     uint64_t sumWire = 0;
 
     //Add the sums working from most recent to oldest
     for (uint32_t i = 0; i < windowMS; i++)
     {
-        sum += m_sumsB[binIdx];
+        sumData += m_sumsDataB[binIdx];
         sumWire += m_sumsWireB[binIdx];
 
         if(binIdx == 0)
@@ -114,11 +113,11 @@ void PktStats::UpdateBandwidth(uint32_t windowMS)
         }
     }
 
-    m_bpsLast = (uint64_t)(1000ull * sum * 8ull / windowMS);
+    m_bpsDataLast = (uint64_t)(1000ull * sumData * 8ull / windowMS);
 
-    if(m_bpsLast > m_bpsPeak)
+    if(m_bpsDataLast > m_bpsDataPeak)
     {
-        m_bpsPeak = m_bpsLast;
+        m_bpsDataPeak = m_bpsDataLast;
     }
 
     m_bpsWireLast = (uint64_t)(1000ull * sumWire * 8ull / windowMS);

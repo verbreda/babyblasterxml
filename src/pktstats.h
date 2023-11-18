@@ -34,17 +34,17 @@ class PktStats
 {
     std::mutex m_mutex;
 
-    uint64_t m_sumsB[BIN_CNT];
+    uint64_t m_sumsDataB[BIN_CNT];
     uint64_t m_sumsWireB[BIN_CNT];
     uint32_t m_lastBinIdx;
     uint64_t m_lastUpdateTimeUS;
     uint64_t m_lastRxTimeUS;
     uint64_t m_ageUS;
-    uint64_t m_totalBytes;
+    uint64_t m_totalDataBytes;
     uint64_t m_totalWireBytes;
     uint64_t m_totalPkts;
-    uint64_t m_bpsLast;
-    uint64_t m_bpsPeak;
+    uint64_t m_bpsDataLast;
+    uint64_t m_bpsDataPeak;
     uint64_t m_bpsWireLast;
     uint64_t m_bpsWirePeak;
 
@@ -58,9 +58,9 @@ class PktStats
     void ClearStats();
     void UpdateBandwidth(uint32_t windowMS);
 
-    uint64_t TotalBytes()
+    uint64_t TotalDataBytes()
     {
-        return m_totalBytes;
+        return m_totalDataBytes;
     }
 
     uint64_t TotalWireBytes()
@@ -76,13 +76,13 @@ class PktStats
     {
         return m_ageUS/1000;
     }
-    uint64_t PeakBandwidth(void)
+    uint64_t PeakDataBandwidth(void)
     {
-        return m_bpsPeak;
+        return m_bpsDataPeak;
     }
-    uint64_t Bandwidth(void)
+    uint64_t DataBandwidth(void)
     {
-        return m_bpsLast;
+        return m_bpsDataLast;
     }
     uint64_t PeakWireBandwidth(void)
     {
