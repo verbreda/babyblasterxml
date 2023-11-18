@@ -144,6 +144,9 @@ void UDPPortToStr(uint16_t portNo, char * portName)
         case 833:
         strcpy(portName, "NETCONF");
         break;
+	case 1534:
+	strcpy(portName, "Eclipse");
+	break;
         case 5353:
         strcpy(portName, "mDNS");
         break;
@@ -153,3 +156,4 @@ void UDPPortToStr(uint16_t portNo, char * portName)
         break;
     };
 }
+

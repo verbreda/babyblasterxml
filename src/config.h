@@ -25,7 +25,7 @@ SOFTWARE.
 #ifndef CONFIG_H
 #define CONFIG_H
 
-#define ENTRY_EXPIRE_MS 5000
+#define ENTRY_EXPIRE_MS 10000
 
 #define NET_DATA_MAX_COUNT 50
 
@@ -38,3 +38,4 @@ SOFTWARE.
 
 
 #endif
+
