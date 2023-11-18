@@ -64,6 +64,11 @@ class MACAddress
     bool operator==(const MACAddress& other);
 
     bool operator!=(const MACAddress& other);
+
+    bool operator<(const MACAddress& other);
+    bool operator>(const MACAddress& other);
+    bool operator>=(const MACAddress& other);
+    bool operator<=(const MACAddress& other);
 };
 
 #endif

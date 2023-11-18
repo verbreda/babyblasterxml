@@ -32,12 +32,13 @@ SOFTWARE.
 
 class NetDataList
 {
-    NetDataItem m_list[NET_DATA_MAX_COUNT];
+    NetDataItem * m_list[NET_DATA_MAX_COUNT];
     std::mutex m_mutex;
     uint32_t m_selectedIdx;
 
 public:
     NetDataList();
+    ~NetDataList();
     void LockList(){m_mutex.lock();}
     void UnlockList(){m_mutex.unlock();}
 
@@ -82,6 +83,8 @@ private:
 public:
 
     struct NetDataItem * GetItem(uint32_t idx);
+
+    void Sort(NetDataSort sortType);
 };
 
 #endif

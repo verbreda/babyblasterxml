@@ -33,9 +33,15 @@ NetDataList::NetDataList()
     m_selectedIdx = 0;
     for(uint32_t i = 0; i < NET_DATA_MAX_COUNT; i++)
     {
-        m_list[i].Clear();
+        m_list[i] = new NetDataItem();
     }
-    UnlockList();
+}
+NetDataList::~NetDataList()
+{
+    for(uint32_t i = 0; i < NET_DATA_MAX_COUNT; i++)
+    {
+        delete m_list[i];
+    }
 }
 
 void NetDataList::updateEntry(struct NetDataItem *pItem, const PktParser &pktParser)
@@ -48,12 +54,12 @@ void NetDataList::addEntry(const PktParser &pktParser)
 {
     for(uint32_t i = 0; i < NET_DATA_MAX_COUNT; i++)
     {
-        if(!m_list[i].IsInUse())
+        if(!m_list[i]->IsInUse())
         {
-            m_list[i].ClearStats();
-            m_list[i].SetInUse(true);
+            m_list[i]->ClearStats();
+            m_list[i]->SetInUse(true);
             
-            updateEntry(&m_list[i], pktParser);
+            updateEntry(m_list[i], pktParser);
             return;
         }
     }
@@ -65,9 +71,9 @@ void NetDataList::AddOrUpdate(const PktParser &pktParser)
     LockList();
     for(uint32_t i = 0; i < NET_DATA_MAX_COUNT; i++)
     {
-        if( (m_list[i].IsInUse()) && m_list[i].ParsedPkt().IsEqual(pktParser))
+        if( (m_list[i]->IsInUse()) && m_list[i]->ParsedPkt().IsEqual(pktParser))
         {
-            updateEntry(&m_list[i], pktParser);
+            updateEntry(m_list[i], pktParser);
             UnlockList();
             return;
         }
@@ -83,9 +89,9 @@ void NetDataList::RemoveOld(uint64_t ageMS)
     LockList();
     for(uint32_t i = 0; i < NET_DATA_MAX_COUNT; i++)
     {
-        if( (m_list[i].IsInUse()) && (m_list[i].AgeMS() >= ageMS))
+        if( (m_list[i]->IsInUse()) && (m_list[i]->AgeMS() >= ageMS))
         {
-            m_list[i].SetInUse(false);
+            m_list[i]->SetInUse(false);
         }
     }
 
@@ -94,5 +100,36 @@ void NetDataList::RemoveOld(uint64_t ageMS)
 
 struct NetDataItem * NetDataList::GetItem(uint32_t idx)
 {
-    return &m_list[idx];
+    return m_list[idx];
+}
+
+void NetDataList::Sort(NetDataSort sortType)
+{
+    bool swap = false;
+    do
+    {
+        swap = false;
+
+        for(uint32_t i = 0; i < NET_DATA_MAX_COUNT-1; i++)
+        {
+            if((!m_list[i]->IsInUse()) && (m_list[i+1]->IsInUse()))
+            {
+                NetDataItem *pTmp = m_list[i];
+                m_list[i] = m_list[i+1];
+                m_list[i+1] = pTmp;
+                swap = true;
+            }
+            else if((m_list[i]->IsInUse()) && (m_list[i+1]->IsInUse()))
+            {
+                if(m_list[i]->Compare(sortType, *(m_list[i+1])) > 0)
+                {
+                    NetDataItem *pTmp = m_list[i];
+                    m_list[i] = m_list[i+1];
+                    m_list[i+1] = pTmp;
+                    swap = true;
+                }
+            }
+        }
+
+    } while(swap == true);
 }

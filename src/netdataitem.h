@@ -30,6 +30,15 @@ SOFTWARE.
 #include <mutex>
 #include "pktstats.h"
 
+enum NetDataSort
+{
+    SORT_BANDWIDTH,
+    SORT_UDP_DST_PORT,
+    SORT_DST_IP,
+    SORT_DST_MAC
+};
+
+
 class NetDataItem : public PktStats
 {
     std::mutex m_mutex;
@@ -40,7 +49,11 @@ class NetDataItem : public PktStats
 
     NetDataItem()
     {
-        m_isInUse = false;
+        Clear();
+    }
+    ~NetDataItem()
+    {
+
     }
 
     void Clear()
@@ -65,9 +78,13 @@ class NetDataItem : public PktStats
         return m_parsedPkt;
     }
 
-    
+    int Compare(NetDataSort sortType, NetDataItem &other);
 
-    
+    NetDataItem(const NetDataItem& other) 
+    {
+        m_parsedPkt = other.m_parsedPkt;
+        m_isInUse = other.m_isInUse;
+    }
 };
 
 

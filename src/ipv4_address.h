@@ -61,6 +61,11 @@ class IPv4Address
     bool operator==(const IPv4Address& other);
 
     bool operator!=(const IPv4Address& other);
+
+    bool operator<(const IPv4Address& other);
+    bool operator>(const IPv4Address& other);
+    bool operator>=(const IPv4Address& other);
+    bool operator<=(const IPv4Address& other);
 };
 
 #endif

@@ -59,6 +59,8 @@ SOFTWARE.
 
 #define HEADER_ROW_START 1
 
+#define PAGE_INPUT_ROW LINES-1
+#define PAGE_INPUT_COL COL_S
 
 #define ctrl(x)           ((x) & 0x1f)
 

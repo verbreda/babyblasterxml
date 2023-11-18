@@ -88,3 +88,23 @@ bool IPv4Address::operator!=(const IPv4Address& other)
 {
     return (memcmp(ipAddr, other.ipAddr, IPV4_ADDRESS_SIZE)!=0);
 }
+
+bool IPv4Address::operator<(const IPv4Address& other)
+{
+    return (memcmp(ipAddr, other.ipAddr, IPV4_ADDRESS_SIZE) < 0);
+}
+
+bool IPv4Address::operator>(const IPv4Address& other)
+{
+    return (memcmp(ipAddr, other.ipAddr, IPV4_ADDRESS_SIZE) > 0);
+}
+
+bool IPv4Address::operator>=(const IPv4Address& other)
+{
+    return (memcmp(ipAddr, other.ipAddr, IPV4_ADDRESS_SIZE) >= 0);
+}
+
+bool IPv4Address::operator<=(const IPv4Address& other)
+{
+    return (memcmp(ipAddr, other.ipAddr, IPV4_ADDRESS_SIZE) <= 0);
+}

@@ -43,8 +43,13 @@ class PortPCAP
     uint8_t m_payload[ETH_MAX_PKT_LEN_B];
     std::mutex m_mutex;
     pcap_t* m_pcap;
-    char m_pcap_errbuf[PCAP_ERRBUF_SIZE];
+    struct bpf_program m_pcapFilter;
+    bpf_u_int32 m_pcapMask;
+    bpf_u_int32 m_pcapNet;
 
+    char m_filterStr[256];
+
+    char m_pcap_errbuf[PCAP_ERRBUF_SIZE];
     PktDef m_txPktDef;
 
     std::thread m_captureThreadRef;
@@ -79,6 +84,8 @@ class PortPCAP
     void StopCapture();
     void StartTransmit();
     void StopTransmit();
+
+    Status_t SetCaptureFilter(const char * filter);
 };
 
 Status_t GetMacAddress(const char * ifName, MACAddress &mac);

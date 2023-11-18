@@ -102,6 +102,7 @@ static bool IsValidChar(int ch)
     (ch == ':') ||
     (ch == '-') ||
     (ch == '.') ||
+    (ch == '=') ||
     (ch == ' '))
     {
         return true;

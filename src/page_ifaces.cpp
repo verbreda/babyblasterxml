@@ -128,16 +128,20 @@ void PageIfaces::DrawData()
     }
 
     SET_HEADER_COLOR;
-    mvwprintw(m_pWin, LINES-2, 0, "[Press spacebar or R to receive on selected interface]");
-    mvwprintw(m_pWin, LINES-1, 0, "[Press T to start transmit on selected interface]");
+    mvwprintw(m_pWin, LINES-1, 0, "[Press spacebar or R to receive on selected interface]");
 }
 
 bool PageIfaces::OnKeyPress(int ch) 
 {
     uint32_t selectedPort = m_pPorts->SelectedIdx();
 
-    if((ch == ' ')||(ch == 'R'))
+
+    char tmpStr[128];
+
+    switch(ch)
     {
+    case ' ':
+    case 'R':
         if(selectedPort < m_pPorts->size())
         {
             if(m_pPorts->at(selectedPort)->isActive)
@@ -150,39 +154,45 @@ bool PageIfaces::OnKeyPress(int ch)
             }
         }
         return true;
-    }
-    if(ch == 'T')
-    {
-        if(selectedPort < m_pPorts->size())
-        {
-            if(!m_pPorts->at(selectedPort)->isActive)
-            {
-                m_pPorts->at(selectedPort)->PortOpen();
-            }
+        break;
 
-            if(!m_pPorts->at(selectedPort)->isTxActive)
-            {
-                m_pPorts->at(selectedPort)->StartTransmit();
-            }
-            else
-            {
-                m_pPorts->at(selectedPort)->StopTransmit();
-            }
-        }
-        return true;
-    }
-    else if(ch == KEY_UP)
-    {
+    case KEY_UP:
         m_pPorts->LineUp();
         DrawPage();
         return true;
-    }
-    else if(ch == KEY_DOWN)
-    {   
+        break;
+    
+    case KEY_DOWN:
         m_pPorts->LineDown();
         DrawPage();
         return true;
-    }
+        break;
+
+    case 'F':
+        SET_NORMAL_COLOR;
+        mvwprintw(m_pWin, PAGE_INPUT_ROW, PAGE_INPUT_COL, "Set capture filter: ");
+        if(STATUS_OK == InputStr(m_pWin, tmpStr, 128))
+        {
+            if(selectedPort < m_pPorts->size())
+            {
+                if(m_pPorts->at(selectedPort)->isActive)
+                {
+                    m_pPorts->at(selectedPort)->PortClose();
+                    m_pPorts->at(selectedPort)->SetCaptureFilter(tmpStr);
+                    m_pPorts->at(selectedPort)->PortOpen();
+                }
+                else
+                {
+                    m_pPorts->at(selectedPort)->SetCaptureFilter(tmpStr);
+                }
+            }
+        }
+        wdeleteln(m_pWin);
+        break;
+
+        default:
+        break;
+    };
 
     return false;
 

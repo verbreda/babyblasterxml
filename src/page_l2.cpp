@@ -43,6 +43,7 @@ SOFTWARE.
 
 #define DATA_ROW_START 4
 
+
 PageL2::PageL2(WINDOW *pWin, NetDataList *pList) : PageBase(pWin, "L2", NET_DATA_MAX_COUNT)
 {
     m_pList = pList;
@@ -162,7 +163,14 @@ void PageL2::DrawData()
             wclrtoeol(m_pWin);
             row++;
         }
+
+        if(row >= LINES-2)
+        {
+            break;
+        }
     }
+
+    mvwprintw(m_pWin, PAGE_INPUT_ROW, PAGE_INPUT_COL, "Sort: B = bandwidth; M = dst MAC");
 
 }
 
@@ -193,6 +201,16 @@ bool PageL2::OnKeyPress(int ch)
         case KEY_DOWN:
         m_pList->LineDown();
         DrawPage();
+        return true;
+        break;
+
+        case 'B':
+        m_pList->Sort(SORT_BANDWIDTH);
+        return true;
+        break;
+
+        case 'M':
+        m_pList->Sort(SORT_DST_MAC);
         return true;
         break;
 

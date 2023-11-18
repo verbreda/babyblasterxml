@@ -47,6 +47,7 @@ PortPCAP::PortPCAP(const char * _name, MACAddress _mac, IPv4Address _ip, fPCAPRe
 {
     strcpy(ifName, _name);
     m_pcap = NULL;
+    m_filterStr[0] = 0;
 }
 
 Status_t GetMacAddress(const char * ifName, MACAddress &mac)
@@ -107,6 +108,14 @@ Status_t PortPCAP::PortOpen()
 {
     m_mutex.lock();
     m_pcap_errbuf[0] = 0;
+
+    if (pcap_lookupnet(ifName, &m_pcapNet, &m_pcapMask, m_pcap_errbuf) == -1) 
+    {
+        fprintf(stderr, "Couldn't get netmask for device %s: %s\n", ifName, m_pcap_errbuf);
+        m_pcapNet = 0;
+        m_pcapMask = PCAP_NETMASK_UNKNOWN;
+    }
+
     m_pcap = pcap_open_live(ifName, 66000, 1, 1, m_pcap_errbuf);
     if (m_pcap_errbuf[0] != '\0')
     {
@@ -121,6 +130,23 @@ Status_t PortPCAP::PortOpen()
         return STATUS_ERROR;
     }
 
+    if(strlen(m_filterStr) > 0)
+    {
+        if( 0 != pcap_compile(m_pcap, &m_pcapFilter, m_filterStr, 0,
+        m_pcapNet))
+        {
+            fprintf(stderr, "Couldn't parse filter %s: %s\n", m_filterStr, pcap_geterr(m_pcap));
+            m_mutex.unlock();
+            return STATUS_ERROR;
+        }
+        if (pcap_setfilter(m_pcap, &m_pcapFilter) == -1) 
+        {
+            fprintf(stderr, "Couldn't install filter %s: %s\n", m_filterStr, pcap_geterr(m_pcap));
+            m_mutex.unlock();
+            return STATUS_ERROR;
+        }
+    }
+
     //pcap_set_immediate_mode(pcap, 1);
     pcap_setnonblock(m_pcap, 1, m_pcap_errbuf);
     pcap_set_promisc(m_pcap, 1);
@@ -129,6 +155,12 @@ Status_t PortPCAP::PortOpen()
 
     StartCapture();
 
+    return STATUS_OK;
+}
+
+Status_t PortPCAP::SetCaptureFilter(const char * filter)
+{
+    strcpy(m_filterStr, filter);
     return STATUS_OK;
 }
 

@@ -108,3 +108,24 @@ bool MACAddress::operator!=(const MACAddress& other)
 {
     return (memcmp(m_macAddr, other.m_macAddr, MAC_ADDRESS_SIZE)!=0);
 }
+
+
+bool MACAddress::operator<(const MACAddress& other)
+{
+    return (memcmp(m_macAddr, other.m_macAddr, MAC_ADDRESS_SIZE) < 0);
+}
+
+bool MACAddress::operator>(const MACAddress& other)
+{
+    return (memcmp(m_macAddr, other.m_macAddr, MAC_ADDRESS_SIZE) > 0);
+}
+
+bool MACAddress::operator>=(const MACAddress& other)
+{
+    return (memcmp(m_macAddr, other.m_macAddr, MAC_ADDRESS_SIZE) >= 0);
+}
+
+bool MACAddress::operator<=(const MACAddress& other)
+{
+    return (memcmp(m_macAddr, other.m_macAddr, MAC_ADDRESS_SIZE) <= 0);
+}

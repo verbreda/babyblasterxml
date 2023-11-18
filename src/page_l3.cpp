@@ -197,7 +197,14 @@ void PageL3::DrawData()
             wclrtoeol(m_pWin);
             row++;
         }
+
+        if(row >= LINES-2)
+        {
+            break;
+        }
     }
+
+    mvwprintw(m_pWin, PAGE_INPUT_ROW, PAGE_INPUT_COL, "Sort: B = bw; I = dst IP; U = dst UDP port");
 }
 
 
@@ -228,6 +235,22 @@ bool PageL3::OnKeyPress(int ch)
         DrawPage();
         return true;
         break;
+
+        case 'B':
+        m_pList->Sort(SORT_BANDWIDTH);
+        return true;
+        break;
+
+        case 'I':
+        m_pList->Sort(SORT_DST_IP);
+        return true;
+        break;
+
+        case 'U':
+        m_pList->Sort(SORT_UDP_DST_PORT);
+        return true;
+        break;
+
 
         default:
         break;
