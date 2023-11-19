@@ -108,7 +108,7 @@ void Pages::GuiThread(void)
 
     while(IsRunning())
     {
-        int ch = toupper(wgetch(m_pWin));
+        int ch = wgetch(m_pWin);
         if(ch != -1)
         {
                 
@@ -123,6 +123,7 @@ void Pages::GuiThread(void)
                 {
                     case ctrl('c'):
                     case 'Q':
+                    case 'q':
                     StopThreads();
                     break;
 
@@ -142,6 +143,7 @@ void Pages::GuiThread(void)
                     break;
 
                     case 'P':
+                    case 'p':
                     Pause();
                     break;
 

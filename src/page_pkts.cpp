@@ -35,13 +35,12 @@ SOFTWARE.
 #define PAGE_PKTS_COL_VALUE_START PAGE_PKTS_COL_FIELD_START + PAGE_PKTS_COL_FIELD_WIDTH + COL_GAP
 #define PAGE_PKTS_COL_VALUE_WIDTH 18
 
-#define PAGE_PKT_LIST_MAX_ITEMS 15
 #define PAGE_PKT_INPUT_ROW LINES-1
 #define PAGE_PKT_INPUT_COL COL_S
 
 #define DATA_ROW_START 3
 
-PagePkts::PagePkts(WINDOW *pWin, PktDefs *pPkts) : PageBase(pWin, "Pkts", PAGE_PKT_LIST_MAX_ITEMS)
+PagePkts::PagePkts(WINDOW *pWin, PktDefs *pPkts) : PageBase(pWin, "Pkts", PKT_LIST_MAX_ITEMS)
 {
     m_pPkts = pPkts;
 }
@@ -116,7 +115,7 @@ void PagePkts::DrawData()
 
     uint32_t selectedIdx = m_pPkts->SelectedIdx();
 
-    for(uint32_t i = selectedIdx; i < m_pPkts->size(); i++)
+    for(uint32_t i = 0; i < m_pPkts->size(); i++)
     {
         SET_HEADER_COLOR;
         mvwprintw(m_pWin, row, COL_S, "%u", i);
@@ -177,7 +176,7 @@ void PagePkts::DrawData()
     }
 
     SET_HEADER_COLOR;
-    mvwprintw(m_pWin, LINES-1, COL_S, "[Press N to create new packet definition]");
+    mvwprintw(m_pWin, LINES-1, COL_S, "[N]ew pkt def; [R]ead from file; [S]ave to file");
 }
 
 bool PagePkts::OnKeyPress(int ch) 
@@ -191,82 +190,87 @@ bool PagePkts::OnKeyPress(int ch)
         wdeleteln(m_pWin);
         switch(ch)
         {
-            case 'A':
+            case 'D':
+            m_pPkts->erase(std::next(m_pPkts->begin(), selectedIdx));
+            return true;
+            break;
+
+            case 'a':
                 SET_NORMAL_COLOR;
                 mvwprintw(m_pWin, PAGE_PKT_INPUT_ROW, PAGE_PKT_INPUT_COL, "Dst MAC address: ");
                 InputMACAddress(m_pWin, m_pPkts->at(selectedIdx).def.ethHdr.dstMac);
                 wdeleteln(m_pWin);
                 return true;
                 break;
-            case 'B':
+            case 'b':
                 SET_NORMAL_COLOR;
                 mvwprintw(m_pWin, PAGE_PKT_INPUT_ROW, PAGE_PKT_INPUT_COL, "Src MAC address: ");
                 InputMACAddress(m_pWin, m_pPkts->at(selectedIdx).def.ethHdr.srcMac);
                 wdeleteln(m_pWin);
                 return true;
                 break;
-            case 'C':
+            case 'c':
                 m_pPkts->at(selectedIdx).def.ethHdr.isTagged = 
                 ! m_pPkts->at(selectedIdx).def.ethHdr.isTagged;
                 return true;
                 break;
-            case 'D':
+            case 'd':
                 SET_NORMAL_COLOR;
                 mvwprintw(m_pWin, PAGE_PKT_INPUT_ROW, PAGE_PKT_INPUT_COL, "Enter VID: ");
                 InputU16(m_pWin, &m_pPkts->at(selectedIdx).def.ethHdr.vid);
                 wdeleteln(m_pWin);
                 return true;
                 break;
-            case 'E':
+            case 'e':
                 SET_NORMAL_COLOR;
                 mvwprintw(m_pWin, PAGE_PKT_INPUT_ROW, PAGE_PKT_INPUT_COL, "Enter PCP: ");
                 InputU8(m_pWin, &m_pPkts->at(selectedIdx).def.ethHdr.pcp);
                 wdeleteln(m_pWin);
                 return true;
                 break;
-            case 'F':
+            case 'f':
                 SET_NORMAL_COLOR;
                 mvwprintw(m_pWin, PAGE_PKT_INPUT_ROW, PAGE_PKT_INPUT_COL, "Dst IPv4 address: ");
                 InputIPv4Address(m_pWin, m_pPkts->at(selectedIdx).def.ipHdr.dstAddress);
                 wdeleteln(m_pWin);
                 return true;
                 break;
-            case 'G':
+            case 'g':
                 SET_NORMAL_COLOR;
                 mvwprintw(m_pWin, PAGE_PKT_INPUT_ROW, PAGE_PKT_INPUT_COL, "Src IPv4 address: ");
                 InputIPv4Address(m_pWin, m_pPkts->at(selectedIdx).def.ipHdr.srcAddress);
                 wdeleteln(m_pWin);
                 return true;
                 break;
-            case 'H':
+            case 'h':
                 SET_NORMAL_COLOR;
                 mvwprintw(m_pWin, PAGE_PKT_INPUT_ROW, PAGE_PKT_INPUT_COL, "Dst UDP port: ");
                 InputU16(m_pWin, &m_pPkts->at(selectedIdx).def.udpHdr.dstPort);
                 wdeleteln(m_pWin);
                 return true;
                 break;
-            case 'I':
+            case 'i':
                 SET_NORMAL_COLOR;
                 mvwprintw(m_pWin, PAGE_PKT_INPUT_ROW, PAGE_PKT_INPUT_COL, "Src UDP port: ");
                 InputU16(m_pWin, &m_pPkts->at(selectedIdx).def.udpHdr.srcPort);
                 wdeleteln(m_pWin);
                 return true;
                 break;
-            case 'J':
+            case 'j':
                 SET_NORMAL_COLOR;
                 mvwprintw(m_pWin, PAGE_PKT_INPUT_ROW, PAGE_PKT_INPUT_COL, "Pkt len (B): ");
                 InputU32(m_pWin, &m_pPkts->at(selectedIdx).def.pktLenB);
                 wdeleteln(m_pWin);
                 return true;
                 break;
-            case 'K':
+            case 'k':
                 SET_NORMAL_COLOR;
                 mvwprintw(m_pWin, PAGE_PKT_INPUT_ROW, PAGE_PKT_INPUT_COL, "Period (us): ");
                 InputU32(m_pWin, &m_pPkts->at(selectedIdx).periodUS);
                 wdeleteln(m_pWin);
                 return true;
                 break;
-            case 'L':
+            case 'l':
                 SET_NORMAL_COLOR;
                 mvwprintw(m_pWin, PAGE_PKT_INPUT_ROW, PAGE_PKT_INPUT_COL, "Rename pkt def: ");
                 if(STATUS_OK == InputStr(m_pWin, tmpStr, 32))
@@ -280,9 +284,22 @@ bool PagePkts::OnKeyPress(int ch)
             break;
         };
     }
-    
-    if(ch == 'N')
+
+    switch(ch)
     {
+        case KEY_UP:
+        m_pPkts->LineUp();
+        DrawPage();
+        return true;
+        break;
+
+        case KEY_DOWN:
+        m_pPkts->LineDown();
+        DrawPage();
+        return true;
+        break;
+
+        case 'N':
         SET_NORMAL_COLOR;
         wdeleteln(m_pWin);
         mvwprintw(m_pWin, PAGE_PKT_INPUT_ROW, PAGE_PKT_INPUT_COL, "New pkt def description: ");
@@ -293,7 +310,22 @@ bool PagePkts::OnKeyPress(int ch)
         }
         wdeleteln(m_pWin);
         return true;
-    }
+        break;
+
+        case 'R':
+        m_pPkts->LoadFromXml();
+        DrawPage();
+        return true;
+        break;
+
+        case 'S':
+        m_pPkts->SaveToXml();
+        return true;
+        break;
+
+        default:
+        break;
+    };
 
     DrawPage();
 

@@ -177,6 +177,7 @@ bool PageARP::OnKeyPress(int ch)
         return true;
         break;
 
+        case 'c':
         case 'C':
         m_pARPData->clear();
         DrawPage();

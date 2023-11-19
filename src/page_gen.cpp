@@ -110,11 +110,11 @@ void PageGen::DrawData()
     row++;
 
     SET_HEADER_COLOR;
-    mvwprintw(m_pWin, LINES-1, 0, "[Press T to start/stop transmit on selected interface]");
+    mvwprintw(m_pWin, LINES-1, 0, "Toggle [T]ransmit on interface]");
     
     row = DATA_ROW_START;
 
-    char ch = 'A';
+    char ch = 'a';
 
     for(uint32_t idx = 0; idx < m_pPkts->size(); idx++)
     {
@@ -130,9 +130,9 @@ bool PageGen::OnKeyPress(int ch)
     uint32_t selectedPort = m_pPorts->SelectedIdx();
 
 
-    if((ch >= 'A') && (ch < ('A' + (int)m_pPkts->size())))
+    if((ch >= 'a') && (ch < ('a' + (int)m_pPkts->size())))
     {
-        int pktDefIdx = ch - 'A';
+        int pktDefIdx = ch - 'a';
         if(selectedPort < m_pPorts->size())
         {
             m_pPorts->at(selectedPort)->SetTxPacket(m_pPkts->at(pktDefIdx));

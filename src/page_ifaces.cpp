@@ -128,7 +128,7 @@ void PageIfaces::DrawData()
     }
 
     SET_HEADER_COLOR;
-    mvwprintw(m_pWin, LINES-1, 0, "[Press spacebar or R to receive on selected interface]");
+    mvwprintw(m_pWin, LINES-1, 0, "[R]eceive on interface; Set capture [F]ilter");
 }
 
 bool PageIfaces::OnKeyPress(int ch) 
@@ -170,6 +170,8 @@ bool PageIfaces::OnKeyPress(int ch)
 
     case 'F':
         SET_NORMAL_COLOR;
+        move(PAGE_INPUT_ROW, PAGE_INPUT_COL);
+        wdeleteln(m_pWin);
         mvwprintw(m_pWin, PAGE_INPUT_ROW, PAGE_INPUT_COL, "Set capture filter: ");
         if(STATUS_OK == InputStr(m_pWin, tmpStr, 128))
         {

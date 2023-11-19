@@ -45,72 +45,25 @@ class PktDefs : public std::vector<PktDef>
     uint32_t m_selectedIdx;
 
     public:
-    PktDefs(){}
-    ~PktDefs()
-    {
-        m_selectedIdx = 0;
+    PktDefs();
+    ~PktDefs();
+    uint32_t SelectedIdx();
+    Status_t LoadFromXml();
+    Status_t SaveToXml();
+
+    void LineUp() 
+    { 
+        m_selectedIdx = 
+            (m_selectedIdx > 0) ?
+            m_selectedIdx - 1 :
+            0;
     }
-
-    uint32_t SelectedIdx() { return m_selectedIdx; }
-
-    Status_t LoadFromXml()
-    {
-        XMLDocument doc;
-        if(doc.LoadFile( "pktdefs.xml" ) == 0)
-        {
-            return STATUS_OK;
-        }
-        else
-        {
-            return STATUS_ERROR;
-        }
-    }
-
-    Status_t SaveToXml()
-    {
-        char tmpStr[32];
-
-        XMLDocument doc;
-        XMLElement *pRoot = doc.NewElement("Root");
-        doc.InsertFirstChild(pRoot);
-
-        XMLElement *pPktDefs = doc.NewElement("packetDefs");
-        
-        for(auto it = begin(); it != end(); it++)
-        {
-            XMLElement *pPktDef = pPktDefs->InsertNewChildElement("pktDef");
-            pPktDef->SetAttribute("name", it->name.c_str());
-            it->def.ethHdr.dstMac.ToString(tmpStr);
-            pPktDef->SetAttribute("dstMAC", tmpStr);
-            it->def.ethHdr.srcMac.ToString(tmpStr);
-            pPktDef->SetAttribute("srcMAC", tmpStr);
-            pPktDef->SetAttribute("ethType", it->def.ethHdr.ethType);
-            pPktDef->SetAttribute("isVlanTagged", it->def.ethHdr.isTagged);
-            pPktDef->SetAttribute("vid", it->def.ethHdr.vid);
-            pPktDef->SetAttribute("pcp", it->def.ethHdr.pcp);
-
-            it->def.ipHdr.dstAddress.ToString(tmpStr);
-            pPktDef->SetAttribute("dstIP", tmpStr);
-            it->def.ipHdr.srcAddress.ToString(tmpStr);
-            pPktDef->SetAttribute("srcIP", tmpStr);
-            pPktDef->SetAttribute("srcIP", it->def.ipHdr.protocol);
-
-            pPktDef->SetAttribute("dstUdpPort", it->def.udpHdr.dstPort);
-            pPktDef->SetAttribute("srcUdpPort", it->def.udpHdr.srcPort);
-
-            pPktDef->SetAttribute("pktLenB", it->def.pktLenB);
-        }
-        
-        pRoot->InsertEndChild(pPktDefs);
-        
-        if(doc.SaveFile( "pktdefs.xml" ) == 0)
-        {
-            return STATUS_OK;
-        }
-        else
-        {
-            return STATUS_ERROR;
-        }
+    void LineDown() 
+    { 
+        m_selectedIdx = 
+            (m_selectedIdx + 1 < size()) ?
+            m_selectedIdx + 1 :
+            size() - 1;
     }
 };
 
