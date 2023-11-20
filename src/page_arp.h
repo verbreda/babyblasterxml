@@ -37,8 +37,8 @@ class PageARP : public PageBase
     ARPData *m_pARPData;
 public:
     PageARP(WINDOW *pWin, ARPData *pARPData);
-    void DrawHeaders();
-    void DrawData();
+    void DrawHeaders() override;
+    void DrawData() override;
 
     bool OnKeyPress(int ch) override;
 };

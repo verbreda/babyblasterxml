@@ -48,6 +48,7 @@ PortPCAP::PortPCAP(const char * _name, MACAddress _mac, IPv4Address _ip, fPCAPRe
     strcpy(ifName, _name);
     m_pcap = NULL;
     m_filterStr[0] = 0;
+    m_pcap_errbuf[0] = 0;
 }
 
 Status_t GetMacAddress(const char * ifName, MACAddress &mac)
@@ -76,7 +77,7 @@ Status_t GetMacAddress(const char * ifName, MACAddress &mac)
         }
         else
         {
-            const unsigned char* macStr=(unsigned char*)ifr.ifr_hwaddr.sa_data;
+            const unsigned char* macStr = (unsigned char*)ifr.ifr_hwaddr.sa_data;
 
             mac.FromByteArray(macStr);
             return STATUS_OK;
@@ -107,7 +108,6 @@ Status_t PortPCAP::PortClose()
 Status_t PortPCAP::PortOpen()
 {
     m_mutex.lock();
-    m_pcap_errbuf[0] = 0;
 
     if (pcap_lookupnet(ifName, &m_pcapNet, &m_pcapMask, m_pcap_errbuf) == -1) 
     {
@@ -189,18 +189,19 @@ void PortPCAP::captureThread()
 void PortPCAP::transmitThread()
 {
     static uint32_t seqNo = 0;
+    uint8_t payload[ETH_MAX_PKT_LEN_B];
     
     uint8_t pPacket[ETH_MAX_PKT_LEN_B];
    
     while(isTxActive)
     {
-        UNPACK_U32_ARR(m_payload, 0, seqNo);
+        UNPACK_U32_ARR(payload, 0, seqNo);
         for(uint32_t i=4; i< ETH_MAX_PKT_LEN_B; i++)
         {
-            m_payload[i] = (uint8_t)(seqNo+i)%255;
+            payload[i] = (uint8_t)(seqNo+i)%255;
         }
 
-        uint32_t pktLen = m_txPktDef.def.Build(pPacket, m_payload, m_txPktDef.def.pktLenB);
+        uint32_t pktLen = m_txPktDef.def.Build(pPacket, payload, m_txPktDef.def.pktLenB);
     
         pcap_inject(m_pcap, pPacket, pktLen);
         usleep(m_txPktDef.periodUS);
@@ -226,7 +227,6 @@ void PortPCAP::StopCapture()
 uint32_t PortPCAP::PortRecvRawPacket(uint8_t *pBuffer)
 {
     struct pcap_pkthdr header; /* The header that pcap gives us */
-    const uint8_t *pBuf;       /* The actual packet */
 
     uint32_t ret = 0;
 
@@ -235,7 +235,7 @@ uint32_t PortPCAP::PortRecvRawPacket(uint8_t *pBuffer)
     if(m_pcap != NULL)
     {
         /* Grab a packet */
-        pBuf = pcap_next(m_pcap, &header);
+        const uint8_t *pBuf = pcap_next(m_pcap, &header);
 
         if ((header.len > 0) && (header.len <= 66000) && (pBuf != NULL))
         {
@@ -268,7 +268,7 @@ void PortPCAP::StopTransmit()
     }
 }
 
-void PortPCAP::SetTxPacket(PktDef txPktDef) 
+void PortPCAP::SetTxPacket(const PktDef & txPktDef) 
 { 
     m_txPktDef = txPktDef; 
     if(m_txPktDef.def.ethHdr.srcMac.IsZero())

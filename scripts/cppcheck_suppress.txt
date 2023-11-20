@@ -1,0 +1,7 @@
+*:*/tinyxml2.h
+*:*/tinyxml2.cpp
+cstyleCast
+missingIncludeSystem
+toomanyconfigs
+preprocessorErrorDirective:*/etc/numeric_traits.h
+*:/usr/include*

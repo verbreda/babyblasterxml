@@ -42,7 +42,7 @@ class PortList : public std::vector<PortPCAP*>
 
     public:
     
-    PortList(fPCAPRecvCallback rxCallback);
+    explicit PortList(fPCAPRecvCallback rxCallback);
     virtual ~PortList();
 
 

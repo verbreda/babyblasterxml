@@ -37,7 +37,7 @@ class PageStats : public PageBase
     PktStats *m_pStats;
 public:
     PageStats(WINDOW *pWin, PktStats *pStats);
-    void DrawHeaders();
-    void DrawData();
+    void DrawHeaders() override;
+    void DrawData() override;
 };
 #endif

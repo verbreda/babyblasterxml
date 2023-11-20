@@ -45,7 +45,7 @@ SOFTWARE.
 #define DATA_ROW_START 3
 
 
-PageGen::PageGen(WINDOW *pWin, PortList *pPorts, PktDefs *pPkts) : PageBase(pWin, "Gen", pPorts->size())
+PageGen::PageGen(WINDOW *pWin, PortList *pPorts, PktDefs *pPkts) : PageBase(pWin, "Gen")
 {
     m_pPorts = pPorts;
     m_pPkts = pPkts;
@@ -106,8 +106,6 @@ void PageGen::DrawData()
         row++;
     }
 
-
-    row++;
 
     SET_HEADER_COLOR;
     mvwprintw(m_pWin, LINES-1, 0, "Toggle [T]ransmit on interface]");

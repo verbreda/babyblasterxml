@@ -52,4 +52,4 @@ static_analysis:
   stage: test
   script:
     - echo "Running cppcheck static analysis..."
-    - cppcheck ./src --include=./src --enable=all --error-exitcode=2
+    - ./scripts/run_cppcheck.sh

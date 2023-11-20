@@ -42,7 +42,7 @@ SOFTWARE.
 
 #define DATA_ROW_START 4
 
-PageARP::PageARP(WINDOW *pWin, ARPData *pARPData) : PageBase(pWin, "ARP", NET_DATA_MAX_COUNT)
+PageARP::PageARP(WINDOW *pWin, ARPData *pARPData) : PageBase(pWin, "ARP")
 {
     m_pARPData = pARPData;
 }

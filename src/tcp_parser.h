@@ -71,14 +71,23 @@ typedef struct TCPHdrOption_s
 #define TCP_FLAG_CWR     0x80
  
 
-typedef struct TCPSegVars_s
+struct TCPSegVars
 {
     uint32_t seq;
     uint32_t ack;
     uint32_t len;
     uint16_t wnd;
     uint8_t ctl;
-} TCPSegVars_t;
+
+    TCPSegVars()
+    {
+        seq = 0;
+        ack = 0;
+        len = 0;
+        wnd = 0;
+        ctl = 0;
+    }
+};
 
 
 struct TCPParser
@@ -90,44 +99,18 @@ struct TCPParser
     uint8_t dataOffset;
     bool NS;
 
-    TCPSegVars_t seg;
+    TCPSegVars seg;
 
     uint16_t checksum;
     uint16_t urgentPtr;
     TCPHdrOption_t options[TCP_MAX_OPTION_COUNT];
     uint8_t optionCount;
 
-
-    TCPParser()
-    {
-        Clear();
-    }
-
-    void Clear(void)
-    {
-        srcPort = 0;
-        dstPort = 0;
-        isValid = false;
-    }
-
-
-    bool IsEqual(const TCPParser &pOther)
-    {
-        if( (isValid == pOther.isValid) &&
-            ((srcPort >= 49152) || (pOther.srcPort >= 49152) || (srcPort == pOther.srcPort)) &&
-            ((dstPort >= 49152) ||(pOther.dstPort >= 49152) || (dstPort == pOther.dstPort)) )
-        {
-            return true;
-        }
-        else
-        {
-            return false;
-        }
-    }
-
+    TCPParser();
+    void Clear(void);
+    bool IsEqual(const TCPParser &pOther);
     Status_t Parse(const uint8_t * const pIPPayload, uint32_t ipPayloadLenBytes, 
         const uint8_t **pPayload, uint32_t *pPayloadLen);
-
 };
 
 

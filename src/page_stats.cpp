@@ -34,7 +34,7 @@ SOFTWARE.
 
 #define DATA_ROW_START 3
 
-PageStats::PageStats(WINDOW *pWin, PktStats *pStats): PageBase(pWin, "Stats", NET_DATA_MAX_COUNT)
+PageStats::PageStats(WINDOW *pWin, PktStats *pStats): PageBase(pWin, "Stats")
 {
     m_pStats = pStats;
 }

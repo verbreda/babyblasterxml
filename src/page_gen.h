@@ -39,8 +39,8 @@ class PageGen : public PageBase
 
 public:
     PageGen(WINDOW *pWin, PortList *pPorts, PktDefs *pPkts);
-    void DrawHeaders();
-    void DrawData();
+    void DrawHeaders() override;
+    void DrawData() override;
     bool OnKeyPress(int ch) override;
 };
 

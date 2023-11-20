@@ -44,9 +44,9 @@ class MACAddress
 
     public:
 
-    MACAddress();
-    MACAddress(uint8_t *pByteArray);
-    MACAddress(const char * const str);
+    explicit MACAddress();
+    explicit MACAddress(uint8_t *pByteArray);
+    explicit MACAddress(const char * const str);
 
     void Zero();
     bool IsZero();

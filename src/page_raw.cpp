@@ -37,7 +37,7 @@ SOFTWARE.
 
 #define DATA_ROW_START 4
 
-PageRaw::PageRaw(WINDOW *pWin, NetDataList *pList) : PageBase(pWin, "Raw", NET_DATA_MAX_COUNT)
+PageRaw::PageRaw(WINDOW *pWin, NetDataList *pList) : PageBase(pWin, "Raw")
 {
     m_pList = pList;
 }
@@ -95,7 +95,7 @@ void PageRaw::DrawData()
             mvwprintw(m_pWin, row, COL_1, "%*u", COL_1_WIDTH, pkt.pktLenB);
             row+=2;
 
-            uint8_t *pPtr = (uint8_t *)pkt.lastPacket;
+            uint8_t *pPtr = pkt.lastPacket;
             
             int col = 4;
             uint32_t copyLen = MIN(pkt.pktLenB, ETH_MAX_PKT_LEN_B);

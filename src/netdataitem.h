@@ -41,9 +41,9 @@ enum NetDataSort
 
 class NetDataItem : public PktStats
 {
-    std::mutex m_mutex;
-    bool m_isInUse;
     PktParser m_parsedPkt;
+    bool m_isInUse;
+    std::mutex m_mutex;    
     
     public:
 
@@ -80,10 +80,9 @@ class NetDataItem : public PktStats
 
     int Compare(NetDataSort sortType, NetDataItem &other);
 
-    NetDataItem(const NetDataItem& other) 
+    NetDataItem(const NetDataItem& other): m_parsedPkt(other.m_parsedPkt), m_isInUse(other.m_isInUse)
     {
-        m_parsedPkt = other.m_parsedPkt;
-        m_isInUse = other.m_isInUse;
+        
     }
 };
 

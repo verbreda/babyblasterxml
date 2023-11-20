@@ -56,6 +56,12 @@ struct IPV6Parser
 
     void Clear(void)
     {
+        version = 6;
+        trafficClass = 0;
+        flowLabel = 0;
+        payloadLengthB = 0;
+        protocol = 0;
+        hopLimit = 0;
         memset(srcAddress, 0, IPV6_ADDRESS_LEN_B);
         memset(dstAddress, 0, IPV6_ADDRESS_LEN_B);
         isValid = false;

@@ -40,7 +40,7 @@ SOFTWARE.
 
 #define DATA_ROW_START 3
 
-PagePkts::PagePkts(WINDOW *pWin, PktDefs *pPkts) : PageBase(pWin, "Pkts", PKT_LIST_MAX_ITEMS)
+PagePkts::PagePkts(WINDOW *pWin, PktDefs *pPkts) : PageBase(pWin, "Pkts")
 {
     m_pPkts = pPkts;
 }

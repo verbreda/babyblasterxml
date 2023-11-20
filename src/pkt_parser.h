@@ -55,6 +55,7 @@ struct PktParser
 
     void Clear(void)
     {
+        memset(lastPacket, 0, ETH_MAX_PKT_LEN_B);
         ethHdr.Clear();
         ipHdr.Clear();
         ipv6Hdr.Clear();

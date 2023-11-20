@@ -40,7 +40,6 @@ typedef void(*fPCAPRecvCallback)(PortPCAP *, uint8_t *, uint32_t);
 
 class PortPCAP
 {
-    uint8_t m_payload[ETH_MAX_PKT_LEN_B];
     std::mutex m_mutex;
     pcap_t* m_pcap;
     struct bpf_program m_pcapFilter;
@@ -76,7 +75,7 @@ class PortPCAP
     PortPCAP(const char * _name, MACAddress _mac, IPv4Address _ip, fPCAPRecvCallback rxCallback);
 
     PktDef TxPacket() { return m_txPktDef; }
-    void SetTxPacket(PktDef txPktDef);
+    void SetTxPacket(const PktDef &txPktDef);
     Status_t PortOpen();
     Status_t PortClose();
     uint32_t PortRecvRawPacket(uint8_t *pBuffer);

@@ -25,19 +25,13 @@ SOFTWARE.
 #include "page_base.h"
 
 
-PageBase::PageBase(WINDOW *pWin, const char * title, uint32_t maxItems) : m_title(title)
+PageBase::PageBase(WINDOW *pWin, const char * title) : m_title(title)
 {
     m_pWin = pWin;
-    m_maxItems = maxItems;
 }
 
 void PageBase::DrawPage()
 {
     DrawHeaders();
     DrawData();
-}
-
-uint32_t PageBase::PageMaxItems(void)
-{
-    return m_maxItems;
 }

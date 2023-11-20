@@ -36,13 +36,12 @@ protected:
     const char *m_title;
 
 public:
-    PageBase(WINDOW *pWin, const char * title, uint32_t maxItems);
+    PageBase(WINDOW *pWin, const char * title);
     virtual ~PageBase(){}
 
     const char * Title() { return m_title; }
 
     void DrawPage();
-    uint32_t PageMaxItems(void);
 
     virtual void DrawHeaders() = 0;
     virtual void DrawData() = 0;

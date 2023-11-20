@@ -36,8 +36,8 @@ class PageL3 : public PageBase
 public:
     PageL3(WINDOW *pWin, NetDataList *pList);
 
-    void DrawHeaders();
-    void DrawData();
+    void DrawHeaders() override;
+    void DrawData() override;
     bool OnKeyPress(int ch) override;
 };
 

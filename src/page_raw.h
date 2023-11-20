@@ -35,8 +35,8 @@ class PageRaw : public PageBase
     NetDataList *m_pList;
 public:
     PageRaw(WINDOW *pWin, NetDataList *pList);
-    void DrawHeaders();
-    void DrawData();
+    void DrawHeaders() override;
+    void DrawData() override;
     bool OnKeyPress(int ch) override;
 };
 

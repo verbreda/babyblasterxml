@@ -45,7 +45,7 @@ SOFTWARE.
 #define DATA_ROW_START 3
 
 
-PageIfaces::PageIfaces(WINDOW *pWin, PortList *pPorts) : PageBase(pWin, "IFaces", pPorts->size())
+PageIfaces::PageIfaces(WINDOW *pWin, PortList *pPorts) : PageBase(pWin, "IFaces")
 {
     m_pPorts = pPorts;
 }

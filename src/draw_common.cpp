@@ -98,7 +98,6 @@ static bool IsValidChar(int ch)
     (ch >= 'A' && ch <= 'Z') ||
     (ch >= '0' && ch <= '9') ||
     (ch == '_') ||
-    (ch == '-') ||
     (ch == ':') ||
     (ch == '-') ||
     (ch == '.') ||

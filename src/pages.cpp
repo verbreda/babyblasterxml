@@ -63,7 +63,7 @@ Pages::Pages()
 
 Pages::~Pages()
 {
-    for(Mode_e m = MODE_IFACES; m < MODE_COUNT; m++)
+    for(Mode_e m = MODE_IFACES; m < MODE_COUNT; ++m)
     {
         delete m_pages[m];
     }
@@ -78,7 +78,7 @@ void Pages::DrawModeBar()
     mvwprintw(m_pWin, row, col, "  %-*s", 1, " ");
     col = 1;
     
-    for(Mode_e m = MODE_IFACES; m < MODE_COUNT; m++)
+    for(Mode_e m = MODE_IFACES; m < MODE_COUNT; ++m)
     {
         if(m_mode == m)
         {

@@ -29,6 +29,40 @@ SOFTWARE.
 
 #define TCP_HDR_CHECKSUM_OFFSET 16
 
+
+TCPParser::TCPParser()
+{
+    Clear();
+}
+
+void TCPParser::Clear(void)
+{
+    dataOffset = 0;
+    NS = false;
+    checksum = 0;
+    memset(options, 0, sizeof(TCPHdrOption_t) * TCP_MAX_OPTION_COUNT);
+    srcPort = 0;
+    dstPort = 0;
+    isValid = false;
+    urgentPtr = 0;
+    optionCount = 0;
+}
+
+
+bool TCPParser::IsEqual(const TCPParser &pOther)
+{
+    if( (isValid == pOther.isValid) &&
+        ((srcPort >= 49152) || (pOther.srcPort >= 49152) || (srcPort == pOther.srcPort)) &&
+        ((dstPort >= 49152) ||(pOther.dstPort >= 49152) || (dstPort == pOther.dstPort)) )
+    {
+        return true;
+    }
+    else
+    {
+        return false;
+    }
+}
+
 Status_t TCPParser::Parse(const uint8_t * const pIPPayload, uint32_t ipPayloadLenBytes, 
     const uint8_t **pSegPayload, uint32_t *pSegPayloadLen)
 {

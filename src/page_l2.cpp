@@ -46,7 +46,7 @@ SOFTWARE.
 #define DATA_ROW_START 4
 
 
-PageL2::PageL2(WINDOW *pWin, NetDataList *pList) : PageBase(pWin, "L2", NET_DATA_MAX_COUNT)
+PageL2::PageL2(WINDOW *pWin, NetDataList *pList) : PageBase(pWin, "L2")
 {
     m_pList = pList;
 }

@@ -12,13 +12,11 @@ using namespace tinyxml2;
 struct PktDef
 {
     std::string name;
-    PktParser def;
     uint32_t periodUS;
-
-    PktDef()
+    PktParser def;
+    
+    PktDef() : name("undefined"), periodUS(1000000)
     {
-        name = "undefined";
-        
         def.Clear();
         def.ethHdr.dstMac.FromString(DEFAULT_DST_MAC);
         def.ethHdr.srcMac.FromString(DEFAULT_SRC_MAC);
@@ -35,8 +33,6 @@ struct PktDef
         def.udpHdr.isValid = true;
         def.pktLenB = 128;
         def.payloadLen = DEFAULT_PAYLOAD_LEN;
-
-        periodUS = 1000000;
     }
 };
 

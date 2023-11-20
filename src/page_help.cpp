@@ -30,7 +30,7 @@ SOFTWARE.
 #define COL_2 (COL_1 + COL_1_WIDTH + COL_GAP)
 #define COL_2_WIDTH 40
 
-PageHelp::PageHelp(WINDOW *pWin) : PageBase(pWin, "Help", NET_DATA_MAX_COUNT)
+PageHelp::PageHelp(WINDOW *pWin) : PageBase(pWin, "Help")
 {
 }
 
@@ -71,8 +71,6 @@ void PageHelp::DrawHeaders()
     row++;
     mvwprintw(m_pWin, row, COL_1, "%s", "q/Q/ctrl-C");
     mvwprintw(m_pWin, row, COL_2, "%s", "quit");
-    row++;
-    
 }
 
 
