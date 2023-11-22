@@ -28,76 +28,55 @@ SOFTWARE.
 #include "data.h"
 
 
-#define COL_0_WIDTH MAC_ADDRESS_STR_LEN //mac/ip
-#define COL_1_WIDTH 6           //ethtype/ports
-#define COL_2_WIDTH 4           //vid/pcp
-#define COL_3_WIDTH 7 //pkt count
-#define COL_4_WIDTH 9 //byte count
-#define COL_5_WIDTH 9 //bandwidth bps
-#define COL_6_WIDTH 9 //bandwidth bps
+#define COL_IDX_ID 0
+#define COL_IDX_IP 1
+#define COL_IDX_PROTO 2
+#define COL_IDX_UDP_PORT 3
+#define COL_IDX_PKTS 4
+#define COL_IDX_BYTES 5
+#define COL_IDX_BW 6
+#define COL_IDX_PEAK_BW 7
 
-#define COL_0 (COL_S + COL_S_WIDTH + COL_GAP)
-#define COL_1 (COL_0 + COL_0_WIDTH + COL_GAP)
-#define COL_2 (COL_1 + COL_1_WIDTH + COL_GAP)
-#define COL_3 (COL_2 + COL_2_WIDTH + COL_GAP)
-#define COL_4 (COL_3 + COL_3_WIDTH + COL_GAP)
-#define COL_5 (COL_4 + COL_4_WIDTH + COL_GAP)
-#define COL_6 (COL_5 + COL_5_WIDTH + COL_GAP)
+#define COL_WIDTH_ID 2
+#define COL_WIDTH_IP IPV6_MAX_STR_LEN
+#define COL_WIDTH_PROTO 4
+#define COL_WIDTH_UDP_PORT 6
+#define COL_WIDTH_PKTS 7
+#define COL_WIDTH_BYTES 10
+#define COL_WIDTH_BW 8
+#define COL_WIDTH_PEAK_BW 8
 
-#define DATA_ROW_START 4
 
 PageL3::PageL3(WINDOW *pWin, NetDataList *pList) : PageBase(pWin, "L3")
 {
     m_pList = pList;
+
+    SetColumn(COL_IDX_ID, "", "Id", COL_WIDTH_ID, AlignRight);
+    SetColumn(COL_IDX_IP, "Dst IP", "Src IP", COL_WIDTH_IP, AlignLeft);
+    SetColumn(COL_IDX_PROTO, "", "Prot", COL_WIDTH_PROTO, AlignLeft);
+    SetColumn(COL_IDX_UDP_PORT, "DPort", "SPort", COL_WIDTH_UDP_PORT, AlignRight);
+    SetColumn(COL_IDX_PKTS, "Packets", "No.", COL_WIDTH_PKTS, AlignRight);
+    SetColumn(COL_IDX_BYTES, "Data/Wire", "Bytes", COL_WIDTH_BYTES, AlignRight);
+    SetColumn(COL_IDX_BW, "BW", "bps", COL_WIDTH_BW, AlignRight);
+    SetColumn(COL_IDX_PEAK_BW, "Peak BW", "bps", COL_WIDTH_PEAK_BW, AlignRight);
 }
-
-void PageL3::DrawHeaders()
-{
-    int row = HEADER_ROW_START;
-    SET_HEADER_COLOR;
-    
-	mvwprintw(m_pWin, row, COL_0, "%s", "Dst IP");
-    mvwprintw(m_pWin, row+1, COL_0, "%s", "Src IP");   
-    mvwhline(m_pWin, row+2, COL_0, 0, COL_0_WIDTH);
-
-    mvwprintw(m_pWin, row, COL_1, "%*s", COL_1_WIDTH, "DPort");
-    mvwprintw(m_pWin, row+1, COL_1, "%*s", COL_1_WIDTH, "SPort");
-    mvwhline(m_pWin, row+2, COL_1, 0, COL_1_WIDTH);
-
-    mvwprintw(m_pWin, row, COL_2, "%*s", COL_2_WIDTH, "Prot");
-    mvwhline(m_pWin, row+2, COL_2, 0, COL_2_WIDTH);
-
-    mvwprintw(m_pWin, row, COL_3, "%*s", COL_3_WIDTH, "Total");
-    mvwprintw(m_pWin, row+1, COL_3, "%*s", COL_3_WIDTH, "Pkts");
-    mvwhline(m_pWin, row+2, COL_3, 0, COL_3_WIDTH);
-
-    mvwprintw(m_pWin, row, COL_4, "%*s", COL_4_WIDTH, "Data Bytes");
-    mvwprintw(m_pWin, row+1, COL_4, "%*s", COL_4_WIDTH, "Wire Bytes");
-    mvwhline(m_pWin, row+2, COL_4, 0, COL_4_WIDTH);
-
-    mvwprintw(m_pWin, row, COL_5, "%*s", COL_5_WIDTH, "data bps");
-    mvwprintw(m_pWin, row+1, COL_5, "%*s", COL_5_WIDTH, "wire bps");
-    mvwhline(m_pWin, row+2, COL_5, 0, COL_5_WIDTH);
-
-    mvwprintw(m_pWin, row, COL_6, "%*s", COL_6_WIDTH, "peak bps");
-    mvwprintw(m_pWin, row+1, COL_6, "%*s", COL_6_WIDTH, "peak bps");
-    mvwhline(m_pWin, row+2, COL_6, 0, COL_6_WIDTH);
-    
-}
-
 
 void PageL3::DrawData()
 {
-    int row = DATA_ROW_START;
+    int row = 0;
 
     char tmpStr[32];
+
+    ClearData();
+
+    m_pList->LockList();
     
     for(uint32_t i = m_pList->SelectedIdx(); i < NET_DATA_MAX_COUNT; i++)
     {
         struct NetDataItem *pItem = m_pList->GetItem(i);
 
-        SET_HEADER_COLOR;
-        mvwprintw(m_pWin, row, COL_S, "%u", i);
+        SetCellColor(row, COL_IDX_ID, COLOR_WHITE, COLOR_BLUE);
+        SetData(row, COL_IDX_ID, std::to_string(i));
         
         if(pItem->IsInUse())
         {
@@ -110,104 +89,111 @@ void PageL3::DrawData()
             {
                 bright = COLOR_BRIGHT;
             }
-            
-            setcolor(m_pWin, COLOR_WHITE | bright, COLOR_BLUE);
 
             if(pkt.ipHdr.isValid)
             {
                 isL3 = true;
                 if(IsIPv4Me(pkt.ipHdr.dstAddress))
                 {
-                    setcolor(m_pWin, COLOR_YELLOW | bright, COLOR_BLUE);
+                    SetCellColor(row, COL_IDX_IP, COLOR_YELLOW | bright, COLOR_BLUE);
                 }
                 else
                 {
-                    setcolor(m_pWin, COLOR_WHITE | bright, COLOR_BLUE);
+                    SetCellColor(row, COL_IDX_IP, COLOR_WHITE | bright, COLOR_BLUE);
                 }
 
                 pkt.ipHdr.dstAddress.ToString(tmpStr);
-                mvwprintw(m_pWin, row, COL_0, "%-*s", COL_0_WIDTH, tmpStr);
+                SetData(row, COL_IDX_IP, std::string(tmpStr));
 
                 if(IsIPv4Me(pkt.ipHdr.srcAddress))
                 {
-                    setcolor(m_pWin, COLOR_YELLOW | bright, COLOR_BLUE);
+                    SetCellColor(row+1, COL_IDX_IP, COLOR_YELLOW | bright, COLOR_BLUE);
                 }
                 else
                 {
-                    setcolor(m_pWin, COLOR_WHITE | bright, COLOR_BLUE);
+                    SetCellColor(row+1, COL_IDX_IP, COLOR_WHITE | bright, COLOR_BLUE);
                 }
 
                 pkt.ipHdr.srcAddress.ToString(tmpStr);
-                mvwprintw(m_pWin, row+1, COL_0,"%-*s", COL_0_WIDTH, tmpStr);
+                SetData(row+1, COL_IDX_IP, std::string(tmpStr));
 
-                setcolor(m_pWin, COLOR_WHITE | bright, COLOR_BLUE);
-
-                IPProtoToStr(pkt.ipv6Hdr.protocol, tmpStr);
-                mvwprintw(m_pWin, row, COL_2, "%-*s", COL_2_WIDTH,
-                    tmpStr);
+                SetCellColor(row, COL_IDX_PROTO, COLOR_WHITE | bright, COLOR_BLUE);
+                IPProtoToStr(pkt.ipHdr.protocol, tmpStr);
+                SetData(row, COL_IDX_PROTO, std::string(tmpStr));
             }
             else if(pkt.ipv6Hdr.isValid)
             {
                 isL3 = true;
-                mvwprintw(m_pWin, row, COL_0, IPV6_FORMAT, 
+                sprintf(tmpStr, IPV6_FORMAT, 
                     IPV6_VARS(pkt.ipv6Hdr.dstAddress));
-                mvwprintw(m_pWin, row+1, COL_0, IPV6_FORMAT,
-                    IPV6_VARS(pkt.ipv6Hdr.srcAddress));
+                SetData(row, COL_IDX_IP, std::string(tmpStr));
 
+                sprintf(tmpStr, IPV6_FORMAT,
+                    IPV6_VARS(pkt.ipv6Hdr.srcAddress));
+                SetData(row+1, COL_IDX_IP, std::string(tmpStr));
+
+                SetCellColor(row, COL_IDX_PROTO, COLOR_WHITE | bright, COLOR_BLUE);
                 IPProtoToStr(pkt.ipv6Hdr.protocol, tmpStr);
-                mvwprintw(m_pWin, row, COL_2, "%-*s", COL_2_WIDTH,
-                    tmpStr);
+                SetData(row, COL_IDX_PROTO, std::string(tmpStr));
             }
 
             if(pkt.udpHdr.isValid)
             {                
                 UDPPortToStr(pkt.udpHdr.dstPort, tmpStr);
-                mvwprintw(m_pWin, row, COL_1, "%*s", COL_1_WIDTH, tmpStr);
+                SetData(row, COL_IDX_UDP_PORT, std::string(tmpStr));
                 
                 UDPPortToStr(pkt.udpHdr.srcPort, tmpStr);
-                mvwprintw(m_pWin, row+1, COL_1, "%*s", COL_1_WIDTH, tmpStr);
+                SetData(row+1, COL_IDX_UDP_PORT, std::string(tmpStr));
             }
             else if(pkt.tcpHdr.isValid)
             {
                 TCPPortToStr(pkt.tcpHdr.dstPort, tmpStr);
-                mvwprintw(m_pWin, row, COL_1, "%*s", COL_1_WIDTH, tmpStr);
+                SetData(row, COL_IDX_UDP_PORT, std::string(tmpStr));
 
                 TCPPortToStr(pkt.tcpHdr.srcPort, tmpStr);
-                mvwprintw(m_pWin, row+1, COL_1, "%*s", COL_1_WIDTH, tmpStr);
+                SetData(row+1, COL_IDX_UDP_PORT, std::string(tmpStr));
             }
 
             if(isL3)
             {
+                SetCellColor(row, COL_IDX_PKTS, COLOR_WHITE | bright, COLOR_BLUE);
+                SetData(row, COL_IDX_PKTS, std::to_string(pItem->TotalPkts()));
+
+                SetCellColor(row, COL_IDX_BYTES, COLOR_WHITE | bright, COLOR_BLUE);
+                SetData(row, COL_IDX_BYTES, std::to_string(pItem->TotalDataBytes()));
+
+                SetCellColor(row+1, COL_IDX_BYTES, COLOR_WHITE | bright, COLOR_BLUE);
+                SetData(row+1, COL_IDX_BYTES, std::to_string(pItem->TotalWireBytes()));
+                
+                SetCellColor(row, COL_IDX_BW, COLOR_WHITE | bright, COLOR_BLUE);
                 Base10ToSIStr(pItem->DataBandwidth(), tmpStr);
-                mvwprintw(m_pWin, row, COL_5, "%*s", COL_5_WIDTH, tmpStr);
+                SetData(row, COL_IDX_BW, std::string(tmpStr));
 
+                SetCellColor(row+1, COL_IDX_BW, COLOR_WHITE | bright, COLOR_BLUE);
                 Base10ToSIStr(pItem->WireBandwidth(), tmpStr);
-                mvwprintw(m_pWin, row+1, COL_5, "%*s", COL_5_WIDTH, tmpStr);
+                SetData(row+1, COL_IDX_BW, std::string(tmpStr));
 
+                SetCellColor(row, COL_IDX_PEAK_BW, COLOR_WHITE | bright, COLOR_BLUE);
                 Base10ToSIStr(pItem->PeakDataBandwidth(), tmpStr);
-                mvwprintw(m_pWin, row, COL_6, "%*s", COL_6_WIDTH, tmpStr);
+                SetData(row, COL_IDX_PEAK_BW, std::string(tmpStr));
 
+                SetCellColor(row+1, COL_IDX_PEAK_BW, COLOR_WHITE | bright, COLOR_BLUE);
                 Base10ToSIStr(pItem->PeakWireBandwidth(), tmpStr);
-                mvwprintw(m_pWin, row+1, COL_6, "%*s", COL_6_WIDTH, tmpStr);
+                SetData(row+1, COL_IDX_PEAK_BW, std::string(tmpStr));
             }
-
-            row+=2;
         }
-        else
-        {
-            wmove(m_pWin, row, COL_0);
-            wclrtoeol(m_pWin);
-            row++;
-            wmove(m_pWin, row, COL_0);
-            wclrtoeol(m_pWin);
-            row++;
-        }
+        
+        row+=2;
 
         if(row >= LINES-2)
         {
             break;
         }
     }
+
+    m_pList->UnlockList();
+
+    PageBase::TableDef::DrawData(m_pWin);
 
     mvwprintw(m_pWin, PAGE_INPUT_ROW, PAGE_INPUT_COL, "Sort [B]andwidth, dst [I]P, dst [U]DP port");
 }
@@ -219,25 +205,21 @@ bool PageL3::OnKeyPress(int ch)
     {
         case KEY_PPAGE:
         m_pList->PageUp();
-        DrawPage();
         return true;
         break;
 
         case KEY_NPAGE:
         m_pList->PageDown();
-        DrawPage();
         return true;
         break;
 
         case KEY_UP:
         m_pList->LineUp();
-        DrawPage();
         return true;
         break;
 
         case KEY_DOWN:
         m_pList->LineDown();
-        DrawPage();
         return true;
         break;
 

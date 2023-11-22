@@ -289,13 +289,11 @@ bool PagePkts::OnKeyPress(int ch)
     {
         case KEY_UP:
         m_pPkts->LineUp();
-        DrawPage();
         return true;
         break;
 
         case KEY_DOWN:
         m_pPkts->LineDown();
-        DrawPage();
         return true;
         break;
 
@@ -314,7 +312,6 @@ bool PagePkts::OnKeyPress(int ch)
 
         case 'R':
         m_pPkts->LoadFromXml();
-        DrawPage();
         return true;
         break;
 
@@ -327,7 +324,6 @@ bool PagePkts::OnKeyPress(int ch)
         break;
     };
 
-    DrawPage();
 
     return false;
 

@@ -38,6 +38,7 @@ enum Mode_e
     MODE_L2,
     MODE_L3,
     MODE_RAW,
+    MODE_LOG,
     MODE_STATS,
     MODE_ARP,
     MODE_GEN,
@@ -94,6 +95,7 @@ class Pages
     PageBase * m_pages[MODE_COUNT];
     PageBase *m_pCurrentPage;
 
+    bool m_refreshPage;
 public:
     Pages();
     ~Pages();

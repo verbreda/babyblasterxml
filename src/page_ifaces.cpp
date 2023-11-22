@@ -158,13 +158,11 @@ bool PageIfaces::OnKeyPress(int ch)
 
     case KEY_UP:
         m_pPorts->LineUp();
-        DrawPage();
         return true;
         break;
     
     case KEY_DOWN:
         m_pPorts->LineDown();
-        DrawPage();
         return true;
         break;
 

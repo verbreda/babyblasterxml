@@ -35,6 +35,7 @@ SOFTWARE.
 #define IPV6_DEF_MTU_B 1280
 
 #define IPV6_ADDRESS_LEN_B 16
+#define IPV6_MAX_STR_LEN 20 //includes null
 
 struct IPV6Parser
 {

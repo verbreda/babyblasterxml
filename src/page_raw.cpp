@@ -132,25 +132,21 @@ bool PageRaw::OnKeyPress(int ch)
     {
         case KEY_PPAGE:
         m_pList->PageUp();
-        DrawPage();
         return true;
         break;
 
         case KEY_NPAGE:
         m_pList->PageDown();
-        DrawPage();
         return true;
         break;
 
         case KEY_UP:
         m_pList->LineUp();
-        DrawPage();
         return true;
         break;
 
         case KEY_DOWN:
         m_pList->LineDown();
-        DrawPage();
         return true;
         break;
 

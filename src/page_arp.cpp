@@ -28,42 +28,24 @@ SOFTWARE.
 #include "netdatalist.h"
 
 
-#define COL_0_WIDTH IPV4_MAX_STR_LEN
-#define COL_1_WIDTH MAC_ADDRESS_STR_LEN
-#define COL_2_WIDTH 9         
-#define COL_3_WIDTH 9
-#define COL_4_WIDTH 9
-
-#define COL_0 (COL_S + COL_S_WIDTH + COL_GAP)
-#define COL_1 (COL_0 + COL_0_WIDTH + COL_GAP)
-#define COL_2 (COL_1 + COL_1_WIDTH + COL_GAP)
-#define COL_3 (COL_2 + COL_2_WIDTH + COL_GAP)
-#define COL_4 (COL_3 + COL_3_WIDTH + COL_GAP)
-
-#define DATA_ROW_START 4
+#define COL_IDX_ID 0
+#define COL_IDX_IP 1
+#define COL_IDX_MAC 2
+#define COL_IDX_REQ_CNT 3
+#define COL_IDX_RESP_CNT 4
+#define COL_IDX_AGE 5
 
 PageARP::PageARP(WINDOW *pWin, ARPData *pARPData) : PageBase(pWin, "ARP")
 {
     m_pARPData = pARPData;
-}
 
-void PageARP::DrawHeaders()
-{
-    int row = HEADER_ROW_START;
-
-    SET_HEADER_COLOR;
-    mvwprintw(m_pWin, row, COL_0, "%-*s", COL_0_WIDTH, "Requested IP");
-    mvwprintw(m_pWin, row+1, COL_0, "%-*s", COL_0_WIDTH, "Requester IP");
-    mvwprintw(m_pWin, row, COL_1, "%-*s", COL_1_WIDTH, "Response MAC");
-    mvwprintw(m_pWin, row, COL_2, "%*s", COL_2_WIDTH, "Request");
-    mvwprintw(m_pWin, row+1, COL_2, "%*s", COL_2_WIDTH, "Count");
-    mvwprintw(m_pWin, row, COL_3, "%*s", COL_3_WIDTH, "Response");
-    mvwprintw(m_pWin, row+1, COL_3, "%*s", COL_3_WIDTH, "Count");
-    mvwprintw(m_pWin, row, COL_4, "%*s", COL_4_WIDTH, "Req Age (s)");
-    mvwprintw(m_pWin, row+1, COL_4, "%*s", COL_4_WIDTH, "Resp Age (s)");
-
-    row+=2;
-    mvwhline(m_pWin, row, COL_S, 0, COLS);
+    SetColumn(COL_IDX_ID, "", "Id", 2, AlignRight);
+    SetColumn(COL_IDX_IP, "Requested IP", "Requester IP", IPV4_MAX_STR_LEN, AlignLeft);
+    SetColumn(COL_IDX_MAC, "", "Response MAC", MAC_ADDRESS_STR_LEN, AlignLeft);
+    
+    SetColumn(COL_IDX_REQ_CNT, "Req", "Count", 8, AlignRight);
+    SetColumn(COL_IDX_RESP_CNT, "Resp", "Count", 8, AlignRight);
+    SetColumn(COL_IDX_AGE, "Req Age (s)", "Resp Age (s)", 13, AlignRight);
 }
 
 
@@ -71,20 +53,18 @@ void PageARP::DrawData()
 {
     m_pARPData->Lock();
 
-    int row = DATA_ROW_START;
+    ClearData();
     
-    wmove(m_pWin, row, COL_S);
-    wclrtobot(m_pWin);
-
-
+    uint32_t row = 0;
+    
     char tmpStr[32];
 
     for(uint32_t i = m_pARPData->SelectedIdx(); i < m_pARPData->size(); i++)
     {
-        SET_HEADER_COLOR;
-        mvwprintw(m_pWin, row, COL_S, "%u", i);
-    
         ARPEntry arpEntry = m_pARPData->at(i);
+
+        SetCellColor(row, COL_IDX_ID, COLOR_WHITE, COLOR_BLUE);
+        SetData(row, COL_IDX_ID, std::to_string(i));
 
         uint64_t nowUS = getTimeUS();
         uint32_t requestAgeS  = (arpEntry.lastRequestTimeUS == 0) ? 0:
@@ -95,58 +75,63 @@ void PageARP::DrawData()
 
         if(requestAgeS > 5)
         {
-            setcolor(m_pWin, COLOR_WHITE, COLOR_BLUE);
+            SetCellColor(row, COL_IDX_IP, COLOR_WHITE, COLOR_BLUE);
+            SetCellColor(row+1, COL_IDX_IP, COLOR_WHITE, COLOR_BLUE);
+            SetCellColor(row, COL_IDX_MAC, COLOR_WHITE, COLOR_BLUE);
+            SetCellColor(row, COL_IDX_REQ_CNT, COLOR_WHITE, COLOR_BLUE);
+            SetCellColor(row, COL_IDX_RESP_CNT, COLOR_WHITE, COLOR_BLUE);
+            SetCellColor(row, COL_IDX_AGE, COLOR_WHITE, COLOR_BLUE);
+            SetCellColor(row+1, COL_IDX_AGE, COLOR_WHITE, COLOR_BLUE);
         }
         else
         {
-            setcolor(m_pWin, COLOR_BRIGHT_WHITE, COLOR_BLUE);
+            SetCellColor(row, COL_IDX_IP, COLOR_BRIGHT_WHITE, COLOR_BLUE);
+            SetCellColor(row+1, COL_IDX_IP, COLOR_BRIGHT_WHITE, COLOR_BLUE);
+            SetCellColor(row, COL_IDX_MAC, COLOR_BRIGHT_WHITE, COLOR_BLUE);
+            SetCellColor(row, COL_IDX_REQ_CNT, COLOR_BRIGHT_WHITE, COLOR_BLUE);
+            SetCellColor(row, COL_IDX_RESP_CNT, COLOR_BRIGHT_WHITE, COLOR_BLUE);
+            SetCellColor(row, COL_IDX_AGE, COLOR_BRIGHT_WHITE, COLOR_BLUE);
+            SetCellColor(row+1, COL_IDX_AGE, COLOR_BRIGHT_WHITE, COLOR_BLUE);
         }
 
         arpEntry.requestedIP.ToString(tmpStr);
-        mvwprintw(m_pWin, row, COL_0, "%-*s", COL_0_WIDTH, tmpStr);
+        SetData(row, COL_IDX_IP, std::string(tmpStr));
 
-        Base10ToSIStr(arpEntry.requestCount, tmpStr);
-        mvwprintw(m_pWin, row, COL_3, "%*s", COL_3_WIDTH, tmpStr);
-
-        mvwprintw(m_pWin, row, COL_4, "%*u", COL_4_WIDTH, requestAgeS);
-
-        SET_NORMAL_COLOR;
         arpEntry.requesterIP.ToString(tmpStr);
-        mvwprintw(m_pWin, row+1, COL_0, "%-*s", COL_0_WIDTH, tmpStr);
+        SetData(row+1, COL_IDX_IP, std::string(tmpStr));
+        
+        sprintf(tmpStr, "%*u", ColumnWidth(COL_IDX_REQ_CNT), arpEntry.requestCount);
+        SetData(row, COL_IDX_REQ_CNT, std::string(tmpStr));
 
-        if(responseAgeS > 5)
-        {
-            setcolor(m_pWin, COLOR_WHITE, COLOR_BLUE);
-        }
-        else
-        {
-            setcolor(m_pWin, COLOR_BRIGHT_WHITE, COLOR_BLUE);
-        }
+        sprintf(tmpStr, "%*u", ColumnWidth(COL_IDX_AGE), requestAgeS);
+        SetData(row, COL_IDX_AGE, std::string(tmpStr));
 
         if(arpEntry.responseValid)
         {
             arpEntry.responseMAC.ToString(tmpStr);
-            mvwprintw(m_pWin, row, COL_1, "%-*s", COL_1_WIDTH, tmpStr);
+            SetData(row, COL_IDX_MAC, std::string(tmpStr));
 
-            Base10ToSIStr(arpEntry.responseCount, tmpStr);
-            mvwprintw(m_pWin, row, COL_3, "%*s", COL_3_WIDTH, tmpStr);
+            sprintf(tmpStr, "%*u", ColumnWidth(COL_IDX_RESP_CNT), arpEntry.responseCount);
+            SetData(row, COL_IDX_RESP_CNT, std::string(tmpStr));
 
-            mvwprintw(m_pWin, row+1, COL_4, "%*u", COL_4_WIDTH, responseAgeS);
+            sprintf(tmpStr, "%*u", ColumnWidth(COL_IDX_AGE), responseAgeS);
+            SetData(row+1, COL_IDX_AGE, std::string(tmpStr));
         }
+
+        row += 2;
         
-        row+=2;
-        if(row >= LINES-1)
+        if(row >= RowCount())
         {
             break;
         }
-        
     }
+
+    PageBase::TableDef::DrawData(m_pWin);
 
     mvwprintw(m_pWin, PAGE_INPUT_ROW, PAGE_INPUT_COL, "[C]lear data");
 
     m_pARPData->Unlock();
 }
-
 
 
 bool PageARP::OnKeyPress(int ch) 
@@ -155,32 +140,27 @@ bool PageARP::OnKeyPress(int ch)
     {
         case KEY_PPAGE:
         m_pARPData->PageUp();
-        DrawPage();
         return true;
         break;
 
         case KEY_NPAGE:
         m_pARPData->PageDown();
-        DrawPage();
         return true;
         break;
 
         case KEY_UP:
         m_pARPData->LineUp();
-        DrawPage();
         return true;
         break;
 
         case KEY_DOWN:
         m_pARPData->LineDown();
-        DrawPage();
         return true;
         break;
 
         case 'c':
         case 'C':
         m_pARPData->clear();
-        DrawPage();
         return true;
         break;
 

@@ -134,7 +134,7 @@ bool PageGen::OnKeyPress(int ch)
         if(selectedPort < m_pPorts->size())
         {
             m_pPorts->at(selectedPort)->SetTxPacket(m_pPkts->at(pktDefIdx));
-            DrawPage();
+            return true;
         }
     }
     else
@@ -156,19 +156,16 @@ bool PageGen::OnKeyPress(int ch)
                 m_pPorts->at(selectedPort)->StopTransmit();
             }
 
-            DrawPage();
             return true;
             break;
 
             case KEY_UP:
             m_pPorts->LineUp();
-            DrawPage();
             return true;
             break;
 
             case KEY_DOWN:
             m_pPorts->LineDown();
-            DrawPage();
             return true;
             break;
 

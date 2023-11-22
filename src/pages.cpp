@@ -33,6 +33,7 @@ SOFTWARE.
 #include "page_ifaces.h"
 #include "page_gen.h"
 #include "page_pkts.h"
+#include "page_log.h"
 #include "data.h"
 #include <unistd.h>
 
@@ -51,6 +52,7 @@ Pages::Pages()
     m_pages[MODE_L2] = new PageL2(m_pWin, GetNetDataList());
     m_pages[MODE_L3] =new PageL3(m_pWin, GetNetDataList());
     m_pages[MODE_RAW] = new PageRaw(m_pWin, GetNetDataList());
+    m_pages[MODE_LOG] = new PageLog(m_pWin, GetNetDataList());
     m_pages[MODE_ARP] = new PageARP(m_pWin, GetARPData());
     m_pages[MODE_STATS] = new PageStats(m_pWin, GetTotalStats());
     m_pages[MODE_GEN] = new PageGen(m_pWin, GetPortList(), GetPktDefs());
@@ -59,6 +61,7 @@ Pages::Pages()
 
     m_mode = MODE_IFACES;
     m_pCurrentPage = m_pages[MODE_IFACES];
+    m_refreshPage = true;
 }
 
 Pages::~Pages()
@@ -101,8 +104,7 @@ void Pages::DrawModeBar()
 
 void Pages::GuiThread(void)
 {   
-
-    bool pageRefresh = true;
+    m_refreshPage = true;
 
     ChangeMode(MODE_IFACES);
 
@@ -111,11 +113,10 @@ void Pages::GuiThread(void)
         int ch = wgetch(m_pWin);
         if(ch != -1)
         {
-                
             //If consumed by the page, do not do further processing
             if(m_pCurrentPage->OnKeyPress(ch))
             {
-                pageRefresh = true;
+                m_refreshPage = true;
             }
             else
             {
@@ -129,17 +130,17 @@ void Pages::GuiThread(void)
 
                     case '?':
                     ChangeMode(MODE_HELP);
-                    pageRefresh = true;
+                    m_refreshPage = true;
                     break;
 
                     case KEY_LEFT:
                     ChangeMode(m_mode--);
-                    pageRefresh = true;
+                    m_refreshPage = true;
                     break;
 
                     case KEY_RIGHT:
                     ChangeMode(m_mode++);
-                    pageRefresh = true;
+                    m_refreshPage = true;
                     break;
 
                     case 'P':
@@ -159,20 +160,18 @@ void Pages::GuiThread(void)
             UpdateStats();
         }
 
-        if(pageRefresh)
+        if(m_refreshPage)
         {
-            pageRefresh = false;
+            m_refreshPage = false;
             wclear(m_pWin);
 
             setbackground(m_pWin, COLOR_BRIGHT_WHITE, COLOR_BLUE);
             
             DrawModeBar();
-            m_pCurrentPage->DrawPage();
+            m_pCurrentPage->DrawHeaders();
         }
-        else
-        {
-            m_pCurrentPage->DrawData();
-        }
+        
+        m_pCurrentPage->DrawData();
         
         wrefresh(m_pWin);
         

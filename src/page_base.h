@@ -26,11 +26,12 @@ SOFTWARE.
 #define PAGE_BASE_H
 
 #include <ncurses.h>
+#include "table.h"
 
-
-class PageBase
+class PageBase: public TableDef
 {
 protected:
+
     WINDOW * m_pWin;
     uint32_t m_maxItems = 0;
     const char *m_title;
@@ -43,10 +44,11 @@ public:
 
     void DrawPage();
 
-    virtual void DrawHeaders() = 0;
+    virtual void DrawHeaders();
     virtual void DrawData() = 0;
 
     virtual bool OnKeyPress(int ch) {return false;}
+
 
 };
 
