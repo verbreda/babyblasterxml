@@ -24,13 +24,13 @@ SOFTWARE.
 
 #include "draw_common.h"
 #include "page_log.h"
-#include "netdatalist.h"
+#include "streamlist.h"
 #include "data.h"
 
 #define DATA_ROW_START 3
 
 
-PageLog::PageLog(WINDOW *pWin, NetDataList *pList) : PageBase(pWin, "Log")
+PageLog::PageLog(WINDOW *pWin, StreamList *pList) : PageBase(pWin, "Log")
 {
     SetColumn(0, "No.", 9, AlignRight);
     SetColumn(1, "Time", 9, AlignLeft);
@@ -52,7 +52,7 @@ void PageLog::DrawData()
 
     for(uint32_t i = m_pList->SelectedIdx(); i < NET_DATA_MAX_COUNT; i++)
     {
-        struct NetDataItem *pItem = m_pList->GetItem(i);
+        struct StreamItem *pItem = m_pList->GetItem(i);
 
         if(row >= RowCount()-1)
         {

@@ -23,20 +23,20 @@ SOFTWARE.
 */
 
 #include "common.h"
-#include "netdatalist.h"
+#include "streamlist.h"
 #include <list>
-#include "netdataitem.h"
+#include "streamitem.h"
 #include <cstring>
 
-NetDataList::NetDataList()
+StreamList::StreamList()
 {
     m_selectedIdx = 0;
     for(uint32_t i = 0; i < NET_DATA_MAX_COUNT; i++)
     {
-        m_list[i] = new NetDataItem();
+        m_list[i] = new StreamItem();
     }
 }
-NetDataList::~NetDataList()
+StreamList::~StreamList()
 {
     for(uint32_t i = 0; i < NET_DATA_MAX_COUNT; i++)
     {
@@ -44,13 +44,13 @@ NetDataList::~NetDataList()
     }
 }
 
-void NetDataList::updateEntry(struct NetDataItem *pItem, const PktParser &pktParser)
+void StreamList::updateEntry(struct StreamItem *pItem, const PktParser &pktParser)
 {
     pItem->SetParsedPkt(pktParser);
     pItem->AddToStats(pktParser.pktLenB);
 }
 
-void NetDataList::addEntry(const PktParser &pktParser)
+void StreamList::addEntry(const PktParser &pktParser)
 {
     for(uint32_t i = 0; i < NET_DATA_MAX_COUNT; i++)
     {
@@ -66,7 +66,7 @@ void NetDataList::addEntry(const PktParser &pktParser)
 }
 
 
-void NetDataList::AddOrUpdate(const PktParser &pktParser)
+void StreamList::AddOrUpdate(const PktParser &pktParser)
 {
     LockList();
     for(uint32_t i = 0; i < NET_DATA_MAX_COUNT; i++)
@@ -84,7 +84,7 @@ void NetDataList::AddOrUpdate(const PktParser &pktParser)
 }
 
 
-void NetDataList::RemoveOld(uint64_t ageMS)
+void StreamList::RemoveOld(uint64_t ageMS)
 {
     LockList();
     for(uint32_t i = 0; i < NET_DATA_MAX_COUNT; i++)
@@ -98,12 +98,12 @@ void NetDataList::RemoveOld(uint64_t ageMS)
     UnlockList();
 }
 
-struct NetDataItem * NetDataList::GetItem(uint32_t idx)
+struct StreamItem * StreamList::GetItem(uint32_t idx)
 {
     return m_list[idx];
 }
 
-void NetDataList::Sort(NetDataSort sortType)
+void StreamList::Sort(NetDataSort sortType)
 {
     LockList();
     bool swap = false;
@@ -115,7 +115,7 @@ void NetDataList::Sort(NetDataSort sortType)
         {
             if((!m_list[i]->IsInUse()) && (m_list[i+1]->IsInUse()))
             {
-                NetDataItem *pTmp = m_list[i];
+                StreamItem *pTmp = m_list[i];
                 m_list[i] = m_list[i+1];
                 m_list[i+1] = pTmp;
                 swap = true;
@@ -124,7 +124,7 @@ void NetDataList::Sort(NetDataSort sortType)
             {
                 if(m_list[i]->Compare(sortType, *(m_list[i+1])) > 0)
                 {
-                    NetDataItem *pTmp = m_list[i];
+                    StreamItem *pTmp = m_list[i];
                     m_list[i] = m_list[i+1];
                     m_list[i+1] = pTmp;
                     swap = true;
@@ -136,7 +136,7 @@ void NetDataList::Sort(NetDataSort sortType)
     UnlockList();
 }
 
-void NetDataList::ClearStats()
+void StreamList::ClearStats()
 {
     for(uint32_t i = 0; i < NET_DATA_MAX_COUNT; i++)
     {
@@ -144,7 +144,7 @@ void NetDataList::ClearStats()
     }
 }
 
-void NetDataList::UpdateStats()
+void StreamList::UpdateStats()
 {
     for(uint32_t i = 0; i < NET_DATA_MAX_COUNT; i++)
     {

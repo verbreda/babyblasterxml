@@ -27,18 +27,18 @@ SOFTWARE.
 
 #include <list>
 #include <mutex>
-#include "netdataitem.h"
+#include "streamitem.h"
 #include "pkt_parser.h"
 
-class NetDataList
+class StreamList
 {
-    NetDataItem * m_list[NET_DATA_MAX_COUNT];
+    StreamItem * m_list[NET_DATA_MAX_COUNT];
     std::mutex m_mutex;
     uint32_t m_selectedIdx;
 
 public:
-    NetDataList();
-    ~NetDataList();
+    StreamList();
+    ~StreamList();
     void LockList(){m_mutex.lock();}
     void UnlockList(){m_mutex.unlock();}
 
@@ -80,12 +80,12 @@ public:
     void RemoveOld(uint64_t ageMS);
 
 private:
-    void updateEntry(struct NetDataItem *pItem, const PktParser &pktParser);
+    void updateEntry(struct StreamItem *pItem, const PktParser &pktParser);
     void addEntry(const PktParser &pktParser);
 
 public:
 
-    struct NetDataItem * GetItem(uint32_t idx);
+    struct StreamItem * GetItem(uint32_t idx);
 
     void Sort(NetDataSort sortType);
 };

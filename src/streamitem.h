@@ -39,7 +39,7 @@ enum NetDataSort
 };
 
 
-class NetDataItem : public PktStats
+class StreamItem : public PktStats
 {
     PktParser m_parsedPkt;
     bool m_isInUse;
@@ -47,11 +47,11 @@ class NetDataItem : public PktStats
     
     public:
 
-    NetDataItem()
+    StreamItem()
     {
         Clear();
     }
-    ~NetDataItem()
+    ~StreamItem()
     {
 
     }
@@ -78,9 +78,9 @@ class NetDataItem : public PktStats
         return m_parsedPkt;
     }
 
-    int Compare(NetDataSort sortType, NetDataItem &other);
+    int Compare(NetDataSort sortType, StreamItem &other);
 
-    NetDataItem(const NetDataItem& other): m_parsedPkt(other.m_parsedPkt), m_isInUse(other.m_isInUse)
+    StreamItem(const StreamItem& other): m_parsedPkt(other.m_parsedPkt), m_isInUse(other.m_isInUse)
     {
         
     }

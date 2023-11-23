@@ -22,20 +22,20 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
-#include "netdataitem.h"
+#include "streamitem.h"
 #include <cstdlib>
 #include <cstring>
 
 
 
-void NetDataItem::SetParsedPkt(const PktParser & parsedPkt)
+void StreamItem::SetParsedPkt(const PktParser & parsedPkt)
 {
     m_mutex.lock();
     m_parsedPkt = parsedPkt;
     m_mutex.unlock();
 }
 
-int NetDataItem::Compare(NetDataSort sortType, NetDataItem &other)
+int StreamItem::Compare(NetDataSort sortType, StreamItem &other)
 {
     switch(sortType)
     {

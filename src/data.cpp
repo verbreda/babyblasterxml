@@ -25,7 +25,7 @@ SOFTWARE.
 #include "data.h"
 
 #include "common.h"
-#include "netdatalist.h"
+#include "streamlist.h"
 #include "arpdata.h"
 #include "pkt_parser.h"
 #include "port_list.h"
@@ -34,7 +34,7 @@ SOFTWARE.
 void captureCallback(PortPCAP *pPort, uint8_t *pPacket, uint32_t packetLen);
 
 
-static NetDataList g_list;
+static StreamList g_list;
 static bool g_running = true;
 static bool g_paused = false;
 
@@ -87,7 +87,7 @@ PortList * GetPortList()
     return &g_portList;
 }
 
-NetDataList * GetNetDataList()
+StreamList * GetStreamList()
 {
     return &g_list;
 }

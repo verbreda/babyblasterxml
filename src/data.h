@@ -30,7 +30,7 @@ SOFTWARE.
 #include "ipv4_address.h"
 
 class PortList;
-class NetDataList;
+class StreamList;
 class PktStats;
 class ARPData;
 class PktDefs;
@@ -40,7 +40,7 @@ bool IsRunning(void);
 void StopThreads(void);
 
 PortList * GetPortList();
-NetDataList * GetNetDataList();
+StreamList * GetStreamList();
 PktStats * GetTotalStats();
 ARPData * GetARPData();
 PktDefs * GetPktDefs();

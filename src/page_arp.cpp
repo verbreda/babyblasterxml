@@ -25,7 +25,7 @@ SOFTWARE.
 #include "draw_common.h"
 #include "page_arp.h"
 #include "page_arp.h"
-#include "netdatalist.h"
+#include "streamlist.h"
 
 
 #define COL_IDX_ID 0

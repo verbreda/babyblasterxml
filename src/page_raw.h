@@ -28,13 +28,13 @@ SOFTWARE.
 #include "common.h"
 #include "draw_common.h"
 #include "page_base.h"
-#include "netdatalist.h"
+#include "streamlist.h"
 
 class PageRaw : public PageBase
 {
-    NetDataList *m_pList;
+    StreamList *m_pList;
 public:
-    PageRaw(WINDOW *pWin, NetDataList *pList);
+    PageRaw(WINDOW *pWin, StreamList *pList);
     void DrawHeaders() override;
     void DrawData() override;
     bool OnKeyPress(int ch) override;

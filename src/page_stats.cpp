@@ -24,7 +24,7 @@ SOFTWARE.
 
 #include "draw_common.h"
 #include "page_stats.h"
-#include "netdatalist.h"
+#include "streamlist.h"
 
 
 #define COL_0 (COL_S + COL_S_WIDTH + COL_GAP)

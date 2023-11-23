@@ -28,7 +28,7 @@ SOFTWARE.
 #include "common.h"
 #include "draw_common.h"
 #include "page_base.h"
-#include "netdatalist.h"
+#include "streamlist.h"
 #include "arpdata.h"
 
 

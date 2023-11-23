@@ -25,7 +25,7 @@
 #include "port.h"
 #include <unistd.h>
 #include "common.h"
-#include "netdatalist.h"
+#include "streamlist.h"
 #include "arpdata.h"
 #include "pkt_parser.h"
 #include "port_list.h"

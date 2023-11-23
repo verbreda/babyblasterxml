@@ -24,7 +24,7 @@ SOFTWARE.
 
 #include "draw_common.h"
 #include "page_l2.h"
-#include "netdatalist.h"
+#include "streamlist.h"
 #include "data.h"
 #include <string>
 
@@ -47,7 +47,7 @@ SOFTWARE.
 #define COL_WIDTH_PEAK_BW 8
 
 
-PageL2::PageL2(WINDOW *pWin, NetDataList *pList) : PageBase(pWin, "L2")
+PageL2::PageL2(WINDOW *pWin, StreamList *pList) : PageBase(pWin, "L2")
 {
     m_pList = pList;
 
@@ -74,7 +74,7 @@ void PageL2::DrawData()
 
     for(uint32_t i = m_pList->SelectedIdx(); i < NET_DATA_MAX_COUNT; i++)
     {
-        struct NetDataItem *pItem = m_pList->GetItem(i);
+        struct StreamItem *pItem = m_pList->GetItem(i);
 
         SetCellColor(row, COL_IDX_ID, HEADER_FG_COLOR, HEADER_BG_COLOR);
         SetData(row, COL_IDX_ID, std::to_string(i));

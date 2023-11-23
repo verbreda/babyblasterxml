@@ -24,7 +24,7 @@ SOFTWARE.
 
 #include "draw_common.h"
 #include "page_raw.h"
-#include "netdatalist.h"
+#include "streamlist.h"
 
 
 
@@ -37,7 +37,7 @@ SOFTWARE.
 
 #define DATA_ROW_START 4
 
-PageRaw::PageRaw(WINDOW *pWin, NetDataList *pList) : PageBase(pWin, "Raw")
+PageRaw::PageRaw(WINDOW *pWin, StreamList *pList) : PageBase(pWin, "Raw")
 {
     m_pList = pList;
 }
@@ -67,7 +67,7 @@ void PageRaw::DrawData()
 
     for(uint32_t i = m_pList->SelectedIdx(); i < NET_DATA_MAX_COUNT; i++)
     {
-        struct NetDataItem *pItem = m_pList->GetItem(i);
+        struct StreamItem *pItem = m_pList->GetItem(i);
 
         setcolor(m_pWin, HEADER_FG_COLOR, HEADER_BG_COLOR);
         mvwprintw(m_pWin, row, COL_S, "%u", i);

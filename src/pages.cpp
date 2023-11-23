@@ -49,10 +49,10 @@ Pages::Pages()
     nodelay(m_pWin, TRUE);
 
     m_pages[MODE_IFACES] = new PageIfaces(m_pWin, GetPortList());
-    m_pages[MODE_L2] = new PageL2(m_pWin, GetNetDataList());
-    m_pages[MODE_L3] =new PageL3(m_pWin, GetNetDataList());
-    m_pages[MODE_RAW] = new PageRaw(m_pWin, GetNetDataList());
-    m_pages[MODE_LOG] = new PageLog(m_pWin, GetNetDataList());
+    m_pages[MODE_L2] = new PageL2(m_pWin, GetStreamList());
+    m_pages[MODE_L3] =new PageL3(m_pWin, GetStreamList());
+    m_pages[MODE_RAW] = new PageRaw(m_pWin, GetStreamList());
+    m_pages[MODE_LOG] = new PageLog(m_pWin, GetStreamList());
     m_pages[MODE_ARP] = new PageARP(m_pWin, GetARPData());
     m_pages[MODE_STATS] = new PageStats(m_pWin, GetTotalStats());
     m_pages[MODE_GEN] = new PageGen(m_pWin, GetPortList(), GetPktDefs());
@@ -156,7 +156,7 @@ void Pages::GuiThread(void)
 
         if(!IsPaused())
         {
-            GetNetDataList()->RemoveOld(ENTRY_EXPIRE_MS);
+            GetStreamList()->RemoveOld(ENTRY_EXPIRE_MS);
             UpdateStats();
         }
 
