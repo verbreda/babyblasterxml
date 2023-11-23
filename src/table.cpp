@@ -3,6 +3,15 @@
 
 TableDef::TableDef(uint32_t rows, uint32_t cols)
 {
+    if((int)rows > LINES)
+    {
+        throw std::invalid_argument("TableDef: rows must be <= LINES");
+    }
+    if((int)cols > COLS)
+    {
+        throw std::invalid_argument("TableDef: cols must be <= COLS");
+    }
+
     m_rowCount = rows;
     m_columnCount = cols;
     m_data.resize(m_rowCount * m_columnCount);
@@ -12,9 +21,14 @@ TableDef::TableDef(uint32_t rows, uint32_t cols)
 
 void TableDef::ClearRow(uint32_t row)
 {
+    if(row >= m_rowCount)
+    {
+        throw std::invalid_argument("ClearRow: invalid row index");
+    }
+
     for(uint32_t colIdx = 0; colIdx < ColumnCount(); colIdx++)
     {
-        SetCellColor(row, colIdx, COLOR_BRIGHT_WHITE, COLOR_BLUE);
+        SetCellColor(row, colIdx, NORMAL_FG_COLOR, NORMAL_BG_COLOR);
         SetData(row, colIdx, "");
     }
 }
@@ -33,26 +47,52 @@ void TableDef::SetData(uint32_t row, uint32_t col, std::string val)
     {
         m_data[row*m_columnCount+col].data = val;
     }
+    else
+    {
+        throw std::invalid_argument("SetData: invalid row/col index");
+    }
 }
 
 void TableDef::SetCellColor(uint32_t row, uint32_t col, int fg, int bg)
 {
-    m_data[row*m_columnCount+col].fg = fg;
-    m_data[row*m_columnCount+col].bg = bg;
+    if((row < RowCount()) && (col < ColumnCount()))
+    {
+        m_data[row*m_columnCount+col].fg = fg;
+        m_data[row*m_columnCount+col].bg = bg;
+    }
+    else
+    {
+        throw std::invalid_argument("SetCellColor: invalid row/col index");
+    }
 }
 
 int TableDef::GetCellColor(uint32_t row, uint32_t col)
 {
+    if((row >= RowCount()) || (col >= ColumnCount()))
+    {
+        throw std::invalid_argument("GetCellColor: invalid row/col index");
+    }
+
     return m_data[row*m_columnCount+col].fg;
 }
 int TableDef::GetCellBackground(uint32_t row, uint32_t col)
 {
+    if((row >= RowCount()) || (col >= ColumnCount()))
+    {
+        throw std::invalid_argument("GetCellBackground: invalid row/col index");
+    }
+
     return m_data[row*m_columnCount+col].bg;
 }
 
 
 std::string TableDef::GetData(uint32_t row, uint32_t col)
 {
+    if((row >= RowCount()) || (col >= ColumnCount()))
+    {
+        throw std::invalid_argument("GetData: invalid row/col index");
+    }
+
     return m_data[row*m_columnCount + col].data;
 }
 
@@ -62,6 +102,8 @@ uint32_t TableDef::ColumnWidth(uint32_t idx)
     {
         return m_columns[idx].width;
     }
+
+    throw std::invalid_argument("ColumnWidth: invalid col index");
     return 0;
 }
 
@@ -71,6 +113,7 @@ uint32_t TableDef::ColumnAlignment(uint32_t idx)
     {
         return m_columns[idx].align;
     }
+    throw std::invalid_argument("ColumnAlignment: invalid col index");
     return 0;
 }
 
@@ -80,6 +123,7 @@ uint32_t TableDef::ColumnStartPos(uint32_t idx)
     {
         return m_columns[idx].startPos;
     }
+    throw std::invalid_argument("ColumnStartPos: invalid col index");
     return 0;
 }
 
@@ -89,6 +133,8 @@ std::string TableDef::ColumnHdr1(uint32_t idx)
     {
         return m_columns[idx].hdr1;
     }
+
+    throw std::invalid_argument("ColumnHdr1: invalid col index");
     return "";
 }
 
@@ -98,17 +144,29 @@ std::string TableDef::ColumnHdr2(uint32_t idx)
     {
         return m_columns[idx].hdr2;
     }
+
+    throw std::invalid_argument("ColumnHdr2: invalid col index");
     return "";
 }
 
 void TableDef::SetColumn(uint32_t idx, std::string hdr1, uint32_t width, Align align)
 {
+    if(idx >= m_columns.size())
+    {
+        throw std::invalid_argument("SetColumn: invalid col index");
+    }
+
     m_columns[idx]=ColumnDef(hdr1, m_tableWidth, width, align);
     m_tableWidth += (width + COL_GAP);
 }
 
 void TableDef::SetColumn(uint32_t idx, std::string hdr1, std::string hdr2, uint32_t width, Align align)
 {
+    if(idx >= m_columns.size())
+    {
+        throw std::invalid_argument("SetColumn: invalid col index");
+    }
+
     m_columns[idx]=ColumnDef(hdr1, hdr2, m_tableWidth, width, align);
     m_tableWidth += (width + COL_GAP);
     m_hdrCount = 2;
@@ -131,10 +189,10 @@ uint32_t TableDef::TableWidth(void)
 
 void TableDef::DrawHeaders(WINDOW *pWin)
 {
-    int row = HEADER_ROW_START;
+    uint32_t row = HEADER_ROW_START;
     wmove(pWin, row, COL_S);
     wclrtobot(pWin);
-    setcolor(pWin, COLOR_WHITE, COLOR_BLUE);
+    setcolor(pWin, HEADER_FG_COLOR, HEADER_BG_COLOR);
 
     if(COLS <  (int)m_tableWidth)
     {

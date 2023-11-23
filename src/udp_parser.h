@@ -57,9 +57,9 @@ struct UDPParser
         if(isValid && pOther.isValid)
         {
             if(
-                (((srcPort >= 49152) && (pOther.srcPort >= 49152)) || (srcPort == pOther.srcPort)) &&
-                (((dstPort >= 49152) && (pOther.dstPort >= 49152)) || (dstPort == pOther.dstPort)) 
-              )
+                //(((srcPort >= 49152) && (pOther.srcPort >= 49152)) || (srcPort == pOther.srcPort)) &&
+                /*(((dstPort >= 49152) && (pOther.dstPort >= 49152))*/ (dstPort == pOther.dstPort)) 
+              //)
             {
                 return true;
             }

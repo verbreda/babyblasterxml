@@ -64,7 +64,7 @@ PageL2::PageL2(WINDOW *pWin, NetDataList *pList) : PageBase(pWin, "L2")
 
 void PageL2::DrawData()
 {
-    int row = 0;
+    uint32_t row = 0;
 
     char tmpStr[32];
 
@@ -76,7 +76,7 @@ void PageL2::DrawData()
     {
         struct NetDataItem *pItem = m_pList->GetItem(i);
 
-        SetCellColor(row, COL_IDX_ID, COLOR_WHITE, COLOR_BLUE);
+        SetCellColor(row, COL_IDX_ID, HEADER_FG_COLOR, HEADER_BG_COLOR);
         SetData(row, COL_IDX_ID, std::to_string(i));
 
         if(pItem->IsInUse())
@@ -92,65 +92,65 @@ void PageL2::DrawData()
 
             if(IsMACMe(pkt.ethHdr.dstMac))
             {
-                SetCellColor(row, COL_IDX_MAC, COLOR_YELLOW | bright, COLOR_BLUE);
+                SetCellColor(row, COL_IDX_MAC, HIGHLIGHTED_FG_COLOR | bright, NORMAL_BG_COLOR);
             }
             else
             {
-                SetCellColor(row, COL_IDX_MAC, COLOR_WHITE | bright, COLOR_BLUE);
+                SetCellColor(row, COL_IDX_MAC, DIM_FG_COLOR | bright, NORMAL_BG_COLOR);
             }
             pkt.ethHdr.dstMac.ToString(tmpStr);
             SetData(row, COL_IDX_MAC, std::string(tmpStr));
             
             if(IsMACMe(pkt.ethHdr.srcMac))
             {
-                SetCellColor(row+1, COL_IDX_MAC, COLOR_YELLOW | bright, COLOR_BLUE);
+                SetCellColor(row+1, COL_IDX_MAC, HIGHLIGHTED_FG_COLOR | bright, NORMAL_BG_COLOR);
             }
             else
             {
-                SetCellColor(row+1, COL_IDX_MAC, COLOR_WHITE | bright, COLOR_BLUE);
+                SetCellColor(row+1, COL_IDX_MAC, DIM_FG_COLOR | bright, NORMAL_BG_COLOR);
             }
             pkt.ethHdr.srcMac.ToString(tmpStr);
             SetData(row+1, COL_IDX_MAC, std::string(tmpStr));
 
-            SetCellColor(row, COL_IDX_TYPE, COLOR_WHITE | bright, COLOR_BLUE);
+            SetCellColor(row, COL_IDX_TYPE, DIM_FG_COLOR | bright, NORMAL_BG_COLOR);
             EthTypeToStr(pkt.ethHdr.ethType, tmpStr);
             SetData(row, COL_IDX_TYPE, std::string(tmpStr));
 
-            SetCellColor(row, COL_IDX_VID, COLOR_WHITE | bright, COLOR_BLUE);
+            SetCellColor(row, COL_IDX_VID, DIM_FG_COLOR | bright, NORMAL_BG_COLOR);
             SetData(row, COL_IDX_VID, std::to_string(pkt.ethHdr.vid));
 
-            SetCellColor(row+1, COL_IDX_VID, COLOR_WHITE | bright, COLOR_BLUE);
+            SetCellColor(row+1, COL_IDX_VID, DIM_FG_COLOR | bright, NORMAL_BG_COLOR);
             SetData(row+1, COL_IDX_VID, std::to_string(pkt.ethHdr.pcp));
 
-            SetCellColor(row, COL_IDX_PKTS, COLOR_WHITE | bright, COLOR_BLUE);
+            SetCellColor(row, COL_IDX_PKTS, DIM_FG_COLOR | bright, NORMAL_BG_COLOR);
             SetData(row, COL_IDX_PKTS, std::to_string(pItem->TotalPkts()));
 
-            SetCellColor(row, COL_IDX_BYTES, COLOR_WHITE | bright, COLOR_BLUE);
+            SetCellColor(row, COL_IDX_BYTES, DIM_FG_COLOR | bright, NORMAL_BG_COLOR);
             SetData(row, COL_IDX_BYTES, std::to_string(pItem->TotalDataBytes()));
 
-            SetCellColor(row+1, COL_IDX_BYTES, COLOR_WHITE | bright, COLOR_BLUE);
+            SetCellColor(row+1, COL_IDX_BYTES, DIM_FG_COLOR | bright, NORMAL_BG_COLOR);
             SetData(row+1, COL_IDX_BYTES, std::to_string(pItem->TotalWireBytes()));
 
-            SetCellColor(row, COL_IDX_BW, COLOR_WHITE | bright, COLOR_BLUE);
+            SetCellColor(row, COL_IDX_BW, DIM_FG_COLOR | bright, NORMAL_BG_COLOR);
             Base10ToSIStr(pItem->DataBandwidth(), tmpStr);
             SetData(row, COL_IDX_BW, std::string(tmpStr));
 
-            SetCellColor(row+1, COL_IDX_BW, COLOR_WHITE | bright, COLOR_BLUE);
+            SetCellColor(row+1, COL_IDX_BW, DIM_FG_COLOR | bright, NORMAL_BG_COLOR);
             Base10ToSIStr(pItem->WireBandwidth(), tmpStr);
             SetData(row+1, COL_IDX_BW, std::string(tmpStr));
 
-            SetCellColor(row, COL_IDX_PEAK_BW, COLOR_WHITE | bright, COLOR_BLUE);
+            SetCellColor(row, COL_IDX_PEAK_BW, DIM_FG_COLOR | bright, NORMAL_BG_COLOR);
             Base10ToSIStr(pItem->PeakDataBandwidth(), tmpStr);
             SetData(row, COL_IDX_PEAK_BW, std::string(tmpStr));
 
-            SetCellColor(row+1, COL_IDX_PEAK_BW, COLOR_WHITE | bright, COLOR_BLUE);
+            SetCellColor(row+1, COL_IDX_PEAK_BW, DIM_FG_COLOR | bright, NORMAL_BG_COLOR);
             Base10ToSIStr(pItem->PeakWireBandwidth(), tmpStr);
             SetData(row+1, COL_IDX_PEAK_BW, std::string(tmpStr));
         }
         
         row+=2;
 
-        if(row >= LINES-2)
+        if(row >= RowCount()-1)
         {
             break;
         }

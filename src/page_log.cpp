@@ -46,7 +46,7 @@ PageLog::PageLog(WINDOW *pWin, NetDataList *pList) : PageBase(pWin, "Log")
 
 void PageLog::DrawData()
 {
-    int row = DATA_ROW_START;
+    uint32_t row = 0;
 
     char tmpStr[32];
 
@@ -54,7 +54,7 @@ void PageLog::DrawData()
     {
         struct NetDataItem *pItem = m_pList->GetItem(i);
 
-        if(row >= LINES-2)
+        if(row >= RowCount()-1)
         {
             break;
         }

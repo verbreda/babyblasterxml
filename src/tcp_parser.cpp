@@ -242,6 +242,9 @@ void TCPPortToStr(uint16_t portNo, char * portName)
         case 833:
         strcpy(portName, "NETCONF");
         break;
+        case 1900:
+        strcpy(portName, "SSDP");
+        break;
         case 5353:
         strcpy(portName, "mDNS");
         break;

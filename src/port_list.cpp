@@ -74,7 +74,7 @@ PortList::PortList(fPCAPRecvCallback rxCallback)
             }
             else if(pcapaddr->addr->sa_family  == AF_INET6)
             {
-                //TODO: sockaddr_in6 *ip6saddr = (sockaddr_in6 *)pcapaddr->addr;
+                //TODO sockaddr_in6 *ip6saddr = (sockaddr_in6 *)pcapaddr->addr;
             }
             pcapaddr = pcapaddr->next;
         }

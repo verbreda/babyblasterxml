@@ -77,7 +77,7 @@ void Pages::DrawModeBar()
     int row = 0;
     int col = 0;
 
-    SET_MENU_COLOR;
+    setcolor(m_pWin, MENU_FG_COLOR, MENU_BG_COLOR);;
     mvwprintw(m_pWin, row, col, "  %-*s", 1, " ");
     col = 1;
     
@@ -85,18 +85,18 @@ void Pages::DrawModeBar()
     {
         if(m_mode == m)
         {
-            SET_MENU_SELECTED_COLOR;
+            setcolor(m_pWin, MENU_SELECTED_FG_COLOR, MENU_SELECTED_BG_COLOR);
         }
         else
         {
-            SET_MENU_COLOR;
+            setcolor(m_pWin, MENU_FG_COLOR, MENU_BG_COLOR);;
         }
 
         mvwprintw(m_pWin, row, col, " %-*s", 8, m_pages[m]->Title());
         col+=8;
     }
 
-    SET_MENU_COLOR;
+    setcolor(m_pWin, MENU_FG_COLOR, MENU_BG_COLOR);;
     mvwprintw(m_pWin, row, col, "  %-*s", COLS-col-2, " ");
     row++;
 }
@@ -165,7 +165,7 @@ void Pages::GuiThread(void)
             m_refreshPage = false;
             wclear(m_pWin);
 
-            setbackground(m_pWin, COLOR_BRIGHT_WHITE, COLOR_BLUE);
+            setbackground(m_pWin, NORMAL_FG_COLOR, PRIMARY_BG_COLOR);
             
             DrawModeBar();
             m_pCurrentPage->DrawHeaders();

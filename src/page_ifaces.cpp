@@ -55,7 +55,7 @@ void PageIfaces::DrawHeaders()
 {
     int row = HEADER_ROW_START;
 
-    SET_HEADER_COLOR;
+    setcolor(m_pWin, HEADER_FG_COLOR, HEADER_BG_COLOR);
     mvwprintw(m_pWin, row, PAGE_IFACE_COL_0, "%-*s", PAGE_IFACE_COL_0_WIDTH, "Interface");
     mvwhline(m_pWin, row+1, PAGE_IFACE_COL_0, 0, PAGE_IFACE_COL_0_WIDTH);
     mvwprintw(m_pWin, row, PAGE_IFACE_COL_1, "%-*s", PAGE_IFACE_COL_1_WIDTH, "MAC address");
@@ -80,21 +80,21 @@ void PageIfaces::DrawData()
     {
         PortPCAP *pEntry = m_pPorts->at(i);
 
-        SET_HEADER_COLOR;
+        setcolor(m_pWin, HEADER_FG_COLOR, HEADER_BG_COLOR);
         mvwprintw(m_pWin, row, COL_S, "%u", i);
 
         if(i == m_pPorts->SelectedIdx())
         {
-            SET_SELECTED_COLOR;
+            setcolor(m_pWin, SELECTED_FG_COLOR, SELECTED_BG_COLOR);
         }
         else
         {
-            SET_NORMAL_COLOR;
+            setcolor(m_pWin, NORMAL_FG_COLOR, NORMAL_BG_COLOR);
         }
 
         mvwprintw(m_pWin, row, PAGE_IFACE_COL_0, "%-*s", PAGE_IFACE_COL_0_WIDTH, pEntry->ifName);
 
-        SET_NORMAL_COLOR;
+        setcolor(m_pWin, NORMAL_FG_COLOR, NORMAL_BG_COLOR);
 
         pEntry->macAddress.ToString(tmpStr);
         mvwprintw(m_pWin, row, PAGE_IFACE_COL_1, "%-*s", PAGE_IFACE_COL_1_WIDTH, tmpStr);
@@ -104,30 +104,30 @@ void PageIfaces::DrawData()
 
         if(pEntry->isActive)
         {
-            SET_ACTIVE_COLOR;
+            setcolor(m_pWin, ACTIVE_FG_COLOR, ACTIVE_BG_COLOR);
             mvwprintw(m_pWin, row, PAGE_IFACE_COL_3, "%-*s", PAGE_IFACE_COL_3_WIDTH, "Active");
         }
         else
         {
-            SET_INACTIVE_COLOR;
+            setcolor(m_pWin, INACTIVE_FG_COLOR, INACTIVE_BG_COLOR);
             mvwprintw(m_pWin, row, PAGE_IFACE_COL_3, "%-*s", PAGE_IFACE_COL_3_WIDTH, "Inactive");
         }
 
         if(pEntry->isTxActive)
         {
-            SET_ACTIVE_COLOR;
+            setcolor(m_pWin, ACTIVE_FG_COLOR, ACTIVE_BG_COLOR);
             mvwprintw(m_pWin, row, PAGE_IFACE_COL_4, "%-*s", PAGE_IFACE_COL_4_WIDTH, "Active");
         }
         else
         {
-            SET_INACTIVE_COLOR;
+            setcolor(m_pWin, INACTIVE_FG_COLOR, INACTIVE_BG_COLOR);
             mvwprintw(m_pWin, row, PAGE_IFACE_COL_4, "%-*s", PAGE_IFACE_COL_4_WIDTH, "Inactive");
         }
 
         row++;
     }
 
-    SET_HEADER_COLOR;
+    setcolor(m_pWin, HEADER_FG_COLOR, HEADER_BG_COLOR);
     mvwprintw(m_pWin, LINES-1, 0, "[R]eceive on interface; Set capture [F]ilter");
 }
 
@@ -167,7 +167,7 @@ bool PageIfaces::OnKeyPress(int ch)
         break;
 
     case 'F':
-        SET_NORMAL_COLOR;
+        setcolor(m_pWin, NORMAL_FG_COLOR, NORMAL_BG_COLOR);
         move(PAGE_INPUT_ROW, PAGE_INPUT_COL);
         wdeleteln(m_pWin);
         mvwprintw(m_pWin, PAGE_INPUT_ROW, PAGE_INPUT_COL, "Set capture filter: ");

@@ -63,7 +63,7 @@ void PageARP::DrawData()
     {
         ARPEntry arpEntry = m_pARPData->at(i);
 
-        SetCellColor(row, COL_IDX_ID, COLOR_WHITE, COLOR_BLUE);
+        SetCellColor(row, COL_IDX_ID, HEADER_FG_COLOR, HEADER_BG_COLOR);
         SetData(row, COL_IDX_ID, std::to_string(i));
 
         uint64_t nowUS = getTimeUS();
@@ -75,23 +75,23 @@ void PageARP::DrawData()
 
         if(requestAgeS > 5)
         {
-            SetCellColor(row, COL_IDX_IP, COLOR_WHITE, COLOR_BLUE);
-            SetCellColor(row+1, COL_IDX_IP, COLOR_WHITE, COLOR_BLUE);
-            SetCellColor(row, COL_IDX_MAC, COLOR_WHITE, COLOR_BLUE);
-            SetCellColor(row, COL_IDX_REQ_CNT, COLOR_WHITE, COLOR_BLUE);
-            SetCellColor(row, COL_IDX_RESP_CNT, COLOR_WHITE, COLOR_BLUE);
-            SetCellColor(row, COL_IDX_AGE, COLOR_WHITE, COLOR_BLUE);
-            SetCellColor(row+1, COL_IDX_AGE, COLOR_WHITE, COLOR_BLUE);
+            SetCellColor(row, COL_IDX_IP, OLD_FG_COLOR, OLD_BG_COLOR);
+            SetCellColor(row+1, COL_IDX_IP, OLD_FG_COLOR, OLD_BG_COLOR);
+            SetCellColor(row, COL_IDX_MAC, OLD_FG_COLOR, OLD_BG_COLOR);
+            SetCellColor(row, COL_IDX_REQ_CNT, OLD_FG_COLOR, OLD_BG_COLOR);
+            SetCellColor(row, COL_IDX_RESP_CNT, OLD_FG_COLOR, OLD_BG_COLOR);
+            SetCellColor(row, COL_IDX_AGE, OLD_FG_COLOR, OLD_BG_COLOR);
+            SetCellColor(row+1, COL_IDX_AGE, OLD_FG_COLOR, OLD_BG_COLOR);
         }
         else
         {
-            SetCellColor(row, COL_IDX_IP, COLOR_BRIGHT_WHITE, COLOR_BLUE);
-            SetCellColor(row+1, COL_IDX_IP, COLOR_BRIGHT_WHITE, COLOR_BLUE);
-            SetCellColor(row, COL_IDX_MAC, COLOR_BRIGHT_WHITE, COLOR_BLUE);
-            SetCellColor(row, COL_IDX_REQ_CNT, COLOR_BRIGHT_WHITE, COLOR_BLUE);
-            SetCellColor(row, COL_IDX_RESP_CNT, COLOR_BRIGHT_WHITE, COLOR_BLUE);
-            SetCellColor(row, COL_IDX_AGE, COLOR_BRIGHT_WHITE, COLOR_BLUE);
-            SetCellColor(row+1, COL_IDX_AGE, COLOR_BRIGHT_WHITE, COLOR_BLUE);
+            SetCellColor(row, COL_IDX_IP, NORMAL_FG_COLOR, NORMAL_BG_COLOR);
+            SetCellColor(row+1, COL_IDX_IP, NORMAL_FG_COLOR, NORMAL_BG_COLOR);
+            SetCellColor(row, COL_IDX_MAC, NORMAL_FG_COLOR, NORMAL_BG_COLOR);
+            SetCellColor(row, COL_IDX_REQ_CNT, NORMAL_FG_COLOR, NORMAL_BG_COLOR);
+            SetCellColor(row, COL_IDX_RESP_CNT, NORMAL_FG_COLOR, NORMAL_BG_COLOR);
+            SetCellColor(row, COL_IDX_AGE, NORMAL_FG_COLOR, NORMAL_BG_COLOR);
+            SetCellColor(row+1, COL_IDX_AGE, NORMAL_FG_COLOR, NORMAL_BG_COLOR);
         }
 
         arpEntry.requestedIP.ToString(tmpStr);
@@ -120,7 +120,7 @@ void PageARP::DrawData()
 
         row += 2;
         
-        if(row >= RowCount())
+        if(row >= RowCount()-1)
         {
             break;
         }

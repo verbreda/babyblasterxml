@@ -43,7 +43,7 @@ void PageStats::DrawHeaders()
 {
     int row = HEADER_ROW_START;
 
-    SET_HEADER_COLOR;
+    setcolor(m_pWin, HEADER_FG_COLOR, HEADER_BG_COLOR);
     mvwprintw(m_pWin, row, COL_0, "%s", "Cummulative Statistic");
     mvwhline(m_pWin, row+1, COL_0, 0, COL_0_WIDTH);
 
@@ -58,7 +58,7 @@ void PageStats::DrawData()
 
     char tmpStr[10];
 
-    SET_NORMAL_COLOR;
+    setcolor(m_pWin, NORMAL_FG_COLOR, NORMAL_BG_COLOR);
 
     mvwprintw(m_pWin, row, COL_0, "%s", "Packets");
     mvwprintw(m_pWin, row++, COL_1, "%*" PRIu64, COL_1_WIDTH, m_pStats->TotalPkts());

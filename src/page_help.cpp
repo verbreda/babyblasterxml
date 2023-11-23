@@ -37,7 +37,7 @@ PageHelp::PageHelp(WINDOW *pWin) : PageBase(pWin, "Help")
 
 void PageHelp::DrawHeaders()
 {
-    SET_HEADER_COLOR;
+    setcolor(m_pWin, HEADER_FG_COLOR, HEADER_BG_COLOR);
 
     int row = HEADER_ROW_START;
     

@@ -88,6 +88,7 @@ struct EthParser
             (dstMac == pOther.dstMac) &&
             (srcMac == pOther.srcMac) &&
             (vid == pOther.vid) &&
+            (pcp == pOther.pcp) &&
             (ethType == pOther.ethType))
             {
                 return true;

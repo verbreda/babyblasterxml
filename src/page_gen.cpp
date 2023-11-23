@@ -56,7 +56,7 @@ void PageGen::DrawHeaders()
 {
     int row = HEADER_ROW_START;
 
-    SET_HEADER_COLOR;
+    setcolor(m_pWin, HEADER_FG_COLOR, HEADER_BG_COLOR);
     mvwprintw(m_pWin, row, PAGE_GEN_COL_0, "%-*s", PAGE_GEN_COL_0_WIDTH, "Interface");
     mvwprintw(m_pWin, row, PAGE_GEN_COL_1, "%-*s", PAGE_GEN_COL_1_WIDTH, "TX Status");
     mvwprintw(m_pWin, row, PAGE_GEN_COL_2, "%-*s", PAGE_GEN_COL_2_WIDTH, "TX Pkt");
@@ -72,16 +72,16 @@ void PageGen::DrawData()
 
     for(uint32_t idx = 0; idx < m_pPorts->size(); idx++)
     {
-        SET_HEADER_COLOR;
+        setcolor(m_pWin, HEADER_FG_COLOR, HEADER_BG_COLOR);
         mvwprintw(m_pWin, row, COL_S, "%u", idx);
 
         if(idx == m_pPorts->SelectedIdx())
         {
-            SET_SELECTED_COLOR;
+            setcolor(m_pWin, SELECTED_FG_COLOR, SELECTED_BG_COLOR);
         }
         else
         {
-            SET_NORMAL_COLOR;
+            setcolor(m_pWin, NORMAL_FG_COLOR, NORMAL_BG_COLOR);
         }
 
         if(idx < m_pPorts->size())
@@ -91,15 +91,15 @@ void PageGen::DrawData()
 
             if(pEntry->isTxActive)
             {
-                SET_ACTIVE_COLOR;
+                setcolor(m_pWin, ACTIVE_FG_COLOR, ACTIVE_BG_COLOR);
                 mvwprintw(m_pWin, row, PAGE_GEN_COL_1, "%-*s", PAGE_GEN_COL_1_WIDTH, "Active");
             }
             else
             {
-                SET_INACTIVE_COLOR;
+                setcolor(m_pWin, INACTIVE_FG_COLOR, INACTIVE_BG_COLOR);
                 mvwprintw(m_pWin, row, PAGE_GEN_COL_1, "%-*s", PAGE_GEN_COL_1_WIDTH, "Inactive");
             }
-            SET_NORMAL_COLOR;
+            setcolor(m_pWin, NORMAL_FG_COLOR, NORMAL_BG_COLOR);
             mvwprintw(m_pWin, row, PAGE_GEN_COL_2, "%-*s", PAGE_GEN_COL_2_WIDTH, pEntry->TxPacket().name.c_str());
         }
 
@@ -107,7 +107,7 @@ void PageGen::DrawData()
     }
 
 
-    SET_HEADER_COLOR;
+    setcolor(m_pWin, HEADER_FG_COLOR, HEADER_BG_COLOR);
     mvwprintw(m_pWin, LINES-1, 0, "Toggle [T]ransmit on interface]");
     
     row = DATA_ROW_START;
