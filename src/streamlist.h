@@ -22,8 +22,8 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
-#ifndef NET_DATA_LIST_H
-#define NET_DATA_LIST_H
+#ifndef STREAM_LIST_H
+#define STREAM_LIST_H
 
 #include <list>
 #include <mutex>
@@ -32,7 +32,7 @@ SOFTWARE.
 
 class StreamList
 {
-    StreamItem * m_list[NET_DATA_MAX_COUNT];
+    StreamItem * m_list[STREAM_MAX_COUNT];
     std::mutex m_mutex;
     uint32_t m_selectedIdx;
 
@@ -54,9 +54,9 @@ public:
     void PageDown() 
     { 
         m_selectedIdx = 
-            (m_selectedIdx + PAGE_SCROLL_DEFAULT_COUNT < NET_DATA_MAX_COUNT) ?
+            (m_selectedIdx + PAGE_SCROLL_DEFAULT_COUNT < STREAM_MAX_COUNT) ?
             m_selectedIdx + PAGE_SCROLL_DEFAULT_COUNT :
-            NET_DATA_MAX_COUNT-1;
+            STREAM_MAX_COUNT-1;
     }
     void LineUp() 
     { 
@@ -68,9 +68,9 @@ public:
     void LineDown() 
     { 
         m_selectedIdx = 
-            (m_selectedIdx + 1 < NET_DATA_MAX_COUNT) ?
+            (m_selectedIdx + 1 < STREAM_MAX_COUNT) ?
             m_selectedIdx + 1 :
-            NET_DATA_MAX_COUNT - 1;
+            STREAM_MAX_COUNT - 1;
     }
 
     void ClearStats();
@@ -87,7 +87,7 @@ public:
 
     struct StreamItem * GetItem(uint32_t idx);
 
-    void Sort(NetDataSort sortType);
+    void Sort(StreamSort sortType);
 };
 
 #endif

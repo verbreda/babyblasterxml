@@ -24,41 +24,111 @@ SOFTWARE.
 
 #include "draw_common.h"
 #include "page_log.h"
-#include "streamlist.h"
+#include "loglist.h"
 #include "data.h"
 
-#define DATA_ROW_START 3
 
+#define COL_IDX_NO 0
+#define COL_IDX_TIME 1
+#define COL_IDX_SRC 2
+#define COL_IDX_DST 3
+#define COL_IDX_PROTO 4
+#define COL_IDX_LEN 5
 
-PageLog::PageLog(WINDOW *pWin, StreamList *pList) : PageBase(pWin, "Log")
+PageLog::PageLog(WINDOW *pWin, LogList *pList) : PageBase(pWin, "Log")
 {
-    SetColumn(0, "No.", 9, AlignRight);
-    SetColumn(1, "Time", 9, AlignLeft);
-    SetColumn(2, "Source", MAC_ADDRESS_STR_LEN, AlignLeft);
-    SetColumn(3, "Destination", MAC_ADDRESS_STR_LEN, AlignLeft);
-    SetColumn(4, "Proto", 4, AlignLeft);
-    SetColumn(5, "Length", 9, AlignRight);
+    SetColumn(COL_IDX_NO, "No.", 5, AlignRight);
+    SetColumn(COL_IDX_TIME, "Time", 17, AlignLeft);
+    SetColumn(COL_IDX_SRC, "Source", MAC_ADDRESS_STR_LEN, AlignLeft);
+    SetColumn(COL_IDX_DST, "Destination", MAC_ADDRESS_STR_LEN, AlignLeft);
+    SetColumn(COL_IDX_PROTO, "Proto", 4, AlignLeft);
+    SetColumn(COL_IDX_LEN, "Length", 9, AlignRight);
 
     m_pList = pList;
 }
 
+int
+timeval_subtract (struct timeval *result, struct timeval *x, struct timeval *y)
+{
+  /* Perform the carry for the later subtraction by updating y. */
+  if (x->tv_usec < y->tv_usec) {
+    int nsec = (y->tv_usec - x->tv_usec) / 1000000 + 1;
+    y->tv_usec -= 1000000 * nsec;
+    y->tv_sec += nsec;
+  }
+  if (x->tv_usec - y->tv_usec > 1000000) {
+    int nsec = (x->tv_usec - y->tv_usec) / 1000000;
+    y->tv_usec += 1000000 * nsec;
+    y->tv_sec -= nsec;
+  }
 
+  /* Compute the time remaining to wait.
+     tv_usec is certainly positive. */
+  result->tv_sec = x->tv_sec - y->tv_sec;
+  result->tv_usec = x->tv_usec - y->tv_usec;
+
+  /* Return 1 if result is negative. */
+  return x->tv_sec < y->tv_sec;
+}
 
 void PageLog::DrawData()
 {
     uint32_t row = 0;
 
-    char tmpStr[32];
+    char tmpStr[64];
 
-    for(uint32_t i = m_pList->SelectedIdx(); i < NET_DATA_MAX_COUNT; i++)
+    uint32_t rowCnt = RowCount()-3;
+
+    ClearData();
+
+    m_pList->LockList();
+
+    while(rowCnt >0)
     {
-        struct StreamItem *pItem = m_pList->GetItem(i);
-
-        if(row >= RowCount()-1)
+        struct LogEntry *pEntry = m_pList->GetItemFromTail(rowCnt);
+        if(pEntry != NULL)
         {
-            break;
+            SetData(row, COL_IDX_NO, std::to_string(pEntry->pktNo));
+
+            sprintf(tmpStr, "%ld.%06ld", pEntry->ts.tv_sec, pEntry->ts.tv_usec);
+
+            SetData(row, COL_IDX_TIME, std::string(tmpStr));
+            
+            pEntry->pkt.ethHdr.srcMac.ToString(tmpStr);
+            SetData(row, COL_IDX_SRC, std::string(tmpStr));
+            pEntry->pkt.ethHdr.dstMac.ToString(tmpStr);
+            SetData(row, COL_IDX_DST, std::string(tmpStr));
+
+            if(pEntry->pkt.ethHdr.ethType == ETH_TYPE_IPV4)
+            {
+                IPProtoToStr(pEntry->pkt.ipHdr.protocol, tmpStr);
+            }
+            else
+            {
+                EthTypeToStr(pEntry->pkt.ethHdr.ethType, tmpStr);
+            }
+            
+            SetData(row, COL_IDX_PROTO, std::string(tmpStr));
+            SetData(row, COL_IDX_LEN, std::to_string(pEntry->pkt.pktLenB));
         }
+
+        rowCnt--;
+        row++;
     }
+
+    // for(uint32_t i = m_pList->SelectedIdx(); i < STREAM_MAX_COUNT; i++)
+    // {
+    //     struct StreamItem *pItem = m_pList->GetItem(i);
+
+    //     if(row >= RowCount()-1)
+    //     {
+    //         break;
+    //     }
+    // }
+
+    m_pList->UnlockList();
+
+    PageBase::TableDef::DrawData(m_pWin);
 
     mvwprintw(m_pWin, PAGE_INPUT_ROW, PAGE_INPUT_COL, "[C]lear");
 
@@ -91,7 +161,7 @@ bool PageLog::OnKeyPress(int ch)
         break;
 
         case 'C':
-        //m_pList->Clear();
+        m_pList->Clear();
         return true;
         break;
 

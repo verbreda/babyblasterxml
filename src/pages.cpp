@@ -52,7 +52,7 @@ Pages::Pages()
     m_pages[MODE_L2] = new PageL2(m_pWin, GetStreamList());
     m_pages[MODE_L3] =new PageL3(m_pWin, GetStreamList());
     m_pages[MODE_RAW] = new PageRaw(m_pWin, GetStreamList());
-    m_pages[MODE_LOG] = new PageLog(m_pWin, GetStreamList());
+    m_pages[MODE_LOG] = new PageLog(m_pWin, GetLogList());
     m_pages[MODE_ARP] = new PageARP(m_pWin, GetARPData());
     m_pages[MODE_STATS] = new PageStats(m_pWin, GetTotalStats());
     m_pages[MODE_GEN] = new PageGen(m_pWin, GetPortList(), GetPktDefs());

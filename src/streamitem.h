@@ -22,15 +22,15 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
-#ifndef NET_DATA_ITEM_H
-#define NET_DATA_ITEM_H
+#ifndef STREAM_ITEM_H
+#define STREAM_ITEM_H
 
 #include "common.h"
 #include "pkt_parser.h"
 #include <mutex>
 #include "pktstats.h"
 
-enum NetDataSort
+enum StreamSort
 {
     SORT_BANDWIDTH,
     SORT_UDP_DST_PORT,
@@ -78,7 +78,7 @@ class StreamItem : public PktStats
         return m_parsedPkt;
     }
 
-    int Compare(NetDataSort sortType, StreamItem &other);
+    int Compare(StreamSort sortType, StreamItem &other);
 
     StreamItem(const StreamItem& other): m_parsedPkt(other.m_parsedPkt), m_isInUse(other.m_isInUse)
     {

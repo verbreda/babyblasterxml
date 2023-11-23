@@ -31,6 +31,7 @@ SOFTWARE.
 
 class PortList;
 class StreamList;
+class LogList;
 class PktStats;
 class ARPData;
 class PktDefs;
@@ -41,6 +42,7 @@ void StopThreads(void);
 
 PortList * GetPortList();
 StreamList * GetStreamList();
+LogList * GetLogList();
 PktStats * GetTotalStats();
 ARPData * GetARPData();
 PktDefs * GetPktDefs();

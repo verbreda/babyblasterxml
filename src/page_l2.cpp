@@ -72,7 +72,7 @@ void PageL2::DrawData()
 
     m_pList->LockList();
 
-    for(uint32_t i = m_pList->SelectedIdx(); i < NET_DATA_MAX_COUNT; i++)
+    for(uint32_t i = m_pList->SelectedIdx(); i < STREAM_MAX_COUNT; i++)
     {
         struct StreamItem *pItem = m_pList->GetItem(i);
 

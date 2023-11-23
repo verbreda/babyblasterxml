@@ -26,14 +26,16 @@ SOFTWARE.
 
 #include "common.h"
 #include "streamlist.h"
+#include "loglist.h"
 #include "arpdata.h"
 #include "pkt_parser.h"
 #include "port_list.h"
 #include "pkt_defs.h"
 
-void captureCallback(PortPCAP *pPort, uint8_t *pPacket, uint32_t packetLen);
 
+void captureCallback(PortPCAP *pPort, uint8_t *pPacket, uint32_t packetLen, struct timeval ts);
 
+static LogList g_log;
 static StreamList g_list;
 static bool g_running = true;
 static bool g_paused = false;
@@ -44,13 +46,14 @@ static PortList g_portList(captureCallback);
 static PktDefs g_pktDefs;
 
 
-void captureCallback(PortPCAP *pPort, uint8_t *pPacket, uint32_t packetLen)
+void captureCallback(PortPCAP *pPort, uint8_t *pPacket, uint32_t packetLen, struct timeval ts)
 {
     if((packetLen > 0 ) && (!g_paused))
     {
         PktParser parser;
         if(parser.Parse(pPacket, packetLen) == STATUS_OK)
         {
+            g_log.Add(parser, ts);
             g_list.AddOrUpdate(parser);
             g_totalStats.AddToStats(packetLen);
             if(parser.arpHdr.isValid)
@@ -90,6 +93,11 @@ PortList * GetPortList()
 StreamList * GetStreamList()
 {
     return &g_list;
+}
+
+LogList * GetLogList()
+{
+    return &g_log;
 }
 
 PktStats * GetTotalStats()

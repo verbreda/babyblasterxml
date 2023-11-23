@@ -169,13 +169,14 @@ void PortPCAP::captureThread()
     uint8_t pPacket[ETH_MAX_PKT_LEN_B];
     while(isActive)
     {
-        uint32_t packetLen = PortRecvRawPacket(pPacket);
+        struct timeval ts;
+        uint32_t packetLen = PortRecvRawPacket(pPacket, &ts);
                 
         if(packetLen > 0)
         {
             if(m_rxCallback != NULL)
             {
-                m_rxCallback(this, pPacket, packetLen);
+                m_rxCallback(this, pPacket, packetLen, ts);
             }
         }
         else
@@ -224,7 +225,7 @@ void PortPCAP::StopCapture()
     }
 }
 
-uint32_t PortPCAP::PortRecvRawPacket(uint8_t *pBuffer)
+uint32_t PortPCAP::PortRecvRawPacket(uint8_t *pBuffer, struct timeval *pTS)
 {
     struct pcap_pkthdr header; /* The header that pcap gives us */
 
@@ -241,6 +242,7 @@ uint32_t PortPCAP::PortRecvRawPacket(uint8_t *pBuffer)
         {
             int maxToCopy = MIN(header.len, ETH_MAX_PKT_LEN_B);
             memcpy(pBuffer, pBuf, maxToCopy);
+            *pTS = header.ts;
             ret = (uint32_t)header.len;
         }
     }

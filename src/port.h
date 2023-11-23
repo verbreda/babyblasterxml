@@ -36,7 +36,7 @@ SOFTWARE.
 #include "pkt_defs.h"
 
 class PortPCAP;
-typedef void(*fPCAPRecvCallback)(PortPCAP *, uint8_t *, uint32_t);
+typedef void(*fPCAPRecvCallback)(PortPCAP *, uint8_t *, uint32_t, struct timeval ts);
 
 class PortPCAP
 {
@@ -78,7 +78,7 @@ class PortPCAP
     void SetTxPacket(const PktDef &txPktDef);
     Status_t PortOpen();
     Status_t PortClose();
-    uint32_t PortRecvRawPacket(uint8_t *pBuffer);
+    uint32_t PortRecvRawPacket(uint8_t *pBuffer, struct timeval *pTS);
     void StartCapture();
     void StopCapture();
     void StartTransmit();

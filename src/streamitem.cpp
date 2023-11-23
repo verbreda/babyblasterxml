@@ -35,7 +35,7 @@ void StreamItem::SetParsedPkt(const PktParser & parsedPkt)
     m_mutex.unlock();
 }
 
-int StreamItem::Compare(NetDataSort sortType, StreamItem &other)
+int StreamItem::Compare(StreamSort sortType, StreamItem &other)
 {
     switch(sortType)
     {

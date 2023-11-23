@@ -31,14 +31,15 @@ SOFTWARE.
 StreamList::StreamList()
 {
     m_selectedIdx = 0;
-    for(uint32_t i = 0; i < NET_DATA_MAX_COUNT; i++)
+    for(uint32_t i = 0; i < STREAM_MAX_COUNT; i++)
     {
         m_list[i] = new StreamItem();
     }
 }
+
 StreamList::~StreamList()
 {
-    for(uint32_t i = 0; i < NET_DATA_MAX_COUNT; i++)
+    for(uint32_t i = 0; i < STREAM_MAX_COUNT; i++)
     {
         delete m_list[i];
     }
@@ -52,7 +53,7 @@ void StreamList::updateEntry(struct StreamItem *pItem, const PktParser &pktParse
 
 void StreamList::addEntry(const PktParser &pktParser)
 {
-    for(uint32_t i = 0; i < NET_DATA_MAX_COUNT; i++)
+    for(uint32_t i = 0; i < STREAM_MAX_COUNT; i++)
     {
         if(!m_list[i]->IsInUse())
         {
@@ -69,7 +70,7 @@ void StreamList::addEntry(const PktParser &pktParser)
 void StreamList::AddOrUpdate(const PktParser &pktParser)
 {
     LockList();
-    for(uint32_t i = 0; i < NET_DATA_MAX_COUNT; i++)
+    for(uint32_t i = 0; i < STREAM_MAX_COUNT; i++)
     {
         if( (m_list[i]->IsInUse()) && m_list[i]->ParsedPkt().IsEqual(pktParser))
         {
@@ -87,7 +88,7 @@ void StreamList::AddOrUpdate(const PktParser &pktParser)
 void StreamList::RemoveOld(uint64_t ageMS)
 {
     LockList();
-    for(uint32_t i = 0; i < NET_DATA_MAX_COUNT; i++)
+    for(uint32_t i = 0; i < STREAM_MAX_COUNT; i++)
     {
         if( (m_list[i]->IsInUse()) && (m_list[i]->AgeMS() >= ageMS))
         {
@@ -103,7 +104,7 @@ struct StreamItem * StreamList::GetItem(uint32_t idx)
     return m_list[idx];
 }
 
-void StreamList::Sort(NetDataSort sortType)
+void StreamList::Sort(StreamSort sortType)
 {
     LockList();
     bool swap = false;
@@ -111,7 +112,7 @@ void StreamList::Sort(NetDataSort sortType)
     {
         swap = false;
 
-        for(uint32_t i = 0; i < NET_DATA_MAX_COUNT-1; i++)
+        for(uint32_t i = 0; i < STREAM_MAX_COUNT-1; i++)
         {
             if((!m_list[i]->IsInUse()) && (m_list[i+1]->IsInUse()))
             {
@@ -138,7 +139,7 @@ void StreamList::Sort(NetDataSort sortType)
 
 void StreamList::ClearStats()
 {
-    for(uint32_t i = 0; i < NET_DATA_MAX_COUNT; i++)
+    for(uint32_t i = 0; i < STREAM_MAX_COUNT; i++)
     {
         m_list[i]->ClearStats();
     }
@@ -146,7 +147,7 @@ void StreamList::ClearStats()
 
 void StreamList::UpdateStats()
 {
-    for(uint32_t i = 0; i < NET_DATA_MAX_COUNT; i++)
+    for(uint32_t i = 0; i < STREAM_MAX_COUNT; i++)
     {
         if(m_list[i]->IsInUse())
         {
