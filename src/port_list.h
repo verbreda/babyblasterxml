@@ -88,6 +88,31 @@ class PortList : public std::vector<PortPCAP*>
         }
         return false;
     }
+
+    uint32_t CapturingCount()
+    {
+        uint32_t cnt = 0;
+        for(auto it = begin(); it != end(); it++)
+        {
+            if((*it)->isActive)
+            {
+                cnt++;
+            }
+        }
+        return cnt;
+    }
+    uint32_t TransmittingCount()
+    {
+        uint32_t cnt = 0;
+        for(auto it = begin(); it != end(); it++)
+        {
+            if((*it)->isTxActive)
+            {
+                cnt++;
+            }
+        }
+        return cnt;
+    }
 };
 
 

@@ -72,6 +72,55 @@ Pages::~Pages()
     }
 }
 
+void Pages::DrawStatusBar()
+{
+    setcolor(m_pWin, STATUS_FG_COLOR, STATUS_BG_COLOR);
+    mvwprintw(m_pWin, PAGE_STATUS_ROW, 0, "%-*s", COLS, " ");
+
+    mvwprintw(m_pWin, PAGE_STATUS_ROW, COLS-48, "Pkts RX: %lu", GetTotalStats()->TotalPkts());
+    
+    mvwprintw(m_pWin, PAGE_STATUS_ROW, COLS-28, "RX: ");
+    if(GetPortList()->CapturingCount() > 0 )
+    {
+        setcolor(m_pWin, STATUS_ENABLE_FG_COLOR, STATUS_BG_COLOR);
+        mvwprintw(m_pWin, PAGE_STATUS_ROW, COLS-25, "on");
+    }
+    else
+    {
+        setcolor(m_pWin, STATUS_DISABLE_FG_COLOR, STATUS_BG_COLOR);
+        mvwprintw(m_pWin, PAGE_STATUS_ROW, COLS-25, "off");
+    }
+    setcolor(m_pWin, STATUS_FG_COLOR, STATUS_BG_COLOR);
+
+
+    mvwprintw(m_pWin, PAGE_STATUS_ROW, COLS-20, "TX: ");
+    if(GetPortList()->TransmittingCount() > 0)
+    {
+        setcolor(m_pWin, STATUS_ENABLE_FG_COLOR, STATUS_BG_COLOR);
+        mvwprintw(m_pWin, PAGE_STATUS_ROW, COLS-17, "on");
+    }
+    else
+    {
+        setcolor(m_pWin, STATUS_DISABLE_FG_COLOR, STATUS_BG_COLOR);
+        mvwprintw(m_pWin, PAGE_STATUS_ROW, COLS-17, "off");
+    }
+    setcolor(m_pWin, STATUS_FG_COLOR, STATUS_BG_COLOR);
+
+    mvwprintw(m_pWin, PAGE_STATUS_ROW, COLS-12, "Updates: ");
+    if(IsPaused())
+    {
+        setcolor(m_pWin, STATUS_DISABLE_FG_COLOR, STATUS_BG_COLOR);
+        mvwprintw(m_pWin, PAGE_STATUS_ROW, COLS-3, "off");
+    }
+    else
+    {
+        setcolor(m_pWin, STATUS_ENABLE_FG_COLOR, STATUS_BG_COLOR);
+        mvwprintw(m_pWin, PAGE_STATUS_ROW, COLS-3, "on");
+    }
+    setcolor(m_pWin, STATUS_FG_COLOR, STATUS_BG_COLOR);
+
+}
+
 void Pages::DrawModeBar()
 {
     int row = 0;
@@ -96,7 +145,7 @@ void Pages::DrawModeBar()
         col+=8;
     }
 
-    setcolor(m_pWin, MENU_FG_COLOR, MENU_BG_COLOR);;
+    setcolor(m_pWin, MENU_FG_COLOR, MENU_BG_COLOR);
     mvwprintw(m_pWin, row, col, "  %-*s", COLS-col-2, " ");
     row++;
 }
@@ -172,6 +221,7 @@ void Pages::GuiThread(void)
         }
         
         m_pCurrentPage->DrawData();
+        DrawStatusBar();
         
         wrefresh(m_pWin);
         

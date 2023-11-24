@@ -101,6 +101,7 @@ public:
     ~Pages();
 
     void DrawModeBar(void);
+    void DrawStatusBar(void);
     void ChangeMode(Mode_e newmode);
     void GuiThread(void);
 

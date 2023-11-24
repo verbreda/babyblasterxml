@@ -53,6 +53,14 @@ void TableDef::SetData(uint32_t row, uint32_t col, std::string val)
     }
 }
 
+void TableDef::SetRowColor(uint32_t row, int fg, int bg)
+{
+    for(uint32_t colIdx = 0; colIdx < ColumnCount(); colIdx++)
+    {
+        SetCellColor(row, colIdx, fg, bg);
+    }
+}
+
 void TableDef::SetCellColor(uint32_t row, uint32_t col, int fg, int bg)
 {
     if((row < RowCount()) && (col < ColumnCount()))

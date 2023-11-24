@@ -107,6 +107,7 @@ class TableDef
     void ClearRow(uint32_t row);
 
     void SetCellColor(uint32_t row, uint32_t col, int fg, int bg);
+    void SetRowColor(uint32_t row, int fg, int bg);
 
     int GetCellColor(uint32_t row, uint32_t col);
     int GetCellBackground(uint32_t row, uint32_t col);

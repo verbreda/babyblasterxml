@@ -40,8 +40,8 @@ PageARP::PageARP(WINDOW *pWin, ARPData *pARPData) : PageBase(pWin, "ARP")
     m_pARPData = pARPData;
 
     SetColumn(COL_IDX_ID, "", "Id", 2, AlignRight);
-    SetColumn(COL_IDX_IP, "Requested IP", "Requester IP", IPV4_MAX_STR_LEN, AlignLeft);
-    SetColumn(COL_IDX_MAC, "", "Response MAC", MAC_ADDRESS_STR_LEN, AlignLeft);
+    SetColumn(COL_IDX_IP, "Requested IP", "Requester IP", (IPV4_MAX_STR_LEN-1), AlignLeft);
+    SetColumn(COL_IDX_MAC, "", "Response MAC", (MAC_ADDRESS_STR_LEN-1), AlignLeft);
     
     SetColumn(COL_IDX_REQ_CNT, "Req", "Count", 8, AlignRight);
     SetColumn(COL_IDX_RESP_CNT, "Resp", "Count", 8, AlignRight);
@@ -128,6 +128,7 @@ void PageARP::DrawData()
 
     PageBase::TableDef::DrawData(m_pWin);
 
+    setcolor(m_pWin, HEADER_FG_COLOR, HEADER_BG_COLOR);
     mvwprintw(m_pWin, PAGE_INPUT_ROW, PAGE_INPUT_COL, "[C]lear data");
 
     m_pARPData->Unlock();

@@ -29,7 +29,7 @@ SOFTWARE.
 
 
 
-#define COL_0_WIDTH MAC_ADDRESS_STR_LEN //mac/ip
+#define COL_0_WIDTH (MAC_ADDRESS_STR_LEN-1) //mac/ip
 #define COL_1_WIDTH 9
 
 #define COL_0 (COL_S + COL_S_WIDTH + COL_GAP)

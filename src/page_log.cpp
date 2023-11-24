@@ -39,65 +39,51 @@ PageLog::PageLog(WINDOW *pWin, LogList *pList) : PageBase(pWin, "Log")
 {
     SetColumn(COL_IDX_NO, "No.", 5, AlignRight);
     SetColumn(COL_IDX_TIME, "Time", 17, AlignLeft);
-    SetColumn(COL_IDX_SRC, "Source", MAC_ADDRESS_STR_LEN, AlignLeft);
-    SetColumn(COL_IDX_DST, "Destination", MAC_ADDRESS_STR_LEN, AlignLeft);
+    SetColumn(COL_IDX_SRC, "Source", MAC_ADDRESS_STR_LEN-1, AlignLeft);
+    SetColumn(COL_IDX_DST, "Destination", MAC_ADDRESS_STR_LEN-1, AlignLeft);
     SetColumn(COL_IDX_PROTO, "Proto", 4, AlignLeft);
-    SetColumn(COL_IDX_LEN, "Length", 9, AlignRight);
+    SetColumn(COL_IDX_LEN, "LenB", 4, AlignRight);
 
+    m_displayRowCount = (RowCount()-3)/2;
     m_pList = pList;
-}
-
-int
-timeval_subtract (struct timeval *result, struct timeval *x, struct timeval *y)
-{
-  /* Perform the carry for the later subtraction by updating y. */
-  if (x->tv_usec < y->tv_usec) {
-    int nsec = (y->tv_usec - x->tv_usec) / 1000000 + 1;
-    y->tv_usec -= 1000000 * nsec;
-    y->tv_sec += nsec;
-  }
-  if (x->tv_usec - y->tv_usec > 1000000) {
-    int nsec = (x->tv_usec - y->tv_usec) / 1000000;
-    y->tv_usec += 1000000 * nsec;
-    y->tv_sec -= nsec;
-  }
-
-  /* Compute the time remaining to wait.
-     tv_usec is certainly positive. */
-  result->tv_sec = x->tv_sec - y->tv_sec;
-  result->tv_usec = x->tv_usec - y->tv_usec;
-
-  /* Return 1 if result is negative. */
-  return x->tv_sec < y->tv_sec;
 }
 
 void PageLog::DrawData()
 {
-    uint32_t row = 0;
-
     char tmpStr[64];
 
-    uint32_t rowCnt = RowCount()-3;
+    uint8_t selectedPkt[ETH_MAX_PKT_LEN_B] = {0};
+    uint32_t selectedPktLen = 0;
+    bool selectedPktValid = false;
 
     ClearData();
-
     m_pList->LockList();
 
-    while(rowCnt >0)
+    for(uint32_t rowIdx = 0; rowIdx < m_displayRowCount; rowIdx++)
     {
-        struct LogEntry *pEntry = m_pList->GetItemFromTail(rowCnt);
+        uint32_t cntFromTail = m_displayRowCount - rowIdx-1;
+        
+        struct LogEntry *pEntry = m_pList->GetItemFromTail(cntFromTail);
         if(pEntry != NULL)
         {
-            SetData(row, COL_IDX_NO, std::to_string(pEntry->pktNo));
+            if(rowIdx == m_selectedRowIdx)
+            {
+                selectedPktLen = pEntry->pkt.payloadLen;
+                memcpy(selectedPkt, pEntry->pkt.lastPacket, selectedPktLen);
+                selectedPktValid = true;
+                SetRowColor(rowIdx, SELECTED_FG_COLOR, SELECTED_BG_COLOR);
+            }
+
+            SetData(rowIdx, COL_IDX_NO, std::to_string(pEntry->pktNo));
 
             sprintf(tmpStr, "%ld.%06ld", pEntry->ts.tv_sec, pEntry->ts.tv_usec);
 
-            SetData(row, COL_IDX_TIME, std::string(tmpStr));
+            SetData(rowIdx, COL_IDX_TIME, std::string(tmpStr));
             
             pEntry->pkt.ethHdr.srcMac.ToString(tmpStr);
-            SetData(row, COL_IDX_SRC, std::string(tmpStr));
+            SetData(rowIdx, COL_IDX_SRC, std::string(tmpStr));
             pEntry->pkt.ethHdr.dstMac.ToString(tmpStr);
-            SetData(row, COL_IDX_DST, std::string(tmpStr));
+            SetData(rowIdx, COL_IDX_DST, std::string(tmpStr));
 
             if(pEntry->pkt.ethHdr.ethType == ETH_TYPE_IPV4)
             {
@@ -108,28 +94,50 @@ void PageLog::DrawData()
                 EthTypeToStr(pEntry->pkt.ethHdr.ethType, tmpStr);
             }
             
-            SetData(row, COL_IDX_PROTO, std::string(tmpStr));
-            SetData(row, COL_IDX_LEN, std::to_string(pEntry->pkt.pktLenB));
+            SetData(rowIdx, COL_IDX_PROTO, std::string(tmpStr));
+            SetData(rowIdx, COL_IDX_LEN, std::to_string(pEntry->pkt.pktLenB));
+
         }
 
-        rowCnt--;
-        row++;
     }
-
-    // for(uint32_t i = m_pList->SelectedIdx(); i < STREAM_MAX_COUNT; i++)
-    // {
-    //     struct StreamItem *pItem = m_pList->GetItem(i);
-
-    //     if(row >= RowCount()-1)
-    //     {
-    //         break;
-    //     }
-    // }
 
     m_pList->UnlockList();
 
     PageBase::TableDef::DrawData(m_pWin);
 
+
+    uint32_t row = m_displayRowCount+3;
+    mvwhline(m_pWin, row, 0, 0, COLS);
+    //row++;
+
+    if(selectedPktValid)
+    {
+        uint8_t *pPtr = selectedPkt;
+            
+        int col = 4;
+        for(uint32_t b = 0; b < selectedPktLen; b++)
+        {
+            if(b % 16 == 0)
+            {
+                row++;
+                col = 2;
+                setcolor(m_pWin, HEADER_FG_COLOR, HEADER_BG_COLOR);
+                mvwprintw(m_pWin, row, col, "%4u ", b);
+                col+=6;
+            }
+            if(b % 8 == 0)
+            {
+                col+=3;
+            }
+            
+            setcolor(m_pWin, NORMAL_FG_COLOR, NORMAL_BG_COLOR);
+            mvwprintw(m_pWin, row, col, "%02x ", *pPtr);
+            col+=3;
+            pPtr++;  
+        }
+    }
+
+    setcolor(m_pWin, HEADER_FG_COLOR, HEADER_BG_COLOR);
     mvwprintw(m_pWin, PAGE_INPUT_ROW, PAGE_INPUT_COL, "[C]lear");
 
 }
@@ -141,22 +149,22 @@ bool PageLog::OnKeyPress(int ch)
     switch(ch)
     {
         case KEY_PPAGE:
-        m_pList->PageUp();
+        m_selectedRowIdx = (m_selectedRowIdx > 10)? m_selectedRowIdx - 10: 0;
         return true;
         break;
 
         case KEY_NPAGE:
-        m_pList->PageDown();
+        m_selectedRowIdx = (m_selectedRowIdx + 10 < m_displayRowCount)? m_selectedRowIdx + 10: m_displayRowCount-1;
         return true;
         break;
 
         case KEY_UP:
-        m_pList->LineUp();
+         m_selectedRowIdx = (m_selectedRowIdx > 0)? m_selectedRowIdx - 1: 0;
         return true;
         break;
 
         case KEY_DOWN:
-        m_pList->LineDown();
+        m_selectedRowIdx = (m_selectedRowIdx + 1 < m_displayRowCount)? m_selectedRowIdx + 1: m_displayRowCount-1;
         return true;
         break;
 

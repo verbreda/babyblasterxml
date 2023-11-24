@@ -128,7 +128,7 @@ void PageIfaces::DrawData()
     }
 
     setcolor(m_pWin, HEADER_FG_COLOR, HEADER_BG_COLOR);
-    mvwprintw(m_pWin, LINES-1, 0, "[R]eceive on interface; Set capture [F]ilter");
+    mvwprintw(m_pWin, PAGE_INPUT_ROW, PAGE_INPUT_COL, "[R]eceive on interface; Set capture [F]ilter");
 }
 
 bool PageIfaces::OnKeyPress(int ch) 

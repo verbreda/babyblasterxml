@@ -38,7 +38,7 @@ SOFTWARE.
 #define COL_IDX_PEAK_BW 7
 
 #define COL_WIDTH_ID 2
-#define COL_WIDTH_IP IPV6_MAX_STR_LEN
+#define COL_WIDTH_IP (IPV6_MAX_STR_LEN-1)
 #define COL_WIDTH_PROTO 4
 #define COL_WIDTH_UDP_PORT 6
 #define COL_WIDTH_PKTS 7
@@ -202,6 +202,7 @@ void PageL3::DrawData()
 
     PageBase::TableDef::DrawData(m_pWin);
 
+    setcolor(m_pWin, HEADER_FG_COLOR, HEADER_BG_COLOR);
     mvwprintw(m_pWin, PAGE_INPUT_ROW, PAGE_INPUT_COL, "Sort [B]andwidth, dst [I]P, dst [U]DP port");
 }
 

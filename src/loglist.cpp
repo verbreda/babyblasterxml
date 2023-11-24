@@ -31,7 +31,7 @@ SOFTWARE.
 LogList::LogList()
 {
     m_nextIdx = 0;
-    m_selectedIdx = 0;
+
     for(uint32_t i = 0; i < LOG_MAX_COUNT; i++)
     {
        // m_list[i] = NULL;
@@ -41,7 +41,6 @@ LogList::LogList()
 
 LogList::~LogList()
 {
-    m_selectedIdx = 0;
     for(uint32_t i = 0; i < LOG_MAX_COUNT; i++)
     {
         // if(m_list[i] != NULL)
@@ -55,7 +54,6 @@ void LogList::Clear()
 {
     m_count = 0;
     m_nextIdx = 0;
-    m_selectedIdx = 0;
 }
 
 void LogList::Add(const PktParser &pktParser, struct timeval ts)
@@ -67,6 +65,15 @@ void LogList::Add(const PktParser &pktParser, struct timeval ts)
     
     m_count++;
 }
+
+// struct LogEntry * LogList::GetByPktNo(uint32_t pktNo)
+// {
+//     for(uint32_t i = 0; i < LOG_MAX_COUNT; i++)
+//     {
+        
+//     }
+// }
+
 
 struct LogEntry * LogList::GetItemFromTail(uint32_t idx)
 {

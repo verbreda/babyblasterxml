@@ -41,7 +41,6 @@ class LogList
 {
     LogEntry m_list[LOG_MAX_COUNT];
     std::mutex m_mutex;
-    uint32_t m_selectedIdx;
     uint32_t m_nextIdx = 0;
     uint32_t m_lastIdx = 0;
     uint32_t m_count = 0;
@@ -52,39 +51,13 @@ public:
     void LockList(){m_mutex.lock();}
     void UnlockList(){m_mutex.unlock();}
 
-    uint32_t SelectedIdx() { return m_selectedIdx; }
-
-    void PageUp() 
-    { 
-        m_selectedIdx = 
-            (m_selectedIdx >= PAGE_SCROLL_DEFAULT_COUNT) ?
-            m_selectedIdx - PAGE_SCROLL_DEFAULT_COUNT :
-            0;
-    }
-    void PageDown() 
-    { 
-        m_selectedIdx = 
-            (m_selectedIdx + PAGE_SCROLL_DEFAULT_COUNT < LOG_MAX_COUNT) ?
-            m_selectedIdx + PAGE_SCROLL_DEFAULT_COUNT :
-            LOG_MAX_COUNT-1;
-    }
-    void LineUp() 
-    { 
-        m_selectedIdx = 
-            (m_selectedIdx > 0) ?
-            m_selectedIdx - 1 :
-            0;
-    }
-    void LineDown() 
-    { 
-        m_selectedIdx = 
-            (m_selectedIdx + 1 < LOG_MAX_COUNT) ?
-            m_selectedIdx + 1 :
-            LOG_MAX_COUNT - 1;
-    }
-
     void Add(const PktParser &pktParser, struct timeval ts);
     void Clear();
+
+    uint32_t Count()
+    {
+        return m_count;
+    }
 
 public:
 

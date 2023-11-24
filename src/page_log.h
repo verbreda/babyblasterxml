@@ -33,7 +33,11 @@ SOFTWARE.
 
 class PageLog : public PageBase
 {
+    uint32_t m_displayRowCount;
     LogList *m_pList;
+    uint32_t m_selectedRowIdx;
+    // uint32_t m_scrollPktNo;
+    bool m_autoScroll;
 public:
     PageLog(WINDOW *pWin, LogList *pList);
     void DrawData() override;
