@@ -25,6 +25,7 @@ SOFTWARE.
 #include "draw_common.h"
 #include "page_ifaces.h"
 #include "port.h"
+#include <unistd.h>
 
 #define PAGE_IFACE_COL_S COL_S
 #define PAGE_IFACE_COL_0 (PAGE_IFACE_COL_S + COL_S_WIDTH + COL_GAP)
@@ -45,7 +46,7 @@ SOFTWARE.
 #define DATA_ROW_START 3
 
 
-PageIfaces::PageIfaces(WINDOW *pWin, PortList *pPorts) : PageBase(pWin, "IFaces")
+PageIfaces::PageIfaces(WINDOW *pWin, PortList *pPorts) : PageBase(pWin, "IF")
 {
     m_pPorts = pPorts;
 }
@@ -167,27 +168,35 @@ bool PageIfaces::OnKeyPress(int ch)
         break;
 
     case 'F':
-        setcolor(m_pWin, NORMAL_FG_COLOR, NORMAL_BG_COLOR);
-        move(PAGE_INPUT_ROW, PAGE_INPUT_COL);
-        wdeleteln(m_pWin);
-        mvwprintw(m_pWin, PAGE_INPUT_ROW, PAGE_INPUT_COL, "Set capture filter: ");
-        if(STATUS_OK == InputStr(m_pWin, tmpStr, 128))
+        if(selectedPort < m_pPorts->size())
         {
-            if(selectedPort < m_pPorts->size())
+            setcolor(m_pWin, NORMAL_FG_COLOR, NORMAL_BG_COLOR);
+            EraseRow(m_pWin, PAGE_INPUT_ROW);
+            wprintw(m_pWin, "Set capture filter: ");
+            if(STATUS_OK == InputStr(m_pWin, tmpStr, 128))
             {
+            
+                if(m_pPorts->at(selectedPort)->SetCaptureFilter(tmpStr) == STATUS_ERROR)
+                {
+                    ErrorMsg(m_pWin, "Invalid filter. Press key.");                   
+                }
                 if(m_pPorts->at(selectedPort)->isActive)
                 {
                     m_pPorts->at(selectedPort)->PortClose();
-                    m_pPorts->at(selectedPort)->SetCaptureFilter(tmpStr);
                     m_pPorts->at(selectedPort)->PortOpen();
                 }
-                else
-                {
-                    m_pPorts->at(selectedPort)->SetCaptureFilter(tmpStr);
-                }
+            }
+            else
+            {
+                ErrorMsg(m_pWin, "Invalid filter -- press key.");
             }
         }
-        wdeleteln(m_pWin);
+        else
+        {
+            EraseRow(m_pWin, PAGE_INPUT_ROW);
+            ErrorMsg(m_pWin, "Select inteface first -- press key.");
+        }
+        return true;
         break;
 
         default:

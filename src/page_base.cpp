@@ -25,7 +25,7 @@ SOFTWARE.
 #include "page_base.h"
 
 
-PageBase::PageBase(WINDOW *pWin, const char * title) : TableDef(LINES-2, COLS), m_title(title)
+PageBase::PageBase(WINDOW *pWin, const char * title) : TableDef(LINES-3, COLS), m_title(title)
 {
     m_pWin = pWin;
 }

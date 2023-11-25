@@ -57,8 +57,8 @@ SOFTWARE.
 #define MENU_BG_COLOR COLOR_WHITE
 #define MENU_FG_COLOR COLOR_BLACK
 
-#define STATUS_BG_COLOR COLOR_WHITE
-#define STATUS_FG_COLOR COLOR_BLACK
+#define STATUS_BG_COLOR COLOR_BLACK
+#define STATUS_FG_COLOR COLOR_WHITE
 
 #define STATUS_ENABLE_FG_COLOR COLOR_GREEN
 #define STATUS_DISABLE_FG_COLOR COLOR_RED
@@ -74,6 +74,9 @@ SOFTWARE.
 
 #define NORMAL_BG_COLOR PRIMARY_BG_COLOR
 #define NORMAL_FG_COLOR COLOR_BRIGHT_WHITE
+
+#define ERROR_BG_COLOR PRIMARY_BG_COLOR
+#define ERROR_FG_COLOR COLOR_BRIGHT_RED
 
 #define OLD_BG_COLOR PRIMARY_BG_COLOR
 #define OLD_FG_COLOR COLOR_WHITE
@@ -145,5 +148,10 @@ Status_t InputS32(WINDOW *pWin, int32_t *pNum);
 Status_t InputU32(WINDOW *pWin, uint32_t *pNum);
 Status_t InputU8(WINDOW *pWin, uint8_t *pNum);
 Status_t InputU16(WINDOW *pWin, uint16_t *pNum);
+
+void EraseRow(WINDOW *pWin, int row);
+void WaitForKey(WINDOW *pWin);
+
+void ErrorMsg(WINDOW *pWin, const char * msg);
 
 #endif

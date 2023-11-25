@@ -215,3 +215,27 @@ Status_t InputU16(WINDOW *pWin, uint16_t *pNum)
     }
     return STATUS_ERROR;
 }
+
+void EraseRow(WINDOW *pWin, int row)
+{
+    wmove(pWin, row, 0);
+    wclrtoeol(pWin);
+    wmove(pWin, row, 0);
+}
+
+
+void WaitForKey(WINDOW *pWin)
+{
+    while(wgetch(pWin)== -1)
+    {
+        usleep(12500);
+    }
+}
+
+void ErrorMsg(WINDOW *pWin, const char * msg)
+{
+    setcolor(pWin, ERROR_FG_COLOR, ERROR_BG_COLOR);
+    EraseRow(pWin, PAGE_INPUT_ROW);
+    wprintw(pWin, msg);
+    WaitForKey(pWin);
+}

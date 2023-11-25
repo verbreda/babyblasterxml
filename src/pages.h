@@ -47,26 +47,25 @@ enum Mode_e
     MODE_COUNT
 };
 
-inline Mode_e& operator++(Mode_e& eDOW, int)
+inline Mode_e operator+(Mode_e eDOW, int add)
 {
    const int i = static_cast<int>(eDOW);
    if(i < MODE_COUNT)
    {
-        eDOW = static_cast<Mode_e>(i+1);
+        eDOW = static_cast<Mode_e>(i+add);
    }
    return eDOW;
 }
 
-inline Mode_e& operator--(Mode_e& eDOW, int)
+inline Mode_e operator-(Mode_e eDOW, int sub)
 {
    const int i = static_cast<int>(eDOW);
    if(i > 0)
    {
-        eDOW = static_cast<Mode_e>(i-1);
+        eDOW = static_cast<Mode_e>(i-sub);
    }
    return eDOW;
 }
-
 
 inline Mode_e& operator++(Mode_e& eDOW)
 {
@@ -78,15 +77,6 @@ inline Mode_e& operator++(Mode_e& eDOW)
    return eDOW;
 }
 
-inline Mode_e& operator--(Mode_e& eDOW)
-{
-   const int i = static_cast<int>(eDOW);
-   if(i > 0)
-   {
-        eDOW = static_cast<Mode_e>(i-1);
-   }
-   return eDOW;
-}
 
 class Pages
 {

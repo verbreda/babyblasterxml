@@ -67,7 +67,7 @@ void PageHelp::DrawHeaders()
     mvwprintw(m_pWin, row, COL_2, "%s", "move start row / scroll down 8 lines");
     row++;
     mvwprintw(m_pWin, row, COL_1, "%s", "p/P");
-    mvwprintw(m_pWin, row, COL_2, "%s", "pause data capture");
+    mvwprintw(m_pWin, row, COL_2, "%s", "pause display update");
     row++;
     mvwprintw(m_pWin, row, COL_1, "%s", "q/Q/ctrl-C");
     mvwprintw(m_pWin, row, COL_2, "%s", "quit");

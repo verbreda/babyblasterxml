@@ -160,7 +160,27 @@ Status_t PortPCAP::PortOpen()
 
 Status_t PortPCAP::SetCaptureFilter(const char * filter)
 {
+    pcap_t *pCap = pcap_open_live(ifName, 66000, 1, 1, m_pcap_errbuf);
+
+    if(pCap == NULL)
+    {
+        return STATUS_ERROR;
+    }
+    
+    else if( 0 != pcap_compile(pCap, &m_pcapFilter, filter, 0,
+        m_pcapNet))
+    {
+
+        return STATUS_ERROR;
+    }
+    
     strcpy(m_filterStr, filter);
+    
+    if(pCap != NULL)
+    {
+        pcap_close(pCap);
+    }
+
     return STATUS_OK;
 }
 

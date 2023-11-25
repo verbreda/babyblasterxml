@@ -106,7 +106,7 @@ void PageGen::DrawData()
 
 
     setcolor(m_pWin, HEADER_FG_COLOR, HEADER_BG_COLOR);
-    mvwprintw(m_pWin, LINES-1, 0, "Toggle [T]ransmit on interface]");
+    mvwprintw(m_pWin, PAGE_INPUT_ROW, PAGE_INPUT_COL, "Toggle [T]ransmit on interface]");
     
     row = DATA_ROW_START;
 

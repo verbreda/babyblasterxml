@@ -173,7 +173,7 @@ void PagePkts::DrawData()
     }
 
     setcolor(m_pWin, HEADER_FG_COLOR, HEADER_BG_COLOR);
-    mvwprintw(m_pWin, LINES-1, COL_S, "[N]ew pkt def; [R]ead from file; [S]ave to file");
+    mvwprintw(m_pWin, PAGE_INPUT_ROW, PAGE_INPUT_COL, "[N]ew pkt def; [R]ead from file; [S]ave to file");
 }
 
 bool PagePkts::OnKeyPress(int ch) 
@@ -184,7 +184,8 @@ bool PagePkts::OnKeyPress(int ch)
     uint32_t selectedIdx = m_pPkts->SelectedIdx();
     if(selectedIdx < m_pPkts->size())
     {
-        wdeleteln(m_pWin);
+        setcolor(m_pWin, NORMAL_FG_COLOR, NORMAL_BG_COLOR);
+        EraseRow(m_pWin, PAGE_INPUT_ROW);
         switch(ch)
         {
             case 'D':
@@ -193,17 +194,19 @@ bool PagePkts::OnKeyPress(int ch)
             break;
 
             case 'a':
-                setcolor(m_pWin, NORMAL_FG_COLOR, NORMAL_BG_COLOR);
-                mvwprintw(m_pWin, PAGE_INPUT_ROW, PAGE_INPUT_COL, "Dst MAC address: ");
-                InputMACAddress(m_pWin, m_pPkts->at(selectedIdx).def.ethHdr.dstMac);
-                wdeleteln(m_pWin);
+                wprintw(m_pWin, "Dst MAC address: ");
+                if(STATUS_OK != InputMACAddress(m_pWin, m_pPkts->at(selectedIdx).def.ethHdr.dstMac))
+                {
+                    ErrorMsg(m_pWin, "ERROR: invalid MAC address - press key.");
+                }
                 return true;
                 break;
             case 'b':
-                setcolor(m_pWin, NORMAL_FG_COLOR, NORMAL_BG_COLOR);
-                mvwprintw(m_pWin, PAGE_INPUT_ROW, PAGE_INPUT_COL, "Src MAC address: ");
-                InputMACAddress(m_pWin, m_pPkts->at(selectedIdx).def.ethHdr.srcMac);
-                wdeleteln(m_pWin);
+                wprintw(m_pWin, "Src MAC address: ");
+                if(STATUS_OK != InputMACAddress(m_pWin, m_pPkts->at(selectedIdx).def.ethHdr.srcMac))
+                {
+                    ErrorMsg(m_pWin, "ERROR: invalid MAC address - press key.");
+                }
                 return true;
                 break;
             case 'c':
@@ -212,69 +215,79 @@ bool PagePkts::OnKeyPress(int ch)
                 return true;
                 break;
             case 'd':
-                setcolor(m_pWin, NORMAL_FG_COLOR, NORMAL_BG_COLOR);
-                mvwprintw(m_pWin, PAGE_INPUT_ROW, PAGE_INPUT_COL, "Enter VID: ");
-                InputU16(m_pWin, &m_pPkts->at(selectedIdx).def.ethHdr.vid);
-                wdeleteln(m_pWin);
+                wprintw(m_pWin, "Enter VID: ");
+                if(STATUS_OK != InputU16(m_pWin, &m_pPkts->at(selectedIdx).def.ethHdr.vid))
+                {
+                    ErrorMsg(m_pWin, "ERROR: invalid VID - press key.");
+                }
                 return true;
                 break;
             case 'e':
-                setcolor(m_pWin, NORMAL_FG_COLOR, NORMAL_BG_COLOR);
-                mvwprintw(m_pWin, PAGE_INPUT_ROW, PAGE_INPUT_COL, "Enter PCP: ");
-                InputU8(m_pWin, &m_pPkts->at(selectedIdx).def.ethHdr.pcp);
-                wdeleteln(m_pWin);
+                wprintw(m_pWin, "Enter PCP: ");
+                if(STATUS_OK != InputU8(m_pWin, &m_pPkts->at(selectedIdx).def.ethHdr.pcp))
+                {
+                    ErrorMsg(m_pWin, "ERROR: invalid PCP - press key.");
+                }
                 return true;
                 break;
             case 'f':
-                setcolor(m_pWin, NORMAL_FG_COLOR, NORMAL_BG_COLOR);
-                mvwprintw(m_pWin, PAGE_INPUT_ROW, PAGE_INPUT_COL, "Dst IPv4 address: ");
-                InputIPv4Address(m_pWin, m_pPkts->at(selectedIdx).def.ipHdr.dstAddress);
-                wdeleteln(m_pWin);
+                wprintw(m_pWin, "Dst IPv4 address: ");
+                if(STATUS_OK != InputIPv4Address(m_pWin, m_pPkts->at(selectedIdx).def.ipHdr.dstAddress))
+                {
+                    ErrorMsg(m_pWin, "ERROR: invalid IPv4 address - press key.");
+                }
                 return true;
                 break;
             case 'g':
-                setcolor(m_pWin, NORMAL_FG_COLOR, NORMAL_BG_COLOR);
-                mvwprintw(m_pWin, PAGE_INPUT_ROW, PAGE_INPUT_COL, "Src IPv4 address: ");
-                InputIPv4Address(m_pWin, m_pPkts->at(selectedIdx).def.ipHdr.srcAddress);
-                wdeleteln(m_pWin);
+                wprintw(m_pWin, "Src IPv4 address: ");
+                if(STATUS_OK != InputIPv4Address(m_pWin, m_pPkts->at(selectedIdx).def.ipHdr.srcAddress))
+                {
+                    ErrorMsg(m_pWin, "ERROR: invalid IPv4 address - press key.");
+                }
                 return true;
                 break;
             case 'h':
-                setcolor(m_pWin, NORMAL_FG_COLOR, NORMAL_BG_COLOR);
-                mvwprintw(m_pWin, PAGE_INPUT_ROW, PAGE_INPUT_COL, "Dst UDP port: ");
-                InputU16(m_pWin, &m_pPkts->at(selectedIdx).def.udpHdr.dstPort);
-                wdeleteln(m_pWin);
+                wprintw(m_pWin, "Dst UDP port: ");
+                if(STATUS_OK != InputU16(m_pWin, &m_pPkts->at(selectedIdx).def.udpHdr.dstPort))
+                {
+                    ErrorMsg(m_pWin, "ERROR: invalid UDP port - press key.");
+                }
                 return true;
                 break;
             case 'i':
-                setcolor(m_pWin, NORMAL_FG_COLOR, NORMAL_BG_COLOR);
-                mvwprintw(m_pWin, PAGE_INPUT_ROW, PAGE_INPUT_COL, "Src UDP port: ");
-                InputU16(m_pWin, &m_pPkts->at(selectedIdx).def.udpHdr.srcPort);
-                wdeleteln(m_pWin);
+                wprintw(m_pWin, "Src UDP port: ");
+                if(STATUS_OK != InputU16(m_pWin, &m_pPkts->at(selectedIdx).def.udpHdr.srcPort))
+                {
+                    ErrorMsg(m_pWin, "ERROR: invalid UDP port - press key.");
+                }
                 return true;
                 break;
             case 'j':
-                setcolor(m_pWin, NORMAL_FG_COLOR, NORMAL_BG_COLOR);
-                mvwprintw(m_pWin, PAGE_INPUT_ROW, PAGE_INPUT_COL, "Pkt len (B): ");
-                InputU32(m_pWin, &m_pPkts->at(selectedIdx).def.pktLenB);
-                wdeleteln(m_pWin);
+                wprintw(m_pWin, "Pkt len (B): ");
+                if(STATUS_OK != InputU32(m_pWin, &m_pPkts->at(selectedIdx).def.pktLenB))
+                {
+                    ErrorMsg(m_pWin, "ERROR: invalid pkt len - press key.");
+                }
                 return true;
                 break;
             case 'k':
-                setcolor(m_pWin, NORMAL_FG_COLOR, NORMAL_BG_COLOR);
-                mvwprintw(m_pWin, PAGE_INPUT_ROW, PAGE_INPUT_COL, "Period (us): ");
-                InputU32(m_pWin, &m_pPkts->at(selectedIdx).periodUS);
-                wdeleteln(m_pWin);
+                wprintw(m_pWin, "Period (us): ");
+                if(STATUS_OK != InputU32(m_pWin, &m_pPkts->at(selectedIdx).periodUS))
+                {
+                    ErrorMsg(m_pWin, "ERROR: invalid period - press key.");
+                }
                 return true;
                 break;
             case 'l':
-                setcolor(m_pWin, NORMAL_FG_COLOR, NORMAL_BG_COLOR);
-                mvwprintw(m_pWin, PAGE_INPUT_ROW, PAGE_INPUT_COL, "Rename pkt def: ");
-                if(STATUS_OK == InputStr(m_pWin, tmpStr, 32))
+                wprintw(m_pWin, "Rename pkt def: ");
+                if(STATUS_OK != InputStr(m_pWin, tmpStr, 32))
+                {
+                    ErrorMsg(m_pWin, "ERROR: invalid name - press key.");
+                }
+                else
                 {
                     m_pPkts->at(selectedIdx).name = std::string(tmpStr);
                 }
-                wdeleteln(m_pWin);
                 return true;
                 break;
             default:
@@ -296,14 +309,17 @@ bool PagePkts::OnKeyPress(int ch)
 
         case 'N':
         setcolor(m_pWin, NORMAL_FG_COLOR, NORMAL_BG_COLOR);
-        wdeleteln(m_pWin);
+        EraseRow(m_pWin, PAGE_INPUT_ROW);
         mvwprintw(m_pWin, PAGE_INPUT_ROW, PAGE_INPUT_COL, "New pkt def description: ");
         if(STATUS_OK == InputStr(m_pWin, tmpStr, 32))
         {
             d.name = std::string(tmpStr);
             m_pPkts->push_back(d);
         }
-        wdeleteln(m_pWin);
+        else
+        {
+            ErrorMsg(m_pWin, "Invalid pkt description");
+        }
         return true;
         break;
 
