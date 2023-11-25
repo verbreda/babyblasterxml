@@ -26,99 +26,92 @@ SOFTWARE.
 #include "page_gen.h"
 #include "port.h"
 
-#define PAGE_GEN_COL_S COL_S
-#define PAGE_GEN_COL_0 (PAGE_GEN_COL_S + COL_S_WIDTH + COL_GAP)
-#define PAGE_GEN_COL_0_WIDTH 16
 
-#define PAGE_GEN_COL_1 (PAGE_GEN_COL_0 + PAGE_GEN_COL_0_WIDTH + COL_GAP)
-#define PAGE_GEN_COL_1_WIDTH 16
+#define COL_IDX_ID 0
+#define COL_IDX_NAME 1
+#define COL_IDX_TX_STATUS 2
+#define COL_IDX_TX_PKT 3
+#define COL_IDX_PKTS 4
 
-
-#define PAGE_GEN_COL_2 (PAGE_GEN_COL_1 + PAGE_GEN_COL_1_WIDTH + COL_GAP)
-#define PAGE_GEN_COL_2_WIDTH 16
-
-#define PAGE_GEN_COL_3 (PAGE_GEN_COL_2 + PAGE_GEN_COL_2_WIDTH + COL_GAP)
-#define PAGE_GEN_COL_3_WIDTH 16
-
-#define DATA_ROW_START 3
-
+#define COL_WIDTH_ID 2
+#define COL_WIDTH_NAME IFNAMSIZ
+#define COL_WIDTH_TX_STATUS 9
+#define COL_WIDTH_TX_PKT 20
+#define COL_WIDTH_PKTS 20
 
 PageGen::PageGen(WINDOW *pWin, PortList *pPorts, PktDefs *pPkts) : PageBase(pWin, "Gen")
 {
     m_pPorts = pPorts;
     m_pPkts = pPkts;
-}
 
-
-void PageGen::DrawHeaders()
-{
-    int row = HEADER_ROW_START;
-
-    setcolor(m_pWin, HEADER_FG_COLOR, HEADER_BG_COLOR);
-    mvwprintw(m_pWin, row, PAGE_GEN_COL_0, "%-*s", PAGE_GEN_COL_0_WIDTH, "Interface");
-    mvwprintw(m_pWin, row, PAGE_GEN_COL_1, "%-*s", PAGE_GEN_COL_1_WIDTH, "TX Status");
-    mvwprintw(m_pWin, row, PAGE_GEN_COL_2, "%-*s", PAGE_GEN_COL_2_WIDTH, "TX Pkt");
-    mvwprintw(m_pWin, row, PAGE_GEN_COL_3, "%-*s", PAGE_GEN_COL_3_WIDTH, "Definitions");
-    row++;
-    mvwhline(m_pWin, row, COL_S, 0, COLS);
+    SetColumn(COL_IDX_ID, "Id", COL_WIDTH_ID, AlignRight);
+    SetColumn(COL_IDX_NAME, "Interface", COL_WIDTH_NAME, AlignLeft);
+    SetColumn(COL_IDX_TX_STATUS, "TX Status", COL_WIDTH_TX_STATUS, AlignLeft);
+    SetColumn(COL_IDX_TX_PKT, "TX Pkt", COL_WIDTH_TX_PKT, AlignLeft);
+    SetColumn(COL_IDX_PKTS, "Definitions", COL_WIDTH_PKTS, AlignLeft);
 }
 
 
 void PageGen::DrawData()
 {
-   uint32_t row = DATA_ROW_START;
+   uint32_t row = 0;
 
-    for(uint32_t idx = 0; idx < m_pPorts->size(); idx++)
+    for(uint32_t i = 0; i < m_pPorts->size(); i++)
     {
-        setcolor(m_pWin, HEADER_FG_COLOR, HEADER_BG_COLOR);
-        mvwprintw(m_pWin, row, COL_S, "%u", idx);
+        PortPCAP *pEntry = m_pPorts->at(i);
 
-        if(idx == m_pPorts->SelectedIdx())
+        SetCellColor(row, COL_IDX_ID, HEADER_FG_COLOR, HEADER_BG_COLOR);
+        SetData(row, COL_IDX_ID, std::to_string(i));
+
+        if(i == m_pPorts->SelectedIdx())
         {
-            setcolor(m_pWin, SELECTED_FG_COLOR, SELECTED_BG_COLOR);
+            SetCellColor(row, COL_IDX_NAME, SELECTED_FG_COLOR, SELECTED_BG_COLOR);
         }
         else
         {
-            setcolor(m_pWin, NORMAL_FG_COLOR, NORMAL_BG_COLOR);
+            SetCellColor(row, COL_IDX_NAME, NORMAL_FG_COLOR, NORMAL_BG_COLOR);
         }
 
-        if(idx < m_pPorts->size())
+        SetData(row, COL_IDX_NAME, std::string(pEntry->ifName));
+
+        if(pEntry->isTxActive)
         {
-            PortPCAP *pEntry = m_pPorts->at(idx);
-            mvwprintw(m_pWin, row, PAGE_GEN_COL_0, "%-*s", PAGE_GEN_COL_0_WIDTH, pEntry->ifName);
-
-            if(pEntry->isTxActive)
-            {
-                setcolor(m_pWin, ACTIVE_FG_COLOR, ACTIVE_BG_COLOR);
-                mvwprintw(m_pWin, row, PAGE_GEN_COL_1, "%-*s", PAGE_GEN_COL_1_WIDTH, "Active");
-            }
-            else
-            {
-                setcolor(m_pWin, INACTIVE_FG_COLOR, INACTIVE_BG_COLOR);
-                mvwprintw(m_pWin, row, PAGE_GEN_COL_1, "%-*s", PAGE_GEN_COL_1_WIDTH, "Inactive");
-            }
-            setcolor(m_pWin, NORMAL_FG_COLOR, NORMAL_BG_COLOR);
-            mvwprintw(m_pWin, row, PAGE_GEN_COL_2, "%-*s", PAGE_GEN_COL_2_WIDTH, pEntry->TxPacket().name.c_str());
+            SetCellColor(row, COL_IDX_TX_STATUS, ACTIVE_FG_COLOR, ACTIVE_BG_COLOR);
+            SetData(row, COL_IDX_TX_STATUS, "Active");
         }
+        else
+        {
+            SetCellColor(row, COL_IDX_TX_STATUS, INACTIVE_FG_COLOR, INACTIVE_BG_COLOR);
+            SetData(row, COL_IDX_TX_STATUS, "Inactive");
+        }
+
+        SetData(row, COL_IDX_TX_PKT, pEntry->TxPacket().name);
 
         row++;
     }
 
-
-    setcolor(m_pWin, HEADER_FG_COLOR, HEADER_BG_COLOR);
-    mvwprintw(m_pWin, PAGE_INPUT_ROW, PAGE_INPUT_COL, "Toggle [T]ransmit on interface]");
-    
-    row = DATA_ROW_START;
+    row = 0;
 
     char ch = 'a';
+    char tmpStr[32];
 
     for(uint32_t idx = 0; idx < m_pPkts->size(); idx++)
     {
         PktDef def = m_pPkts->at(idx);
-        mvwprintw(m_pWin, row, PAGE_GEN_COL_3, "%c. %-*s", ch, PAGE_GEN_COL_3_WIDTH, def.name.c_str());
+        sprintf(tmpStr, "%c. %-s", ch, def.name.c_str());
+
+        SetData(row, COL_IDX_PKTS, std::string(tmpStr));
         row++;
         ch++;
     }
+
+
+    PageBase::TableDef::DrawData(m_pWin);
+
+    setcolor(m_pWin, HEADER_FG_COLOR, HEADER_BG_COLOR);
+    mvwprintw(m_pWin, PAGE_INPUT_ROW, PAGE_INPUT_COL, "Toggle [T]ransmit on interface]");
+    
+    
 }
 
 bool PageGen::OnKeyPress(int ch) 

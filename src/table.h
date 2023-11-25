@@ -81,8 +81,8 @@ struct CellDef
     CellDef()
     {
         data = "";
-        fg = COLOR_BRIGHT_WHITE;
-        bg = COLOR_BLUE;
+        fg = NORMAL_FG_COLOR;
+        bg = PRIMARY_BG_COLOR;
     }
 };
 

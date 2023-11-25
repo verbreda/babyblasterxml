@@ -36,7 +36,6 @@ class PageIfaces : public PageBase
 
 public:
     PageIfaces(WINDOW *pWin, PortList *pPorts);
-    void DrawHeaders() override;
     void DrawData() override;
     bool OnKeyPress(int ch) override;
 };

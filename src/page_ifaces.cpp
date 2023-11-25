@@ -26,47 +26,34 @@ SOFTWARE.
 #include "page_ifaces.h"
 #include "port.h"
 #include <unistd.h>
+#include <string>
 
-#define PAGE_IFACE_COL_S COL_S
-#define PAGE_IFACE_COL_0 (PAGE_IFACE_COL_S + COL_S_WIDTH + COL_GAP)
-#define PAGE_IFACE_COL_0_WIDTH IFNAMSIZ
+#define COL_IDX_ID 0
+#define COL_IDX_NAME 1
+#define COL_IDX_MAC 2
+#define COL_IDX_IP 3
+#define COL_IDX_RX_STATUS 4
+#define COL_IDX_TX_STATUS 5
 
-#define PAGE_IFACE_COL_1 (PAGE_IFACE_COL_0 + PAGE_IFACE_COL_0_WIDTH + COL_GAP)
-#define PAGE_IFACE_COL_1_WIDTH (MAC_ADDRESS_STR_LEN-1)
+#define COL_WIDTH_ID 2
+#define COL_WIDTH_NAME IFNAMSIZ
+#define COL_WIDTH_MAC (MAC_ADDRESS_STR_LEN-1)
+#define COL_WIDTH_IP  (IPV4_MAX_STR_LEN-1)
+#define COL_WIDTH_RX_STATUS 9
+#define COL_WIDTH_TX_STATUS 9
 
-#define PAGE_IFACE_COL_2 (PAGE_IFACE_COL_1 + PAGE_IFACE_COL_1_WIDTH + COL_GAP)
-#define PAGE_IFACE_COL_2_WIDTH (IPV4_MAX_STR_LEN-1)
-
-#define PAGE_IFACE_COL_3 (PAGE_IFACE_COL_2 + PAGE_IFACE_COL_2_WIDTH + COL_GAP)
-#define PAGE_IFACE_COL_3_WIDTH 9
-
-#define PAGE_IFACE_COL_4 (PAGE_IFACE_COL_3 + PAGE_IFACE_COL_3_WIDTH + COL_GAP)
-#define PAGE_IFACE_COL_4_WIDTH 9
-
-#define DATA_ROW_START 3
 
 
 PageIfaces::PageIfaces(WINDOW *pWin, PortList *pPorts) : PageBase(pWin, "IF")
 {
     m_pPorts = pPorts;
-}
 
-
-void PageIfaces::DrawHeaders()
-{
-    int row = HEADER_ROW_START;
-
-    setcolor(m_pWin, HEADER_FG_COLOR, HEADER_BG_COLOR);
-    mvwprintw(m_pWin, row, PAGE_IFACE_COL_0, "%-*s", PAGE_IFACE_COL_0_WIDTH, "Interface");
-    mvwhline(m_pWin, row+1, PAGE_IFACE_COL_0, 0, PAGE_IFACE_COL_0_WIDTH);
-    mvwprintw(m_pWin, row, PAGE_IFACE_COL_1, "%-*s", PAGE_IFACE_COL_1_WIDTH, "MAC address");
-    mvwhline(m_pWin, row+1, PAGE_IFACE_COL_1, 0, PAGE_IFACE_COL_1_WIDTH);
-    mvwprintw(m_pWin, row, PAGE_IFACE_COL_2, "%-*s", PAGE_IFACE_COL_2_WIDTH, "IPv4 address");
-    mvwhline(m_pWin, row+1, PAGE_IFACE_COL_2, 0, PAGE_IFACE_COL_2_WIDTH);
-    mvwprintw(m_pWin, row, PAGE_IFACE_COL_3, "%-*s", PAGE_IFACE_COL_3_WIDTH, "RX Status");
-    mvwhline(m_pWin, row+1, PAGE_IFACE_COL_3, 0, PAGE_IFACE_COL_3_WIDTH);
-    mvwprintw(m_pWin, row, PAGE_IFACE_COL_4, "%-*s", PAGE_IFACE_COL_4_WIDTH, "TX Status");
-    mvwhline(m_pWin, row+1, PAGE_IFACE_COL_4, 0, PAGE_IFACE_COL_4_WIDTH);
+    SetColumn(COL_IDX_ID, "Id", COL_WIDTH_ID, AlignRight);
+    SetColumn(COL_IDX_NAME, "Interface", COL_WIDTH_NAME, AlignLeft);
+    SetColumn(COL_IDX_MAC, "MAC Address", COL_WIDTH_MAC, AlignLeft);
+    SetColumn(COL_IDX_IP, "IPv4 Address", COL_WIDTH_IP, AlignLeft);
+    SetColumn(COL_IDX_RX_STATUS, "RX Status", COL_WIDTH_RX_STATUS, AlignLeft);
+    SetColumn(COL_IDX_TX_STATUS, "TX Status", COL_WIDTH_TX_STATUS, AlignLeft);
 }
 
 
@@ -75,58 +62,59 @@ void PageIfaces::DrawData()
 
     char tmpStr[32];
 
-    int row = DATA_ROW_START;
+    int row = 0;
     
     for(uint32_t i = 0; i < m_pPorts->size(); i++)
     {
         PortPCAP *pEntry = m_pPorts->at(i);
 
-        setcolor(m_pWin, HEADER_FG_COLOR, HEADER_BG_COLOR);
-        mvwprintw(m_pWin, row, COL_S, "%u", i);
+        SetCellColor(row, COL_IDX_ID, HEADER_FG_COLOR, HEADER_BG_COLOR);
+        SetData(row, COL_IDX_ID, std::to_string(i));
 
         if(i == m_pPorts->SelectedIdx())
         {
-            setcolor(m_pWin, SELECTED_FG_COLOR, SELECTED_BG_COLOR);
+            SetCellColor(row, COL_IDX_NAME, SELECTED_FG_COLOR, SELECTED_BG_COLOR);
         }
         else
         {
-            setcolor(m_pWin, NORMAL_FG_COLOR, NORMAL_BG_COLOR);
+            SetCellColor(row, COL_IDX_NAME, NORMAL_FG_COLOR, NORMAL_BG_COLOR);
         }
 
-        mvwprintw(m_pWin, row, PAGE_IFACE_COL_0, "%-*s", PAGE_IFACE_COL_0_WIDTH, pEntry->ifName);
-
-        setcolor(m_pWin, NORMAL_FG_COLOR, NORMAL_BG_COLOR);
+        SetData(row, COL_IDX_NAME, std::string(pEntry->ifName));
 
         pEntry->macAddress.ToString(tmpStr);
-        mvwprintw(m_pWin, row, PAGE_IFACE_COL_1, "%-*s", PAGE_IFACE_COL_1_WIDTH, tmpStr);
+        SetData(row, COL_IDX_MAC, std::string(tmpStr));
+
 
         pEntry->ipAddress.ToString(tmpStr);
-        mvwprintw(m_pWin, row, PAGE_IFACE_COL_2, "%-*s", PAGE_IFACE_COL_2_WIDTH, tmpStr);
+        SetData(row, COL_IDX_IP, std::string(tmpStr));
 
         if(pEntry->isActive)
         {
-            setcolor(m_pWin, ACTIVE_FG_COLOR, ACTIVE_BG_COLOR);
-            mvwprintw(m_pWin, row, PAGE_IFACE_COL_3, "%-*s", PAGE_IFACE_COL_3_WIDTH, "Active");
+            SetCellColor(row, COL_IDX_RX_STATUS, ACTIVE_FG_COLOR, ACTIVE_BG_COLOR);
+            SetData(row, COL_IDX_RX_STATUS, "Active");
         }
         else
         {
-            setcolor(m_pWin, INACTIVE_FG_COLOR, INACTIVE_BG_COLOR);
-            mvwprintw(m_pWin, row, PAGE_IFACE_COL_3, "%-*s", PAGE_IFACE_COL_3_WIDTH, "Inactive");
+            SetCellColor(row, COL_IDX_RX_STATUS, INACTIVE_FG_COLOR, INACTIVE_BG_COLOR);
+            SetData(row, COL_IDX_RX_STATUS, "Inactive");
         }
 
         if(pEntry->isTxActive)
         {
-            setcolor(m_pWin, ACTIVE_FG_COLOR, ACTIVE_BG_COLOR);
-            mvwprintw(m_pWin, row, PAGE_IFACE_COL_4, "%-*s", PAGE_IFACE_COL_4_WIDTH, "Active");
+            SetCellColor(row, COL_IDX_TX_STATUS, ACTIVE_FG_COLOR, ACTIVE_BG_COLOR);
+            SetData(row, COL_IDX_TX_STATUS, "Active");
         }
         else
         {
-            setcolor(m_pWin, INACTIVE_FG_COLOR, INACTIVE_BG_COLOR);
-            mvwprintw(m_pWin, row, PAGE_IFACE_COL_4, "%-*s", PAGE_IFACE_COL_4_WIDTH, "Inactive");
+            SetCellColor(row, COL_IDX_TX_STATUS, INACTIVE_FG_COLOR, INACTIVE_BG_COLOR);
+            SetData(row, COL_IDX_TX_STATUS, "Inactive");
         }
 
         row++;
     }
+
+    PageBase::TableDef::DrawData(m_pWin);
 
     setcolor(m_pWin, HEADER_FG_COLOR, HEADER_BG_COLOR);
     mvwprintw(m_pWin, PAGE_INPUT_ROW, PAGE_INPUT_COL, "[R]eceive on interface; Set capture [F]ilter");
