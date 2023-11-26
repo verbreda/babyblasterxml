@@ -35,7 +35,7 @@ class StreamList
     StreamItem * m_list[STREAM_MAX_COUNT];
     std::mutex m_mutex;
     uint32_t m_selectedIdx;
-
+    
 public:
     StreamList();
     ~StreamList();

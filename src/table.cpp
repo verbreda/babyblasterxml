@@ -157,6 +157,27 @@ std::string TableDef::ColumnHdr2(uint32_t idx)
     return "";
 }
 
+void TableDef::SetColumnLabel(uint32_t idx, std::string hdr1, std::string hdr2)
+{
+    if(idx >= m_columns.size())
+    {
+        throw std::invalid_argument("SetColumnLabel: invalid col index");
+    }
+
+    m_columns[idx].hdr1 = hdr1;
+    m_columns[idx].hdr2 = hdr2;
+}
+
+void TableDef::SetColumnLabel(uint32_t idx, std::string hdr1)
+{
+    if(idx >= m_columns.size())
+    {
+        throw std::invalid_argument("SetColumnLabel: invalid col index");
+    }
+
+    m_columns[idx].hdr1 = hdr1;
+}
+
 void TableDef::SetColumn(uint32_t idx, std::string hdr1, uint32_t width, Align align)
 {
     if(idx >= m_columns.size())

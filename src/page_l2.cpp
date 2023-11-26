@@ -55,11 +55,12 @@ PageL2::PageL2(WINDOW *pWin, StreamList *pList) : PageBase(pWin, "L2")
     SetColumn(COL_IDX_MAC, "Dst MAC", "Src MAC", COL_WIDTH_MAC, AlignLeft);
     SetColumn(COL_IDX_TYPE, "", "Type", COL_WIDTH_TYPE, AlignLeft);
     SetColumn(COL_IDX_VID, "VID", "PCP", COL_WIDTH_VID, AlignRight);
-    SetColumn(COL_IDX_PKTS, "Packets", "no.", COL_WIDTH_PKTS, AlignRight);
-    SetColumn(COL_IDX_BYTES, "Data/Wire", "Bytes", COL_WIDTH_BYTES, AlignRight);
+    SetColumn(COL_IDX_PKTS, "Packets", "no.", COL_WIDTH_PKTS, AlignRight); 
+    SetColumn(COL_IDX_BYTES, "Data", "Bytes", COL_WIDTH_BYTES, AlignRight);
     SetColumn(COL_IDX_BW, "BW", "bps", COL_WIDTH_BW, AlignRight);
     SetColumn(COL_IDX_PEAK_BW, "Peak BW", "bps", COL_WIDTH_PEAK_BW, AlignRight);
 }
+
 
 
 void PageL2::DrawData()
@@ -125,27 +126,33 @@ void PageL2::DrawData()
             SetCellColor(row, COL_IDX_PKTS, DIM_FG_COLOR | bright, NORMAL_BG_COLOR);
             SetData(row, COL_IDX_PKTS, std::to_string(pItem->TotalPkts()));
 
-            SetCellColor(row, COL_IDX_BYTES, DIM_FG_COLOR | bright, NORMAL_BG_COLOR);
-            SetData(row, COL_IDX_BYTES, std::to_string(pItem->TotalDataBytes()));
+            if(IsWireStats())
+            {
 
-            SetCellColor(row+1, COL_IDX_BYTES, DIM_FG_COLOR | bright, NORMAL_BG_COLOR);
-            SetData(row+1, COL_IDX_BYTES, std::to_string(pItem->TotalWireBytes()));
+                SetCellColor(row, COL_IDX_BYTES, DIM_FG_COLOR | bright, NORMAL_BG_COLOR);
+                SetData(row, COL_IDX_BYTES, std::to_string(pItem->TotalWireBytes()));
+            
+                SetCellColor(row, COL_IDX_BW, DIM_FG_COLOR | bright, NORMAL_BG_COLOR);
+                Base10ToSIStr(pItem->WireBandwidth(), tmpStr);
+                SetData(row, COL_IDX_BW, std::string(tmpStr));
 
-            SetCellColor(row, COL_IDX_BW, DIM_FG_COLOR | bright, NORMAL_BG_COLOR);
-            Base10ToSIStr(pItem->DataBandwidth(), tmpStr);
-            SetData(row, COL_IDX_BW, std::string(tmpStr));
+                SetCellColor(row, COL_IDX_PEAK_BW, DIM_FG_COLOR | bright, NORMAL_BG_COLOR);
+                Base10ToSIStr(pItem->PeakWireBandwidth(), tmpStr);
+                SetData(row, COL_IDX_PEAK_BW, std::string(tmpStr));
+            }
+            else
+            {
+                SetCellColor(row, COL_IDX_BYTES, DIM_FG_COLOR | bright, NORMAL_BG_COLOR);
+                SetData(row, COL_IDX_BYTES, std::to_string(pItem->TotalDataBytes()));
 
-            SetCellColor(row+1, COL_IDX_BW, DIM_FG_COLOR | bright, NORMAL_BG_COLOR);
-            Base10ToSIStr(pItem->WireBandwidth(), tmpStr);
-            SetData(row+1, COL_IDX_BW, std::string(tmpStr));
+                SetCellColor(row, COL_IDX_BW, DIM_FG_COLOR | bright, NORMAL_BG_COLOR);
+                Base10ToSIStr(pItem->DataBandwidth(), tmpStr);
+                SetData(row, COL_IDX_BW, std::string(tmpStr));
 
-            SetCellColor(row, COL_IDX_PEAK_BW, DIM_FG_COLOR | bright, NORMAL_BG_COLOR);
-            Base10ToSIStr(pItem->PeakDataBandwidth(), tmpStr);
-            SetData(row, COL_IDX_PEAK_BW, std::string(tmpStr));
-
-            SetCellColor(row+1, COL_IDX_PEAK_BW, DIM_FG_COLOR | bright, NORMAL_BG_COLOR);
-            Base10ToSIStr(pItem->PeakWireBandwidth(), tmpStr);
-            SetData(row+1, COL_IDX_PEAK_BW, std::string(tmpStr));
+                 SetCellColor(row, COL_IDX_PEAK_BW, DIM_FG_COLOR | bright, NORMAL_BG_COLOR);
+                Base10ToSIStr(pItem->PeakDataBandwidth(), tmpStr);
+                SetData(row, COL_IDX_PEAK_BW, std::string(tmpStr));
+            }
         }
         
         row+=2;
@@ -160,7 +167,7 @@ void PageL2::DrawData()
     PageBase::TableDef::DrawData(m_pWin);
 
     setcolor(m_pWin, HEADER_FG_COLOR, HEADER_BG_COLOR);
-    mvwprintw(m_pWin, PAGE_INPUT_ROW, PAGE_INPUT_COL, "[C]lear stats, Sort [B]andwidth, dst [M]AC");
+    mvwprintw(m_pWin, PAGE_INPUT_ROW, PAGE_INPUT_COL, "[C]lear stats; Sort [B]W, dst [M]AC; Toggle [W]ire stats");
 
 }
 
@@ -202,6 +209,20 @@ bool PageL2::OnKeyPress(int ch)
 
         case 'C':
         m_pList->ClearStats();
+        return true;
+        break;
+
+        case 'W':
+        if(IsWireStats())
+        {
+            SetDataStats();
+            SetColumnLabel(COL_IDX_BYTES, "Data", "Bytes");
+        }
+        else
+        {
+            SetWireStats();
+            SetColumnLabel(COL_IDX_BYTES, "Wire", "Bytes");
+        }
         return true;
         break;
 

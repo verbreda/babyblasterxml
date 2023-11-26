@@ -40,10 +40,27 @@ static StreamList g_list;
 static bool g_running = true;
 static bool g_paused = false;
 
+static bool g_showWireStats = false;
+
 static PktStats g_totalStats;
 static ARPData g_arpData;
 static PortList g_portList(captureCallback);
 static PktDefs g_pktDefs;
+
+void SetWireStats()
+{
+    g_showWireStats = true;
+}
+
+void SetDataStats()
+{
+    g_showWireStats = false;
+}
+
+bool IsWireStats()
+{
+    return g_showWireStats;
+}
 
 
 void captureCallback(PortPCAP *pPort, uint8_t *pPacket, uint32_t packetLen, struct timeval ts)

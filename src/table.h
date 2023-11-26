@@ -124,6 +124,9 @@ class TableDef
     void SetColumn(uint32_t idx, std::string hdr1, uint32_t width, Align align);
     void SetColumn(uint32_t idx, std::string hdr1, std::string hdr2, uint32_t width, Align align);
 
+    void SetColumnLabel(uint32_t idx, std::string hdr1);
+    void SetColumnLabel(uint32_t idx, std::string hdr1, std::string hdr2);
+
     uint32_t ColumnCount(void);
     uint32_t RowCount(void);
     uint32_t TableWidth(void);

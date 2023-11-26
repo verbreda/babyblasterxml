@@ -53,6 +53,10 @@ bool IsIPv4Me(IPv4Address ipv4);
 void UpdateStats();
 
 
+void SetWireStats();
+void SetDataStats();
+bool IsWireStats();
+
 bool IsPaused();
 
 void Pause();
