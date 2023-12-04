@@ -117,15 +117,9 @@ Status_t PortPCAP::PortOpen()
     }
 
     m_pcap = pcap_open_live(ifName, 66000, 1, 1, m_pcap_errbuf);
-    if (m_pcap_errbuf[0] != '\0')
-    {
-        fprintf(stderr, "%s", m_pcap_errbuf);
-        m_mutex.unlock();
-        return STATUS_ERROR;
-    }
     if (!m_pcap)
     {
-        printf("Failed to init pcap device %s\r\n", ifName);
+        printf("Failed to init pcap device %s: %s\r\n", ifName, m_pcap_errbuf);
         m_mutex.unlock();
         return STATUS_ERROR;
     }
