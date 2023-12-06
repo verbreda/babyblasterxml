@@ -36,7 +36,7 @@ Status_t PktDefs::LoadFromXml()
             pktDef.name = pPktDef->Attribute("name");
             pktDef.def.ethHdr.dstMac.FromString(pPktDef->Attribute("dstMAC"));
             pktDef.def.ethHdr.srcMac.FromString(pPktDef->Attribute("srcMAC"));
-            pktDef.def.ethHdr.ethType = pPktDef->UnsignedAttribute("ethTYpe");
+            pktDef.def.ethHdr.ethType = pPktDef->UnsignedAttribute("ethType");
             pktDef.def.ethHdr.isTagged = pPktDef->BoolAttribute("isVlanTagged");
             pktDef.def.ethHdr.vid = pPktDef->UnsignedAttribute("vid");
             pktDef.def.ethHdr.pcp = pPktDef->UnsignedAttribute("pcp");
