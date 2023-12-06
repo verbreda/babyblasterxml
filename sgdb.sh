@@ -1,3 +1,3 @@
-#!/bin/bash
+#!/usr/bin/bash
 
-sudo -A gdb $@
+sudo -A /usr/bin/gdb $@

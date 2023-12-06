@@ -28,7 +28,7 @@ SOFTWARE.
 #include "common.h"
 #include <mutex>
 
-#define BIN_CNT 10000 // one sum per ms for 5 s
+#define BIN_CNT 10000 // one sum per ms for 10 s
 
 class PktStats
 {
@@ -37,7 +37,7 @@ class PktStats
     uint64_t m_sumsDataB[BIN_CNT];
     uint64_t m_sumsWireB[BIN_CNT];
     uint32_t m_lastBinIdx;
-    uint64_t m_lastUpdateTimeUS;
+    uint64_t m_lastUpdateTimeMS;
     uint64_t m_lastRxTimeUS;
     uint64_t m_ageUS;
     uint64_t m_totalDataBytes;

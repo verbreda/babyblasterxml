@@ -49,22 +49,24 @@ void PktStats::ClearStats()
 
     uint64_t nowUS = getTimeUS();
     m_lastRxTimeUS = nowUS;
-    m_lastUpdateTimeUS = nowUS;
+    m_lastUpdateTimeMS = nowUS/1000;
     m_mutex.unlock();
 }
 
 void PktStats::updateTime(uint64_t currentTimeUS)
 {
-    uint32_t elapseUS = currentTimeUS - m_lastUpdateTimeUS;
+    uint32_t elapseMS = currentTimeUS/1000 - m_lastUpdateTimeMS;
 
-    for(uint32_t i = 0; i < elapseUS/1000; i++)
+    for(uint32_t i = 0; i < elapseMS; i++)
     {
         m_lastBinIdx = (m_lastBinIdx + 1) % BIN_CNT;
         m_sumsDataB[m_lastBinIdx] = 0;
         m_sumsWireB[m_lastBinIdx] = 0;
+
+        m_lastUpdateTimeMS = currentTimeUS/1000;
+        m_ageUS = currentTimeUS - m_lastRxTimeUS;
     }
-    m_lastUpdateTimeUS = currentTimeUS;
-    m_ageUS = currentTimeUS - m_lastRxTimeUS;
+    
 }
 
 void PktStats::AddToStats(uint32_t pktLenB)
@@ -109,18 +111,18 @@ void PktStats::UpdateBandwidth(uint32_t windowMS)
         }
         else
         {
-            binIdx --;
+            binIdx--;
         }
     }
 
-    m_bpsDataLast = (uint64_t)(1000ull * sumData * 8ull / windowMS);
+    m_bpsDataLast = 1000ull * sumWire * 8ull / (uint64_t)windowMS;
 
     if(m_bpsDataLast > m_bpsDataPeak)
     {
         m_bpsDataPeak = m_bpsDataLast;
     }
 
-    m_bpsWireLast = (uint64_t)(1000ull * sumWire * 8ull / windowMS);
+    m_bpsWireLast = 1000ull * sumWire * 8ull / (uint64_t)windowMS;
 
     if(m_bpsWireLast > m_bpsWirePeak)
     {
