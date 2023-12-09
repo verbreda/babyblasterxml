@@ -37,6 +37,50 @@ SOFTWARE.
 #include "data.h"
 #include <unistd.h>
 
+void Pages::ShowSplash(WINDOW * win)
+{
+    wclear(win);
+
+    setbackground(win, NORMAL_FG_COLOR, PRIMARY_BG_COLOR);
+    
+    const char * shark =
+    " ____          ______     __   _____ _    _          _____  _  __\n"
+    "|  _ \\   /\\   |  _ \\ \\   / /  / ____| |  | |   /\\   |  __ \\| |/ /\n"
+    "| |_) | /  \\  | |_) \\ \\_/ /  | (___ | |__| |  /  \\  | |__) | ' / \n"
+    "|  _ < / /\\ \\ |  _ < \\   /    \\___ \\|  __  | / /\\ \\ |  _  /|  <  \n"
+    "| |_) / ____ \\| |_) | | |     ____) | |  | |/ ____ \\| | \\ \\| . \\ \n"
+    "|____/_/    \\_\\____/  |_|    |_____/|_|  |_/_/    \\_\\_|  \\_\\_|\\_\\\n"
+    "\n"
+    "Network Sniffer\n"
+    "\n"
+    "Copyright (c) 2023 David Verbree\n"
+    "\n"
+    "MIT License. See LICENSE file for full license text.\n"
+    ;
+
+    uint32_t row = 0;
+    uint32_t col = 0;
+
+    setcolor(win, HEADER_FG_COLOR, HEADER_BG_COLOR);
+
+    for(uint32_t i =0; i< strlen(shark); i++)
+    {
+        switch(shark[i])
+        {
+            default:
+            mvwaddch(win, row, col++, shark[i]);
+            break;
+            case '\n':
+            row++;
+            col = 0;
+            break;
+        }
+    }
+
+    wrefresh(win);
+    sleep(2);
+}
+
 Pages::Pages()
 {
     m_pWin = initscr();
@@ -47,6 +91,9 @@ Pages::Pages()
     init_colorpairs();
     keypad(m_pWin, TRUE);
     nodelay(m_pWin, TRUE);
+
+
+    ShowSplash(m_pWin);
 
     m_pages[MODE_IFACES] = new PageIfaces(m_pWin, GetPortList());
     m_pages[MODE_L2] = new PageL2(m_pWin, GetStreamList());
@@ -62,6 +109,9 @@ Pages::Pages()
     m_mode = MODE_IFACES;
     m_pCurrentPage = m_pages[MODE_IFACES];
     m_refreshPage = true;
+
+
+
 }
 
 Pages::~Pages()
@@ -150,9 +200,8 @@ void Pages::DrawModeBar()
     setcolor(m_pWin, NORMAL_FG_COLOR, NORMAL_BG_COLOR);
 }
 
-
 void Pages::GuiThread(void)
-{   
+{
     m_refreshPage = true;
 
     ChangeMode(MODE_IFACES);

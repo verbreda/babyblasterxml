@@ -90,6 +90,7 @@ public:
     Pages();
     ~Pages();
 
+    void ShowSplash(WINDOW * win);
     void DrawModeBar(void);
     void DrawStatusBar(void);
     void ChangeMode(Mode_e newmode);
