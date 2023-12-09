@@ -33,6 +33,7 @@ SOFTWARE.
 #include "udp_parser.h"
 #include "tcp_parser.h"
 #include "arp_parser.h"
+#include "igmp_parser.h"
 
 struct PktParser
 {
@@ -43,6 +44,7 @@ struct PktParser
     UDPParser udpHdr;
     TCPParser tcpHdr;
     ARPParser arpHdr;
+    IGMPParser igmpHdr;
 
     uint8_t lastPacket[ETH_MAX_PKT_LEN_B];
     const uint8_t * pPayload;
@@ -61,6 +63,7 @@ struct PktParser
         ipv6Hdr.Clear();
         udpHdr.Clear();
         tcpHdr.Clear();
+        igmpHdr.Clear();
         payloadLen = 0;
         pktLenB = 0;
         pPayload = NULL;

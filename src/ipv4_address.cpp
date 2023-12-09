@@ -28,12 +28,17 @@ SOFTWARE.
 
 IPv4Address::IPv4Address()
 {
-    memset(ipAddr, 0, IPV4_ADDRESS_SIZE);
+    Zero();
 }
 
 void IPv4Address::ToString(char * str)
 {
     sprintf(str, IPV4_FORMAT, IPV4_VARS(ipAddr));
+}
+
+void IPv4Address::Zero()
+{
+    memset(ipAddr, 0, IPV4_ADDRESS_SIZE);
 }
 
 Status_t IPv4Address::FromString(const char * const str)

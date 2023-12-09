@@ -51,6 +51,11 @@ Status_t PktParser::Parse(uint8_t * pPkt, uint32_t pktLen)
             {
 
             }
+            else if((this->ipHdr.protocol == IP_PROTOCOL_IGMP) &&
+            (STATUS_OK == igmpHdr.Parse(this->pPayload, this->payloadLen)))
+            {
+
+            }
         }
         else if((this->ethHdr.ethType == ETH_TYPE_IPV6) &&
             (STATUS_OK == ipv6Hdr.Parse(this->pPayload, this->payloadLen, &this->pPayload, &this->payloadLen)))

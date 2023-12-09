@@ -1,0 +1,159 @@
+/*
+The MIT License (MIT)
+
+Copyright (c) 2023 David Verbree
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of 
+this software and associated documentation files (the "Software"), to deal in 
+the Software without restriction, including without limitation the rights to 
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software is furnished to do so, 
+subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all 
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR 
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, 
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE 
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER 
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, 
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE 
+SOFTWARE.
+*/
+
+#include "igmp_parser.h"
+
+
+
+Status_t IGMPParser::Parse(
+    const uint8_t *const pIGMPPayload, uint32_t igmpPayloadLen)
+{
+    Clear();
+    type = (IGMPType)(pIGMPPayload[0]);
+    
+    //uint16_t checksum = PACK_U16(pIGMPPayload[2], pIGMPPayload[3]);
+
+    if(igmpPayloadLen < IGMP_V1_V2_LEN)
+    {
+        return STATUS_ERROR;
+    }
+
+    if((type == IGMP_TYPE_V1_QUERY) || (type == IGMP_TYPE_V1_REPORT))
+    {
+        //Same for query or report
+        v1v2Msg.groupAddress.FromByteArray(&pIGMPPayload[4]);
+        isValid = true;
+        return STATUS_OK;
+    }
+    else if((type == IGMP_TYPE_V2_REPORT) || (type == IGMP_TYPE_V2_V1_REPORT))
+    {
+        //Same for query or report
+        v1v2Msg.maxRespTimeMS = (uint32_t)pIGMPPayload[1] * 100;
+        v1v2Msg.groupAddress.FromByteArray(&pIGMPPayload[4]);
+        isValid = true;
+        return STATUS_OK;
+    }
+    else if((type == IGMP_TYPE_V2_V3_QUERY) && (igmpPayloadLen >= 8))
+    {
+        uint8_t maxRespCode = pIGMPPayload[1];
+        if(maxRespCode < 128)
+        {
+            v3Query.maxRespTimeMS = maxRespCode * 100;
+        }
+        else
+        {
+            uint32_t mant = (uint32_t)maxRespCode & 0x0F;
+            uint32_t exp = (uint32_t)((maxRespCode >> 4) & 0x07);
+            v3Query.maxRespTimeMS = ((mant | 0x10) << (exp + 3)) * 100;
+        }
+
+        v3Query.groupAddress.FromByteArray(&pIGMPPayload[4]);
+
+        if(igmpPayloadLen > 12) //source specific query
+        {
+            v3Query.sFlag = (((pIGMPPayload[8] >> 3) & 0x1) == 0x1);
+
+            v3Query.querierRobustness = pIGMPPayload[8] & 0x07;
+            uint8_t qqic = pIGMPPayload[9];
+            if(qqic < 128)
+            {
+                v3Query.queryIntervalS = qqic * 100;
+            }
+            else
+            {
+                uint32_t mant = (uint32_t)qqic & 0x0F;
+                uint32_t exp = (uint32_t)((qqic >> 4) & 0x07);
+                v3Query.queryIntervalS = ((mant | 0x10) << (exp + 3)) * 100;
+            }
+
+            uint32_t numSources = PACK_U16(pIGMPPayload[10], pIGMPPayload[11]);
+
+            uint32_t offset = 12;
+
+            if(igmpPayloadLen < offset + 4*numSources)
+            {
+                return STATUS_ERROR;
+            }
+
+            for(uint32_t i = 0; i < numSources; i++)
+            {
+                IPv4Address srcAddr;
+                srcAddr.FromByteArray(&pIGMPPayload[12]);
+                offset += 4;
+
+                v3Query.sources[v3Query.numSources++] = srcAddr;
+            }
+        }
+
+        isValid = true;
+
+        return STATUS_OK;
+    }
+    else if((type == IGMP_TYPE_V3_REPORT) && (igmpPayloadLen >= 8))
+    {
+        uint16_t numGroups = PACK_U16(pIGMPPayload[6], pIGMPPayload[7]);
+
+        uint32_t offset = 8;
+        for(uint16_t i = 0; i < numGroups; i++)
+        {
+            if(offset + 8 > igmpPayloadLen)
+            {
+                return STATUS_ERROR;
+            }
+            IGMPV3GroupRecord rec;
+            rec.recordType = (IGMPV3RecordType) pIGMPPayload[offset++];
+            rec.auxDataLen = pIGMPPayload[offset++];
+            uint16_t numSources = PACK_U16(pIGMPPayload[offset], pIGMPPayload[offset+1]);
+            offset += 2;
+
+            rec.mcastAddr.FromByteArray(&pIGMPPayload[offset]);
+            offset += 4;
+
+            if(offset + numSources* 4 > igmpPayloadLen)
+            {
+                return STATUS_ERROR;
+            }
+            
+
+            for(uint16_t s = 0; s < numSources; s++)
+            {
+                rec.sources[rec.numSources++].FromByteArray(&pIGMPPayload[offset]);
+                offset += 4;
+            }
+
+            offset += rec.auxDataLen;
+
+            v3Report.groupRecords.push_back(rec);
+        }
+
+        isValid = true;
+
+        return STATUS_OK;                
+    }
+    else
+    {
+        return STATUS_ERROR;
+    }
+   
+}
