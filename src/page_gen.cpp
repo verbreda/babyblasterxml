@@ -25,6 +25,7 @@ SOFTWARE.
 #include "draw_common.h"
 #include "page_gen.h"
 #include "port.h"
+#include "port_list.h"
 
 
 #define COL_IDX_ID 0
@@ -39,11 +40,8 @@ SOFTWARE.
 #define COL_WIDTH_TX_PKT 20
 #define COL_WIDTH_PKTS 20
 
-PageGen::PageGen(WINDOW *pWin, PortList *pPorts, PktDefs *pPkts) : PageBase(pWin, "Gen")
+PageGen::PageGen(WINDOW *pWin, Data &data) : PageBase(pWin, data, "Gen")
 {
-    m_pPorts = pPorts;
-    m_pPkts = pPkts;
-
     SetColumn(COL_IDX_ID, "Id", COL_WIDTH_ID, AlignRight);
     SetColumn(COL_IDX_NAME, "Interface", COL_WIDTH_NAME, AlignLeft);
     SetColumn(COL_IDX_TX_STATUS, "TX Status", COL_WIDTH_TX_STATUS, AlignLeft);
@@ -56,14 +54,14 @@ void PageGen::DrawData()
 {
    uint32_t row = 0;
 
-    for(uint32_t i = 0; i < m_pPorts->size(); i++)
+    for(uint32_t i = 0; i < GetData().Ports.size(); i++)
     {
-        PortPCAP *pEntry = m_pPorts->at(i);
+        PortPCAP *pEntry = GetData().Ports.at(i);
 
         SetCellColor(row, COL_IDX_ID, HEADER_FG_COLOR, HEADER_BG_COLOR);
         SetData(row, COL_IDX_ID, std::to_string(i));
 
-        if(i == m_pPorts->SelectedIdx())
+        if(i == GetData().Ports.SelectedIdx())
         {
             SetCellColor(row, COL_IDX_NAME, SELECTED_FG_COLOR, SELECTED_BG_COLOR);
         }
@@ -95,9 +93,9 @@ void PageGen::DrawData()
     char ch = 'a';
     char tmpStr[32];
 
-    for(uint32_t idx = 0; idx < m_pPkts->size(); idx++)
+    for(uint32_t idx = 0; idx < GetData().Config.PacketDefs.size(); idx++)
     {
-        PktDef def = m_pPkts->at(idx);
+        PktDef def = GetData().Config.PacketDefs.at(idx);
         sprintf(tmpStr, "%c. %-s", ch, def.name.c_str());
 
         SetData(row, COL_IDX_PKTS, std::string(tmpStr));
@@ -116,15 +114,15 @@ void PageGen::DrawData()
 
 bool PageGen::OnKeyPress(int ch) 
 {
-    uint32_t selectedPort = m_pPorts->SelectedIdx();
+    uint32_t selectedPort = GetData().Ports.SelectedIdx();
 
 
-    if((ch >= 'a') && (ch < ('a' + (int)m_pPkts->size())))
+    if((ch >= 'a') && (ch < ('a' + (int)GetData().Config.PacketDefs.size())))
     {
         int pktDefIdx = ch - 'a';
-        if(selectedPort < m_pPorts->size())
+        if(selectedPort < GetData().Ports.size())
         {
-            m_pPorts->at(selectedPort)->SetTxPacket(m_pPkts->at(pktDefIdx));
+            GetData().Ports.at(selectedPort)->SetTxPacket(GetData().Config.PacketDefs[pktDefIdx]);
             return true;
         }
     }
@@ -133,30 +131,30 @@ bool PageGen::OnKeyPress(int ch)
         switch(ch)
         {
             case 'T':
-            if(!m_pPorts->at(selectedPort)->isActive)
+            if(!GetData().Ports[selectedPort]->isActive)
             {
-                m_pPorts->at(selectedPort)->PortOpen();
+                GetData().Ports[selectedPort]->PortOpen();
             }
 
-            if(!m_pPorts->at(selectedPort)->isTxActive)
+            if(!GetData().Ports[selectedPort]->isTxActive)
             {
-                m_pPorts->at(selectedPort)->StartTransmit();
+                GetData().Ports[selectedPort]->StartTransmit();
             }
             else
             {
-                m_pPorts->at(selectedPort)->StopTransmit();
+                GetData().Ports[selectedPort]->StopTransmit();
             }
 
             return true;
             break;
 
             case KEY_UP:
-            m_pPorts->LineUp();
+            GetData().Ports.LineUp();
             return true;
             break;
 
             case KEY_DOWN:
-            m_pPorts->LineDown();
+            GetData().Ports.LineDown();
             return true;
             break;
 

@@ -28,37 +28,56 @@ SOFTWARE.
 #include "common.h"
 #include "mac_address.h"
 #include "ipv4_address.h"
+#include "port_list.h"
+#include "streamlist.h"
+#include "loglist.h"
+#include "pktstats.h"
+#include "arpdata.h"
+#include "igmpdata.h"
+#include "config.h"
 
-class PortList;
-class StreamList;
-class LogList;
-class PktStats;
-class ARPData;
-class PktDefs;
-class PktParser;
+#include <string>
 
-bool IsRunning(void);
-void StopThreads(void);
+class Data
+{
+    bool m_isRunning;
+    bool m_isPaused;
+    bool m_showWireStats;
 
-PortList * GetPortList();
-StreamList * GetStreamList();
-LogList * GetLogList();
-PktStats * GetTotalStats();
-ARPData * GetARPData();
-PktDefs * GetPktDefs();
+    std::string m_configFilePath;
+    
+    public:
 
-bool IsMACMe(MACAddress mac);
-bool IsIPv4Me(IPv4Address ipv4);
+    Data();
+    ~Data();
 
-void UpdateStats();
+    void SetWireStats();
+    void SetDataStats();
+    bool IsWireStats();
+    bool IsRunning(void);
 
 
-void SetWireStats();
-void SetDataStats();
-bool IsWireStats();
+    bool IsPaused();
+    void Pause();
 
-bool IsPaused();
+    bool IsMACMe(MACAddress mac);
+    bool IsIPv4Me(IPv4Address ipv4);
 
-void Pause();
+    void StopThreads(void);
+
+    PortList Ports;
+    StreamList Streams;
+    LogList Log;
+    PktStats Stats;
+    ARPData ARP;
+    IGMPData IGMP;
+    ConfigData Config;
+
+    Status_t LoadConfig(void);
+    Status_t SaveConfig(void);
+
+    void UpdateStats();
+};
+
 
 #endif

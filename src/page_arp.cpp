@@ -24,8 +24,7 @@ SOFTWARE.
 
 #include "draw_common.h"
 #include "page_arp.h"
-#include "page_arp.h"
-#include "streamlist.h"
+#include "data.h"
 
 
 #define COL_IDX_ID 0
@@ -35,10 +34,8 @@ SOFTWARE.
 #define COL_IDX_RESP_CNT 4
 #define COL_IDX_AGE 5
 
-PageARP::PageARP(WINDOW *pWin, ARPData *pARPData) : PageBase(pWin, "ARP")
+PageARP::PageARP(WINDOW *pWin, Data &data) : PageBase(pWin, data, "ARP")
 {
-    m_pARPData = pARPData;
-
     SetColumn(COL_IDX_ID, "", "Id", 2, AlignRight);
     SetColumn(COL_IDX_IP, "Requested IP", "Requester IP", (IPV4_MAX_STR_LEN-1), AlignLeft);
     SetColumn(COL_IDX_MAC, "", "Response MAC", (MAC_ADDRESS_STR_LEN-1), AlignLeft);
@@ -51,7 +48,7 @@ PageARP::PageARP(WINDOW *pWin, ARPData *pARPData) : PageBase(pWin, "ARP")
 
 void PageARP::DrawData()
 {
-    m_pARPData->Lock();
+    GetData().ARP.Lock();
 
     ClearData();
     
@@ -59,9 +56,9 @@ void PageARP::DrawData()
     
     char tmpStr[32];
 
-    for(uint32_t i = m_pARPData->SelectedIdx(); i < m_pARPData->size(); i++)
+    for(uint32_t i = GetData().ARP.SelectedIdx(); i < GetData().ARP.size(); i++)
     {
-        ARPEntry arpEntry = m_pARPData->at(i);
+        ARPEntry arpEntry = GetData().ARP[i];
 
         SetCellColor(row, COL_IDX_ID, HEADER_FG_COLOR, HEADER_BG_COLOR);
         SetData(row, COL_IDX_ID, std::to_string(i));
@@ -131,7 +128,7 @@ void PageARP::DrawData()
     setcolor(m_pWin, HEADER_FG_COLOR, HEADER_BG_COLOR);
     mvwprintw(m_pWin, PAGE_INPUT_ROW, PAGE_INPUT_COL, "[C]lear data");
 
-    m_pARPData->Unlock();
+    GetData().ARP.Unlock();
 }
 
 
@@ -140,28 +137,28 @@ bool PageARP::OnKeyPress(int ch)
     switch(ch)
     {
         case KEY_PPAGE:
-        m_pARPData->PageUp();
+        GetData().ARP.PageUp();
         return true;
         break;
 
         case KEY_NPAGE:
-        m_pARPData->PageDown();
+        GetData().ARP.PageDown();
         return true;
         break;
 
         case KEY_UP:
-        m_pARPData->LineUp();
+        GetData().ARP.LineUp();
         return true;
         break;
 
         case KEY_DOWN:
-        m_pARPData->LineDown();
+        GetData().ARP.LineDown();
         return true;
         break;
 
         case 'c':
         case 'C':
-        m_pARPData->clear();
+        GetData().ARP.clear();
         return true;
         break;
 

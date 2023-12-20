@@ -34,7 +34,7 @@ class PageHelp : public PageBase
 {
 
 public:
-    explicit PageHelp(WINDOW *pWin);
+    explicit PageHelp(WINDOW *pWin, Data & data);
     void DrawHeaders() override;
     void DrawData() override;
 };

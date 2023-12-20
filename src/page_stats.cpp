@@ -24,7 +24,7 @@ SOFTWARE.
 
 #include "draw_common.h"
 #include "page_stats.h"
-#include "streamlist.h"
+#include "data.h"
 
 
 #define COL_0 (COL_S + COL_S_WIDTH + COL_GAP)
@@ -34,9 +34,8 @@ SOFTWARE.
 
 #define DATA_ROW_START 3
 
-PageStats::PageStats(WINDOW *pWin, PktStats *pStats): PageBase(pWin, "Stat")
+PageStats::PageStats(WINDOW *pWin, Data &data): PageBase(pWin, data, "Stat")
 {
-    m_pStats = pStats;
 }
 
 void PageStats::DrawHeaders()
@@ -61,29 +60,29 @@ void PageStats::DrawData()
     setcolor(m_pWin, NORMAL_FG_COLOR, NORMAL_BG_COLOR);
 
     mvwprintw(m_pWin, row, COL_0, "%s", "Packets");
-    mvwprintw(m_pWin, row++, COL_1, "%*" PRIu64, COL_1_WIDTH, m_pStats->TotalPkts());
+    mvwprintw(m_pWin, row++, COL_1, "%*" PRIu64, COL_1_WIDTH, GetData().Stats.TotalPkts());
 
 	mvwprintw(m_pWin, row, COL_0, "%s", "Data bytes");
-    mvwprintw(m_pWin, row++, COL_1, "%*" PRIu64, COL_1_WIDTH, m_pStats->TotalDataBytes());
+    mvwprintw(m_pWin, row++, COL_1, "%*" PRIu64, COL_1_WIDTH, GetData().Stats.TotalDataBytes());
 
     mvwprintw(m_pWin, row, COL_0, "%s", "Wire bytes");
-    mvwprintw(m_pWin, row++, COL_1, "%*" PRIu64, COL_1_WIDTH, m_pStats->TotalWireBytes());
+    mvwprintw(m_pWin, row++, COL_1, "%*" PRIu64, COL_1_WIDTH, GetData().Stats.TotalWireBytes());
 
 
     mvwprintw(m_pWin, row, COL_0, "%s", "Data Bandwidth (bps)");
-    Base10ToSIStr(m_pStats->DataBandwidth(), tmpStr);
+    Base10ToSIStr(GetData().Stats.DataBandwidth(), tmpStr);
     mvwprintw(m_pWin, row++, COL_1, "%*s", COL_1_WIDTH, tmpStr);
 
     mvwprintw(m_pWin, row, COL_0, "%s", "Wire Bandwidth (bps)");
-    Base10ToSIStr(m_pStats->WireBandwidth(), tmpStr);
+    Base10ToSIStr(GetData().Stats.WireBandwidth(), tmpStr);
     mvwprintw(m_pWin, row++, COL_1, "%*s", COL_1_WIDTH, tmpStr);
 
 
     mvwprintw(m_pWin, row, COL_0, "%s", "Peak Data Bandwidth (bps)");
-    Base10ToSIStr(m_pStats->PeakDataBandwidth(), tmpStr);
+    Base10ToSIStr(GetData().Stats.PeakDataBandwidth(), tmpStr);
     mvwprintw(m_pWin, row++, COL_1, "%*s", COL_1_WIDTH, tmpStr);
 
     mvwprintw(m_pWin, row, COL_0, "%s", "Peak Wire Bandwidth (bps)");
-    Base10ToSIStr(m_pStats->PeakWireBandwidth(), tmpStr);
+    Base10ToSIStr(GetData().Stats.PeakWireBandwidth(), tmpStr);
     mvwprintw(m_pWin, row++, COL_1, "%*s", COL_1_WIDTH, tmpStr);
 }

@@ -28,15 +28,14 @@ SOFTWARE.
 #include "common.h"
 #include "draw_common.h"
 #include "page_base.h"
-#include "pkt_defs.h"
+#include "data.h"
 
 class PagePkts : public PageBase
 {
     uint32_t m_selectedPktIdx = 0;
-    PktDefs *m_pPkts;
 
 public:
-    PagePkts(WINDOW *pWin, PktDefs *pPkts);
+    PagePkts(WINDOW *pWin, Data &data);
     void DrawHeaders() override;
     void DrawData() override;
     bool OnKeyPress(int ch) override;

@@ -28,14 +28,12 @@ SOFTWARE.
 #include "common.h"
 #include "draw_common.h"
 #include "page_base.h"
-#include "port_list.h"
+#include "data.h"
 
 class PageIfaces : public PageBase
 {
-    PortList *m_pPorts;
-
 public:
-    PageIfaces(WINDOW *pWin, PortList *pPorts);
+    PageIfaces(WINDOW *pWin, Data &data);
     void DrawData() override;
     bool OnKeyPress(int ch) override;
 };

@@ -42,13 +42,22 @@ SOFTWARE.
 #include <thread>
 
 
-PortPCAP::PortPCAP(const char * _name, MACAddress _mac, IPv4Address _ip, fPCAPRecvCallback rxCallback) :
-    macAddress(_mac), ipAddress(_ip), m_rxCallback(rxCallback)
+PortPCAP::PortPCAP(const char * _name, MACAddress _mac, IPv4Address _ip) :
+    macAddress(_mac), ipAddress(_ip)
 {
+    m_rxCallback = NULL;
+    m_pRef = NULL;
     strcpy(ifName, _name);
     m_pcap = NULL;
     m_filterStr[0] = 0;
     m_pcap_errbuf[0] = 0;
+}
+
+
+void PortPCAP::SetCallback(fPCAPRecvCallback rxCallback, void * pRef)
+{
+    m_rxCallback = rxCallback;
+    m_pRef = pRef;
 }
 
 Status_t GetMacAddress(const char * ifName, MACAddress &mac)
@@ -190,7 +199,7 @@ void PortPCAP::captureThread()
         {
             if(m_rxCallback != NULL)
             {
-                m_rxCallback(this, pPacket, packetLen, ts);
+                m_rxCallback(this, m_pRef, pPacket, packetLen, ts);
             }
         }
         else

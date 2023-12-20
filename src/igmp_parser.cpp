@@ -42,15 +42,15 @@ Status_t IGMPParser::Parse(
     if((type == IGMP_TYPE_V1_QUERY) || (type == IGMP_TYPE_V1_REPORT))
     {
         //Same for query or report
-        v1v2Msg.groupAddress.FromByteArray(&pIGMPPayload[4]);
+        groupAddress.FromByteArray(&pIGMPPayload[4]);
         isValid = true;
         return STATUS_OK;
     }
     else if((type == IGMP_TYPE_V2_REPORT) || (type == IGMP_TYPE_V2_V1_REPORT))
     {
         //Same for query or report
-        v1v2Msg.maxRespTimeMS = (uint32_t)pIGMPPayload[1] * 100;
-        v1v2Msg.groupAddress.FromByteArray(&pIGMPPayload[4]);
+        maxRespTimeMS = (uint32_t)pIGMPPayload[1] * 100;
+        groupAddress.FromByteArray(&pIGMPPayload[4]);
         isValid = true;
         return STATUS_OK;
     }
@@ -59,32 +59,32 @@ Status_t IGMPParser::Parse(
         uint8_t maxRespCode = pIGMPPayload[1];
         if(maxRespCode < 128)
         {
-            v3Query.maxRespTimeMS = maxRespCode * 100;
+            maxRespTimeMS = maxRespCode * 100;
         }
         else
         {
             uint32_t mant = (uint32_t)maxRespCode & 0x0F;
             uint32_t exp = (uint32_t)((maxRespCode >> 4) & 0x07);
-            v3Query.maxRespTimeMS = ((mant | 0x10) << (exp + 3)) * 100;
+            maxRespTimeMS = ((mant | 0x10) << (exp + 3)) * 100;
         }
 
-        v3Query.groupAddress.FromByteArray(&pIGMPPayload[4]);
+        groupAddress.FromByteArray(&pIGMPPayload[4]);
 
         if(igmpPayloadLen > 12) //source specific query
         {
-            v3Query.sFlag = (((pIGMPPayload[8] >> 3) & 0x1) == 0x1);
+            sFlag = (((pIGMPPayload[8] >> 3) & 0x1) == 0x1);
 
-            v3Query.querierRobustness = pIGMPPayload[8] & 0x07;
+            querierRobustness = pIGMPPayload[8] & 0x07;
             uint8_t qqic = pIGMPPayload[9];
             if(qqic < 128)
             {
-                v3Query.queryIntervalS = qqic * 100;
+                queryIntervalS = qqic * 100;
             }
             else
             {
                 uint32_t mant = (uint32_t)qqic & 0x0F;
                 uint32_t exp = (uint32_t)((qqic >> 4) & 0x07);
-                v3Query.queryIntervalS = ((mant | 0x10) << (exp + 3)) * 100;
+                queryIntervalS = ((mant | 0x10) << (exp + 3)) * 100;
             }
 
             uint32_t numSources = PACK_U16(pIGMPPayload[10], pIGMPPayload[11]);
@@ -102,7 +102,8 @@ Status_t IGMPParser::Parse(
                 srcAddr.FromByteArray(&pIGMPPayload[12]);
                 offset += 4;
 
-                v3Query.sources[v3Query.numSources++] = srcAddr;
+                querySources.push_back(srcAddr);
+                //sources[v3Query.numSources++] = srcAddr;
             }
         }
 
@@ -123,7 +124,7 @@ Status_t IGMPParser::Parse(
             }
             IGMPV3GroupRecord rec;
             rec.recordType = (IGMPV3RecordType) pIGMPPayload[offset++];
-            rec.auxDataLen = pIGMPPayload[offset++];
+            uint8_t auxDataLen = pIGMPPayload[offset++];
             uint16_t numSources = PACK_U16(pIGMPPayload[offset], pIGMPPayload[offset+1]);
             offset += 2;
 
@@ -138,11 +139,14 @@ Status_t IGMPParser::Parse(
 
             for(uint16_t s = 0; s < numSources; s++)
             {
-                rec.sources[rec.numSources++].FromByteArray(&pIGMPPayload[offset]);
+                IPv4Address srcAddr;
+                srcAddr.FromByteArray(&pIGMPPayload[offset]);
+
+                rec.sources.push_back(srcAddr);
                 offset += 4;
             }
 
-            offset += rec.auxDataLen;
+            offset += auxDataLen;
 
             v3Report.groupRecords.push_back(rec);
         }

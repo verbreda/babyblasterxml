@@ -52,48 +52,6 @@ enum IGMPType : uint8_t
     IGMP_TYPE_V3_REPORT = 0x22
 };
 
-
-struct IGMPV1V2Msg
-{
-    uint32_t maxRespTimeMS;
-    IPv4Address groupAddress; //zero for queries
-
-    IGMPV1V2Msg()
-    {
-        Clear();
-    }
-
-    void Clear(void)
-    {
-        groupAddress.Zero();
-    }
-};
-
-struct IGMPV3Query
-{
-    uint32_t maxRespTimeMS;
-   
-    IPv4Address groupAddress; //zero for queries
-
-    bool sFlag;
-    uint8_t querierRobustness;
-    uint8_t queryIntervalS; //in seconds
-
-    uint32_t numSources;
-    IPv4Address sources[IGMP_V3_MAX_SOURCES];
-
-    IGMPV3Query()
-    {
-        Clear();
-    }
-
-    void Clear(void)
-    {
-        groupAddress.Zero();
-        numSources = 0;
-    }
-};
-
 enum IGMPV3RecordType
 {
     MODE_IS_INCLUDE = 1,
@@ -107,11 +65,10 @@ enum IGMPV3RecordType
 struct IGMPV3GroupRecord
 {
     IGMPV3RecordType recordType;
-    uint8_t auxDataLen;
 
-    uint32_t numSources;
+    
     IPv4Address mcastAddr;
-    IPv4Address sources[IGMP_V3_MAX_SOURCES];
+    std::vector<IPv4Address> sources;
 
     IGMPV3GroupRecord()
     {
@@ -120,8 +77,7 @@ struct IGMPV3GroupRecord
 
     void Clear(void)
     {
-        auxDataLen = 0;
-        numSources = 0;
+        sources.clear();
     }
 };
 
@@ -137,6 +93,10 @@ struct IGMPV3Report
 
     void Clear(void)
     {
+        for(auto it = groupRecords.begin(); it != groupRecords.end(); ++it)
+        {
+            it->Clear();
+        }
         groupRecords.clear();
     }
 };
@@ -145,8 +105,17 @@ struct IGMPParser
 {
     IGMPType type;
 
-    IGMPV1V2Msg v1v2Msg;
-    IGMPV3Query v3Query;
+    uint32_t maxRespTimeMS;
+   
+    IPv4Address groupAddress; //zero for genery queries
+
+    //V3 queries only
+    bool sFlag;
+    uint8_t querierRobustness;
+    uint8_t queryIntervalS; //in seconds
+
+    std::vector<IPv4Address> querySources;
+
     IGMPV3Report v3Report;
     
     bool isValid;
@@ -158,8 +127,8 @@ struct IGMPParser
 
     void Clear(void)
     {
-        v1v2Msg.Clear();
-        v3Query.Clear();
+        groupAddress.Zero();
+        querySources.clear();
         v3Report.Clear();
 
         isValid =false;
@@ -168,15 +137,39 @@ struct IGMPParser
 
     bool IsEqual(const IGMPParser &pOther)
     {
-        if(isValid == pOther.isValid)
-        {
-            return true;
-        }
-        else
+        if(isValid != pOther.isValid)
+
         {
             return false;
         }
+        else if(type != pOther.type)
+        {
+            return false;
+        }
+        else
+        {
+            if(type == IGMP_TYPE_V3_REPORT)
+            {
+                if(groupAddress != pOther.groupAddress)
+                {
+                    return false;
+                }
+                //Todo: go through sources
+            }
+            else
+            {
+                if(groupAddress == pOther.groupAddress)
+                {
+                    return true;
+                }
+            }
+            
+
+        }
+        return false;
     }
+
+   
 
     Status_t Parse(
         const uint8_t *const pIGMPPayload, uint32_t igmpPayloadLen);

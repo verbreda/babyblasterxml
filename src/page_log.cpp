@@ -24,7 +24,6 @@ SOFTWARE.
 
 #include "draw_common.h"
 #include "page_log.h"
-#include "loglist.h"
 #include "data.h"
 
 
@@ -35,7 +34,7 @@ SOFTWARE.
 #define COL_IDX_PROTO 4
 #define COL_IDX_LEN 5
 
-PageLog::PageLog(WINDOW *pWin, LogList *pList) : PageBase(pWin, "Log")
+PageLog::PageLog(WINDOW *pWin, Data &data) : PageBase(pWin, data, "Log")
 {
     SetColumn(COL_IDX_NO, "No.", 5, AlignRight);
     SetColumn(COL_IDX_TIME, "Time", 17, AlignLeft);
@@ -45,7 +44,6 @@ PageLog::PageLog(WINDOW *pWin, LogList *pList) : PageBase(pWin, "Log")
     SetColumn(COL_IDX_LEN, "LenB", 4, AlignRight);
 
     m_displayRowCount = (RowCount()-3)/2;
-    m_pList = pList;
 }
 
 void PageLog::DrawData()
@@ -57,13 +55,13 @@ void PageLog::DrawData()
     bool selectedPktValid = false;
 
     ClearData();
-    m_pList->LockList();
+    GetData().Log.LockList();
 
     for(uint32_t rowIdx = 0; rowIdx < m_displayRowCount; rowIdx++)
     {
         uint32_t cntFromTail = m_displayRowCount - rowIdx-1;
         
-        struct LogEntry *pEntry = m_pList->GetItemFromTail(cntFromTail);
+        struct LogEntry *pEntry = GetData().Log.GetItemFromTail(cntFromTail);
         if(pEntry != NULL)
         {
             if(rowIdx == m_selectedRowIdx)
@@ -101,7 +99,7 @@ void PageLog::DrawData()
 
     }
 
-    m_pList->UnlockList();
+    GetData().Log.UnlockList();
 
     PageBase::TableDef::DrawData(m_pWin);
 
@@ -169,7 +167,7 @@ bool PageLog::OnKeyPress(int ch)
         break;
 
         case 'C':
-        m_pList->Clear();
+        GetData().Log.Clear();
         return true;
         break;
 

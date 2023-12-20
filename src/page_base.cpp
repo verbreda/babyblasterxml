@@ -23,11 +23,10 @@ SOFTWARE.
 */
 
 #include "page_base.h"
+#include "data.h"
 
-
-PageBase::PageBase(WINDOW *pWin, const char * title) : TableDef(LINES-3, COLS), m_title(title)
+PageBase::PageBase(WINDOW *pWin, Data & data, const char * title) : TableDef(LINES-3, COLS), m_pWin(pWin), m_data(data), m_title(title)
 {
-    m_pWin = pWin;
 }
 
 void PageBase::DrawPage()

@@ -25,20 +25,21 @@ SOFTWARE.
 #ifndef CONFIG_H
 #define CONFIG_H
 
-#define ENTRY_EXPIRE_MS 10000
-
-#define STREAM_MAX_COUNT 50
-#define LOG_MAX_COUNT 100
-
-#define PKT_LIST_MAX_ITEMS 15
-
-#define DEFAULT_SRC_MAC "00:00:00:00:00:00"
-#define DEFAULT_DST_MAC "01-00-5e-00-00-01"
-#define DEFAULT_PAYLOAD_LEN 108
 
 
-#define PAGE_SCROLL_DEFAULT_COUNT (10)
+#include "common.h"
+#include "pkt_defs.h"
 
+
+
+class ConfigData
+{
+    public:
+    PktDefs PacketDefs;
+
+    Status_t LoadFromXmlFile(std::string filePath);
+    Status_t SaveToXmlFile(std::string filePath);
+};
 
 #endif
 

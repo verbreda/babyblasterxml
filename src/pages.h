@@ -29,6 +29,7 @@ SOFTWARE.
 
 //#include "draw_common.h"
 #include <ncurses.h>
+#include "data.h"
 
 class PageBase;
 
@@ -41,6 +42,7 @@ enum Mode_e
     MODE_LOG,
     MODE_STATS,
     MODE_ARP,
+    MODE_IGMP,
     MODE_GEN,
     MODE_PKTS,
     MODE_HELP,
@@ -81,13 +83,14 @@ inline Mode_e& operator++(Mode_e& eDOW)
 class Pages
 {
     WINDOW *m_pWin;
+    Data & m_data;
     Mode_e m_mode;
     PageBase * m_pages[MODE_COUNT];
     PageBase *m_pCurrentPage;
 
     bool m_refreshPage;
 public:
-    Pages();
+    Pages(Data &data);
     ~Pages();
 
     void ShowSplash(WINDOW * win);

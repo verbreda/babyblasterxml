@@ -24,7 +24,7 @@ SOFTWARE.
 
 #include "draw_common.h"
 #include "page_raw.h"
-#include "streamlist.h"
+#include "data.h"
 
 
 
@@ -37,9 +37,8 @@ SOFTWARE.
 
 #define DATA_ROW_START 4
 
-PageRaw::PageRaw(WINDOW *pWin, StreamList *pList) : PageBase(pWin, "Raw")
+PageRaw::PageRaw(WINDOW *pWin, Data &data) : PageBase(pWin, data, "Raw")
 {
-    m_pList = pList;
 }
 
 void PageRaw::DrawHeaders()
@@ -65,9 +64,9 @@ void PageRaw::DrawData()
     wmove(m_pWin, row, COL_S);
     wclrtobot(m_pWin);
 
-    for(uint32_t i = m_pList->SelectedIdx(); i < STREAM_MAX_COUNT; i++)
+    for(uint32_t i = GetData().Streams.SelectedIdx(); i < STREAM_MAX_COUNT; i++)
     {
-        struct StreamItem *pItem = m_pList->GetItem(i);
+        struct StreamItem *pItem = GetData().Streams.GetItem(i);
 
         setcolor(m_pWin, HEADER_FG_COLOR, HEADER_BG_COLOR);
         mvwprintw(m_pWin, row, COL_S, "%u", i);
@@ -131,22 +130,22 @@ bool PageRaw::OnKeyPress(int ch)
     switch(ch)
     {
         case KEY_PPAGE:
-        m_pList->PageUp();
+        GetData().Streams.PageUp();
         return true;
         break;
 
         case KEY_NPAGE:
-        m_pList->PageDown();
+        GetData().Streams.PageDown();
         return true;
         break;
 
         case KEY_UP:
-        m_pList->LineUp();
+        GetData().Streams.LineUp();
         return true;
         break;
 
         case KEY_DOWN:
-        m_pList->LineDown();
+        GetData().Streams.LineDown();
         return true;
         break;
 

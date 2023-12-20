@@ -28,15 +28,13 @@ SOFTWARE.
 #include "common.h"
 #include "draw_common.h"
 #include "page_base.h"
-#include "streamlist.h"
-#include "pktstats.h"
+#include "data.h"
 
 
 class PageStats : public PageBase
 {
-    PktStats *m_pStats;
 public:
-    PageStats(WINDOW *pWin, PktStats *pStats);
+    PageStats(WINDOW *pWin, Data &data);
     void DrawHeaders() override;
     void DrawData() override;
 };

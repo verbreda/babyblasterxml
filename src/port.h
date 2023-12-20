@@ -36,7 +36,8 @@ SOFTWARE.
 #include "pkt_defs.h"
 
 class PortPCAP;
-typedef void(*fPCAPRecvCallback)(PortPCAP *, uint8_t *, uint32_t, struct timeval ts);
+
+typedef void(*fPCAPRecvCallback)(PortPCAP *, void *pRef, uint8_t *, uint32_t, struct timeval ts);
 
 class PortPCAP
 {
@@ -65,6 +66,7 @@ class PortPCAP
     MACAddress macAddress;
     IPv4Address ipAddress;
     fPCAPRecvCallback m_rxCallback;
+    void * m_pRef;
 
     bool isActive = false;
     bool isTxActive = false;
@@ -72,7 +74,9 @@ class PortPCAP
 
     public:
 
-    PortPCAP(const char * _name, MACAddress _mac, IPv4Address _ip, fPCAPRecvCallback rxCallback);
+    PortPCAP(const char * _name, MACAddress _mac, IPv4Address _ip);
+
+    void SetCallback(fPCAPRecvCallback rxCallback, void * pRef);
 
     PktDef TxPacket() { return m_txPktDef; }
     void SetTxPacket(const PktDef &txPktDef);

@@ -27,6 +27,7 @@ SOFTWARE.
 #include "page_l2.h"
 #include "page_l3.h"
 #include "page_raw.h"
+#include "page_igmp.h"
 #include "page_arp.h"
 #include "page_stats.h"
 #include "page_help.h"
@@ -81,7 +82,7 @@ void Pages::ShowSplash(WINDOW * win)
     sleep(2);
 }
 
-Pages::Pages()
+Pages::Pages(Data &data) : m_data(data)
 {
     m_pWin = initscr();
     
@@ -95,16 +96,17 @@ Pages::Pages()
 
     ShowSplash(m_pWin);
 
-    m_pages[MODE_IFACES] = new PageIfaces(m_pWin, GetPortList());
-    m_pages[MODE_L2] = new PageL2(m_pWin, GetStreamList());
-    m_pages[MODE_L3] =new PageL3(m_pWin, GetStreamList());
-    m_pages[MODE_RAW] = new PageRaw(m_pWin, GetStreamList());
-    m_pages[MODE_LOG] = new PageLog(m_pWin, GetLogList());
-    m_pages[MODE_ARP] = new PageARP(m_pWin, GetARPData());
-    m_pages[MODE_STATS] = new PageStats(m_pWin, GetTotalStats());
-    m_pages[MODE_GEN] = new PageGen(m_pWin, GetPortList(), GetPktDefs());
-    m_pages[MODE_PKTS] = new PagePkts(m_pWin, GetPktDefs());
-    m_pages[MODE_HELP] = new PageHelp(m_pWin);
+    m_pages[MODE_IFACES] = new PageIfaces(m_pWin, m_data);
+    m_pages[MODE_L2] = new PageL2(m_pWin, m_data);
+    m_pages[MODE_L3] =new PageL3(m_pWin, m_data);
+    m_pages[MODE_RAW] = new PageRaw(m_pWin, m_data);
+    m_pages[MODE_LOG] = new PageLog(m_pWin, m_data);
+    m_pages[MODE_ARP] = new PageARP(m_pWin, m_data);
+    m_pages[MODE_IGMP] = new PageIGMP(m_pWin, m_data);
+    m_pages[MODE_STATS] = new PageStats(m_pWin, m_data);
+    m_pages[MODE_GEN] = new PageGen(m_pWin, m_data);
+    m_pages[MODE_PKTS] = new PagePkts(m_pWin, m_data);
+    m_pages[MODE_HELP] = new PageHelp(m_pWin, m_data);
 
     m_mode = MODE_IFACES;
     m_pCurrentPage = m_pages[MODE_IFACES];
@@ -127,10 +129,10 @@ void Pages::DrawStatusBar()
     setcolor(m_pWin, STATUS_FG_COLOR, STATUS_BG_COLOR);
     mvwprintw(m_pWin, PAGE_STATUS_ROW, 0, "%-*s", COLS, " ");
 
-    mvwprintw(m_pWin, PAGE_STATUS_ROW, COLS-48, "Pkts RX: %lu", GetTotalStats()->TotalPkts());
+    mvwprintw(m_pWin, PAGE_STATUS_ROW, COLS-48, "Pkts RX: %lu", m_data.Stats.TotalPkts());
     
     mvwprintw(m_pWin, PAGE_STATUS_ROW, COLS-28, "RX: ");
-    if(GetPortList()->CapturingCount() > 0 )
+    if(m_data.Ports.CapturingCount() > 0 )
     {
         setcolor(m_pWin, STATUS_ENABLE_FG_COLOR, STATUS_BG_COLOR);
         mvwprintw(m_pWin, PAGE_STATUS_ROW, COLS-25, "on");
@@ -144,7 +146,7 @@ void Pages::DrawStatusBar()
 
 
     mvwprintw(m_pWin, PAGE_STATUS_ROW, COLS-20, "TX: ");
-    if(GetPortList()->TransmittingCount() > 0)
+    if(m_data.Ports.TransmittingCount() > 0)
     {
         setcolor(m_pWin, STATUS_ENABLE_FG_COLOR, STATUS_BG_COLOR);
         mvwprintw(m_pWin, PAGE_STATUS_ROW, COLS-17, "on");
@@ -157,7 +159,7 @@ void Pages::DrawStatusBar()
     setcolor(m_pWin, STATUS_FG_COLOR, STATUS_BG_COLOR);
 
     mvwprintw(m_pWin, PAGE_STATUS_ROW, COLS-12, "Updates: ");
-    if(IsPaused())
+    if(m_data.IsPaused())
     {
         setcolor(m_pWin, STATUS_DISABLE_FG_COLOR, STATUS_BG_COLOR);
         mvwprintw(m_pWin, PAGE_STATUS_ROW, COLS-3, "off");
@@ -206,7 +208,7 @@ void Pages::GuiThread(void)
 
     ChangeMode(MODE_IFACES);
 
-    while(IsRunning())
+    while(m_data.IsRunning())
     {
         int ch = wgetch(m_pWin);
         if(ch != -1)
@@ -223,7 +225,7 @@ void Pages::GuiThread(void)
                     case ctrl('c'):
                     case 'Q':
                     case 'q':
-                    StopThreads();
+                    m_data.StopThreads();
                     break;
 
                     case '?':
@@ -241,9 +243,17 @@ void Pages::GuiThread(void)
                     m_refreshPage = true;
                     break;
 
+                    case 'R':
+                    m_data.LoadConfig();
+                    break;
+
+                    case 'S':
+                    m_data.SaveConfig();
+                    break;
+
                     case 'P':
                     case 'p':
-                    Pause();
+                    m_data.Pause();
                     break;
 
                     default:
@@ -252,10 +262,10 @@ void Pages::GuiThread(void)
             }
         }
 
-        if(!IsPaused())
+        if(!m_data.IsPaused())
         {
-            GetStreamList()->RemoveOld(ENTRY_EXPIRE_MS);
-            UpdateStats();
+            m_data.Streams.RemoveOld(ENTRY_EXPIRE_MS);
+            m_data.UpdateStats();
         }
 
         if(m_refreshPage)

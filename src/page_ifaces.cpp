@@ -44,10 +44,8 @@ SOFTWARE.
 
 
 
-PageIfaces::PageIfaces(WINDOW *pWin, PortList *pPorts) : PageBase(pWin, "IF")
+PageIfaces::PageIfaces(WINDOW *pWin, Data &data) : PageBase(pWin, data, "IF")
 {
-    m_pPorts = pPorts;
-
     SetColumn(COL_IDX_ID, "Id", COL_WIDTH_ID, AlignRight);
     SetColumn(COL_IDX_NAME, "Interface", COL_WIDTH_NAME, AlignLeft);
     SetColumn(COL_IDX_MAC, "MAC Address", COL_WIDTH_MAC, AlignLeft);
@@ -64,14 +62,14 @@ void PageIfaces::DrawData()
 
     int row = 0;
     
-    for(uint32_t i = 0; i < m_pPorts->size(); i++)
+    for(uint32_t i = 0; i < GetData().Ports.size(); i++)
     {
-        PortPCAP *pEntry = m_pPorts->at(i);
+        PortPCAP *pEntry =GetData().Ports[i];
 
         SetCellColor(row, COL_IDX_ID, HEADER_FG_COLOR, HEADER_BG_COLOR);
         SetData(row, COL_IDX_ID, std::to_string(i));
 
-        if(i == m_pPorts->SelectedIdx())
+        if(i == GetData().Ports.SelectedIdx())
         {
             SetCellColor(row, COL_IDX_NAME, SELECTED_FG_COLOR, SELECTED_BG_COLOR);
         }
@@ -122,7 +120,7 @@ void PageIfaces::DrawData()
 
 bool PageIfaces::OnKeyPress(int ch) 
 {
-    uint32_t selectedPort = m_pPorts->SelectedIdx();
+    uint32_t selectedPort = GetData().Ports.SelectedIdx();
 
 
     char tmpStr[128];
@@ -131,32 +129,32 @@ bool PageIfaces::OnKeyPress(int ch)
     {
     case ' ':
     case 'R':
-        if(selectedPort < m_pPorts->size())
+        if(selectedPort < GetData().Ports.size())
         {
-            if(m_pPorts->at(selectedPort)->isActive)
+            if(GetData().Ports.at(selectedPort)->isActive)
             {
-                m_pPorts->at(selectedPort)->PortClose();
+                GetData().Ports.at(selectedPort)->PortClose();
             }
             else
             {
-                m_pPorts->at(selectedPort)->PortOpen();
+                GetData().Ports.at(selectedPort)->PortOpen();
             }
         }
         return true;
         break;
 
     case KEY_UP:
-        m_pPorts->LineUp();
+        GetData().Ports.LineUp();
         return true;
         break;
     
     case KEY_DOWN:
-        m_pPorts->LineDown();
+        GetData().Ports.LineDown();
         return true;
         break;
 
     case 'F':
-        if(selectedPort < m_pPorts->size())
+        if(selectedPort < GetData().Ports.size())
         {
             setcolor(m_pWin, NORMAL_FG_COLOR, NORMAL_BG_COLOR);
             EraseRow(m_pWin, PAGE_INPUT_ROW);
@@ -164,14 +162,14 @@ bool PageIfaces::OnKeyPress(int ch)
             if(STATUS_OK == InputStr(m_pWin, tmpStr, 128))
             {
             
-                if(m_pPorts->at(selectedPort)->SetCaptureFilter(tmpStr) == STATUS_ERROR)
+                if(GetData().Ports.at(selectedPort)->SetCaptureFilter(tmpStr) == STATUS_ERROR)
                 {
                     ErrorMsg(m_pWin, "Invalid filter. Press key.");                   
                 }
-                if(m_pPorts->at(selectedPort)->isActive)
+                if(GetData().Ports.at(selectedPort)->isActive)
                 {
-                    m_pPorts->at(selectedPort)->PortClose();
-                    m_pPorts->at(selectedPort)->PortOpen();
+                    GetData().Ports.at(selectedPort)->PortClose();
+                    GetData().Ports.at(selectedPort)->PortOpen();
                 }
             }
             else

@@ -28,17 +28,12 @@ SOFTWARE.
 #include "common.h"
 #include "draw_common.h"
 #include "page_base.h"
-#include "port_list.h"
-#include "pkt_defs.h"
+#include "data.h"
 
 class PageGen : public PageBase
 {    
-    PortList *m_pPorts;
-    PktDefs *m_pPkts;
-    
-
 public:
-    PageGen(WINDOW *pWin, PortList *pPorts, PktDefs *pPkts);
+    PageGen(WINDOW *pWin, Data &data);
     void DrawData() override;
     bool OnKeyPress(int ch) override;
 };

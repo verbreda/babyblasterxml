@@ -34,9 +34,8 @@ SOFTWARE.
 
 class PageARP : public PageBase
 {
-    ARPData *m_pARPData;
 public:
-    PageARP(WINDOW *pWin, ARPData *pARPData);
+    PageARP(WINDOW *pWin, Data &data);
     void DrawData() override;
 
     bool OnKeyPress(int ch) override;

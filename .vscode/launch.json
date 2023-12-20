@@ -9,7 +9,7 @@
             "type": "cppdbg",
             "request": "launch",
             "miDebuggerPath": "${workspaceFolder}/sgdb.sh",
-            "program": "${workspaceFolder}/build/babyshark",
+            "program": "${workspaceFolder}/build/debug/babyshark",
             "stopAtEntry": false,
             "cwd": "${workspaceFolder}",
             "environment": [],

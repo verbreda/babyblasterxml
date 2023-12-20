@@ -31,123 +31,130 @@ SOFTWARE.
 #include "pkt_parser.h"
 #include "port_list.h"
 #include "pkt_defs.h"
+#include "config.h"
+#include <iostream>
+#include <fstream>
 
 
-void captureCallback(PortPCAP *pPort, uint8_t *pPacket, uint32_t packetLen, struct timeval ts);
+static void captureCallback(PortPCAP *pPort, void * pRef, uint8_t *pPacket, uint32_t packetLen, struct timeval ts);
 
-static LogList g_log;
-static StreamList g_list;
-static bool g_running = true;
-static bool g_paused = false;
 
-static bool g_showWireStats = false;
+// static inline bool file_exists(const std::string& name) 
+// {
+//     std::ifstream f(name.c_str());
+//     return f.good();
+// }
 
-static PktStats g_totalStats;
-static ARPData g_arpData;
-static PortList g_portList(captureCallback);
-static PktDefs g_pktDefs;
 
-void SetWireStats()
+Data::Data()
 {
-    g_showWireStats = true;
+    m_isRunning = true;
+    m_isPaused = false;
+    m_showWireStats = false;
+
+    Ports.SetCallback(captureCallback, this);
+
+    std::string homedir = getenv("HOME");
+    m_configFilePath = homedir + "/babyshark.xml";
+    std::cout << "Config: " << m_configFilePath << std::endl;
+    LoadConfig();
 }
 
-void SetDataStats()
+Data::~Data()
 {
-    g_showWireStats = false;
-}
-
-bool IsWireStats()
-{
-    return g_showWireStats;
 }
 
 
-void captureCallback(PortPCAP *pPort, uint8_t *pPacket, uint32_t packetLen, struct timeval ts)
+void Data::SetWireStats()
 {
-    if((packetLen > 0 ) && (!g_paused))
+    m_showWireStats = true;
+}
+
+void Data::SetDataStats()
+{
+    m_showWireStats = false;
+}
+
+bool Data::IsWireStats()
+{
+    return m_showWireStats;
+}
+
+
+void captureCallback(PortPCAP *pPort, void * pRef, uint8_t *pPacket, uint32_t packetLen, struct timeval ts)
+{
+    Data *pData = (Data*)pRef;
+
+    if((packetLen > 0 ) && (!pData->IsPaused()))
     {
         PktParser parser;
         if(parser.Parse(pPacket, packetLen) == STATUS_OK)
         {
-            g_log.Add(parser, ts);
-            g_list.AddOrUpdate(parser);
-            g_totalStats.AddToStats(packetLen);
+            pData->Log.Add(parser, ts);
+            pData->Streams.AddOrUpdate(parser);
+            pData->Stats.AddToStats(packetLen);
             if(parser.arpHdr.isValid)
             {
-                g_arpData.AddMessage(parser.arpHdr);
+                pData->ARP.AddMessage(parser.arpHdr);
+            }
+            else if(parser.igmpHdr.isValid)
+            {
+                pData->IGMP.AddMessage(
+                    parser.ipHdr.srcAddress, 
+                    parser.ipHdr.dstAddress, 
+                    parser.igmpHdr);
             }
         }
     }
 }
 
 
-bool IsMACMe(MACAddress mac)
+bool Data::IsMACMe(MACAddress mac)
 {
-    return g_portList.IsMACMe(mac);
+    return Ports.IsMACMe(mac);
 }
 
-bool IsIPv4Me(IPv4Address ipv4)
+bool Data::IsIPv4Me(IPv4Address ipv4)
 {
-    return g_portList.IsIPv4Me(ipv4);
+    return Ports.IsIPv4Me(ipv4);
 }
 
-bool IsRunning(void)
+bool Data::IsRunning(void)
 {
-    return g_running;
+    return m_isRunning;
 }
 
-void StopThreads(void)
+void Data::StopThreads(void)
 {
-    g_running = false;
-}
-
-PortList * GetPortList()
-{
-    return &g_portList;
-}
-
-StreamList * GetStreamList()
-{
-    return &g_list;
-}
-
-LogList * GetLogList()
-{
-    return &g_log;
-}
-
-PktStats * GetTotalStats()
-{
-    return & g_totalStats;
-}
-
-ARPData * GetARPData()
-{
-    return &g_arpData;
+    m_isRunning = false;
 }
 
 
-PktDefs * GetPktDefs()
+void Data::UpdateStats()
 {
-    return &g_pktDefs;
-}
-
-void UpdateStats()
-{
-    if(!g_paused)
+    if(!m_isPaused)
     {
-        g_totalStats.UpdateBandwidth(3000);
-        g_list.UpdateStats();
+        Stats.UpdateBandwidth(3000);
+        Streams.UpdateStats();
     }
 }
 
-bool IsPaused()
+bool Data::IsPaused()
 {
-    return g_paused;
+    return m_isPaused;
 }
 
-void Pause()
+void Data::Pause()
 {
-    g_paused = !g_paused;
+    m_isPaused = !m_isPaused;
+}
+
+Status_t Data::LoadConfig(void)
+{
+    return Config.LoadFromXmlFile(m_configFilePath);
+}
+
+Status_t Data::SaveConfig(void)
+{
+    return Config.SaveToXmlFile(m_configFilePath);
 }

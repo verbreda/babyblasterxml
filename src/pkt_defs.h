@@ -30,7 +30,7 @@ SOFTWARE.
 #include <string>
 #include "pkt_parser.h"
 #include "tinyxml2.h"
-using namespace tinyxml2;
+#include "constants.h"
 
 
 struct PktDef
@@ -68,8 +68,6 @@ class PktDefs : public std::vector<PktDef>
     PktDefs();
     ~PktDefs();
     uint32_t SelectedIdx();
-    Status_t LoadFromXml();
-    Status_t SaveToXml();
 
     void LineUp() 
     { 

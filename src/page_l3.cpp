@@ -24,7 +24,6 @@ SOFTWARE.
 
 #include "draw_common.h"
 #include "page_l3.h"
-#include "streamlist.h"
 #include "data.h"
 
 
@@ -47,10 +46,8 @@ SOFTWARE.
 #define COL_WIDTH_PEAK_BW 8
 
 
-PageL3::PageL3(WINDOW *pWin, StreamList *pList) : PageBase(pWin, "L3")
+PageL3::PageL3(WINDOW *pWin, Data &data) : PageBase(pWin, data, "L3")
 {
-    m_pList = pList;
-
     SetColumn(COL_IDX_ID, "", "Id", COL_WIDTH_ID, AlignRight);
     SetColumn(COL_IDX_IP, "Dst IP", "Src IP", COL_WIDTH_IP, AlignLeft);
     SetColumn(COL_IDX_PROTO, "", "Prot", COL_WIDTH_PROTO, AlignLeft);
@@ -69,11 +66,11 @@ void PageL3::DrawData()
 
     ClearData();
 
-    m_pList->LockList();
+    GetData().Streams.LockList();
     
-    for(uint32_t i = m_pList->SelectedIdx(); i < STREAM_MAX_COUNT; i++)
+    for(uint32_t i = GetData().Streams.SelectedIdx(); i < STREAM_MAX_COUNT; i++)
     {
-        struct StreamItem *pItem = m_pList->GetItem(i);
+        struct StreamItem *pItem = GetData().Streams.GetItem(i);
 
         SetCellColor(row, COL_IDX_ID, HEADER_FG_COLOR, HEADER_BG_COLOR);
         SetData(row, COL_IDX_ID, std::to_string(i));
@@ -93,7 +90,7 @@ void PageL3::DrawData()
             if(pkt.ipHdr.isValid)
             {
                 isL3 = true;
-                if(IsIPv4Me(pkt.ipHdr.dstAddress))
+                if(GetData().IsIPv4Me(pkt.ipHdr.dstAddress))
                 {
                     SetCellColor(row, COL_IDX_IP, HIGHLIGHTED_FG_COLOR | bright, NORMAL_BG_COLOR);
                 }
@@ -105,7 +102,7 @@ void PageL3::DrawData()
                 pkt.ipHdr.dstAddress.ToString(tmpStr);
                 SetData(row, COL_IDX_IP, std::string(tmpStr));
 
-                if(IsIPv4Me(pkt.ipHdr.srcAddress))
+                if(GetData().IsIPv4Me(pkt.ipHdr.srcAddress))
                 {
                     SetCellColor(row+1, COL_IDX_IP, HIGHLIGHTED_FG_COLOR | bright, NORMAL_BG_COLOR);
                 }
@@ -166,7 +163,7 @@ void PageL3::DrawData()
                 SetCellColor(row, COL_IDX_PKTS, DIM_FG_COLOR | bright, NORMAL_BG_COLOR);
                 SetData(row, COL_IDX_PKTS, std::to_string(pItem->TotalPkts()));
 
-                if(IsWireStats())
+                if(GetData().IsWireStats())
                 {
                     SetCellColor(row, COL_IDX_BYTES, DIM_FG_COLOR | bright, NORMAL_BG_COLOR);
                     SetData(row, COL_IDX_BYTES, std::to_string(pItem->TotalWireBytes()));
@@ -203,7 +200,7 @@ void PageL3::DrawData()
         }
     }
 
-    m_pList->UnlockList();
+    GetData().Streams.UnlockList();
 
     PageBase::TableDef::DrawData(m_pWin);
 
@@ -218,49 +215,49 @@ bool PageL3::OnKeyPress(int ch)
     switch(ch)
     {
         case KEY_PPAGE:
-        m_pList->PageUp();
+        GetData().Streams.PageUp();
         return true;
         break;
 
         case KEY_NPAGE:
-        m_pList->PageDown();
+        GetData().Streams.PageDown();
         return true;
         break;
 
         case KEY_UP:
-        m_pList->LineUp();
+        GetData().Streams.LineUp();
         return true;
         break;
 
         case KEY_DOWN:
-        m_pList->LineDown();
+        GetData().Streams.LineDown();
         return true;
         break;
 
         case 'B':
-        m_pList->Sort(SORT_BANDWIDTH);
+        GetData().Streams.Sort(SORT_BANDWIDTH);
         return true;
         break;
 
         case 'I':
-        m_pList->Sort(SORT_DST_IP);
+        GetData().Streams.Sort(SORT_DST_IP);
         return true;
         break;
 
         case 'U':
-        m_pList->Sort(SORT_UDP_DST_PORT);
+        GetData().Streams.Sort(SORT_UDP_DST_PORT);
         return true;
         break;
 
         case 'W':
-        if(IsWireStats())
+        if(GetData().IsWireStats())
         {
-            SetDataStats();
+            GetData().SetDataStats();
             SetColumnLabel(COL_IDX_BYTES, "Data", "Bytes");
         }
         else
         {
-            SetWireStats();
+            GetData().SetWireStats();
             SetColumnLabel(COL_IDX_BYTES, "Wire", "Bytes");
         }
         return true;

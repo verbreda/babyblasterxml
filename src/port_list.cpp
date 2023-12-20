@@ -31,7 +31,7 @@ SOFTWARE.
 #include <cstring>
 
 
-PortList::PortList(fPCAPRecvCallback rxCallback)
+PortList::PortList()
 {
     m_selectedIdx = 0;
 
@@ -79,7 +79,7 @@ PortList::PortList(fPCAPRecvCallback rxCallback)
             pcapaddr = pcapaddr->next;
         }
 
-        PortPCAP *pEntry = new PortPCAP(pDev->name, mac, ip, rxCallback);
+        PortPCAP *pEntry = new PortPCAP(pDev->name, mac, ip);
 
         push_back(pEntry);
     }
@@ -93,5 +93,13 @@ PortList::~PortList()
     {
         (*it)->PortClose();
         delete *it;
+    }
+}
+
+void PortList::SetCallback(fPCAPRecvCallback rxCallback, void * pRef)
+{
+    for(auto it = begin(); it != end(); it++)
+    {
+        (*it)->SetCallback(rxCallback, pRef);
     }
 }

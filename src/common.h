@@ -25,8 +25,6 @@ SOFTWARE.
 #ifndef COMMON_H
 #define COMMON_H
 
-#include "config.h"
-
 #include <inttypes.h>
 #include <stdint.h>
 #include <stdbool.h>

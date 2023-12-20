@@ -28,13 +28,12 @@ SOFTWARE.
 #include "common.h"
 #include "draw_common.h"
 #include "page_base.h"
-#include "streamlist.h"
+#include "data.h"
 
 class PageL3 : public PageBase
 {
-    StreamList *m_pList;
 public:
-    PageL3(WINDOW *pWin, StreamList *pList);
+    PageL3(WINDOW *pWin, Data &data);
 
     void DrawData() override;
     bool OnKeyPress(int ch) override;

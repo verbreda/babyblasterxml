@@ -29,6 +29,7 @@ SOFTWARE.
 #include <mutex>
 #include "streamitem.h"
 #include "pkt_parser.h"
+#include "constants.h"
 
 class StreamList
 {

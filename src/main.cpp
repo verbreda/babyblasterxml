@@ -30,13 +30,13 @@
 #include "pkt_parser.h"
 #include "port_list.h"
 #include "data.h"
-
 #include "pages.h"
 
 
 int main(int argc, char *argv[])
 {
-    Pages pages;
+    Data g_data;
+    Pages pages(g_data);
 
     std::thread guiThread(&Pages::GuiThread, &pages);
 

@@ -30,7 +30,7 @@ SOFTWARE.
 #define COL_2 (COL_1 + COL_1_WIDTH + COL_GAP)
 #define COL_2_WIDTH 40
 
-PageHelp::PageHelp(WINDOW *pWin) : PageBase(pWin, "Help")
+PageHelp::PageHelp(WINDOW *pWin, Data &data) : PageBase(pWin, data, "Help")
 {
 }
 

@@ -28,6 +28,7 @@ SOFTWARE.
 #include <list>
 #include <mutex>
 #include "pkt_parser.h"
+#include "constants.h"
 
 struct LogEntry
 {

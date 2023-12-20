@@ -27,17 +27,22 @@ SOFTWARE.
 
 #include <ncurses.h>
 #include "table.h"
+#include "data.h"
+
 
 class PageBase: public TableDef
 {
 protected:
 
     WINDOW * m_pWin;
-    uint32_t m_maxItems = 0;
+    Data & m_data;
     const char *m_title;
 
+    uint32_t m_maxItems = 0;
+    
 public:
-    PageBase(WINDOW *pWin, const char * title);
+
+    PageBase(WINDOW *pWin, Data &data, const char * title);
     virtual ~PageBase(){}
 
     const char * Title() { return m_title; }
@@ -48,6 +53,8 @@ public:
     virtual void DrawData() = 0;
 
     virtual bool OnKeyPress(int ch) {return false;}
+
+    Data & GetData() { return m_data; }
 
 
 };

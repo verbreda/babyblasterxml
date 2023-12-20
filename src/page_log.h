@@ -28,18 +28,17 @@ SOFTWARE.
 #include "common.h"
 #include "draw_common.h"
 #include "page_base.h"
-#include "loglist.h"
+#include "data.h"
 
 
 class PageLog : public PageBase
 {
     uint32_t m_displayRowCount;
-    LogList *m_pList;
     uint32_t m_selectedRowIdx;
     // uint32_t m_scrollPktNo;
     bool m_autoScroll;
 public:
-    PageLog(WINDOW *pWin, LogList *pList);
+    PageLog(WINDOW *pWin, Data &data);
     void DrawData() override;
     bool OnKeyPress(int ch) override;
 };
