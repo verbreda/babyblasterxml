@@ -28,5 +28,6 @@ SET(CPACK_DEBIAN_PACKAGE_MAINTAINER "David Verbree") #required
 SET(CPACK_DEBIAN_PACKAGE_DEPENDS "libpcap-dev (>=1.10.3-1), libncurses-dev (>=6.4-4), libc6-dev (>=2.36-9)")
 INCLUDE(CPack)
 
-add_custom_command(TARGET babyshark POST_BUILD
-    COMMAND sudo setcap cap_net_raw,cap_net_admin=eip ${CMAKE_CURRENT_BINARY_DIR}/babyshark)
+# Breaks CI/CD
+#add_custom_command(TARGET babyshark POST_BUILD
+#    COMMAND sudo setcap cap_net_raw,cap_net_admin=eip ${CMAKE_CURRENT_BINARY_DIR}/babyshark)
