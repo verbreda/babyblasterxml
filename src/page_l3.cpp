@@ -72,7 +72,7 @@ void PageL3::DrawData()
     {
         struct StreamItem *pItem = GetData().Streams.GetItem(i);
 
-        SetCellColor(row, COL_IDX_ID, HEADER_FG_COLOR, HEADER_BG_COLOR);
+        SetCellColor(row, COL_IDX_ID, THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
         SetData(row, COL_IDX_ID, std::to_string(i));
         
         if(pItem->IsInUse())
@@ -80,23 +80,22 @@ void PageL3::DrawData()
             bool isL3 = false;
             PktParser pkt = pItem->ParsedPkt();
 
-            int bright = 0;
-            //If new entry, make brighter
-            if(pItem->AgeMS() <= ENTRY_EXPIRE_MS/2)
-            {
-                bright = COLOR_BRIGHT;
-            }
-
+            bool old = (pItem->AgeMS() > ENTRY_EXPIRE_MS/2);
+            
             if(pkt.ipHdr.isValid)
             {
                 isL3 = true;
                 if(GetData().IsIPv4Me(pkt.ipHdr.dstAddress))
                 {
-                    SetCellColor(row, COL_IDX_IP, HIGHLIGHTED_FG_COLOR | bright, NORMAL_BG_COLOR);
+                    SetCellColor(row, COL_IDX_IP, THEME_COLOR_HIGHLIGHTED_FG, THEME_COLOR_PRIMARY_BG);
+                }
+                else if(old)
+                {
+                    SetCellColor(row, COL_IDX_IP, THEME_COLOR_OLD_FG, THEME_COLOR_PRIMARY_BG);
                 }
                 else
                 {
-                    SetCellColor(row, COL_IDX_IP, DIM_FG_COLOR | bright, NORMAL_BG_COLOR);
+                    SetCellColor(row, COL_IDX_IP, THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
                 }
 
                 pkt.ipHdr.dstAddress.ToString(tmpStr);
@@ -104,17 +103,28 @@ void PageL3::DrawData()
 
                 if(GetData().IsIPv4Me(pkt.ipHdr.srcAddress))
                 {
-                    SetCellColor(row+1, COL_IDX_IP, HIGHLIGHTED_FG_COLOR | bright, NORMAL_BG_COLOR);
+                    SetCellColor(row+1, COL_IDX_IP, THEME_COLOR_HIGHLIGHTED_FG, THEME_COLOR_PRIMARY_BG);
+                }
+                else if(old)
+                {
+                    SetCellColor(row+1, COL_IDX_IP, THEME_COLOR_OLD_FG, THEME_COLOR_PRIMARY_BG);
                 }
                 else
                 {
-                    SetCellColor(row+1, COL_IDX_IP, DIM_FG_COLOR | bright, NORMAL_BG_COLOR);
+                    SetCellColor(row+1, COL_IDX_IP, THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
                 }
 
                 pkt.ipHdr.srcAddress.ToString(tmpStr);
                 SetData(row+1, COL_IDX_IP, std::string(tmpStr));
 
-                SetCellColor(row, COL_IDX_PROTO, DIM_FG_COLOR | bright, NORMAL_BG_COLOR);
+                if(old)
+                {
+                    SetCellColor(row, COL_IDX_PROTO, THEME_COLOR_OLD_FG, THEME_COLOR_PRIMARY_BG);
+                }
+                else
+                {
+                    SetCellColor(row, COL_IDX_PROTO, THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
+                }
                 IPProtoToStr(pkt.ipHdr.protocol, tmpStr);
                 SetData(row, COL_IDX_PROTO, std::string(tmpStr));
             }
@@ -122,70 +132,168 @@ void PageL3::DrawData()
             {
                 isL3 = true;
 
-                SetCellColor(row, COL_IDX_IP, DIM_FG_COLOR | bright, NORMAL_BG_COLOR);
+                if(old)
+                {
+                    SetCellColor(row, COL_IDX_IP, THEME_COLOR_OLD_FG, THEME_COLOR_PRIMARY_BG);
+                }
+                else
+                {
+                    SetCellColor(row, COL_IDX_IP, THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
+                }
                 sprintf(tmpStr, IPV6_FORMAT, 
                     IPV6_VARS(pkt.ipv6Hdr.dstAddress));
                 SetData(row, COL_IDX_IP, std::string(tmpStr));
 
-                SetCellColor(row+1, COL_IDX_IP, DIM_FG_COLOR | bright, NORMAL_BG_COLOR);
+                if(old)
+                {
+                    SetCellColor(row+1, COL_IDX_IP, THEME_COLOR_OLD_FG, THEME_COLOR_PRIMARY_BG);
+                }
+                else
+                {
+                    SetCellColor(row+1, COL_IDX_IP, THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
+                }
                 sprintf(tmpStr, IPV6_FORMAT,
                     IPV6_VARS(pkt.ipv6Hdr.srcAddress));
                 SetData(row+1, COL_IDX_IP, std::string(tmpStr));
 
-                SetCellColor(row, COL_IDX_PROTO, DIM_FG_COLOR | bright, NORMAL_BG_COLOR);
+                if(old)
+                {
+                    SetCellColor(row, COL_IDX_PROTO, THEME_COLOR_OLD_FG, THEME_COLOR_PRIMARY_BG);
+                }
+                else
+                {
+                    SetCellColor(row, COL_IDX_PROTO, THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
+                }
                 IPProtoToStr(pkt.ipv6Hdr.protocol, tmpStr);
                 SetData(row, COL_IDX_PROTO, std::string(tmpStr));
             }
 
             if(pkt.udpHdr.isValid)
             {
-                SetCellColor(row, COL_IDX_UDP_PORT, DIM_FG_COLOR | bright, NORMAL_BG_COLOR);
+                if(old)
+                {
+                    SetCellColor(row, COL_IDX_UDP_PORT, THEME_COLOR_OLD_FG, THEME_COLOR_PRIMARY_BG);
+                }
+                else
+                {
+                    SetCellColor(row, COL_IDX_UDP_PORT, THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
+                }
                 UDPPortToStr(pkt.udpHdr.dstPort, tmpStr);
                 SetData(row, COL_IDX_UDP_PORT, std::string(tmpStr));
                 
-                SetCellColor(row+1, COL_IDX_UDP_PORT, DIM_FG_COLOR | bright, NORMAL_BG_COLOR);
+                if(old)
+                {
+                    SetCellColor(row+1, COL_IDX_UDP_PORT, THEME_COLOR_OLD_FG, THEME_COLOR_PRIMARY_BG);
+                }
+                else
+                {
+                    SetCellColor(row+1, COL_IDX_UDP_PORT, THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
+                }
                 UDPPortToStr(pkt.udpHdr.srcPort, tmpStr);
                 SetData(row+1, COL_IDX_UDP_PORT, std::string(tmpStr));
             }
             else if(pkt.tcpHdr.isValid)
             {
-                SetCellColor(row, COL_IDX_UDP_PORT, DIM_FG_COLOR | bright, NORMAL_BG_COLOR);
+                if(old)
+                {
+                    SetCellColor(row, COL_IDX_UDP_PORT, THEME_COLOR_OLD_FG, THEME_COLOR_PRIMARY_BG);
+                }
+                else
+                {
+                    SetCellColor(row, COL_IDX_UDP_PORT, THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
+                }
                 TCPPortToStr(pkt.tcpHdr.dstPort, tmpStr);
                 SetData(row, COL_IDX_UDP_PORT, std::string(tmpStr));
 
-                SetCellColor(row+1, COL_IDX_UDP_PORT, DIM_FG_COLOR | bright, NORMAL_BG_COLOR);
+                if(old)
+                {
+                    SetCellColor(row+1, COL_IDX_UDP_PORT, THEME_COLOR_OLD_FG, THEME_COLOR_PRIMARY_BG);
+                }
+                else
+                {
+                    SetCellColor(row+1, COL_IDX_UDP_PORT, THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
+                }
                 TCPPortToStr(pkt.tcpHdr.srcPort, tmpStr);
                 SetData(row+1, COL_IDX_UDP_PORT, std::string(tmpStr));
             }
 
             if(isL3)
             {
-                SetCellColor(row, COL_IDX_PKTS, DIM_FG_COLOR | bright, NORMAL_BG_COLOR);
+                if(old)
+                {
+                    SetCellColor(row, COL_IDX_PKTS, THEME_COLOR_OLD_FG, THEME_COLOR_PRIMARY_BG);
+                }
+                else
+                {
+                    SetCellColor(row, COL_IDX_PKTS, THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
+                }
                 SetData(row, COL_IDX_PKTS, std::to_string(pItem->TotalPkts()));
 
                 if(GetData().IsWireStats())
                 {
-                    SetCellColor(row, COL_IDX_BYTES, DIM_FG_COLOR | bright, NORMAL_BG_COLOR);
+                    if(old)
+                    {
+                        SetCellColor(row, COL_IDX_BYTES, THEME_COLOR_OLD_FG, THEME_COLOR_PRIMARY_BG);
+                    }
+                    else
+                    {
+                        SetCellColor(row, COL_IDX_BYTES, THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
+                    }
                     SetData(row, COL_IDX_BYTES, std::to_string(pItem->TotalWireBytes()));
 
-                    SetCellColor(row, COL_IDX_BW, DIM_FG_COLOR | bright, NORMAL_BG_COLOR);
+                    if(old)
+                    {
+                        SetCellColor(row, COL_IDX_BW, THEME_COLOR_OLD_FG, THEME_COLOR_PRIMARY_BG);
+                    }
+                    else
+                    {
+                        SetCellColor(row, COL_IDX_BW, THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
+                    }
                     Base10ToSIStr(pItem->WireBandwidth(), tmpStr);
                     SetData(row, COL_IDX_BW, std::string(tmpStr));
 
-                    SetCellColor(row, COL_IDX_PEAK_BW, DIM_FG_COLOR | bright, NORMAL_BG_COLOR);
+                    if(old)
+                    {
+                        SetCellColor(row, COL_IDX_PEAK_BW, THEME_COLOR_OLD_FG, THEME_COLOR_PRIMARY_BG);
+                    }
+                    else
+                    {
+                        SetCellColor(row, COL_IDX_PEAK_BW, THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
+                    }
                     Base10ToSIStr(pItem->PeakWireBandwidth(), tmpStr);
                     SetData(row, COL_IDX_PEAK_BW, std::string(tmpStr));
                 }
                 else
                 {
-                    SetCellColor(row, COL_IDX_BYTES, DIM_FG_COLOR | bright, NORMAL_BG_COLOR);
+                    if(old)
+                    {
+                        SetCellColor(row, COL_IDX_BYTES, THEME_COLOR_OLD_FG, THEME_COLOR_PRIMARY_BG);
+                    }
+                    else
+                    {
+                        SetCellColor(row, COL_IDX_BYTES, THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
+                    }
                     SetData(row, COL_IDX_BYTES, std::to_string(pItem->TotalDataBytes()));
 
-                    SetCellColor(row, COL_IDX_BW, DIM_FG_COLOR | bright, NORMAL_BG_COLOR);
+                    if(old)
+                    {
+                        SetCellColor(row, COL_IDX_BW, THEME_COLOR_OLD_FG, THEME_COLOR_PRIMARY_BG);
+                    }
+                    else
+                    {
+                        SetCellColor(row, COL_IDX_BW, THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
+                    }
                     Base10ToSIStr(pItem->DataBandwidth(), tmpStr);
                     SetData(row, COL_IDX_BW, std::string(tmpStr));
 
-                    SetCellColor(row, COL_IDX_PEAK_BW, DIM_FG_COLOR | bright, NORMAL_BG_COLOR);
+                    if(old)
+                    {
+                        SetCellColor(row, COL_IDX_PEAK_BW, THEME_COLOR_OLD_FG, THEME_COLOR_PRIMARY_BG);
+                    }
+                    else
+                    {
+                        SetCellColor(row, COL_IDX_PEAK_BW, THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
+                    }
                     Base10ToSIStr(pItem->PeakDataBandwidth(), tmpStr);
                     SetData(row, COL_IDX_PEAK_BW, std::string(tmpStr));
                 }
@@ -204,7 +312,7 @@ void PageL3::DrawData()
 
     PageBase::TableDef::DrawData(m_pWin);
 
-    setcolor(m_pWin, HEADER_FG_COLOR, HEADER_BG_COLOR);
+    SetColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
     mvwprintw(m_pWin, PAGE_INPUT_ROW, PAGE_INPUT_COL, "Sort [B]W, dst [I]P, [U]DP port; Toggle [W]ire stats");
     
 }

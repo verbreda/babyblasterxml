@@ -46,7 +46,7 @@ void PagePkts::DrawHeaders()
 {
     int row = HEADER_ROW_START;
 
-    setcolor(m_pWin, HEADER_FG_COLOR, HEADER_BG_COLOR);
+    SetColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
 
     mvwprintw(m_pWin, row, PAGE_PKTS_COL_LIST_START, "%-*s", PAGE_PKTS_COL_LIST_WIDTH, "Packet List");
     mvwhline(m_pWin, row+1, PAGE_PKTS_COL_LIST_START, 0, PAGE_PKTS_COL_LIST_WIDTH);
@@ -109,23 +109,23 @@ void PagePkts::DrawData()
 
     uint32_t row = DATA_ROW_START;
 
-    uint32_t selectedIdx = GetData().Config.PacketDefs.SelectedIdx();
+    uint32_t selectedIdx = GetConfig().PacketDefs.SelectedIdx();
 
-    for(uint32_t i = 0; i < GetData().Config.PacketDefs.size(); i++)
+    for(uint32_t i = 0; i < GetConfig().PacketDefs.size(); i++)
     {
-        setcolor(m_pWin, HEADER_FG_COLOR, HEADER_BG_COLOR);
+        SetColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
         mvwprintw(m_pWin, row, COL_S, "%u", i);
 
         if(i == selectedIdx)
         {
-            setcolor(m_pWin, SELECTED_FG_COLOR, SELECTED_BG_COLOR);
+            SetColor(THEME_COLOR_SELECTED_FG, THEME_COLOR_SELECTED_BG);
         }
         else
         {
-            setcolor(m_pWin, NORMAL_FG_COLOR, NORMAL_BG_COLOR);
+            SetColor(THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
         }
         
-        strcpy(tmpStr, GetData().Config.PacketDefs.at(i).name.c_str());
+        strcpy(tmpStr, GetConfig().PacketDefs.at(i).name.c_str());
         
         mvwprintw(m_pWin, row, PAGE_PKTS_COL_LIST_START, "%-*s", PAGE_PKTS_COL_LIST_WIDTH,
                 tmpStr);
@@ -135,11 +135,11 @@ void PagePkts::DrawData()
 
     row = DATA_ROW_START;
     
-    if(selectedIdx < GetData().Config.PacketDefs.size())
+    if(selectedIdx < GetConfig().PacketDefs.size())
     {
-        PktDef &pkt = GetData().Config.PacketDefs.at(selectedIdx);
+        PktDef &pkt = GetConfig().PacketDefs.at(selectedIdx);
 
-        setcolor(m_pWin, NORMAL_FG_COLOR, NORMAL_BG_COLOR);
+        SetColor(THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
 
         pkt.def.ethHdr.dstMac.ToString(tmpStr);
         mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*s", PAGE_PKTS_COL_VALUE_WIDTH, tmpStr);
@@ -171,7 +171,7 @@ void PagePkts::DrawData()
         mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*s", PAGE_PKTS_COL_VALUE_WIDTH, pkt.name.c_str());
     }
 
-    setcolor(m_pWin, HEADER_FG_COLOR, HEADER_BG_COLOR);
+    SetColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
     mvwprintw(m_pWin, PAGE_INPUT_ROW, PAGE_INPUT_COL, "[N]ew pkt def; [R]ead from file; [S]ave to file");
 }
 
@@ -180,100 +180,100 @@ bool PagePkts::OnKeyPress(int ch)
     char tmpStr[32];
     PktDef d;
 
-    uint32_t selectedIdx = GetData().Config.PacketDefs.SelectedIdx();
-    if(selectedIdx < GetData().Config.PacketDefs.size())
+    uint32_t selectedIdx = GetConfig().PacketDefs.SelectedIdx();
+    if(selectedIdx < GetConfig().PacketDefs.size())
     {
-        setcolor(m_pWin, NORMAL_FG_COLOR, NORMAL_BG_COLOR);
+        SetColor(THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
         EraseRow(m_pWin, PAGE_INPUT_ROW);
         switch(ch)
         {
             case 'D':
-            GetData().Config.PacketDefs.erase(std::next(GetData().Config.PacketDefs.begin(), selectedIdx));
+            GetConfig().PacketDefs.erase(std::next(GetConfig().PacketDefs.begin(), selectedIdx));
             return true;
             break;
 
             case 'a':
                 wprintw(m_pWin, "Dst MAC address: ");
-                if(STATUS_OK != InputMACAddress(m_pWin, GetData().Config.PacketDefs.at(selectedIdx).def.ethHdr.dstMac))
+                if(STATUS_OK != InputMACAddress(m_pWin, GetConfig().PacketDefs.at(selectedIdx).def.ethHdr.dstMac))
                 {
-                    ErrorMsg(m_pWin, "ERROR: invalid MAC address - press key.");
+                    ErrorMsg("ERROR: invalid MAC address - press key.");
                 }
                 return true;
                 break;
             case 'b':
                 wprintw(m_pWin, "Src MAC address: ");
-                if(STATUS_OK != InputMACAddress(m_pWin, GetData().Config.PacketDefs.at(selectedIdx).def.ethHdr.srcMac))
+                if(STATUS_OK != InputMACAddress(m_pWin, GetConfig().PacketDefs.at(selectedIdx).def.ethHdr.srcMac))
                 {
-                    ErrorMsg(m_pWin, "ERROR: invalid MAC address - press key.");
+                    ErrorMsg("ERROR: invalid MAC address - press key.");
                 }
                 return true;
                 break;
             case 'c':
-                GetData().Config.PacketDefs.at(selectedIdx).def.ethHdr.isTagged = 
-                ! GetData().Config.PacketDefs.at(selectedIdx).def.ethHdr.isTagged;
+                GetConfig().PacketDefs.at(selectedIdx).def.ethHdr.isTagged = 
+                ! GetConfig().PacketDefs.at(selectedIdx).def.ethHdr.isTagged;
                 return true;
                 break;
             case 'd':
                 wprintw(m_pWin, "Enter VID: ");
-                if(STATUS_OK != InputU16(m_pWin, &GetData().Config.PacketDefs.at(selectedIdx).def.ethHdr.vid))
+                if(STATUS_OK != InputU16(m_pWin, &GetConfig().PacketDefs.at(selectedIdx).def.ethHdr.vid))
                 {
-                    ErrorMsg(m_pWin, "ERROR: invalid VID - press key.");
+                    ErrorMsg("ERROR: invalid VID - press key.");
                 }
                 return true;
                 break;
             case 'e':
                 wprintw(m_pWin, "Enter PCP: ");
-                if(STATUS_OK != InputU8(m_pWin, &GetData().Config.PacketDefs.at(selectedIdx).def.ethHdr.pcp))
+                if(STATUS_OK != InputU8(m_pWin, &GetConfig().PacketDefs.at(selectedIdx).def.ethHdr.pcp))
                 {
-                    ErrorMsg(m_pWin, "ERROR: invalid PCP - press key.");
+                    ErrorMsg("ERROR: invalid PCP - press key.");
                 }
                 return true;
                 break;
             case 'f':
                 wprintw(m_pWin, "Dst IPv4 address: ");
-                if(STATUS_OK != InputIPv4Address(m_pWin, GetData().Config.PacketDefs.at(selectedIdx).def.ipHdr.dstAddress))
+                if(STATUS_OK != InputIPv4Address(m_pWin, GetConfig().PacketDefs.at(selectedIdx).def.ipHdr.dstAddress))
                 {
-                    ErrorMsg(m_pWin, "ERROR: invalid IPv4 address - press key.");
+                    ErrorMsg("ERROR: invalid IPv4 address - press key.");
                 }
                 return true;
                 break;
             case 'g':
                 wprintw(m_pWin, "Src IPv4 address: ");
-                if(STATUS_OK != InputIPv4Address(m_pWin, GetData().Config.PacketDefs.at(selectedIdx).def.ipHdr.srcAddress))
+                if(STATUS_OK != InputIPv4Address(m_pWin, GetConfig().PacketDefs.at(selectedIdx).def.ipHdr.srcAddress))
                 {
-                    ErrorMsg(m_pWin, "ERROR: invalid IPv4 address - press key.");
+                    ErrorMsg("ERROR: invalid IPv4 address - press key.");
                 }
                 return true;
                 break;
             case 'h':
                 wprintw(m_pWin, "Dst UDP port: ");
-                if(STATUS_OK != InputU16(m_pWin, &GetData().Config.PacketDefs.at(selectedIdx).def.udpHdr.dstPort))
+                if(STATUS_OK != InputU16(m_pWin, &GetConfig().PacketDefs.at(selectedIdx).def.udpHdr.dstPort))
                 {
-                    ErrorMsg(m_pWin, "ERROR: invalid UDP port - press key.");
+                    ErrorMsg("ERROR: invalid UDP port - press key.");
                 }
                 return true;
                 break;
             case 'i':
                 wprintw(m_pWin, "Src UDP port: ");
-                if(STATUS_OK != InputU16(m_pWin, &GetData().Config.PacketDefs.at(selectedIdx).def.udpHdr.srcPort))
+                if(STATUS_OK != InputU16(m_pWin, &GetConfig().PacketDefs.at(selectedIdx).def.udpHdr.srcPort))
                 {
-                    ErrorMsg(m_pWin, "ERROR: invalid UDP port - press key.");
+                    ErrorMsg("ERROR: invalid UDP port - press key.");
                 }
                 return true;
                 break;
             case 'j':
                 wprintw(m_pWin, "Pkt len (B): ");
-                if(STATUS_OK != InputU32(m_pWin, &GetData().Config.PacketDefs.at(selectedIdx).def.pktLenB))
+                if(STATUS_OK != InputU32(m_pWin, &GetConfig().PacketDefs.at(selectedIdx).def.pktLenB))
                 {
-                    ErrorMsg(m_pWin, "ERROR: invalid pkt len - press key.");
+                    ErrorMsg("ERROR: invalid pkt len - press key.");
                 }
                 return true;
                 break;
             case 'k':
                 wprintw(m_pWin, "Period (us): ");
-                if(STATUS_OK != InputU32(m_pWin, &GetData().Config.PacketDefs.at(selectedIdx).periodUS))
+                if(STATUS_OK != InputU32(m_pWin, &GetConfig().PacketDefs.at(selectedIdx).periodUS))
                 {
-                    ErrorMsg(m_pWin, "ERROR: invalid period - press key.");
+                    ErrorMsg("ERROR: invalid period - press key.");
                 }
                 return true;
                 break;
@@ -281,11 +281,11 @@ bool PagePkts::OnKeyPress(int ch)
                 wprintw(m_pWin, "Rename pkt def: ");
                 if(STATUS_OK != InputStr(m_pWin, tmpStr, 32))
                 {
-                    ErrorMsg(m_pWin, "ERROR: invalid name - press key.");
+                    ErrorMsg("ERROR: invalid name - press key.");
                 }
                 else
                 {
-                    GetData().Config.PacketDefs.at(selectedIdx).name = std::string(tmpStr);
+                    GetConfig().PacketDefs.at(selectedIdx).name = std::string(tmpStr);
                 }
                 return true;
                 break;
@@ -297,27 +297,27 @@ bool PagePkts::OnKeyPress(int ch)
     switch(ch)
     {
         case KEY_UP:
-        GetData().Config.PacketDefs.LineUp();
+        GetConfig().PacketDefs.LineUp();
         return true;
         break;
 
         case KEY_DOWN:
-        GetData().Config.PacketDefs.LineDown();
+        GetConfig().PacketDefs.LineDown();
         return true;
         break;
 
         case 'N':
-        setcolor(m_pWin, NORMAL_FG_COLOR, NORMAL_BG_COLOR);
+        SetColor(THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
         EraseRow(m_pWin, PAGE_INPUT_ROW);
         mvwprintw(m_pWin, PAGE_INPUT_ROW, PAGE_INPUT_COL, "New pkt def description: ");
         if(STATUS_OK == InputStr(m_pWin, tmpStr, 32))
         {
             d.name = std::string(tmpStr);
-            GetData().Config.PacketDefs.push_back(d);
+            GetConfig().PacketDefs.push_back(d);
         }
         else
         {
-            ErrorMsg(m_pWin, "Invalid pkt description");
+            ErrorMsg("Invalid pkt description");
         }
         return true;
         break;

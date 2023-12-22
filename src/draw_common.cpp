@@ -231,11 +231,3 @@ void WaitForKey(WINDOW *pWin)
         usleep(12500);
     }
 }
-
-void ErrorMsg(WINDOW *pWin, const char * msg)
-{
-    setcolor(pWin, ERROR_FG_COLOR, ERROR_BG_COLOR);
-    EraseRow(pWin, PAGE_INPUT_ROW);
-    wprintw(pWin, msg);
-    WaitForKey(pWin);
-}

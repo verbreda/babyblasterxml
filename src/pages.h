@@ -45,6 +45,7 @@ enum Mode_e
     MODE_IGMP,
     MODE_GEN,
     MODE_PKTS,
+    MODE_OPTIONS,
     MODE_HELP,
     MODE_COUNT
 };
@@ -98,6 +99,11 @@ public:
     void DrawStatusBar(void);
     void ChangeMode(Mode_e newmode);
     void GuiThread(void);
+
+    void SetColor(ThemeColor fg, ThemeColor bg);
+
+    Data & GetData() { return m_data; }
+    ConfigData & GetConfig() { return m_data.Config; }
 
 };
 

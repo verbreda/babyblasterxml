@@ -25,7 +25,7 @@ SOFTWARE.
 #include "table.h"
 #include <array>
 
-TableDef::TableDef(uint32_t rows, uint32_t cols)
+TableDef::TableDef(ConfigData &config, uint32_t rows, uint32_t cols) : m_config(config)
 {
     if((int)rows > LINES)
     {
@@ -52,7 +52,7 @@ void TableDef::ClearRow(uint32_t row)
 
     for(uint32_t colIdx = 0; colIdx < ColumnCount(); colIdx++)
     {
-        SetCellColor(row, colIdx, NORMAL_FG_COLOR, NORMAL_BG_COLOR);
+        SetCellColor(row, colIdx, THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
         SetData(row, colIdx, "");
     }
 }
@@ -77,7 +77,7 @@ void TableDef::SetData(uint32_t row, uint32_t col, std::string val)
     }
 }
 
-void TableDef::SetRowColor(uint32_t row, int fg, int bg)
+void TableDef::SetRowColor(uint32_t row, ThemeColor fg, ThemeColor bg)
 {
     for(uint32_t colIdx = 0; colIdx < ColumnCount(); colIdx++)
     {
@@ -85,7 +85,7 @@ void TableDef::SetRowColor(uint32_t row, int fg, int bg)
     }
 }
 
-void TableDef::SetCellColor(uint32_t row, uint32_t col, int fg, int bg)
+void TableDef::SetCellColor(uint32_t row, uint32_t col, ThemeColor fg, ThemeColor bg)
 {
     if((row < RowCount()) && (col < ColumnCount()))
     {
@@ -98,7 +98,7 @@ void TableDef::SetCellColor(uint32_t row, uint32_t col, int fg, int bg)
     }
 }
 
-int TableDef::GetCellColor(uint32_t row, uint32_t col)
+ThemeColor TableDef::GetCellColor(uint32_t row, uint32_t col)
 {
     if((row >= RowCount()) || (col >= ColumnCount()))
     {
@@ -107,7 +107,7 @@ int TableDef::GetCellColor(uint32_t row, uint32_t col)
 
     return m_data[row*m_columnCount+col].fg;
 }
-int TableDef::GetCellBackground(uint32_t row, uint32_t col)
+ThemeColor TableDef::GetCellBackground(uint32_t row, uint32_t col)
 {
     if((row >= RowCount()) || (col >= ColumnCount()))
     {
@@ -245,8 +245,11 @@ void TableDef::DrawHeaders(WINDOW *pWin)
     uint32_t row = HEADER_ROW_START;
     wmove(pWin, row, COL_S);
     wclrtobot(pWin);
-    setcolor(pWin, HEADER_FG_COLOR, HEADER_BG_COLOR);
 
+    setcolor(pWin, 
+        m_config.GetSelectedTheme().colors[THEME_COLOR_HEADER_FG], 
+        m_config.GetSelectedTheme().colors[THEME_COLOR_PRIMARY_BG]); 
+    
     if(COLS <  (int)m_tableWidth)
     {
         mvwprintw(pWin, 2, 0, "Terminal too small to show table");
@@ -301,7 +304,10 @@ void TableDef::DrawData(WINDOW *pWin)
     {
         for(uint32_t colIdx = 0; colIdx < ColumnCount(); colIdx++)
         {
-            setcolor(pWin, GetCellColor(rowIdx, colIdx), GetCellBackground(rowIdx, colIdx));
+            setcolor(pWin, 
+                m_config.GetSelectedTheme().colors[GetCellColor(rowIdx, colIdx)], 
+                m_config.GetSelectedTheme().colors[GetCellBackground(rowIdx, colIdx)]); 
+
 
             if(ColumnAlignment(colIdx) == AlignLeft)
             {

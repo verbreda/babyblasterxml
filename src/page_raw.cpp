@@ -45,7 +45,7 @@ void PageRaw::DrawHeaders()
 {
     uint32_t row = HEADER_ROW_START;
 
-    setcolor(m_pWin, HEADER_FG_COLOR, HEADER_BG_COLOR);
+    SetColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
 	mvwprintw(m_pWin, row, COL_0, "%s", "Dst MAC");
     mvwprintw(m_pWin, row+1, COL_0, "%s", "Src MAC");
     mvwhline(m_pWin, row+2, COL_0, 0, COL_0_WIDTH);
@@ -68,7 +68,7 @@ void PageRaw::DrawData()
     {
         struct StreamItem *pItem = GetData().Streams.GetItem(i);
 
-        setcolor(m_pWin, HEADER_FG_COLOR, HEADER_BG_COLOR);
+        SetColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
         mvwprintw(m_pWin, row, COL_S, "%u", i);
         
         if(pItem->IsInUse())
@@ -78,11 +78,11 @@ void PageRaw::DrawData()
             //If new entry, make brighter
             if(pItem->AgeMS() <= ENTRY_EXPIRE_MS/2)
             {
-                setcolor(m_pWin, NORMAL_FG_COLOR, NORMAL_BG_COLOR);
+                SetColor(THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
             }
             else
             {
-                setcolor(m_pWin, OLD_FG_COLOR, OLD_BG_COLOR);
+                SetColor(THEME_COLOR_OLD_FG, THEME_COLOR_PRIMARY_BG);
             }
 
             pkt.ethHdr.dstMac.ToString(tmpStr);
@@ -104,7 +104,7 @@ void PageRaw::DrawData()
                 {
                     row++;
                     col = 2;
-                    setcolor(m_pWin, HEADER_FG_COLOR, HEADER_BG_COLOR);
+                    SetColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
                     mvwprintw(m_pWin, row, col, "%4u ", b);
                     col+=6;
                 }
@@ -113,7 +113,7 @@ void PageRaw::DrawData()
                     col+=3;
                 }
                 
-                setcolor(m_pWin, NORMAL_FG_COLOR, NORMAL_BG_COLOR);
+                SetColor(THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
                 mvwprintw(m_pWin, row, col, "%02x ", *pPtr);
                 col+=3;
                 pPtr++;  

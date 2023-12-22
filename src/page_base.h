@@ -28,6 +28,7 @@ SOFTWARE.
 #include <ncurses.h>
 #include "table.h"
 #include "data.h"
+#include "config.h"
 
 
 class PageBase: public TableDef
@@ -55,8 +56,12 @@ public:
     virtual bool OnKeyPress(int ch) {return false;}
 
     Data & GetData() { return m_data; }
+    ConfigData & GetConfig() { return m_data.Config; }
 
 
+    void ErrorMsg(const char * msg);
+
+    void SetColor(ThemeColor fg, ThemeColor bg);
 };
 
 

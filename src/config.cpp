@@ -1,8 +1,39 @@
+/*
+The MIT License (MIT)
+
+Copyright (c) 2023 David Verbree
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of 
+this software and associated documentation files (the "Software"), to deal in 
+the Software without restriction, including without limitation the rights to 
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software is furnished to do so, 
+subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all 
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR 
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, 
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE 
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER 
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, 
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE 
+SOFTWARE.
+*/
+
 #include "config.h"
 #include "tinyxml2.h"
 #include "pkt_defs.h"
+#include "theme.h"
+#include <string>
 
 using namespace tinyxml2;
+
+ConfigData::ConfigData()
+{
+    m_selectedThemeIndex = 0;
+}
 
 Status_t ConfigData::LoadFromXmlFile(std::string filePath)
 {
@@ -12,26 +43,56 @@ Status_t ConfigData::LoadFromXmlFile(std::string filePath)
         PacketDefs.clear();
 
         XMLElement * pPktDefs = doc.FirstChildElement("packetDefs");
-        for(XMLElement *pPktDef = pPktDefs->FirstChildElement(); pPktDef != NULL; pPktDef = pPktDef->NextSiblingElement())
+
+        if(pPktDefs != NULL)
         {
-            PktDef pktDef;
-            pktDef.name = pPktDef->Attribute("name");
-            pktDef.def.ethHdr.dstMac.FromString(pPktDef->Attribute("dstMAC"));
-            pktDef.def.ethHdr.srcMac.FromString(pPktDef->Attribute("srcMAC"));
-            pktDef.def.ethHdr.ethType = pPktDef->UnsignedAttribute("ethType");
-            pktDef.def.ethHdr.isTagged = pPktDef->BoolAttribute("isVlanTagged");
-            pktDef.def.ethHdr.vid = pPktDef->UnsignedAttribute("vid");
-            pktDef.def.ethHdr.pcp = pPktDef->UnsignedAttribute("pcp");
-            pktDef.def.ipHdr.dstAddress.FromString(pPktDef->Attribute("dstIP"));
-            pktDef.def.ipHdr.srcAddress.FromString(pPktDef->Attribute("srcIP"));
-            pktDef.def.ipHdr.protocol = pPktDef->UnsignedAttribute("protocol");
-            pktDef.def.udpHdr.dstPort = pPktDef->UnsignedAttribute("dstUdpPort");
-            pktDef.def.udpHdr.srcPort = pPktDef->UnsignedAttribute("srcUdpPort");
+            for(XMLElement *pPktDef = pPktDefs->FirstChildElement(); pPktDef != NULL; pPktDef = pPktDef->NextSiblingElement())
+            {
+                PktDef pktDef;
+                pktDef.name = std::string(pPktDef->Attribute("name"));
+                pktDef.def.ethHdr.dstMac.FromString(pPktDef->Attribute("dstMAC"));
+                pktDef.def.ethHdr.srcMac.FromString(pPktDef->Attribute("srcMAC"));
+                pktDef.def.ethHdr.ethType = pPktDef->UnsignedAttribute("ethType");
+                pktDef.def.ethHdr.isTagged = pPktDef->BoolAttribute("isVlanTagged");
+                pktDef.def.ethHdr.vid = pPktDef->UnsignedAttribute("vid");
+                pktDef.def.ethHdr.pcp = pPktDef->UnsignedAttribute("pcp");
+                pktDef.def.ipHdr.dstAddress.FromString(pPktDef->Attribute("dstIP"));
+                pktDef.def.ipHdr.srcAddress.FromString(pPktDef->Attribute("srcIP"));
+                pktDef.def.ipHdr.protocol = pPktDef->UnsignedAttribute("protocol");
+                pktDef.def.udpHdr.dstPort = pPktDef->UnsignedAttribute("dstUdpPort");
+                pktDef.def.udpHdr.srcPort = pPktDef->UnsignedAttribute("srcUdpPort");
 
-            pktDef.def.pktLenB = pPktDef->UnsignedAttribute("pktLenB");
-            pktDef.periodUS = pPktDef->UnsignedAttribute("periodUS");
+                pktDef.def.pktLenB = pPktDef->UnsignedAttribute("pktLenB");
+                pktDef.periodUS = pPktDef->UnsignedAttribute("periodUS");
 
-            PacketDefs.push_back(pktDef);
+                PacketDefs.push_back(pktDef);
+            }
+        }
+
+        XMLElement * pThemes = doc.FirstChildElement("themes");
+
+        if(pThemes != NULL)
+        {
+            for(XMLElement *pTheme = pThemes->FirstChildElement(); pTheme != NULL; pTheme = pTheme->NextSiblingElement())
+            {
+                Theme theme;
+                theme.name = std::string(pTheme->Attribute("name"));
+
+                for(uint32_t i = 0; i < THEME_COLOR_COUNT; i++)
+                {
+                    ThemeColor c =(ThemeColor)i;
+                    const char * colorString = ThemeColorEnumToString(c);
+                    theme.colors[i] = pTheme->UnsignedAttribute(colorString);
+                }
+
+                m_themes.AddOrReplace(theme);
+            }
+        }
+
+        XMLElement * pAppearance = doc.FirstChildElement("appearance");
+        if(pAppearance != NULL)
+        {
+            m_selectedThemeIndex = m_themes.NameToIndex(std::string(pAppearance->Attribute("selectedTheme")));
         }
 
         return STATUS_OK;
@@ -49,7 +110,7 @@ Status_t ConfigData::SaveToXmlFile(std::string filePath)
     XMLDocument doc;
     
     XMLElement *pPktDefs = doc.NewElement("packetDefs");
-    doc.InsertFirstChild(pPktDefs);
+    doc.InsertEndChild(pPktDefs);
     
     for(auto it = PacketDefs.begin(); it != PacketDefs.end(); it++)
     {
@@ -78,8 +139,31 @@ Status_t ConfigData::SaveToXmlFile(std::string filePath)
 
         pPktDefs->InsertEndChild(pPktDef);
     }
+
+
+    XMLElement *pThemes = doc.NewElement("themes");
+    doc.InsertEndChild(pThemes);
     
-    
+    for(uint32_t t = 0; t < m_themes.GetCount(); t++)
+    {
+        XMLElement *pTheme = pThemes->InsertNewChildElement("theme");
+        pTheme->SetAttribute("name", m_themes.GetByIndex(t).name.c_str());
+
+        for(uint32_t i = 0; i < THEME_COLOR_COUNT; i++)
+        {
+            ThemeColor c =(ThemeColor)i;
+            const char * colorString = ThemeColorEnumToString(c);
+            pTheme->SetAttribute(colorString, m_themes.GetByIndex(t).colors[i]);
+        }
+
+        pThemes->InsertEndChild(pTheme);
+    }
+
+    XMLElement * pAppearance = doc.NewElement("appearance");
+    doc.InsertEndChild(pAppearance);
+    pAppearance->SetAttribute("selectedTheme", GetSelectedThemeName().c_str());
+       
+
     if(doc.SaveFile(filePath.c_str()) == 0)
     {
         return STATUS_OK;

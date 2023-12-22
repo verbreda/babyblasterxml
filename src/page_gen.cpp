@@ -58,28 +58,28 @@ void PageGen::DrawData()
     {
         PortPCAP *pEntry = GetData().Ports.at(i);
 
-        SetCellColor(row, COL_IDX_ID, HEADER_FG_COLOR, HEADER_BG_COLOR);
+        SetCellColor(row, COL_IDX_ID, THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
         SetData(row, COL_IDX_ID, std::to_string(i));
 
         if(i == GetData().Ports.SelectedIdx())
         {
-            SetCellColor(row, COL_IDX_NAME, SELECTED_FG_COLOR, SELECTED_BG_COLOR);
+            SetCellColor(row, COL_IDX_NAME, THEME_COLOR_SELECTED_FG, THEME_COLOR_SELECTED_BG);
         }
         else
         {
-            SetCellColor(row, COL_IDX_NAME, NORMAL_FG_COLOR, NORMAL_BG_COLOR);
+            SetCellColor(row, COL_IDX_NAME, THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
         }
 
         SetData(row, COL_IDX_NAME, std::string(pEntry->ifName));
 
         if(pEntry->isTxActive)
         {
-            SetCellColor(row, COL_IDX_TX_STATUS, ACTIVE_FG_COLOR, ACTIVE_BG_COLOR);
+            SetCellColor(row, COL_IDX_TX_STATUS, THEME_COLOR_ACTIVE_FG, THEME_COLOR_PRIMARY_BG);
             SetData(row, COL_IDX_TX_STATUS, "Active");
         }
         else
         {
-            SetCellColor(row, COL_IDX_TX_STATUS, INACTIVE_FG_COLOR, INACTIVE_BG_COLOR);
+            SetCellColor(row, COL_IDX_TX_STATUS, THEME_COLOR_INACTIVE_FG, THEME_COLOR_PRIMARY_BG);
             SetData(row, COL_IDX_TX_STATUS, "Inactive");
         }
 
@@ -93,9 +93,9 @@ void PageGen::DrawData()
     char ch = 'a';
     char tmpStr[32];
 
-    for(uint32_t idx = 0; idx < GetData().Config.PacketDefs.size(); idx++)
+    for(uint32_t idx = 0; idx < GetConfig().PacketDefs.size(); idx++)
     {
-        PktDef def = GetData().Config.PacketDefs.at(idx);
+        PktDef def = GetConfig().PacketDefs.at(idx);
         sprintf(tmpStr, "%c. %-s", ch, def.name.c_str());
 
         SetData(row, COL_IDX_PKTS, std::string(tmpStr));
@@ -106,7 +106,7 @@ void PageGen::DrawData()
 
     PageBase::TableDef::DrawData(m_pWin);
 
-    setcolor(m_pWin, HEADER_FG_COLOR, HEADER_BG_COLOR);
+    SetColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
     mvwprintw(m_pWin, PAGE_INPUT_ROW, PAGE_INPUT_COL, "Toggle [T]ransmit on interface]");
     
     
@@ -117,12 +117,12 @@ bool PageGen::OnKeyPress(int ch)
     uint32_t selectedPort = GetData().Ports.SelectedIdx();
 
 
-    if((ch >= 'a') && (ch < ('a' + (int)GetData().Config.PacketDefs.size())))
+    if((ch >= 'a') && (ch < ('a' + (int)GetConfig().PacketDefs.size())))
     {
         int pktDefIdx = ch - 'a';
         if(selectedPort < GetData().Ports.size())
         {
-            GetData().Ports.at(selectedPort)->SetTxPacket(GetData().Config.PacketDefs[pktDefIdx]);
+            GetData().Ports.at(selectedPort)->SetTxPacket(GetConfig().PacketDefs[pktDefIdx]);
             return true;
         }
     }

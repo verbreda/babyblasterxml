@@ -25,7 +25,8 @@ SOFTWARE.
 #include "page_base.h"
 #include "data.h"
 
-PageBase::PageBase(WINDOW *pWin, Data & data, const char * title) : TableDef(LINES-3, COLS), m_pWin(pWin), m_data(data), m_title(title)
+PageBase::PageBase(WINDOW *pWin, Data & data, const char * title) : 
+    TableDef(data.Config, LINES-3, COLS), m_pWin(pWin), m_data(data), m_title(title)
 {
 }
 
@@ -39,3 +40,20 @@ void PageBase::DrawHeaders()
 {
     TableDef::DrawHeaders(m_pWin);
 }
+
+
+void PageBase::ErrorMsg(const char * msg)
+{
+    SetColor(THEME_COLOR_ERROR_FG, THEME_COLOR_PRIMARY_BG);
+    EraseRow(m_pWin, PAGE_INPUT_ROW);
+    wprintw(m_pWin, msg);
+    WaitForKey(m_pWin);
+}
+
+void PageBase::SetColor(ThemeColor fg, ThemeColor bg)
+{
+    setcolor(m_pWin, 
+        GetConfig().GetThemeColor(fg), 
+        GetConfig().GetThemeColor(bg));
+}
+

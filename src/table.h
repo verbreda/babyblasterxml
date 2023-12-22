@@ -32,7 +32,7 @@ SOFTWARE.
 #include <string>
 
 #include "draw_common.h"
-
+#include "config.h"
 
 enum Align
 {
@@ -75,14 +75,14 @@ struct ColumnDef
 struct CellDef
 {
     std::string data;
-    int fg;
-    int bg;
+    ThemeColor fg;
+    ThemeColor bg;
 
     CellDef()
     {
         data = "";
-        fg = NORMAL_FG_COLOR;
-        bg = PRIMARY_BG_COLOR;
+        fg = THEME_COLOR_NORMAL_FG;
+        bg = THEME_COLOR_PRIMARY_BG;
     }
 };
 
@@ -91,6 +91,9 @@ struct CellDef
 class TableDef
 {
     protected:
+    
+    ConfigData &m_config;
+
     std::vector<ColumnDef> m_columns;
     uint32_t m_rowCount;
     uint32_t m_columnCount;
@@ -101,16 +104,16 @@ class TableDef
     
     public:
 
-    TableDef(uint32_t rows, uint32_t cols);
+    TableDef(ConfigData &config, uint32_t rows, uint32_t cols);
 
     void ClearData(void);
     void ClearRow(uint32_t row);
 
-    void SetCellColor(uint32_t row, uint32_t col, int fg, int bg);
-    void SetRowColor(uint32_t row, int fg, int bg);
+    void SetCellColor(uint32_t row, uint32_t col, ThemeColor fg, ThemeColor bg);
+    void SetRowColor(uint32_t row, ThemeColor fg, ThemeColor bg);
 
-    int GetCellColor(uint32_t row, uint32_t col);
-    int GetCellBackground(uint32_t row, uint32_t col);
+    ThemeColor GetCellColor(uint32_t row, uint32_t col);
+    ThemeColor GetCellBackground(uint32_t row, uint32_t col);
 
     void SetData(uint32_t row, uint32_t col, std::string val);
     std::string GetData(uint32_t row, uint32_t col);

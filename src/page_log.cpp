@@ -69,7 +69,7 @@ void PageLog::DrawData()
                 selectedPktLen = pEntry->pkt.payloadLen;
                 memcpy(selectedPkt, pEntry->pkt.lastPacket, selectedPktLen);
                 selectedPktValid = true;
-                SetRowColor(rowIdx, SELECTED_FG_COLOR, SELECTED_BG_COLOR);
+                SetRowColor(rowIdx, THEME_COLOR_SELECTED_FG, THEME_COLOR_SELECTED_BG);
             }
 
             SetData(rowIdx, COL_IDX_NO, std::to_string(pEntry->pktNo));
@@ -119,7 +119,7 @@ void PageLog::DrawData()
             {
                 row++;
                 col = 2;
-                setcolor(m_pWin, HEADER_FG_COLOR, HEADER_BG_COLOR);
+                SetColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
                 mvwprintw(m_pWin, row, col, "%4u ", b);
                 col+=6;
             }
@@ -128,14 +128,14 @@ void PageLog::DrawData()
                 col+=3;
             }
             
-            setcolor(m_pWin, NORMAL_FG_COLOR, NORMAL_BG_COLOR);
+            SetColor(THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
             mvwprintw(m_pWin, row, col, "%02x ", *pPtr);
             col+=3;
             pPtr++;  
         }
     }
 
-    setcolor(m_pWin, HEADER_FG_COLOR, HEADER_BG_COLOR);
+    SetColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
     mvwprintw(m_pWin, PAGE_INPUT_ROW, PAGE_INPUT_COL, "[C]lear");
 
 }

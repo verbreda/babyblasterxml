@@ -72,7 +72,7 @@ void PageIGMP::DrawData()
     {
         IGMPEntry igmpEntry = GetData().IGMP[i];
 
-        SetCellColor(row, COL_IDX_ID, HEADER_FG_COLOR, HEADER_BG_COLOR);
+        SetCellColor(row, COL_IDX_ID, THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
         SetData(row, COL_IDX_ID, std::to_string(i));
 
         uint64_t nowUS = getTimeUS();
@@ -81,21 +81,21 @@ void PageIGMP::DrawData()
 
         if(ageS > 5)
         {
-            SetCellColor(row, COL_IDX_TYPE, OLD_FG_COLOR, OLD_BG_COLOR);
-            SetCellColor(row, COL_IDX_IP, OLD_FG_COLOR, OLD_BG_COLOR);
-            SetCellColor(row+1, COL_IDX_IP, OLD_FG_COLOR, OLD_BG_COLOR);
-            SetCellColor(row, COL_IDX_GROUP_IP, OLD_FG_COLOR, OLD_BG_COLOR);
-            SetCellColor(row, COL_IDX_CNT, OLD_FG_COLOR, OLD_BG_COLOR);
-            SetCellColor(row, COL_IDX_AGE, OLD_FG_COLOR, OLD_BG_COLOR);
+            SetCellColor(row, COL_IDX_TYPE, THEME_COLOR_OLD_FG, THEME_COLOR_PRIMARY_BG);
+            SetCellColor(row, COL_IDX_IP, THEME_COLOR_OLD_FG, THEME_COLOR_PRIMARY_BG);
+            SetCellColor(row+1, COL_IDX_IP, THEME_COLOR_OLD_FG, THEME_COLOR_PRIMARY_BG);
+            SetCellColor(row, COL_IDX_GROUP_IP, THEME_COLOR_OLD_FG, THEME_COLOR_PRIMARY_BG);
+            SetCellColor(row, COL_IDX_CNT, THEME_COLOR_OLD_FG, THEME_COLOR_PRIMARY_BG);
+            SetCellColor(row, COL_IDX_AGE, THEME_COLOR_OLD_FG, THEME_COLOR_PRIMARY_BG);
         }
         else
         {
-            SetCellColor(row, COL_IDX_TYPE, NORMAL_FG_COLOR, NORMAL_BG_COLOR);
-            SetCellColor(row, COL_IDX_IP, NORMAL_FG_COLOR, NORMAL_BG_COLOR);
-            SetCellColor(row+1, COL_IDX_IP, NORMAL_FG_COLOR, NORMAL_BG_COLOR);
-            SetCellColor(row, COL_IDX_GROUP_IP, NORMAL_FG_COLOR, NORMAL_BG_COLOR);
-            SetCellColor(row, COL_IDX_CNT, NORMAL_FG_COLOR, NORMAL_BG_COLOR);
-            SetCellColor(row, COL_IDX_AGE, NORMAL_FG_COLOR, NORMAL_BG_COLOR);
+            SetCellColor(row, COL_IDX_TYPE, THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
+            SetCellColor(row, COL_IDX_IP, THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
+            SetCellColor(row+1, COL_IDX_IP, THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
+            SetCellColor(row, COL_IDX_GROUP_IP, THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
+            SetCellColor(row, COL_IDX_CNT, THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
+            SetCellColor(row, COL_IDX_AGE, THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
         }
 
         std::string typeStr;
@@ -156,7 +156,7 @@ void PageIGMP::DrawData()
 
     PageBase::TableDef::DrawData(m_pWin);
 
-    setcolor(m_pWin, HEADER_FG_COLOR, HEADER_BG_COLOR);
+    SetColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
     mvwprintw(m_pWin, PAGE_INPUT_ROW, PAGE_INPUT_COL, "[C]lear data");
 
     GetData().IGMP.Unlock();

@@ -29,16 +29,57 @@ SOFTWARE.
 
 #include "common.h"
 #include "pkt_defs.h"
-
+#include "themes.h"
+#include <string>
 
 
 class ConfigData
 {
+    Themes m_themes;
+    uint32_t m_selectedThemeIndex;
+
     public:
+
+    ConfigData();
+
     PktDefs PacketDefs;
+    
 
     Status_t LoadFromXmlFile(std::string filePath);
     Status_t SaveToXmlFile(std::string filePath);
+
+    uint8_t GetThemeColor(ThemeColor c) 
+    {
+        return GetSelectedTheme().colors[c];
+    }
+
+    Theme GetSelectedTheme()
+    {
+        return m_themes.GetByIndex(m_selectedThemeIndex);
+    }
+
+    Themes & GetThemes()
+    {
+        return m_themes;
+    }
+
+    std::string GetSelectedThemeName()
+    {
+        return GetSelectedTheme().name;
+    }
+
+    uint32_t GetSelectedThemeIndex()
+    {
+        return m_selectedThemeIndex;
+    }
+
+    void SetSelectedThemeIndex(uint32_t idx)
+    {
+        if(idx < m_themes.GetCount())
+        {
+            m_selectedThemeIndex = idx;
+        }
+    }
 };
 
 #endif

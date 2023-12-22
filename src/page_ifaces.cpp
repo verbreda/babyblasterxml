@@ -66,16 +66,16 @@ void PageIfaces::DrawData()
     {
         PortPCAP *pEntry =GetData().Ports[i];
 
-        SetCellColor(row, COL_IDX_ID, HEADER_FG_COLOR, HEADER_BG_COLOR);
+        SetCellColor(row, COL_IDX_ID, THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
         SetData(row, COL_IDX_ID, std::to_string(i));
 
         if(i == GetData().Ports.SelectedIdx())
         {
-            SetCellColor(row, COL_IDX_NAME, SELECTED_FG_COLOR, SELECTED_BG_COLOR);
+            SetCellColor(row, COL_IDX_NAME, THEME_COLOR_SELECTED_FG, THEME_COLOR_SELECTED_BG);
         }
         else
         {
-            SetCellColor(row, COL_IDX_NAME, NORMAL_FG_COLOR, NORMAL_BG_COLOR);
+            SetCellColor(row, COL_IDX_NAME, THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
         }
 
         SetData(row, COL_IDX_NAME, std::string(pEntry->ifName));
@@ -89,23 +89,23 @@ void PageIfaces::DrawData()
 
         if(pEntry->isActive)
         {
-            SetCellColor(row, COL_IDX_RX_STATUS, ACTIVE_FG_COLOR, ACTIVE_BG_COLOR);
+            SetCellColor(row, COL_IDX_RX_STATUS, THEME_COLOR_ACTIVE_FG, THEME_COLOR_PRIMARY_BG);
             SetData(row, COL_IDX_RX_STATUS, "Active");
         }
         else
         {
-            SetCellColor(row, COL_IDX_RX_STATUS, INACTIVE_FG_COLOR, INACTIVE_BG_COLOR);
+            SetCellColor(row, COL_IDX_RX_STATUS, THEME_COLOR_INACTIVE_FG, THEME_COLOR_PRIMARY_BG);
             SetData(row, COL_IDX_RX_STATUS, "Inactive");
         }
 
         if(pEntry->isTxActive)
         {
-            SetCellColor(row, COL_IDX_TX_STATUS, ACTIVE_FG_COLOR, ACTIVE_BG_COLOR);
+            SetCellColor(row, COL_IDX_TX_STATUS, THEME_COLOR_ACTIVE_FG, THEME_COLOR_PRIMARY_BG);
             SetData(row, COL_IDX_TX_STATUS, "Active");
         }
         else
         {
-            SetCellColor(row, COL_IDX_TX_STATUS, INACTIVE_FG_COLOR, INACTIVE_BG_COLOR);
+            SetCellColor(row, COL_IDX_TX_STATUS, THEME_COLOR_INACTIVE_FG, THEME_COLOR_PRIMARY_BG);
             SetData(row, COL_IDX_TX_STATUS, "Inactive");
         }
 
@@ -114,7 +114,7 @@ void PageIfaces::DrawData()
 
     PageBase::TableDef::DrawData(m_pWin);
 
-    setcolor(m_pWin, HEADER_FG_COLOR, HEADER_BG_COLOR);
+    SetColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
     mvwprintw(m_pWin, PAGE_INPUT_ROW, PAGE_INPUT_COL, "[R]eceive on interface; Set capture [F]ilter");
 }
 
@@ -156,7 +156,7 @@ bool PageIfaces::OnKeyPress(int ch)
     case 'F':
         if(selectedPort < GetData().Ports.size())
         {
-            setcolor(m_pWin, NORMAL_FG_COLOR, NORMAL_BG_COLOR);
+            SetColor(THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
             EraseRow(m_pWin, PAGE_INPUT_ROW);
             wprintw(m_pWin, "Set capture filter: ");
             if(STATUS_OK == InputStr(m_pWin, tmpStr, 128))
@@ -164,7 +164,7 @@ bool PageIfaces::OnKeyPress(int ch)
             
                 if(GetData().Ports.at(selectedPort)->SetCaptureFilter(tmpStr) == STATUS_ERROR)
                 {
-                    ErrorMsg(m_pWin, "Invalid filter. Press key.");                   
+                    ErrorMsg("Invalid filter. Press key.");                   
                 }
                 if(GetData().Ports.at(selectedPort)->isActive)
                 {
@@ -174,13 +174,13 @@ bool PageIfaces::OnKeyPress(int ch)
             }
             else
             {
-                ErrorMsg(m_pWin, "Invalid filter -- press key.");
+                ErrorMsg("Invalid filter -- press key.");
             }
         }
         else
         {
             EraseRow(m_pWin, PAGE_INPUT_ROW);
-            ErrorMsg(m_pWin, "Select inteface first -- press key.");
+            ErrorMsg("Select inteface first -- press key.");
         }
         return true;
         break;
