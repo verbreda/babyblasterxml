@@ -1,7 +1,5 @@
 To build both release and debug executables as well as the release installer
-(.deb package), run the buildall.sh script. The .deb package is located in the
+(.deb package), run the build_all.sh script. The .deb package is located in the
 build/release folder.
 
 To install on debian, run sudo dpkg -i <path to .deb package>
-
-The executable is installed into /usr/sbin/babyshark and must be executed as root.
