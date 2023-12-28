@@ -66,11 +66,22 @@ void PageHelp::DrawHeaders()
     mvwprintw(m_pWin, row, COL_1, "%s", "page down");
     mvwprintw(m_pWin, row, COL_2, "%s", "move start row / scroll down 8 lines");
     row++;
+    mvwprintw(m_pWin, row, COL_1, "%s", "S");
+    mvwprintw(m_pWin, row, COL_2, "%s", "save config to file '$HOME/babyshark.xml'");
+    row++;
+    mvwprintw(m_pWin, row, COL_1, "%s", "L");
+    mvwprintw(m_pWin, row, COL_2, "%s", "(re)load config from '$HOME/babyshark.xml'");
+    row++;
     mvwprintw(m_pWin, row, COL_1, "%s", "p/P");
     mvwprintw(m_pWin, row, COL_2, "%s", "pause display update");
     row++;
     mvwprintw(m_pWin, row, COL_1, "%s", "q/Q/ctrl-C");
     mvwprintw(m_pWin, row, COL_2, "%s", "quit");
+
+    row++;
+    mvwprintw(m_pWin, row, COL_1, "%s", "F on IF page");
+    mvwprintw(m_pWin, row, COL_2, "%s", "Set PCAP filter -- syntax described here:");
+    mvwprintw(m_pWin, row+1, COL_2, "%s", "https://www.tcpdump.org/manpages/pcap-filter.7.html");
 }
 
 

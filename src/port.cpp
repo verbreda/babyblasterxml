@@ -275,13 +275,21 @@ uint32_t PortPCAP::PortRecvRawPacket(uint8_t *pBuffer, struct timeval *pTS)
 }
 
 
-void PortPCAP::StartTransmit()
+Status_t PortPCAP::StartTransmit()
 {
     if(m_txPktDef.name != "undefined")
     {
-        isTxActive = true;
+        
         m_transmitThreadRef = std::thread (&PortPCAP::transmitThread, this);
+
+        isTxActive = true;
+        if(m_transmitThreadRef.joinable())
+        {
+            return STATUS_OK;
+        }
     }
+
+    return STATUS_ERROR;
 }
 
 void PortPCAP::StopTransmit()

@@ -36,18 +36,26 @@ void init_colorpairs(void)
     {
         for (int fg = 0; fg <= 7; fg++) 
         {
-            int fgbg = (fg<<4) | bg;
-            init_pair(fgbg, fg, bg);
+            init_pair(colornum(fg, bg), fg, bg);
         }
     }
 }
 
+int colornum(int fg, int bg)
+{
+    int B, bbb, ffff;
+
+    B = 1 << 7;
+    bbb = (7 & bg) << 4;
+    ffff = 7 & fg;
+
+    return (B | bbb | ffff);
+}
+
 void setbackground(WINDOW *win, int fg, int bg)
 {
-    int fgbg = ((fg & 0x7) << 4) | (bg & 0x7);
-
-    wbkgd(win, COLOR_PAIR(fgbg));
-    wattron(win, COLOR_PAIR(fgbg));
+    wbkgd(win, COLOR_PAIR(colornum(fg, bg)));
+    wattron(win, COLOR_PAIR(colornum(fg, bg)));
     if (fg & COLOR_BRIGHT) 
     {
         wattron(win, A_BOLD);
@@ -60,9 +68,7 @@ void setbackground(WINDOW *win, int fg, int bg)
 
 void setcolor(WINDOW *win, int fg, int bg)
 {
-    int fgbg = ((fg & 0x7) << 4) | (bg & 0x7);
-
-    wattron(win, COLOR_PAIR(fgbg));
+    wattron(win, COLOR_PAIR(colornum(fg, bg)));
     if (fg & COLOR_BRIGHT) 
     {
         wattron(win, A_BOLD);

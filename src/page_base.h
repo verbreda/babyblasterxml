@@ -60,6 +60,7 @@ public:
 
 
     void ErrorMsg(const char * msg);
+    void NoticeMsg(const char * msg);
 
     void SetColor(ThemeColor fg, ThemeColor bg);
 };

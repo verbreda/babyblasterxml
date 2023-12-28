@@ -248,12 +248,26 @@ void Pages::GuiThread(void)
                     m_refreshPage = true;
                     break;
 
-                    case 'R':
-                    m_data.LoadConfig();
+                    case 'L':
+                    if(m_data.LoadConfig() == STATUS_OK)
+                    {
+                        m_pCurrentPage->NoticeMsg("(Re)loaded config from file");
+                    }
+                    else
+                    {
+                        m_pCurrentPage->ErrorMsg("ERROR: unable to load config from file");
+                    }
                     break;
 
                     case 'S':
-                    m_data.SaveConfig();
+                    if(m_data.SaveConfig() == STATUS_OK)
+                    {
+                        m_pCurrentPage->NoticeMsg("Saved config to file");
+                    }
+                    else
+                    {
+                        m_pCurrentPage->ErrorMsg("ERROR: unable to save config to file");
+                    }
                     break;
 
                     case 'P':

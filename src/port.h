@@ -85,7 +85,7 @@ class PortPCAP
     uint32_t PortRecvRawPacket(uint8_t *pBuffer, struct timeval *pTS);
     void StartCapture();
     void StopCapture();
-    void StartTransmit();
+    Status_t StartTransmit();
     void StopTransmit();
 
     Status_t SetCaptureFilter(const char * filter);

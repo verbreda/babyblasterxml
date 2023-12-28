@@ -172,7 +172,7 @@ void PagePkts::DrawData()
     }
 
     SetColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
-    mvwprintw(m_pWin, PAGE_INPUT_ROW, PAGE_INPUT_COL, "[N]ew pkt def; [R]ead from file; [S]ave to file");
+    mvwprintw(m_pWin, PAGE_INPUT_ROW, PAGE_INPUT_COL, "[N]ew pkt def; [S]ave config");
 }
 
 bool PagePkts::OnKeyPress(int ch) 
@@ -196,7 +196,7 @@ bool PagePkts::OnKeyPress(int ch)
                 wprintw(m_pWin, "Dst MAC address: ");
                 if(STATUS_OK != InputMACAddress(m_pWin, GetConfig().PacketDefs.at(selectedIdx).def.ethHdr.dstMac))
                 {
-                    ErrorMsg("ERROR: invalid MAC address - press key.");
+                    ErrorMsg("ERROR: invalid MAC address.");
                 }
                 return true;
                 break;
@@ -204,7 +204,7 @@ bool PagePkts::OnKeyPress(int ch)
                 wprintw(m_pWin, "Src MAC address: ");
                 if(STATUS_OK != InputMACAddress(m_pWin, GetConfig().PacketDefs.at(selectedIdx).def.ethHdr.srcMac))
                 {
-                    ErrorMsg("ERROR: invalid MAC address - press key.");
+                    ErrorMsg("ERROR: invalid MAC address.");
                 }
                 return true;
                 break;
@@ -217,7 +217,7 @@ bool PagePkts::OnKeyPress(int ch)
                 wprintw(m_pWin, "Enter VID: ");
                 if(STATUS_OK != InputU16(m_pWin, &GetConfig().PacketDefs.at(selectedIdx).def.ethHdr.vid))
                 {
-                    ErrorMsg("ERROR: invalid VID - press key.");
+                    ErrorMsg("ERROR: invalid VID.");
                 }
                 return true;
                 break;
@@ -225,7 +225,7 @@ bool PagePkts::OnKeyPress(int ch)
                 wprintw(m_pWin, "Enter PCP: ");
                 if(STATUS_OK != InputU8(m_pWin, &GetConfig().PacketDefs.at(selectedIdx).def.ethHdr.pcp))
                 {
-                    ErrorMsg("ERROR: invalid PCP - press key.");
+                    ErrorMsg("ERROR: invalid PCP.");
                 }
                 return true;
                 break;
@@ -233,7 +233,7 @@ bool PagePkts::OnKeyPress(int ch)
                 wprintw(m_pWin, "Dst IPv4 address: ");
                 if(STATUS_OK != InputIPv4Address(m_pWin, GetConfig().PacketDefs.at(selectedIdx).def.ipHdr.dstAddress))
                 {
-                    ErrorMsg("ERROR: invalid IPv4 address - press key.");
+                    ErrorMsg("ERROR: invalid IPv4 address.");
                 }
                 return true;
                 break;
@@ -241,7 +241,7 @@ bool PagePkts::OnKeyPress(int ch)
                 wprintw(m_pWin, "Src IPv4 address: ");
                 if(STATUS_OK != InputIPv4Address(m_pWin, GetConfig().PacketDefs.at(selectedIdx).def.ipHdr.srcAddress))
                 {
-                    ErrorMsg("ERROR: invalid IPv4 address - press key.");
+                    ErrorMsg("ERROR: invalid IPv4 address.");
                 }
                 return true;
                 break;
@@ -249,7 +249,7 @@ bool PagePkts::OnKeyPress(int ch)
                 wprintw(m_pWin, "Dst UDP port: ");
                 if(STATUS_OK != InputU16(m_pWin, &GetConfig().PacketDefs.at(selectedIdx).def.udpHdr.dstPort))
                 {
-                    ErrorMsg("ERROR: invalid UDP port - press key.");
+                    ErrorMsg("ERROR: invalid UDP port.");
                 }
                 return true;
                 break;
@@ -257,7 +257,7 @@ bool PagePkts::OnKeyPress(int ch)
                 wprintw(m_pWin, "Src UDP port: ");
                 if(STATUS_OK != InputU16(m_pWin, &GetConfig().PacketDefs.at(selectedIdx).def.udpHdr.srcPort))
                 {
-                    ErrorMsg("ERROR: invalid UDP port - press key.");
+                    ErrorMsg("ERROR: invalid UDP port.");
                 }
                 return true;
                 break;
@@ -265,7 +265,7 @@ bool PagePkts::OnKeyPress(int ch)
                 wprintw(m_pWin, "Pkt len (B): ");
                 if(STATUS_OK != InputU32(m_pWin, &GetConfig().PacketDefs.at(selectedIdx).def.pktLenB))
                 {
-                    ErrorMsg("ERROR: invalid pkt len - press key.");
+                    ErrorMsg("ERROR: invalid pkt len.");
                 }
                 return true;
                 break;
@@ -273,7 +273,7 @@ bool PagePkts::OnKeyPress(int ch)
                 wprintw(m_pWin, "Period (us): ");
                 if(STATUS_OK != InputU32(m_pWin, &GetConfig().PacketDefs.at(selectedIdx).periodUS))
                 {
-                    ErrorMsg("ERROR: invalid period - press key.");
+                    ErrorMsg("ERROR: invalid period.");
                 }
                 return true;
                 break;
@@ -281,7 +281,7 @@ bool PagePkts::OnKeyPress(int ch)
                 wprintw(m_pWin, "Rename pkt def: ");
                 if(STATUS_OK != InputStr(m_pWin, tmpStr, 32))
                 {
-                    ErrorMsg("ERROR: invalid name - press key.");
+                    ErrorMsg("ERROR: invalid name.");
                 }
                 else
                 {
@@ -317,7 +317,7 @@ bool PagePkts::OnKeyPress(int ch)
         }
         else
         {
-            ErrorMsg("Invalid pkt description");
+            ErrorMsg("ERROR: invalid pkt description");
         }
         return true;
         break;

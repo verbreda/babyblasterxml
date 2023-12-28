@@ -115,7 +115,7 @@ void PageIfaces::DrawData()
     PageBase::TableDef::DrawData(m_pWin);
 
     SetColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
-    mvwprintw(m_pWin, PAGE_INPUT_ROW, PAGE_INPUT_COL, "[R]eceive on interface; Set capture [F]ilter");
+    mvwprintw(m_pWin, PAGE_INPUT_ROW, PAGE_INPUT_COL, "[Space] to toggle receive on interface; Set capture [F]ilter");
 }
 
 bool PageIfaces::OnKeyPress(int ch) 
@@ -128,7 +128,6 @@ bool PageIfaces::OnKeyPress(int ch)
     switch(ch)
     {
     case ' ':
-    case 'R':
         if(selectedPort < GetData().Ports.size())
         {
             if(GetData().Ports.at(selectedPort)->isActive)
@@ -164,7 +163,7 @@ bool PageIfaces::OnKeyPress(int ch)
             
                 if(GetData().Ports.at(selectedPort)->SetCaptureFilter(tmpStr) == STATUS_ERROR)
                 {
-                    ErrorMsg("Invalid filter. Press key.");                   
+                    ErrorMsg("ERROR: invalid filter.");                   
                 }
                 if(GetData().Ports.at(selectedPort)->isActive)
                 {
@@ -174,13 +173,13 @@ bool PageIfaces::OnKeyPress(int ch)
             }
             else
             {
-                ErrorMsg("Invalid filter -- press key.");
+                ErrorMsg("ERROR: invalid filter.");
             }
         }
         else
         {
             EraseRow(m_pWin, PAGE_INPUT_ROW);
-            ErrorMsg("Select inteface first -- press key.");
+            ErrorMsg("ERROR: select inteface first.");
         }
         return true;
         break;

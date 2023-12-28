@@ -36,7 +36,7 @@ SOFTWARE.
 #define COL_S_WIDTH 2
 #define COL_S 0
 
-#define COLOR_BRIGHT 0x8
+#define COLOR_BRIGHT (1<<3)
 
 /* colors */
 #define COLOR_BRIGHT_BLACK    (COLOR_BLACK  | COLOR_BRIGHT)
@@ -59,6 +59,7 @@ SOFTWARE.
 
 
 void init_colorpairs(void);
+int colornum(int fg, int bg);
 void setcolor(WINDOW *win, int fg, int bg);
 
 void setbackground(WINDOW *win, int fg, int bg);

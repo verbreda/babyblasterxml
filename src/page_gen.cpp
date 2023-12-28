@@ -107,7 +107,7 @@ void PageGen::DrawData()
     PageBase::TableDef::DrawData(m_pWin);
 
     SetColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
-    mvwprintw(m_pWin, PAGE_INPUT_ROW, PAGE_INPUT_COL, "Toggle [T]ransmit on interface]");
+    mvwprintw(m_pWin, PAGE_INPUT_ROW, PAGE_INPUT_COL, "[Space] to toggle transmit on interface");
     
     
 }
@@ -130,7 +130,7 @@ bool PageGen::OnKeyPress(int ch)
     {
         switch(ch)
         {
-            case 'T':
+            case ' ':
             if(!GetData().Ports[selectedPort]->isActive)
             {
                 GetData().Ports[selectedPort]->PortOpen();
@@ -138,7 +138,14 @@ bool PageGen::OnKeyPress(int ch)
 
             if(!GetData().Ports[selectedPort]->isTxActive)
             {
-                GetData().Ports[selectedPort]->StartTransmit();
+                if(GetData().Ports[selectedPort]->TxPacket().name == "undefined")
+                {
+                    ErrorMsg("ERROR: need to assign packet definition to interface");
+                }
+                else if(GetData().Ports[selectedPort]->StartTransmit() != STATUS_OK)
+                {
+                    ErrorMsg("ERROR: unable to start transmit");
+                }
             }
             else
             {
