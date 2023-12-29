@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.13)
-project(babyshark VERSION 1.0 LANGUAGES CXX)
+project(babyshark VERSION 1.1 LANGUAGES CXX)
 
 FILE(GLOB C_SOURCES src/*.c)
 FILE(GLOB CPP_SOURCES src/*.cpp)
