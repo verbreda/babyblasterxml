@@ -43,6 +43,7 @@ class Data
     bool m_isRunning;
     bool m_isPaused;
     bool m_showWireStats;
+    bool m_showPortNames;
 
     std::string m_configFilePath;
     
@@ -50,6 +51,9 @@ class Data
 
     Data();
     ~Data();
+
+    void SetPortNames(bool enabled) { m_showPortNames = enabled; }
+    bool IsPortNamesEnabled(void) { return m_showPortNames; }
 
     void SetWireStats();
     void SetDataStats();

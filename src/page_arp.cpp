@@ -60,7 +60,7 @@ void PageARP::DrawData()
     {
         ARPEntry arpEntry = GetData().ARP[i];
 
-        SetCellColor(row, COL_IDX_ID, THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
+        SetCellForeColor(row, COL_IDX_ID, THEME_COLOR_HEADER_FG);
         SetData(row, COL_IDX_ID, std::to_string(i));
 
         uint64_t nowUS = getTimeUS();
@@ -72,23 +72,23 @@ void PageARP::DrawData()
 
         if(requestAgeS > 5)
         {
-            SetCellColor(row, COL_IDX_IP, THEME_COLOR_OLD_FG, THEME_COLOR_PRIMARY_BG);
-            SetCellColor(row+1, COL_IDX_IP, THEME_COLOR_OLD_FG, THEME_COLOR_PRIMARY_BG);
-            SetCellColor(row, COL_IDX_MAC, THEME_COLOR_OLD_FG, THEME_COLOR_PRIMARY_BG);
-            SetCellColor(row, COL_IDX_REQ_CNT, THEME_COLOR_OLD_FG, THEME_COLOR_PRIMARY_BG);
-            SetCellColor(row, COL_IDX_RESP_CNT, THEME_COLOR_OLD_FG, THEME_COLOR_PRIMARY_BG);
-            SetCellColor(row, COL_IDX_AGE, THEME_COLOR_OLD_FG, THEME_COLOR_PRIMARY_BG);
-            SetCellColor(row+1, COL_IDX_AGE, THEME_COLOR_OLD_FG, THEME_COLOR_PRIMARY_BG);
+            SetCellForeColor(row, COL_IDX_IP, THEME_COLOR_OLD_FG);
+            SetCellForeColor(row+1, COL_IDX_IP, THEME_COLOR_OLD_FG);
+            SetCellForeColor(row, COL_IDX_MAC, THEME_COLOR_OLD_FG);
+            SetCellForeColor(row, COL_IDX_REQ_CNT, THEME_COLOR_OLD_FG);
+            SetCellForeColor(row, COL_IDX_RESP_CNT, THEME_COLOR_OLD_FG);
+            SetCellForeColor(row, COL_IDX_AGE, THEME_COLOR_OLD_FG);
+            SetCellForeColor(row+1, COL_IDX_AGE, THEME_COLOR_OLD_FG);
         }
         else
         {
-            SetCellColor(row, COL_IDX_IP, THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
-            SetCellColor(row+1, COL_IDX_IP, THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
-            SetCellColor(row, COL_IDX_MAC, THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
-            SetCellColor(row, COL_IDX_REQ_CNT, THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
-            SetCellColor(row, COL_IDX_RESP_CNT, THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
-            SetCellColor(row, COL_IDX_AGE, THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
-            SetCellColor(row+1, COL_IDX_AGE, THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
+            SetCellForeColor(row, COL_IDX_IP, THEME_COLOR_NORMAL_FG);
+            SetCellForeColor(row+1, COL_IDX_IP, THEME_COLOR_NORMAL_FG);
+            SetCellForeColor(row, COL_IDX_MAC, THEME_COLOR_NORMAL_FG);
+            SetCellForeColor(row, COL_IDX_REQ_CNT, THEME_COLOR_NORMAL_FG);
+            SetCellForeColor(row, COL_IDX_RESP_CNT, THEME_COLOR_NORMAL_FG);
+            SetCellForeColor(row, COL_IDX_AGE, THEME_COLOR_NORMAL_FG);
+            SetCellForeColor(row+1, COL_IDX_AGE, THEME_COLOR_NORMAL_FG);
         }
 
         arpEntry.requestedIP.ToString(tmpStr);

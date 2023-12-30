@@ -33,6 +33,7 @@ SOFTWARE.
 
 class PageL2 : public PageBase
 {
+    uint32_t m_scrollStart;
 public:
     PageL2(WINDOW *pWin, Data &data);
     void DrawData() override;

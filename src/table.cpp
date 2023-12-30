@@ -27,7 +27,8 @@ SOFTWARE.
 
 TableDef::TableDef(ConfigData &config, uint32_t rows, uint32_t cols) : m_config(config)
 {
-    if((int)rows > LINES)
+    m_selectedRow = 0;
+    if((int)rows > LINES-5)
     {
         throw std::invalid_argument("TableDef: rows must be <= LINES");
     }
@@ -36,11 +37,24 @@ TableDef::TableDef(ConfigData &config, uint32_t rows, uint32_t cols) : m_config(
         throw std::invalid_argument("TableDef: cols must be <= COLS");
     }
 
+    m_hdrCount = 1;
+
     m_rowCount = rows;
     m_columnCount = cols;
     m_data.resize(m_rowCount * m_columnCount);
     m_columns.resize(cols);
-    m_hdrCount = 1;
+
+    m_rowSelect =  true;
+    m_columnSelect = 1;
+}
+void TableDef::SetRowSelect(bool rowSelect)
+{
+    m_rowSelect = rowSelect;
+}
+
+void TableDef::SetSelectedColumn(uint32_t colIdx)
+{
+    m_columnSelect = colIdx;
 }
 
 void TableDef::ClearRow(uint32_t row)
@@ -85,11 +99,48 @@ void TableDef::SetRowColor(uint32_t row, ThemeColor fg, ThemeColor bg)
     }
 }
 
+void TableDef::SetSelectedRow(uint32_t row)
+{
+    m_selectedRow = row;
+}
+
+void TableDef::SetRowForeColor(uint32_t row, ThemeColor fg)
+{
+    for(uint32_t colIdx = 0; colIdx < ColumnCount(); colIdx++)
+    {
+        SetCellForeColor(row, colIdx, fg);
+    }
+}
+
 void TableDef::SetCellColor(uint32_t row, uint32_t col, ThemeColor fg, ThemeColor bg)
 {
     if((row < RowCount()) && (col < ColumnCount()))
     {
         m_data[row*m_columnCount+col].fg = fg;
+        m_data[row*m_columnCount+col].bg = bg;
+    }
+    else
+    {
+        throw std::invalid_argument("SetCellColor: invalid row/col index");
+    }
+}
+
+void TableDef::SetCellForeColor(uint32_t row, uint32_t col, ThemeColor fg)
+{
+    if((row < RowCount()) && (col < ColumnCount()))
+    {
+        m_data[row*m_columnCount+col].fg = fg;
+    }
+    else
+    {
+        throw std::invalid_argument("SetCellColor: invalid row/col index");
+    }
+}
+
+void TableDef::SetCellBackColor(uint32_t row, uint32_t col, ThemeColor bg)
+{
+    if((row < RowCount()) && (col < ColumnCount()))
+    {
         m_data[row*m_columnCount+col].bg = bg;
     }
     else
@@ -290,7 +341,9 @@ void TableDef::DrawHeaders(WINDOW *pWin)
 
 void TableDef::DrawData(WINDOW *pWin)
 {
-    wmove(pWin, m_hdrCount + 2, COL_S);
+    uint32_t row = m_hdrCount + 2;
+
+    wmove(pWin, row, COL_S);
     wclrtobot(pWin);
 
     if(COLS <  (int)m_tableWidth)
@@ -299,14 +352,44 @@ void TableDef::DrawData(WINDOW *pWin)
         return;
     }
 
-    uint32_t rowIdx = 0;
-    for(uint32_t row = m_hdrCount + 2; row < RowCount(); row++)
+    for(uint32_t rowIdx = 0; rowIdx < RowCount(); rowIdx++)
     {
+        if(rowIdx == m_selectedRow)
+        {
+            if(m_rowSelect)
+            {
+                setcolor(pWin, 
+                    m_config.GetSelectedTheme().colors[THEME_COLOR_SELECTED_FG], 
+                    m_config.GetSelectedTheme().colors[THEME_COLOR_SELECTED_BG]); 
+                mvwprintw(pWin, row, 0, "%*s", COLS, " ");
+            }
+            // // 
+
+            // setbackground(pWin, 
+            //      m_config.GetSelectedTheme().colors[THEME_COLOR_SELECTED_FG], 
+            //      m_config.GetSelectedTheme().colors[THEME_COLOR_SELECTED_BG]);
+        }
+        else
+        {
+            // setbackground(pWin, 
+            //      m_config.GetSelectedTheme().colors[THEME_COLOR_NORMAL_FG], 
+            //      m_config.GetSelectedTheme().colors[THEME_COLOR_PRIMARY_BG]);
+        }
+
         for(uint32_t colIdx = 0; colIdx < ColumnCount(); colIdx++)
         {
-            setcolor(pWin, 
-                m_config.GetSelectedTheme().colors[GetCellColor(rowIdx, colIdx)], 
-                m_config.GetSelectedTheme().colors[GetCellBackground(rowIdx, colIdx)]); 
+            if((rowIdx == m_selectedRow) && ((m_rowSelect) || (m_columnSelect==colIdx)))
+            {
+                setcolor(pWin, 
+                    m_config.GetSelectedTheme().colors[THEME_COLOR_SELECTED_FG], 
+                    m_config.GetSelectedTheme().colors[THEME_COLOR_SELECTED_BG]); 
+            }
+            else
+            {
+                setcolor(pWin, 
+                    m_config.GetSelectedTheme().colors[GetCellColor(rowIdx, colIdx)], 
+                    m_config.GetSelectedTheme().colors[GetCellBackground(rowIdx, colIdx)]); 
+            }
 
 
             if(ColumnAlignment(colIdx) == AlignLeft)
@@ -318,6 +401,6 @@ void TableDef::DrawData(WINDOW *pWin)
                 mvwprintw(pWin, row, ColumnStartPos(colIdx), "%*s", ColumnWidth(colIdx), GetData(rowIdx, colIdx).c_str());
             }
         }
-        rowIdx++;
+        row++;
     }
 }

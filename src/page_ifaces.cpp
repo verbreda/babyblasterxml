@@ -57,6 +57,7 @@ PageIfaces::PageIfaces(WINDOW *pWin, Data &data) : PageBase(pWin, data, "IF")
 
 void PageIfaces::DrawData()
 {
+    ClearData();
 
     char tmpStr[32];
 
@@ -66,18 +67,14 @@ void PageIfaces::DrawData()
     {
         PortPCAP *pEntry =GetData().Ports[i];
 
-        SetCellColor(row, COL_IDX_ID, THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
+        SetCellForeColor(row, COL_IDX_ID, THEME_COLOR_HEADER_FG);
         SetData(row, COL_IDX_ID, std::to_string(i));
 
         if(i == GetData().Ports.SelectedIdx())
         {
-            SetCellColor(row, COL_IDX_NAME, THEME_COLOR_SELECTED_FG, THEME_COLOR_SELECTED_BG);
+            SetSelectedRow(i);
         }
-        else
-        {
-            SetCellColor(row, COL_IDX_NAME, THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
-        }
-
+        
         SetData(row, COL_IDX_NAME, std::string(pEntry->ifName));
 
         pEntry->macAddress.ToString(tmpStr);
@@ -89,23 +86,23 @@ void PageIfaces::DrawData()
 
         if(pEntry->isActive)
         {
-            SetCellColor(row, COL_IDX_RX_STATUS, THEME_COLOR_ACTIVE_FG, THEME_COLOR_PRIMARY_BG);
+            SetCellForeColor(row, COL_IDX_RX_STATUS, THEME_COLOR_ACTIVE_FG);
             SetData(row, COL_IDX_RX_STATUS, "Active");
         }
         else
         {
-            SetCellColor(row, COL_IDX_RX_STATUS, THEME_COLOR_INACTIVE_FG, THEME_COLOR_PRIMARY_BG);
+            SetCellForeColor(row, COL_IDX_RX_STATUS, THEME_COLOR_INACTIVE_FG);
             SetData(row, COL_IDX_RX_STATUS, "Inactive");
         }
 
         if(pEntry->isTxActive)
         {
-            SetCellColor(row, COL_IDX_TX_STATUS, THEME_COLOR_ACTIVE_FG, THEME_COLOR_PRIMARY_BG);
+            SetCellForeColor(row, COL_IDX_TX_STATUS, THEME_COLOR_ACTIVE_FG);
             SetData(row, COL_IDX_TX_STATUS, "Active");
         }
         else
         {
-            SetCellColor(row, COL_IDX_TX_STATUS, THEME_COLOR_INACTIVE_FG, THEME_COLOR_PRIMARY_BG);
+            SetCellForeColor(row, COL_IDX_TX_STATUS, THEME_COLOR_INACTIVE_FG);
             SetData(row, COL_IDX_TX_STATUS, "Inactive");
         }
 
@@ -121,7 +118,6 @@ void PageIfaces::DrawData()
 bool PageIfaces::OnKeyPress(int ch) 
 {
     uint32_t selectedPort = GetData().Ports.SelectedIdx();
-
 
     char tmpStr[128];
 

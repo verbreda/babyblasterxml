@@ -52,7 +52,7 @@ public:
     void LockList(){m_mutex.lock();}
     void UnlockList(){m_mutex.unlock();}
 
-    void Add(const PktParser &pktParser, struct timeval ts);
+    void AddEntry(const PktParser pktParser, struct timeval ts);
     void Clear();
 
     uint32_t Count()

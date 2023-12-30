@@ -49,6 +49,8 @@ SOFTWARE.
 
 PageL2::PageL2(WINDOW *pWin, Data &data) : PageBase(pWin, data, "L2")
 {
+    m_scrollStart = 0;
+    
     SetColumn(COL_IDX_ID, "", "Id", COL_WIDTH_ID, AlignRight);
     SetColumn(COL_IDX_MAC, "Dst MAC", "Src MAC", COL_WIDTH_MAC, AlignLeft);
     SetColumn(COL_IDX_TYPE, "", "Type", COL_WIDTH_TYPE, AlignLeft);
@@ -71,171 +73,85 @@ void PageL2::DrawData()
 
     GetData().Streams.LockList();
 
-    for(uint32_t i = GetData().Streams.SelectedIdx(); i < STREAM_MAX_COUNT; i++)
+    uint32_t entriesPerScreen = (RowCount()-1)/2;
+    
+    while(GetData().Streams.SelectedIdx() >= m_scrollStart + entriesPerScreen)
+    {
+        m_scrollStart++;
+    }
+    if(GetData().Streams.SelectedIdx() < m_scrollStart)
+    {
+        m_scrollStart = GetData().Streams.SelectedIdx();
+    }
+    
+
+    for(uint32_t i = m_scrollStart; ((i < STREAM_MAX_COUNT) && (row  < RowCount()-1)); i++)
     {
         struct StreamItem *pItem = GetData().Streams.GetItem(i);
 
         SetCellColor(row, COL_IDX_ID, THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
         SetData(row, COL_IDX_ID, std::to_string(i));
 
+        if(i == GetData().Streams.SelectedIdx())
+        {
+            SetSelectedRow(row);
+        }
+
         if(pItem->IsInUse())
         {
             PktParser pkt = pItem->ParsedPkt();
 
-            //If old entry
             bool old = (pItem->AgeMS() > ENTRY_EXPIRE_MS/2);
+
+            if(old)
+            {
+                SetRowForeColor(row, THEME_COLOR_OLD_FG);
+            }
 
             if(GetData().IsMACMe(pkt.ethHdr.dstMac))
             {
-                SetCellColor(row, COL_IDX_MAC, THEME_COLOR_HIGHLIGHTED_FG , THEME_COLOR_PRIMARY_BG);
+                SetCellForeColor(row, COL_IDX_MAC, THEME_COLOR_HIGHLIGHTED_FG);
             }
-            else if(old)
-            {
-                SetCellColor(row, COL_IDX_MAC, THEME_COLOR_OLD_FG, THEME_COLOR_PRIMARY_BG);
-            }
-            else
-            {
-                SetCellColor(row, COL_IDX_MAC, THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
-            }
-
+            
             pkt.ethHdr.dstMac.ToString(tmpStr);
             SetData(row, COL_IDX_MAC, std::string(tmpStr));
             
             if(GetData().IsMACMe(pkt.ethHdr.srcMac))
             {
-                SetCellColor(row+1, COL_IDX_MAC, THEME_COLOR_HIGHLIGHTED_FG, THEME_COLOR_PRIMARY_BG);
-            }
-            else if(old)
-            {
-                SetCellColor(row+1, COL_IDX_MAC, THEME_COLOR_OLD_FG, THEME_COLOR_PRIMARY_BG);
-            }
-            else
-            {
-                SetCellColor(row+1, COL_IDX_MAC, THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
-            }
-            pkt.ethHdr.srcMac.ToString(tmpStr);
-            SetData(row+1, COL_IDX_MAC, std::string(tmpStr));
-
-            if(old)
-            {
-                SetCellColor(row, COL_IDX_TYPE, THEME_COLOR_OLD_FG, THEME_COLOR_PRIMARY_BG);
-            }
-            else
-            {
-                SetCellColor(row, COL_IDX_TYPE, THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
-            }
-            EthTypeToStr(pkt.ethHdr.ethType, tmpStr);
-            SetData(row, COL_IDX_TYPE, std::string(tmpStr));
-
-            if(old)
-            {
-                SetCellColor(row, COL_IDX_VID, THEME_COLOR_OLD_FG, THEME_COLOR_PRIMARY_BG);
-            }
-            else
-            {
-                SetCellColor(row, COL_IDX_VID, THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
-            }
-
-            SetData(row, COL_IDX_VID, std::to_string(pkt.ethHdr.vid));
-
-            if(old)
-            {
-                SetCellColor(row+1, COL_IDX_VID, THEME_COLOR_OLD_FG, THEME_COLOR_PRIMARY_BG);
-            }
-            else
-            {
-                SetCellColor(row+1, COL_IDX_VID, THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
+                SetCellForeColor(row+1, COL_IDX_MAC, THEME_COLOR_HIGHLIGHTED_FG);
             }
             
+            pkt.ethHdr.srcMac.ToString(tmpStr);
+            SetData(row+1, COL_IDX_MAC, std::string(tmpStr));
+            EthTypeToStr(pkt.ethHdr.ethType, tmpStr);
+            SetData(row, COL_IDX_TYPE, std::string(tmpStr));
+            SetData(row, COL_IDX_VID, std::to_string(pkt.ethHdr.vid));
             SetData(row+1, COL_IDX_VID, std::to_string(pkt.ethHdr.pcp));
-
-            if(old)
-            {
-                SetCellColor(row, COL_IDX_PKTS, THEME_COLOR_OLD_FG, THEME_COLOR_PRIMARY_BG);
-            }
-            else
-            {
-                SetCellColor(row, COL_IDX_PKTS, THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
-            }
             SetData(row, COL_IDX_PKTS, std::to_string(pItem->TotalPkts()));
 
             if(GetData().IsWireStats())
             {
-
-                if(old)
-                {
-                    SetCellColor(row, COL_IDX_BYTES, THEME_COLOR_OLD_FG, THEME_COLOR_PRIMARY_BG);
-                }
-                else
-                {
-                    SetCellColor(row, COL_IDX_BYTES, THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
-                }
-                SetData(row, COL_IDX_BYTES, std::to_string(pItem->TotalWireBytes()));
-            
-                if(old)
-                {
-                    SetCellColor(row, COL_IDX_BW, THEME_COLOR_OLD_FG, THEME_COLOR_PRIMARY_BG);
-                }
-                else
-                {
-                    SetCellColor(row, COL_IDX_BW, THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
-                }
+                SetData(row, COL_IDX_BYTES, std::to_string(pItem->TotalWireBytes()));           
                 Base10ToSIStr(pItem->WireBandwidth(), tmpStr);
                 SetData(row, COL_IDX_BW, std::string(tmpStr));
-
-                if(old)
-                {
-                    SetCellColor(row, COL_IDX_PEAK_BW, THEME_COLOR_OLD_FG, THEME_COLOR_PRIMARY_BG);
-                }
-                else
-                {
-                    SetCellColor(row, COL_IDX_PEAK_BW, THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
-                }
                 Base10ToSIStr(pItem->PeakWireBandwidth(), tmpStr);
                 SetData(row, COL_IDX_PEAK_BW, std::string(tmpStr));
             }
             else
             {
-                if(old)
-                {
-                    SetCellColor(row, COL_IDX_BYTES, THEME_COLOR_OLD_FG, THEME_COLOR_PRIMARY_BG);
-                }
-                else
-                {
-                    SetCellColor(row, COL_IDX_BYTES, THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
-                }
                 SetData(row, COL_IDX_BYTES, std::to_string(pItem->TotalDataBytes()));
-
-                if(old)
-                {
-                    SetCellColor(row, COL_IDX_BW, THEME_COLOR_OLD_FG, THEME_COLOR_PRIMARY_BG);
-                }
-                else
-                {
-                    SetCellColor(row, COL_IDX_BW, THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
-                }
                 Base10ToSIStr(pItem->DataBandwidth(), tmpStr);
                 SetData(row, COL_IDX_BW, std::string(tmpStr));
-
-                if(old)
-                {
-                    SetCellColor(row, COL_IDX_PEAK_BW, THEME_COLOR_OLD_FG, THEME_COLOR_PRIMARY_BG);
-                }
-                else
-                {
-                    SetCellColor(row, COL_IDX_PEAK_BW, THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
-                }
                 Base10ToSIStr(pItem->PeakDataBandwidth(), tmpStr);
                 SetData(row, COL_IDX_PEAK_BW, std::string(tmpStr));
             }
         }
+        else
+        {
+            SetData(row, COL_IDX_MAC, "(slot empty)");
+        }
         
         row+=2;
-
-        if(row >= RowCount()-1)
-        {
-            break;
-        }
     }
     GetData().Streams.UnlockList();
 

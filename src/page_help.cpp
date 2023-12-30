@@ -72,7 +72,7 @@ void PageHelp::DrawHeaders()
     mvwprintw(m_pWin, row, COL_1, "%s", "L");
     mvwprintw(m_pWin, row, COL_2, "%s", "(re)load config from '$HOME/babyshark.xml'");
     row++;
-    mvwprintw(m_pWin, row, COL_1, "%s", "p/P");
+    mvwprintw(m_pWin, row, COL_1, "%s", "p");
     mvwprintw(m_pWin, row, COL_2, "%s", "pause display update");
     row++;
     mvwprintw(m_pWin, row, COL_1, "%s", "q/Q/ctrl-C");

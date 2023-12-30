@@ -64,6 +64,8 @@ void PageRaw::DrawData()
     wmove(m_pWin, row, COL_S);
     wclrtobot(m_pWin);
 
+    GetData().Streams.LockList();
+
     for(uint32_t i = GetData().Streams.SelectedIdx(); i < STREAM_MAX_COUNT; i++)
     {
         struct StreamItem *pItem = GetData().Streams.GetItem(i);
@@ -121,6 +123,8 @@ void PageRaw::DrawData()
         }
         break;
     }
+
+    GetData().Streams.UnlockList();
 
 }
 

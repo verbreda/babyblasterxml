@@ -37,92 +37,104 @@ void StreamItem::SetParsedPkt(const PktParser & parsedPkt)
 
 int StreamItem::Compare(StreamSort sortType, StreamItem &other)
 {
+    int retval = 0;
+    uint16_t thisport = 0xffff;
+    uint16_t otherport = 0xffff;
+
     switch(sortType)
     {
         case SORT_BANDWIDTH:
         if(WireBandwidth() > other.WireBandwidth())
         {
-            return -1;
+            retval = -1;
         }
         else if(WireBandwidth() < other.WireBandwidth())
         {
-            return 1;
-        }
-        else
-        {
-            return 0;
+            retval = 1;
         }
         break;
+
         case SORT_DST_IP:
         if((m_parsedPkt.ipHdr.isValid) && 
             (!other.m_parsedPkt.ipHdr.isValid))
         {
-            return -1;
+            retval = -1;
         }
         else if((!m_parsedPkt.ipHdr.isValid) && 
             (other.m_parsedPkt.ipHdr.isValid))
         {
-            return 1;
+            retval = 1;
         }
         else if((m_parsedPkt.ipHdr.isValid) && 
             (other.m_parsedPkt.ipHdr.isValid) && 
             (m_parsedPkt.ipHdr.dstAddress < other.m_parsedPkt.ipHdr.dstAddress))
         {
-            return -1;
+            retval = -1;
         }
         else if((m_parsedPkt.ipHdr.isValid) && 
             (other.m_parsedPkt.ipHdr.isValid) && 
             (m_parsedPkt.ipHdr.dstAddress > other.m_parsedPkt.ipHdr.dstAddress))
         {
-            return 1;
-        }
-        else
-        {
-            return 0;
+            retval = 1;
         }
         break;
+
         case SORT_DST_MAC:
         if(m_parsedPkt.ethHdr.dstMac < other.m_parsedPkt.ethHdr.dstMac)
         {
-            return -1;
+            retval = -1;
         }
         else if(m_parsedPkt.ethHdr.dstMac > other.m_parsedPkt.ethHdr.dstMac)
         {
-            return 1;
-        }
-        else
-        {
-            return 0;
+            retval = 1;
         }
         break;
-        case SORT_UDP_DST_PORT:
-        if( (m_parsedPkt.udpHdr.isValid) && (!other.m_parsedPkt.udpHdr.isValid) )
+
+        case SORT_DST_PORT:
+        
+        if(m_parsedPkt.udpHdr.isValid)
         {
-            return -1;
+            thisport = m_parsedPkt.udpHdr.dstPort;
         }
-        else if( (!m_parsedPkt.udpHdr.isValid) && (other.m_parsedPkt.udpHdr.isValid) )
+        else if(m_parsedPkt.tcpHdr.isValid)
         {
-            return 1;
+            thisport = m_parsedPkt.tcpHdr.dstPort;
         }
-        else if( (m_parsedPkt.udpHdr.isValid) && (other.m_parsedPkt.udpHdr.isValid) &&
-            (m_parsedPkt.udpHdr.dstPort < other.m_parsedPkt.udpHdr.dstPort))
+        
+        if(other.m_parsedPkt.udpHdr.isValid)
         {
-            return -1;
+            otherport = other.m_parsedPkt.udpHdr.dstPort;
         }
-        else if(
-            (m_parsedPkt.udpHdr.isValid) && (other.m_parsedPkt.udpHdr.isValid) &&
-            (m_parsedPkt.udpHdr.dstPort > other.m_parsedPkt.udpHdr.dstPort))
+        else if(other.m_parsedPkt.tcpHdr.isValid)
         {
-            return 1;
+            otherport = other.m_parsedPkt.tcpHdr.dstPort;
         }
-        else
+
+        if((thisport != 0xffff) && (otherport == 0xffff))
         {
-            return 0;
+            retval = -1;
         }
+        else if((thisport == 0xffff) && (otherport != 0xffff))
+        {
+            retval = 1;
+        }
+        else if((thisport != 0xffff) && (otherport != 0xffff))
+        {
+            if(thisport < otherport)
+            {
+                retval = -1;
+            }
+            else if(thisport > otherport)
+            {
+                retval = 1;
+            }
+        }
+
         break;
+
         default:
         break;
     };
 
-    return 0;
+    return retval;
 }

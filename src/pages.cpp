@@ -81,6 +81,8 @@ void Pages::ShowSplash(WINDOW * win)
         }
     }
 
+    mvwprintw(win, 12, 0, "Rows: %02u Cols: %02u", LINES, COLS);
+    
     wrefresh(win);
     sleep(1);
 }
@@ -270,7 +272,6 @@ void Pages::GuiThread(void)
                     }
                     break;
 
-                    case 'P':
                     case 'p':
                     m_data.Pause();
                     break;

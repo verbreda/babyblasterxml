@@ -32,6 +32,7 @@ SOFTWARE.
 
 class PageL3 : public PageBase
 {
+    uint32_t m_scrollStart;
 public:
     PageL3(WINDOW *pWin, Data &data);
 

@@ -33,7 +33,7 @@ SOFTWARE.
 enum StreamSort
 {
     SORT_BANDWIDTH,
-    SORT_UDP_DST_PORT,
+    SORT_DST_PORT,
     SORT_DST_IP,
     SORT_DST_MAC
 };

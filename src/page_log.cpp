@@ -61,17 +61,27 @@ void PageLog::DrawData()
     {
         uint32_t cntFromTail = m_displayRowCount - rowIdx-1;
         
-        struct LogEntry *pEntry = GetData().Log.GetItemFromTail(cntFromTail);
+        LogEntry *pEntry = GetData().Log.GetItemFromTail(cntFromTail);
         if(pEntry != NULL)
         {
             if(rowIdx == m_selectedRowIdx)
             {
-                selectedPktLen = pEntry->pkt.payloadLen;
+                selectedPktLen = (pEntry->pkt.pktLenB > ETH_MAX_PKT_LEN_B) ? ETH_MAX_PKT_LEN_B: pEntry->pkt.pktLenB;
                 memcpy(selectedPkt, pEntry->pkt.lastPacket, selectedPktLen);
                 selectedPktValid = true;
-                SetRowColor(rowIdx, THEME_COLOR_SELECTED_FG, THEME_COLOR_SELECTED_BG);
+                //SetRowColor(rowIdx, THEME_COLOR_SELECTED_FG, THEME_COLOR_SELECTED_BG);
+                SetSelectedRow(rowIdx);
             }
-
+            
+            if(GetData().IsMACMe(pEntry->pkt.ethHdr.srcMac))
+            {
+                SetCellForeColor(rowIdx, COL_IDX_SRC, THEME_COLOR_HIGHLIGHTED_FG);
+            }
+            if(GetData().IsMACMe(pEntry->pkt.ethHdr.dstMac))
+            {
+                SetCellForeColor(rowIdx, COL_IDX_DST, THEME_COLOR_HIGHLIGHTED_FG);
+            }
+            
             SetData(rowIdx, COL_IDX_NO, std::to_string(pEntry->pktNo));
 
             sprintf(tmpStr, "%ld.%06ld", pEntry->ts.tv_sec, pEntry->ts.tv_usec);
@@ -94,9 +104,7 @@ void PageLog::DrawData()
             
             SetData(rowIdx, COL_IDX_PROTO, std::string(tmpStr));
             SetData(rowIdx, COL_IDX_LEN, std::to_string(pEntry->pkt.pktLenB));
-
         }
-
     }
 
     GetData().Log.UnlockList();

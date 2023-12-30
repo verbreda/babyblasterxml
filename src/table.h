@@ -100,6 +100,11 @@ class TableDef
     uint32_t m_tableWidth = 0;
     uint32_t m_hdrCount;
 
+    uint32_t m_selectedRow;
+
+    bool m_rowSelect =  true;
+    uint32_t m_columnSelect = 1;
+
     std::vector<CellDef> m_data;
     
     public:
@@ -110,7 +115,15 @@ class TableDef
     void ClearRow(uint32_t row);
 
     void SetCellColor(uint32_t row, uint32_t col, ThemeColor fg, ThemeColor bg);
+    void SetCellForeColor(uint32_t row, uint32_t col, ThemeColor fg);
+    void SetCellBackColor(uint32_t row, uint32_t col, ThemeColor bg);
+
+    void SetSelectedRow(uint32_t row);
+    void SetRowSelect(bool rowSelect);
+    void SetSelectedColumn(uint32_t colIdx);
+
     void SetRowColor(uint32_t row, ThemeColor fg, ThemeColor bg);
+    void SetRowForeColor(uint32_t row, ThemeColor fg);
 
     ThemeColor GetCellColor(uint32_t row, uint32_t col);
     ThemeColor GetCellBackground(uint32_t row, uint32_t col);

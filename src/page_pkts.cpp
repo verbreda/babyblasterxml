@@ -44,6 +44,9 @@ PagePkts::PagePkts(WINDOW *pWin, Data &data) : PageBase(pWin, data, "Pkts")
 
 void PagePkts::DrawHeaders()
 {
+    SetRowSelect(false);
+    SetSelectedColumn(1);
+
     int row = HEADER_ROW_START;
 
     SetColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);

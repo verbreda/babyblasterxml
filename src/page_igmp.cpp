@@ -81,21 +81,21 @@ void PageIGMP::DrawData()
 
         if(ageS > 5)
         {
-            SetCellColor(row, COL_IDX_TYPE, THEME_COLOR_OLD_FG, THEME_COLOR_PRIMARY_BG);
-            SetCellColor(row, COL_IDX_IP, THEME_COLOR_OLD_FG, THEME_COLOR_PRIMARY_BG);
-            SetCellColor(row+1, COL_IDX_IP, THEME_COLOR_OLD_FG, THEME_COLOR_PRIMARY_BG);
-            SetCellColor(row, COL_IDX_GROUP_IP, THEME_COLOR_OLD_FG, THEME_COLOR_PRIMARY_BG);
-            SetCellColor(row, COL_IDX_CNT, THEME_COLOR_OLD_FG, THEME_COLOR_PRIMARY_BG);
-            SetCellColor(row, COL_IDX_AGE, THEME_COLOR_OLD_FG, THEME_COLOR_PRIMARY_BG);
+            SetCellForeColor(row, COL_IDX_TYPE, THEME_COLOR_OLD_FG);
+            SetCellForeColor(row, COL_IDX_IP, THEME_COLOR_OLD_FG);
+            SetCellForeColor(row+1, COL_IDX_IP, THEME_COLOR_OLD_FG);
+            SetCellForeColor(row, COL_IDX_GROUP_IP, THEME_COLOR_OLD_FG);
+            SetCellForeColor(row, COL_IDX_CNT, THEME_COLOR_OLD_FG);
+            SetCellForeColor(row, COL_IDX_AGE, THEME_COLOR_OLD_FG);
         }
         else
         {
-            SetCellColor(row, COL_IDX_TYPE, THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
-            SetCellColor(row, COL_IDX_IP, THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
-            SetCellColor(row+1, COL_IDX_IP, THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
-            SetCellColor(row, COL_IDX_GROUP_IP, THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
-            SetCellColor(row, COL_IDX_CNT, THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
-            SetCellColor(row, COL_IDX_AGE, THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
+            SetCellForeColor(row, COL_IDX_TYPE, THEME_COLOR_NORMAL_FG);
+            SetCellForeColor(row, COL_IDX_IP, THEME_COLOR_NORMAL_FG);
+            SetCellForeColor(row+1, COL_IDX_IP, THEME_COLOR_NORMAL_FG);
+            SetCellForeColor(row, COL_IDX_GROUP_IP, THEME_COLOR_NORMAL_FG);
+            SetCellForeColor(row, COL_IDX_CNT, THEME_COLOR_NORMAL_FG);
+            SetCellForeColor(row, COL_IDX_AGE, THEME_COLOR_NORMAL_FG);
         }
 
         std::string typeStr;
@@ -165,33 +165,34 @@ void PageIGMP::DrawData()
 
 bool PageIGMP::OnKeyPress(int ch) 
 {
+    bool retval = false;
     GetData().IGMP.Lock();
     switch(ch)
     {
         case KEY_PPAGE:
         GetData().IGMP.PageUp();
-        return true;
+        retval = true;
         break;
 
         case KEY_NPAGE:
         GetData().IGMP.PageDown();
-        return true;
+        retval = true;
         break;
 
         case KEY_UP:
         GetData().IGMP.LineUp();
-        return true;
+        retval = true;
         break;
 
         case KEY_DOWN:
         GetData().IGMP.LineDown();
-        return true;
+        retval = true;
         break;
 
         case 'c':
         case 'C':
         GetData().IGMP.clear();
-        return true;
+        retval = true;
         break;
 
         default:
@@ -199,5 +200,5 @@ bool PageIGMP::OnKeyPress(int ch)
     }
     GetData().IGMP.Unlock();
     
-    return false;
+    return retval;
 }

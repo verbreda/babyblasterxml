@@ -51,6 +51,7 @@ Data::Data()
     m_isRunning = true;
     m_isPaused = false;
     m_showWireStats = false;
+    m_showPortNames = true;
 
     Ports.SetCallback(captureCallback, this);
 
@@ -90,7 +91,7 @@ void captureCallback(PortPCAP *pPort, void * pRef, uint8_t *pPacket, uint32_t pa
         PktParser parser;
         if(parser.Parse(pPacket, packetLen) == STATUS_OK)
         {
-            pData->Log.Add(parser, ts);
+            pData->Log.AddEntry(parser, ts);
             pData->Streams.AddOrUpdate(parser);
             pData->Stats.AddToStats(packetLen);
             if(parser.arpHdr.isValid)

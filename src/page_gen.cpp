@@ -47,39 +47,40 @@ PageGen::PageGen(WINDOW *pWin, Data &data) : PageBase(pWin, data, "Gen")
     SetColumn(COL_IDX_TX_STATUS, "TX Status", COL_WIDTH_TX_STATUS, AlignLeft);
     SetColumn(COL_IDX_TX_PKT, "TX Pkt", COL_WIDTH_TX_PKT, AlignLeft);
     SetColumn(COL_IDX_PKTS, "Definitions", COL_WIDTH_PKTS, AlignLeft);
+
+    SetRowSelect(false);
+    SetSelectedColumn(COL_IDX_NAME);
 }
 
 
 void PageGen::DrawData()
 {
-   uint32_t row = 0;
+    ClearData();
+    
+    uint32_t row = 0;
 
     for(uint32_t i = 0; i < GetData().Ports.size(); i++)
     {
         PortPCAP *pEntry = GetData().Ports.at(i);
 
-        SetCellColor(row, COL_IDX_ID, THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
+        SetCellForeColor(row, COL_IDX_ID, THEME_COLOR_HEADER_FG);
         SetData(row, COL_IDX_ID, std::to_string(i));
 
         if(i == GetData().Ports.SelectedIdx())
         {
-            SetCellColor(row, COL_IDX_NAME, THEME_COLOR_SELECTED_FG, THEME_COLOR_SELECTED_BG);
-        }
-        else
-        {
-            SetCellColor(row, COL_IDX_NAME, THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
+            SetSelectedRow(row);
         }
 
         SetData(row, COL_IDX_NAME, std::string(pEntry->ifName));
 
         if(pEntry->isTxActive)
         {
-            SetCellColor(row, COL_IDX_TX_STATUS, THEME_COLOR_ACTIVE_FG, THEME_COLOR_PRIMARY_BG);
+            SetCellForeColor(row, COL_IDX_TX_STATUS, THEME_COLOR_ACTIVE_FG);
             SetData(row, COL_IDX_TX_STATUS, "Active");
         }
         else
         {
-            SetCellColor(row, COL_IDX_TX_STATUS, THEME_COLOR_INACTIVE_FG, THEME_COLOR_PRIMARY_BG);
+            SetCellForeColor(row, COL_IDX_TX_STATUS, THEME_COLOR_INACTIVE_FG);
             SetData(row, COL_IDX_TX_STATUS, "Inactive");
         }
 

@@ -32,7 +32,7 @@ SOFTWARE.
 
 class PagePkts : public PageBase
 {
-    uint32_t m_selectedPktIdx = 0;
+    //uint32_t m_selectedPktIdx = 0;
 
 public:
     PagePkts(WINDOW *pWin, Data &data);
