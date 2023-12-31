@@ -361,19 +361,8 @@ void TableDef::DrawData(WINDOW *pWin)
                 setcolor(pWin, 
                     m_config.GetSelectedTheme().colors[THEME_COLOR_SELECTED_FG], 
                     m_config.GetSelectedTheme().colors[THEME_COLOR_SELECTED_BG]); 
-                mvwprintw(pWin, row, 0, "%*s", COLS, " ");
+                mvwprintw(pWin, row, 0, "%*s", m_tableWidth, " ");
             }
-            // // 
-
-            // setbackground(pWin, 
-            //      m_config.GetSelectedTheme().colors[THEME_COLOR_SELECTED_FG], 
-            //      m_config.GetSelectedTheme().colors[THEME_COLOR_SELECTED_BG]);
-        }
-        else
-        {
-            // setbackground(pWin, 
-            //      m_config.GetSelectedTheme().colors[THEME_COLOR_NORMAL_FG], 
-            //      m_config.GetSelectedTheme().colors[THEME_COLOR_PRIMARY_BG]);
         }
 
         for(uint32_t colIdx = 0; colIdx < ColumnCount(); colIdx++)

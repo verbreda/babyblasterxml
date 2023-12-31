@@ -56,6 +56,7 @@ void Pages::ShowSplash(WINDOW * win)
     "|____/_/    \\_\\____/  |_|    |_____/|_|  |_/_/    \\_\\_|  \\_\\_|\\_\\\n"
     "\n"
     "Network Sniffer\n"
+    "Version " VERSION "\n"
     "\n"
     "Copyright (c) 2023 David Verbree\n"
     "\n"

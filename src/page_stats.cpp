@@ -27,7 +27,7 @@ SOFTWARE.
 #include "data.h"
 
 
-#define COL_0 (COL_S + COL_S_WIDTH + COL_GAP)
+#define COL_0 (COL_S)
 #define COL_0_WIDTH 32
 #define COL_1 (COL_0 + COL_0_WIDTH + COL_GAP)
 #define COL_1_WIDTH 9

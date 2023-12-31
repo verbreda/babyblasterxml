@@ -46,7 +46,9 @@ void PageRaw::DrawHeaders()
     uint32_t row = HEADER_ROW_START;
 
     SetColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
-	mvwprintw(m_pWin, row, COL_0, "%s", "Dst MAC");
+    mvwprintw(m_pWin, row+1, COL_S, "%s", "Id");
+    mvwhline(m_pWin, row+2, COL_S, 0, COL_S_WIDTH);
+    mvwprintw(m_pWin, row, COL_0, "%s", "Dst MAC");
     mvwprintw(m_pWin, row+1, COL_0, "%s", "Src MAC");
     mvwhline(m_pWin, row+2, COL_0, 0, COL_0_WIDTH);
 

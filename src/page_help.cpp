@@ -25,7 +25,7 @@ SOFTWARE.
 #include "draw_common.h"
 #include "page_help.h"
 
-#define COL_1 (COL_S + COL_S_WIDTH + COL_GAP)
+#define COL_1 COL_S
 #define COL_1_WIDTH 16
 #define COL_2 (COL_1 + COL_1_WIDTH + COL_GAP)
 #define COL_2_WIDTH 40
@@ -40,6 +40,11 @@ void PageHelp::DrawHeaders()
     SetColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
 
     int row = HEADER_ROW_START;
+
+    mvwprintw(m_pWin, row, COL_1, "%s", "Baby Shark Network Sniffer");
+    row++;
+    mvwprintw(m_pWin, row, COL_1, "Version " VERSION);
+    row+=2;
     
     mvwprintw(m_pWin, row, COL_1, "%-*s", COL_1_WIDTH, "Keystroke");
     mvwhline(m_pWin, row+1, COL_1, 0, COL_1_WIDTH);
@@ -47,6 +52,8 @@ void PageHelp::DrawHeaders()
     mvwhline(m_pWin, row+1, COL_2, 0, COL_2_WIDTH);
     
     row+=2;
+
+    SetColor(THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
 
     mvwprintw(m_pWin, row, COL_1, "%s", "left arrow");
     mvwprintw(m_pWin, row, COL_2, "%s", "change view to left");

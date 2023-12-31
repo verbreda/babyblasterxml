@@ -1,11 +1,14 @@
 cmake_minimum_required(VERSION 3.13)
-project(babyshark VERSION 1.1 LANGUAGES CXX)
+project(babyshark VERSION 1.2 LANGUAGES CXX)
+
+message("${CMAKE_PROJECT_NAME} version ${CMAKE_PROJECT_VERSION}")
 
 FILE(GLOB C_SOURCES src/*.c)
 FILE(GLOB CPP_SOURCES src/*.cpp)
 
-add_executable(babyshark ${C_SOURCES} ${CPP_SOURCES})
-target_link_libraries(babyshark pcap ncurses pthread)
+add_executable(${CMAKE_PROJECT_NAME} ${C_SOURCES} ${CPP_SOURCES})
+target_link_libraries(${CMAKE_PROJECT_NAME} pcap ncurses pthread)
+target_compile_definitions(${CMAKE_PROJECT_NAME} PUBLIC VERSION=\"${CMAKE_PROJECT_VERSION}\")
 
 set(CMAKE_CXX_FLAGS_DEBUG_INIT "-Wall -Werror -g -O0" )
 set(CMAKE_CXX_FLAGS_RELEASE_INIT "-Wall -Werror")
@@ -17,7 +20,7 @@ set( CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 SET(CMAKE_COLOR_DIAGNOSTICS ON)
 
-install(TARGETS babyshark
+install(TARGETS ${CMAKE_PROJECT_NAME}
     COMPONENT linapp
     DESTINATION "/usr/sbin"
     CONFIGURATIONS Release
