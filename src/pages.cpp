@@ -39,6 +39,14 @@ SOFTWARE.
 #include "data.h"
 #include <unistd.h>
 
+static const char * g_shark = 
+    " ____          ______     __   _____ _    _          _____  _  __\n"
+    "|  _ \\   /\\   |  _ \\ \\   / /  / ____| |  | |   /\\   |  __ \\| |/ /\n"
+    "| |_) | /  \\  | |_) \\ \\_/ /  | (___ | |__| |  /  \\  | |__) | ' / \n"
+    "|  _ < / /\\ \\ |  _ < \\   /    \\___ \\|  __  | / /\\ \\ |  _  /|  <  \n"
+    "| |_) / ____ \\| |_) | | |     ____) | |  | |/ ____ \\| | \\ \\| . \\ \n"
+    "|____/_/    \\_\\____/  |_|    |_____/|_|  |_/_/    \\_\\_|  \\_\\_|\\_\\\n";
+
 void Pages::ShowSplash(WINDOW * win)
 {
     wclear(win);
@@ -47,33 +55,38 @@ void Pages::ShowSplash(WINDOW * win)
         GetConfig().GetThemeColor(THEME_COLOR_NORMAL_FG), 
         GetConfig().GetThemeColor(THEME_COLOR_PRIMARY_BG));
     
-    const char * shark =
-    " ____          ______     __   _____ _    _          _____  _  __\n"
-    "|  _ \\   /\\   |  _ \\ \\   / /  / ____| |  | |   /\\   |  __ \\| |/ /\n"
-    "| |_) | /  \\  | |_) \\ \\_/ /  | (___ | |__| |  /  \\  | |__) | ' / \n"
-    "|  _ < / /\\ \\ |  _ < \\   /    \\___ \\|  __  | / /\\ \\ |  _  /|  <  \n"
-    "| |_) / ____ \\| |_) | | |     ____) | |  | |/ ____ \\| | \\ \\| . \\ \n"
-    "|____/_/    \\_\\____/  |_|    |_____/|_|  |_/_/    \\_\\_|  \\_\\_|\\_\\\n"
-    "\n"
-    "Network Sniffer\n"
-    "Version " VERSION "\n"
-    "\n"
-    "Copyright (c) 2023 David Verbree\n"
-    "\n"
-    "MIT License. See LICENSE file for full license text.\n"
-    ;
+
+    char msg[1024];
+
+    sprintf(msg, 
+        "%s\n"
+        "\n"
+        "Network Sniffer\n"
+        "Version " VERSION "\n"
+        "Config: %s\n"
+        "Rows: %02u Cols: %02u\n"
+        "\n"
+        "Copyright (c) 2023 David Verbree\n"
+        "\n"
+        "MIT License. See LICENSE file for full license text.\n",
+        g_shark, 
+        m_data.GetConfigFilePath().c_str(),
+        LINES,
+        COLS
+        );
+    
 
     uint32_t row = 0;
     uint32_t col = 0;
 
     SetColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
 
-    for(uint32_t i =0; i< strlen(shark); i++)
+    for(uint32_t i =0; i< strlen(msg); i++)
     {
-        switch(shark[i])
+        switch(msg[i])
         {
             default:
-            mvwaddch(win, row, col++, shark[i]);
+            mvwaddch(win, row, col++, msg[i]);
             break;
             case '\n':
             row++;
@@ -82,8 +95,6 @@ void Pages::ShowSplash(WINDOW * win)
         }
     }
 
-    mvwprintw(win, 12, 0, "Rows: %02u Cols: %02u", LINES, COLS);
-    
     wrefresh(win);
     sleep(1);
 }
@@ -98,7 +109,6 @@ Pages::Pages(Data &data) : m_data(data)
     init_colorpairs();
     keypad(m_pWin, TRUE);
     nodelay(m_pWin, TRUE);
-
 
     ShowSplash(m_pWin);
 
@@ -118,9 +128,6 @@ Pages::Pages(Data &data) : m_data(data)
     m_mode = MODE_IFACES;
     m_pCurrentPage = m_pages[MODE_IFACES];
     m_refreshPage = true;
-
-
-
 }
 
 Pages::~Pages()
@@ -151,7 +158,6 @@ void Pages::DrawStatusBar()
     }
     SetColor(THEME_COLOR_STATUS_FG, THEME_COLOR_STATUS_BG);
 
-
     mvwprintw(m_pWin, PAGE_STATUS_ROW, COLS-20, "TX: ");
     if(m_data.Ports.TransmittingCount() > 0)
     {
@@ -177,7 +183,6 @@ void Pages::DrawStatusBar()
         mvwprintw(m_pWin, PAGE_STATUS_ROW, COLS-3, "on");
     }
     SetColor(THEME_COLOR_STATUS_FG, THEME_COLOR_STATUS_BG);
-
 }
 
 void Pages::DrawModeBar()

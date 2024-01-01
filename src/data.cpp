@@ -57,7 +57,6 @@ Data::Data()
 
     std::string homedir = getenv("HOME");
     m_configFilePath = homedir + "/babyshark.xml";
-    std::cout << "Config: " << m_configFilePath << std::endl;
     LoadConfig();
 }
 

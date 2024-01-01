@@ -123,6 +123,10 @@ void PageRaw::DrawData()
                 pPtr++;  
             }
         }
+        else
+        {
+            mvwprintw(m_pWin, row, COL_0, "(slot empty)");
+        }
         break;
     }
 

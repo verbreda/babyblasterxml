@@ -52,6 +52,8 @@ class Data
     Data();
     ~Data();
 
+    std::string GetConfigFilePath() { return m_configFilePath; }
+
     void SetPortNames(bool enabled) { m_showPortNames = enabled; }
     bool IsPortNamesEnabled(void) { return m_showPortNames; }
 
