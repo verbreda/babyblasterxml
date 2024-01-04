@@ -59,12 +59,12 @@ void PageRaw::DrawHeaders()
 
 void PageRaw::DrawData()
 {
-    int row = DATA_ROW_START;
+    uint32_t row = DATA_ROW_START;
 
     char tmpStr[32];
 
     wmove(m_pWin, row, COL_S);
-    wclrtobot(m_pWin);
+    //wclrtobot(m_pWin);
 
     GetData().Streams.LockList();
 
@@ -120,7 +120,12 @@ void PageRaw::DrawData()
                 SetColor(THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
                 mvwprintw(m_pWin, row, col, "%02x ", *pPtr);
                 col+=3;
-                pPtr++;  
+                pPtr++;
+
+                if(row >= (uint32_t)LINES-3)
+                {
+                    break;
+                }
             }
         }
         else

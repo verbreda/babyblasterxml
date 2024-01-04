@@ -48,8 +48,6 @@ public:
 
     const char * Title() { return m_title; }
 
-    void DrawPage();
-
     virtual void DrawHeaders();
     virtual void DrawData() = 0;
 

@@ -140,6 +140,11 @@ void PageLog::DrawData()
             mvwprintw(m_pWin, row, col, "%02x ", *pPtr);
             col+=3;
             pPtr++;  
+
+            if(row >= (uint32_t)LINES-3)
+            {
+                break;
+            }
         }
     }
 

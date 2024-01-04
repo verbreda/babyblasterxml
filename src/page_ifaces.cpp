@@ -112,7 +112,7 @@ void PageIfaces::DrawData()
     PageBase::TableDef::DrawData(m_pWin);
 
     SetColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
-    mvwprintw(m_pWin, PAGE_INPUT_ROW, PAGE_INPUT_COL, "[Space] to toggle receive on interface; Set capture [F]ilter");
+    mvwprintw(m_pWin, PAGE_INPUT_ROW, PAGE_INPUT_COL, "[Space] to toggle RX; [R]eload interfaces; Set capture [F]ilter");
 }
 
 bool PageIfaces::OnKeyPress(int ch) 
@@ -123,6 +123,11 @@ bool PageIfaces::OnKeyPress(int ch)
 
     switch(ch)
     {
+    case 'R':
+        GetData().LoadInterfaces();
+        NoticeMsg("Interfaces and addresses reloaded");
+    break;
+
     case ' ':
         if(selectedPort < GetData().Ports.size())
         {

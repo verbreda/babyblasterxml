@@ -53,7 +53,7 @@ Data::Data()
     m_showWireStats = false;
     m_showPortNames = true;
 
-    Ports.SetCallback(captureCallback, this);
+    LoadInterfaces();
 
     std::string homedir = getenv("HOME");
     m_configFilePath = homedir + "/babyshark.xml";
@@ -64,6 +64,11 @@ Data::~Data()
 {
 }
 
+void Data::LoadInterfaces()
+{
+    Ports.QueryInterfaces();
+    Ports.SetCallback(captureCallback, this);
+}
 
 void Data::SetWireStats()
 {

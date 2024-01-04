@@ -27,14 +27,8 @@ SOFTWARE.
 #include <unistd.h>
 
 PageBase::PageBase(WINDOW *pWin, Data & data, const char * title) : 
-    TableDef(data.Config, LINES-5, COLS), m_pWin(pWin), m_data(data), m_title(title)
+    TableDef(data.Config, LINES-6, COLS), m_pWin(pWin), m_data(data), m_title(title)
 {
-}
-
-void PageBase::DrawPage()
-{
-    DrawHeaders();
-    DrawData();
 }
 
 void PageBase::DrawHeaders()

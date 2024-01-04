@@ -34,6 +34,19 @@ SOFTWARE.
 PortList::PortList()
 {
     m_selectedIdx = 0;
+}
+
+
+void PortList::QueryInterfaces()
+{
+    for(auto it = begin(); it != end(); it++)
+    {
+        (*it)->PortClose();
+        delete *it;
+    }
+    clear();
+
+    m_selectedIdx = 0;
 
     char pcap_errbuf[PCAP_ERRBUF_SIZE];
     pcap_errbuf[0] = '\0';
@@ -94,6 +107,7 @@ PortList::~PortList()
         (*it)->PortClose();
         delete *it;
     }
+    clear();
 }
 
 void PortList::SetCallback(fPCAPRecvCallback rxCallback, void * pRef)

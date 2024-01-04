@@ -35,6 +35,8 @@ SOFTWARE.
 #include "pkt_parser.h"
 #include "pkt_defs.h"
 
+#define TX_MAX_THREADS 10
+
 class PortPCAP;
 
 typedef void(*fPCAPRecvCallback)(PortPCAP *, void *pRef, uint8_t *, uint32_t, struct timeval ts);
@@ -53,7 +55,7 @@ class PortPCAP
     PktDef m_txPktDef;
 
     std::thread m_captureThreadRef;
-    std::thread m_transmitThreadRef;
+    std::thread m_transmitThreadRef[TX_MAX_THREADS];
 
     void captureThread();
     void transmitThread();

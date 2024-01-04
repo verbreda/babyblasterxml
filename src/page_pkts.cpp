@@ -103,6 +103,10 @@ void PagePkts::DrawHeaders()
     mvwprintw(m_pWin, row++, PAGE_PKTS_COL_FIELD_START, "%c. %-*s", itemNo++, 
         PAGE_PKTS_COL_FIELD_WIDTH, 
         "Name");
+
+    mvwprintw(m_pWin, row++, PAGE_PKTS_COL_FIELD_START, "%c. %-*s", itemNo++, 
+        PAGE_PKTS_COL_FIELD_WIDTH, 
+        "No threads");
 }
 
 
@@ -172,6 +176,8 @@ void PagePkts::DrawData()
         mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*u", PAGE_PKTS_COL_VALUE_WIDTH, pkt.periodUS);
 
         mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*s", PAGE_PKTS_COL_VALUE_WIDTH, pkt.name.c_str());
+
+        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*u", PAGE_PKTS_COL_VALUE_WIDTH, pkt.noThreads);
     }
 
     SetColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
@@ -218,7 +224,7 @@ bool PagePkts::OnKeyPress(int ch)
                 break;
             case 'd':
                 wprintw(m_pWin, "Enter VID: ");
-                if(STATUS_OK != InputU16(m_pWin, &GetConfig().PacketDefs.at(selectedIdx).def.ethHdr.vid))
+                if(STATUS_OK != InputU16(m_pWin, &GetConfig().PacketDefs.at(selectedIdx).def.ethHdr.vid, 0, 4096))
                 {
                     ErrorMsg("ERROR: invalid VID.");
                 }
@@ -226,7 +232,7 @@ bool PagePkts::OnKeyPress(int ch)
                 break;
             case 'e':
                 wprintw(m_pWin, "Enter PCP: ");
-                if(STATUS_OK != InputU8(m_pWin, &GetConfig().PacketDefs.at(selectedIdx).def.ethHdr.pcp))
+                if(STATUS_OK != InputU8(m_pWin, &GetConfig().PacketDefs.at(selectedIdx).def.ethHdr.pcp, 0, 7))
                 {
                     ErrorMsg("ERROR: invalid PCP.");
                 }
@@ -250,7 +256,7 @@ bool PagePkts::OnKeyPress(int ch)
                 break;
             case 'h':
                 wprintw(m_pWin, "Dst UDP port: ");
-                if(STATUS_OK != InputU16(m_pWin, &GetConfig().PacketDefs.at(selectedIdx).def.udpHdr.dstPort))
+                if(STATUS_OK != InputU16(m_pWin, &GetConfig().PacketDefs.at(selectedIdx).def.udpHdr.dstPort, 0, UINT16_MAX))
                 {
                     ErrorMsg("ERROR: invalid UDP port.");
                 }
@@ -258,15 +264,15 @@ bool PagePkts::OnKeyPress(int ch)
                 break;
             case 'i':
                 wprintw(m_pWin, "Src UDP port: ");
-                if(STATUS_OK != InputU16(m_pWin, &GetConfig().PacketDefs.at(selectedIdx).def.udpHdr.srcPort))
+                if(STATUS_OK != InputU16(m_pWin, &GetConfig().PacketDefs.at(selectedIdx).def.udpHdr.srcPort, 0, UINT16_MAX))
                 {
                     ErrorMsg("ERROR: invalid UDP port.");
                 }
                 return true;
                 break;
             case 'j':
-                wprintw(m_pWin, "Pkt len (B): ");
-                if(STATUS_OK != InputU32(m_pWin, &GetConfig().PacketDefs.at(selectedIdx).def.pktLenB))
+                wprintw(m_pWin, "Pkt len (B) [60-1518]: ");
+                if(STATUS_OK != InputU32(m_pWin, &GetConfig().PacketDefs.at(selectedIdx).def.pktLenB, 60, 1518))
                 {
                     ErrorMsg("ERROR: invalid pkt len.");
                 }
@@ -274,7 +280,7 @@ bool PagePkts::OnKeyPress(int ch)
                 break;
             case 'k':
                 wprintw(m_pWin, "Period (us): ");
-                if(STATUS_OK != InputU32(m_pWin, &GetConfig().PacketDefs.at(selectedIdx).periodUS))
+                if(STATUS_OK != InputU32(m_pWin, &GetConfig().PacketDefs.at(selectedIdx).periodUS, 0, 10000000u))
                 {
                     ErrorMsg("ERROR: invalid period.");
                 }
@@ -289,6 +295,14 @@ bool PagePkts::OnKeyPress(int ch)
                 else
                 {
                     GetConfig().PacketDefs.at(selectedIdx).name = std::string(tmpStr);
+                }
+                return true;
+                break;
+            case 'm':
+                wprintw(m_pWin, "No threads [1-10]: ");
+                if(STATUS_OK != InputU32(m_pWin, &GetConfig().PacketDefs.at(selectedIdx).noThreads, 1, 10))
+                {
+                    ErrorMsg("ERROR: invalid no of threaeds.");
                 }
                 return true;
                 break;
