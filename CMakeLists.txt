@@ -28,7 +28,7 @@ install(TARGETS ${CMAKE_PROJECT_NAME}
 
 SET(CPACK_GENERATOR "DEB")
 SET(CPACK_DEBIAN_PACKAGE_MAINTAINER "David Verbree") #required
-SET(CPACK_DEBIAN_PACKAGE_DEPENDS "libpcap-dev (>=1.10.3-1), libncurses-dev (>=6.4-4), libc6-dev (>=2.36-9)")
+SET(CPACK_DEBIAN_PACKAGE_DEPENDS "libpcap-dev (>=1.0), libncurses-dev (>=6.0), libc6-dev (>=2.0)")
 SET(CPACK_DEBIAN_PACKAGE_CONTROL_EXTRA "${CMAKE_CURRENT_SOURCE_DIR}/scripts/postinst;")
 
 INCLUDE(CPack)
