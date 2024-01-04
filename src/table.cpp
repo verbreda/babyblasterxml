@@ -344,6 +344,8 @@ void TableDef::DrawData(WINDOW *pWin)
     uint32_t row = m_hdrCount + 2;
 
     wmove(pWin, row, COL_S);
+    wclrtobot(pWin);
+
 
     if(COLS <  (int)m_tableWidth)
     {
