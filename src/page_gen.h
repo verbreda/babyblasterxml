@@ -30,12 +30,23 @@ SOFTWARE.
 #include "page_base.h"
 #include "data.h"
 
-class PageGen : public PageBase
+class PageGen : public PageBase, TableDef
 {    
 public:
     PageGen(WINDOW *pWin, Data &data);
+    void DrawHeaders() override;
     void DrawData() override;
     bool OnKeyPress(int ch) override;
+
+    uint32_t GetColumnCount(void);
+    uint32_t GetRowCount(void);
+    std::string GetCellStringData(uint32_t entryIdx, uint32_t line, uint32_t col);
+    uint32_t GetHeaderCount(void);
+    ThemeColor GetCellForeColor(uint32_t entryIdx, uint32_t line, uint32_t col);
+    uint32_t GetColumnWidth(uint32_t colIdx);
+    Align GetColumnAlignment(uint32_t colIdx);
+    std::string GetColumnHeader1(uint32_t colIdx);
+    int32_t GetSelectedIdx(void);
 };
 
 #endif

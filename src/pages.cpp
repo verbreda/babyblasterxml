@@ -118,11 +118,11 @@ Pages::Pages(Data &data) : m_data(data)
     m_pages[MODE_RAW] = new PageRaw(m_pWin, m_data);
     m_pages[MODE_LOG] = new PageLog(m_pWin, m_data);
     m_pages[MODE_ARP] = new PageARP(m_pWin, m_data);
-    // m_pages[MODE_IGMP] = new PageIGMP(m_pWin, m_data);
-    // m_pages[MODE_STATS] = new PageStats(m_pWin, m_data);
-    // m_pages[MODE_GEN] = new PageGen(m_pWin, m_data);
-    // m_pages[MODE_PKTS] = new PagePkts(m_pWin, m_data);
-    // m_pages[MODE_OPTIONS] = new PageOptions(m_pWin, m_data);
+    m_pages[MODE_IGMP] = new PageIGMP(m_pWin, m_data);
+    m_pages[MODE_STATS] = new PageStats(m_pWin, m_data);
+    m_pages[MODE_GEN] = new PageGen(m_pWin, m_data);
+    m_pages[MODE_PKTS] = new PagePkts(m_pWin, m_data);
+    m_pages[MODE_OPTIONS] = new PageOptions(m_pWin, m_data);
     m_pages[MODE_HELP] = new PageHelp(m_pWin, m_data);
 
     m_mode = MODE_IFACES;

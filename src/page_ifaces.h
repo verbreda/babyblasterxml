@@ -34,10 +34,9 @@ class PageIfaces : public PageBase, TableDef
 {
 public:
     PageIfaces(WINDOW *pWin, Data &data);
+    void DrawHeaders() override;
     void DrawData() override;
-    void DrawHeaders();
     bool OnKeyPress(int ch) override;
-
 
     uint32_t GetColumnCount(void);
     uint32_t GetRowCount(void);
@@ -48,7 +47,6 @@ public:
     Align GetColumnAlignment(uint32_t colIdx);
     std::string GetColumnHeader1(uint32_t colIdx);
     int32_t GetSelectedIdx(void);
-    bool IsCellSelected(uint32_t rowIdx, uint32_t colIdx);
 };
 
 #endif

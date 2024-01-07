@@ -32,67 +32,164 @@ SOFTWARE.
 #define COL_IDX_NAME 1
 #define COL_IDX_TX_STATUS 2
 #define COL_IDX_TX_PKT 3
-#define COL_IDX_PKTS 4
 
 #define COL_WIDTH_ID 2
 #define COL_WIDTH_NAME IFNAMSIZ
 #define COL_WIDTH_TX_STATUS 9
 #define COL_WIDTH_TX_PKT 20
-#define COL_WIDTH_PKTS 20
 
-PageGen::PageGen(WINDOW *pWin, Data &data) : PageBase(pWin, data, "Gen")
+
+#define COL_WIDTH_DEFS 20
+#define COL_DEFS_START (COLS-COL_WIDTH_DEFS-1)
+
+static const std::string g_colHeaders[] = 
 {
-    #ifdef DISABLED
-    SetColumn(COL_IDX_ID, "Id", COL_WIDTH_ID, AlignRight);
-    SetColumn(COL_IDX_NAME, "Interface", COL_WIDTH_NAME, AlignLeft);
-    SetColumn(COL_IDX_TX_STATUS, "TX Status", COL_WIDTH_TX_STATUS, AlignLeft);
-    SetColumn(COL_IDX_TX_PKT, "TX Pkt", COL_WIDTH_TX_PKT, AlignLeft);
-    SetColumn(COL_IDX_PKTS, "Definitions", COL_WIDTH_PKTS, AlignLeft);
+    "Id",
+    "Interface",
+    "TX Status", 
+    "TX Pkt"
+};
 
-    SetRowSelect(false);
-    SetSelectedColumn(COL_IDX_NAME);
-    #endif
+static const uint32_t g_colWidths[] = 
+{
+    COL_WIDTH_ID,
+    COL_WIDTH_NAME,
+    COL_WIDTH_TX_STATUS,
+    COL_WIDTH_TX_PKT
+};
+
+
+static const Align g_colAlign[] = 
+{
+    AlignRight,
+    AlignLeft,
+    AlignLeft,
+    AlignLeft
+};
+
+
+PageGen::PageGen(WINDOW *pWin, Data &data) : PageBase(pWin, data, "Gen"), TableDef(data.Config, LINES-5, COLS)
+{
 }
 
 
-void PageGen::DrawData()
+uint32_t PageGen::GetColumnWidth(uint32_t colIdx)
 {
-    #ifdef DISABLED
-    ClearData();
-    
-    uint32_t row = 0;
+    return g_colWidths[colIdx];
+}
 
-    for(uint32_t i = 0; i < GetData().Ports.size(); i++)
+Align PageGen::GetColumnAlignment(uint32_t colIdx)
+{
+    return g_colAlign[colIdx];
+}
+
+std::string PageGen::GetColumnHeader1(uint32_t colIdx)
+{
+    return g_colHeaders[colIdx];
+}
+
+uint32_t PageGen::GetColumnCount(void)
+{
+    return 4;
+}
+
+uint32_t PageGen::GetRowCount(void)
+{
+    return GetData().Ports.size();
+}
+
+
+
+std::string PageGen::GetCellStringData(uint32_t entryIdx, uint32_t line, uint32_t col)
+{
+    std::string str = "";
+    PortPCAP *pEntry = GetData().Ports[entryIdx];
+    if(pEntry != NULL)
     {
-        PortPCAP *pEntry = GetData().Ports.at(i);
-
-        SetCellForeColor(row, COL_IDX_ID, THEME_COLOR_HEADER_FG);
-        SetData(row, COL_IDX_ID, std::to_string(i));
-
-        if(i == GetData().Ports.SelectedIdx())
+        switch(col)
         {
-            SetSelectedRow(row);
-        }
+            case COL_IDX_ID:
+            str = std::to_string(entryIdx);
+            break;
 
-        SetData(row, COL_IDX_NAME, std::string(pEntry->ifName));
+            case COL_IDX_NAME:
+            str = std::string(pEntry->ifName);
+            break;
 
-        if(pEntry->isTxActive)
-        {
-            SetCellForeColor(row, COL_IDX_TX_STATUS, THEME_COLOR_ACTIVE_FG);
-            SetData(row, COL_IDX_TX_STATUS, "Active");
-        }
-        else
-        {
-            SetCellForeColor(row, COL_IDX_TX_STATUS, THEME_COLOR_INACTIVE_FG);
-            SetData(row, COL_IDX_TX_STATUS, "Inactive");
-        }
+            case COL_IDX_TX_STATUS:
+            if(pEntry->isActive)
+            {
+                str = "Active";
+            }
+            else
+            {
+                str = "Inactive";
+            }
+            break;
 
-        SetData(row, COL_IDX_TX_PKT, pEntry->TxPacket().name);
+            case COL_IDX_TX_PKT:
+            str = pEntry->TxPacket().name;
+            break;
 
-        row++;
+            default:
+            break;
+        };
     }
 
-    row = 0;
+    return str;
+}
+
+
+uint32_t PageGen::GetHeaderCount(void)
+{
+    return 1;
+}
+
+
+ThemeColor PageGen::GetCellForeColor(uint32_t entryIdx, uint32_t line, uint32_t col)
+{
+    PortPCAP *pEntry = GetData().Ports[entryIdx];
+
+    if(pEntry != NULL)
+    {
+        switch(col)
+        {
+            case COL_IDX_ID:
+            return THEME_COLOR_HEADER_FG;
+            break;
+
+            case COL_IDX_TX_STATUS:
+            if(pEntry->isActive)
+            {
+                return THEME_COLOR_ACTIVE_FG;
+            }
+            else
+            {
+                return THEME_COLOR_INACTIVE_FG;
+            }
+            break;
+
+            default:
+            break;
+        };
+    }
+
+    return THEME_COLOR_NORMAL_FG;
+}
+
+void PageGen::DrawData()
+{
+    GetData().Ports.LockPortList();
+    TableDef::DrawData(m_pWin);
+    GetData().Ports.UnlockPortList();
+
+
+    int32_t row = HEADER_ROW_START;
+    SetColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
+    mvwprintw(m_pWin, row++, COL_DEFS_START, "Definitions");
+    mvwhline(m_pWin, row++, COL_DEFS_START, 0, COL_WIDTH_DEFS);
+    
+    SetColor(THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
 
     char ch = 'a';
     char tmpStr[32];
@@ -102,18 +199,21 @@ void PageGen::DrawData()
         PktDef def = GetConfig().PacketDefs.at(idx);
         sprintf(tmpStr, "%c. %-s", ch, def.name.c_str());
 
-        SetData(row, COL_IDX_PKTS, std::string(tmpStr));
+        mvwprintw(m_pWin, row, COL_DEFS_START, tmpStr);
         row++;
         ch++;
     }
 
 
-    PageBase::TableDef::DrawData(m_pWin);
-
     SetColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
     mvwprintw(m_pWin, PAGE_INPUT_ROW, PAGE_INPUT_COL, "[Space] to toggle transmit on interface");
-    
-    #endif
+
+}
+
+
+void PageGen::DrawHeaders()
+{
+    TableDef::DrawHeaders(m_pWin);
 }
 
 bool PageGen::OnKeyPress(int ch) 
@@ -176,4 +276,9 @@ bool PageGen::OnKeyPress(int ch)
 
     return false;
 
+}
+
+int32_t PageGen::GetSelectedIdx(void)
+{
+    return (int32_t) GetData().Ports.SelectedIdx();
 }

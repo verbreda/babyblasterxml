@@ -498,8 +498,3 @@ int32_t PageL3::GetSelectedIdx(void)
 {
     return (int32_t)GetData().Streams.SelectedIdx();
 }
-
-bool PageL3::IsCellSelected(uint32_t rowIdx, uint32_t colIdx)
-{
-    return false;
-}

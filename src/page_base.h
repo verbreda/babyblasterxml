@@ -48,7 +48,7 @@ public:
 
     const char * Title() { return m_title; }
 
-    virtual void DrawHeaders() = 0;
+    virtual void DrawHeaders() {};
     virtual void DrawData() = 0;
 
     virtual bool OnKeyPress(int ch) {return false;}

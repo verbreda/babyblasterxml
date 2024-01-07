@@ -46,124 +46,212 @@ SOFTWARE.
 #define COL_AGE_WIDTH 4
 
 
-PageIGMP::PageIGMP(WINDOW *pWin, Data &data) : PageBase(pWin, data, "IGMP")
+static const std::string g_colHeaders[6][2] =
 {
-    #ifdef DISABLED
-    SetColumn(COL_IDX_ID, "", "Id", COL_ID_WIDTH, AlignRight);
-    SetColumn(COL_IDX_TYPE, "", "Type", COL_TYPE_WIDTH, AlignRight);
-    SetColumn(COL_IDX_IP, "Src IP", "Dst IP", COL_IP_WIDTH, AlignLeft);
-    SetColumn(COL_IDX_GROUP_IP, "", "Group IP", COL_GROUP_IP_WIDTH, AlignLeft);
+    {"", "Id"},
+    {"", "Type"},
+    {"Src IP", "Dst IP"},
+    {"", "Group IP"},
+    {"", "Count"},
+    {"Age", "(s)"}
+};
+
+static const uint32_t g_colWidths[6] =
+{
+    COL_ID_WIDTH,
+    COL_TYPE_WIDTH,
+    COL_IP_WIDTH,
+    COL_GROUP_IP_WIDTH,
+    COL_CNT_WIDTH,
+    COL_AGE_WIDTH
+};
+
+
+static const Align g_colAlign[6] =
+{
+    AlignRight,
+    AlignRight,
+    AlignLeft,
+    AlignLeft,
+    AlignRight,
+    AlignRight
+};
+
+
+PageIGMP::PageIGMP(WINDOW *pWin, Data &data) : PageBase(pWin, data, "IGMP"), TableDef(data.Config, LINES-5, COLS)
+{
+}
+
+
+uint32_t PageIGMP::GetColumnWidth(uint32_t colIdx)
+{
+    return g_colWidths[colIdx];
+}
+
+Align PageIGMP::GetColumnAlignment(uint32_t colIdx)
+{
+    return g_colAlign[colIdx];
+}
+
+std::string PageIGMP::GetColumnHeader1(uint32_t colIdx)
+{
+    return g_colHeaders[colIdx][0];
+}
+
+std::string PageIGMP::GetColumnHeader2(uint32_t colIdx)
+{
+    return g_colHeaders[colIdx][1];
+}
+
+uint32_t PageIGMP::GetColumnCount(void)
+{
+    return 6;
+}
+
+uint32_t PageIGMP::GetHeaderCount(void)
+{
+    return 2;
+}
+
+
+uint32_t PageIGMP::GetRowsPerEntry(void)
+{
+    return 2;
+}
+
+uint32_t PageIGMP::GetRowCount(void)
+{
+    return GetData().IGMP.size();
+}
+
+void PageIGMP::DrawHeaders()
+{
+    GetData().IGMP.Lock();
+    TableDef::DrawHeaders(m_pWin);
+    GetData().IGMP.Unlock();
+}
+
+
+std::string PageIGMP::GetCellStringData(uint32_t entryIdx, uint32_t line, uint32_t col)
+{
+    std::string str = "";
+    char tmpStr[32];
     
-    SetColumn(COL_IDX_CNT, "", "Cnt", COL_CNT_WIDTH, AlignRight);
-    SetColumn(COL_IDX_AGE, "Age", "(s)", COL_AGE_WIDTH, AlignRight);
-    #endif
+    IGMPEntry igmpEntry = GetData().IGMP[entryIdx];
+
+    uint64_t nowUS = getTimeUS();
+    uint32_t ageS  = (igmpEntry.lastTimeUS == 0) ? 0:
+            (nowUS - igmpEntry.lastTimeUS) /1000000ull;
+
+    if(line == 0)
+    {
+        switch(col)
+        {
+            case COL_IDX_ID:
+            str = std::to_string(entryIdx);
+            break;
+
+            case COL_IDX_TYPE:
+                switch(igmpEntry.type)
+                {
+                    case IGMP_TYPE_V1_QUERY:
+                    str ="v1 query";
+                    break;
+                    case IGMP_TYPE_V1_REPORT:
+                    str ="v1 report";
+                    break;
+                    case IGMP_TYPE_V2_V3_QUERY:
+                    str ="v2/3 query";
+                    break;
+                    case IGMP_TYPE_V2_V1_REPORT:
+                    str ="v2/v1 report";
+                    break;
+                    case IGMP_TYPE_V2_REPORT:
+                    str ="v2 report";
+                    break;
+                    case IGMP_TYPE_V2_LEAVE_GROUP:
+                    str ="v2 leave";
+                    break;
+                    case IGMP_TYPE_V3_REPORT:
+                    str ="v3 report";
+                    break;
+                    default:
+                    str ="unknown";
+                    break;
+                }
+            break;
+            case COL_IDX_IP:
+            igmpEntry.srcIP.ToString(tmpStr);
+            str = std::string(tmpStr);
+            break;
+            case COL_IDX_GROUP_IP:
+            igmpEntry.groupIP.ToString(tmpStr);
+            str = std::string(tmpStr);
+            break;
+            case COL_IDX_CNT:
+            str = std::to_string(igmpEntry.count);
+            break;
+            case COL_IDX_AGE:
+            str = std::to_string(ageS);
+            break;
+
+            default:
+            break;
+        };
+    }
+    else
+    {
+        switch(col)
+        {
+            case COL_IDX_IP:
+            igmpEntry.dstIP.ToString(tmpStr);
+            str = std::string(tmpStr);
+            break;
+            
+            default:
+            break;
+        };
+    }
+
+    return str;
+}
+
+
+ThemeColor PageIGMP::GetCellForeColor(uint32_t entryIdx, uint32_t line, uint32_t col)
+{
+    if(col == 0)
+    {
+        return THEME_COLOR_HEADER_FG;
+    }
+    else
+    {
+        IGMPEntry igmpEntry = GetData().IGMP[entryIdx];
+
+
+        uint64_t nowUS = getTimeUS();
+        uint32_t ageS  = (igmpEntry.lastTimeUS == 0) ? 0:
+                (nowUS - igmpEntry.lastTimeUS) /1000000ull;
+
+        if(ageS > 5)
+        {
+            return THEME_COLOR_OLD_FG;
+        }
+        else
+        {
+            return THEME_COLOR_NORMAL_FG;
+        }
+    }
 }
 
 
 void PageIGMP::DrawData()
 {
-    #ifdef DISABLED
     GetData().IGMP.Lock();
-
-    ClearData();
-    
-    uint32_t row = 0;
-    
-    char tmpStr[32];
-
-    for(uint32_t i = GetData().IGMP.SelectedIdx(); i < GetData().IGMP.size(); i++)
-    {
-        IGMPEntry igmpEntry = GetData().IGMP[i];
-
-        SetCellColor(row, COL_IDX_ID, THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
-        SetData(row, COL_IDX_ID, std::to_string(i));
-
-        uint64_t nowUS = getTimeUS();
-        uint32_t ageS  = (igmpEntry.lastTimeUS == 0) ? 0:
-            (nowUS - igmpEntry.lastTimeUS) /1000000ull;
-
-        if(ageS > 5)
-        {
-            SetCellForeColor(row, COL_IDX_TYPE, THEME_COLOR_OLD_FG);
-            SetCellForeColor(row, COL_IDX_IP, THEME_COLOR_OLD_FG);
-            SetCellForeColor(row+1, COL_IDX_IP, THEME_COLOR_OLD_FG);
-            SetCellForeColor(row, COL_IDX_GROUP_IP, THEME_COLOR_OLD_FG);
-            SetCellForeColor(row, COL_IDX_CNT, THEME_COLOR_OLD_FG);
-            SetCellForeColor(row, COL_IDX_AGE, THEME_COLOR_OLD_FG);
-        }
-        else
-        {
-            SetCellForeColor(row, COL_IDX_TYPE, THEME_COLOR_NORMAL_FG);
-            SetCellForeColor(row, COL_IDX_IP, THEME_COLOR_NORMAL_FG);
-            SetCellForeColor(row+1, COL_IDX_IP, THEME_COLOR_NORMAL_FG);
-            SetCellForeColor(row, COL_IDX_GROUP_IP, THEME_COLOR_NORMAL_FG);
-            SetCellForeColor(row, COL_IDX_CNT, THEME_COLOR_NORMAL_FG);
-            SetCellForeColor(row, COL_IDX_AGE, THEME_COLOR_NORMAL_FG);
-        }
-
-        std::string typeStr;
-
-        switch(igmpEntry.type)
-        {
-            case IGMP_TYPE_V1_QUERY:
-            typeStr ="v1 query";
-            break;
-            case IGMP_TYPE_V1_REPORT:
-            typeStr ="v1 report";
-            break;
-            case IGMP_TYPE_V2_V3_QUERY:
-            typeStr ="v2/3 query";
-            break;
-            case IGMP_TYPE_V2_V1_REPORT:
-            typeStr ="v2/v1 report";
-            break;
-            case IGMP_TYPE_V2_REPORT:
-            typeStr ="v2 report";
-            break;
-            case IGMP_TYPE_V2_LEAVE_GROUP:
-            typeStr ="v2 leave";
-            break;
-            case IGMP_TYPE_V3_REPORT:
-            typeStr ="v3 report";
-            break;
-            default:
-            typeStr ="unknown";
-            break;
-        }
-
-        SetData(row, COL_IDX_TYPE, typeStr);
-
-        igmpEntry.srcIP.ToString(tmpStr);
-        SetData(row, COL_IDX_IP, std::string(tmpStr));
-
-        igmpEntry.dstIP.ToString(tmpStr);
-        SetData(row+1, COL_IDX_IP, std::string(tmpStr));
-
-        sprintf(tmpStr, "%*u", GetColumnWidth(COL_IDX_CNT), igmpEntry.count);
-        SetData(row, COL_IDX_CNT, std::string(tmpStr));
-
-        sprintf(tmpStr, "%*u", GetColumnWidth(COL_IDX_AGE), ageS);
-        SetData(row, COL_IDX_AGE, std::string(tmpStr));
-
-        igmpEntry.groupIP.ToString(tmpStr);
-        SetData(row, COL_IDX_GROUP_IP, std::string(tmpStr));
-        
-        
-        row+=2;
-        
-        if(row >= GetRowCount()-1)
-        {
-            break;
-        }
-    }
-
-    PageBase::TableDef::DrawData(m_pWin);
+    TableDef::DrawData(m_pWin);
+    GetData().IGMP.Unlock();
 
     SetColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
     mvwprintw(m_pWin, PAGE_INPUT_ROW, PAGE_INPUT_COL, "[C]lear data");
-
-    GetData().IGMP.Unlock();
-    #endif
 }
 
 
@@ -205,4 +293,10 @@ bool PageIGMP::OnKeyPress(int ch)
     GetData().IGMP.Unlock();
     
     return retval;
+}
+
+
+int32_t PageIGMP::GetSelectedIdx(void)
+{
+    return (int32_t)GetData().IGMP.SelectedIdx();
 }

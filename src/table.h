@@ -65,7 +65,6 @@ class TableDef
     uint32_t GetViewRowCount(void) { return m_viewColCount; }
 
     virtual int32_t GetSelectedIdx(void) = 0;
-    virtual bool IsCellSelected(uint32_t rowIdx, uint32_t colIdx) { return false; }
 
     uint32_t GetColumnStartPos(uint32_t colIdx);
     uint32_t GetTableWidth(void);

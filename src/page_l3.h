@@ -51,7 +51,6 @@ public:
     std::string GetColumnHeader1(uint32_t colIdx) override;
     std::string GetColumnHeader2(uint32_t colIdx) override;
     int32_t GetSelectedIdx(void) override;
-    bool IsCellSelected(uint32_t rowIdx, uint32_t colIdx) override;
 };
 
 #endif

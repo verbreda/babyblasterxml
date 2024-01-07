@@ -191,7 +191,9 @@ ThemeColor PageIfaces::GetCellForeColor(uint32_t entryIdx, uint32_t line, uint32
 
 void PageIfaces::DrawData()
 {
+    GetData().Ports.LockPortList();
     TableDef::DrawData(m_pWin);
+    GetData().Ports.UnlockPortList();
 
     SetColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
     mvwprintw(m_pWin, PAGE_INPUT_ROW, PAGE_INPUT_COL, "[Space] to toggle receive on interface; Set capture [F]ilter");
@@ -290,9 +292,4 @@ bool PageIfaces::OnKeyPress(int ch)
 int32_t PageIfaces::GetSelectedIdx(void)
 {
     return (int32_t) GetData().Ports.SelectedIdx();
-}
-
-bool PageIfaces::IsCellSelected(uint32_t rowIdx, uint32_t colIdx)
-{
-    return false;
 }
