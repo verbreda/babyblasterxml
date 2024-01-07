@@ -45,6 +45,16 @@ public:
 
     uint32_t SelectedIdx() { return m_selectedIdx; }
 
+    void Home()
+    {
+        m_selectedIdx = 0;
+    }
+
+    void End()
+    {
+        m_selectedIdx = STREAM_MAX_COUNT-1;
+    }
+
     void PageUp() 
     { 
         m_selectedIdx = 
@@ -76,6 +86,8 @@ public:
 
     void ClearStats();
     void UpdateStats();
+    
+    void Clear();
 
     void AddOrUpdate(const PktParser &pktParser);
     void RemoveOld(uint64_t ageMS);

@@ -40,12 +40,12 @@ enum Mode_e
     MODE_L3,
     MODE_RAW,
     MODE_LOG,
-    MODE_STATS,
+    // MODE_STATS,
     MODE_ARP,
-    MODE_IGMP,
-    MODE_GEN,
-    MODE_PKTS,
-    MODE_OPTIONS,
+    // MODE_IGMP,
+    // MODE_GEN,
+    // MODE_PKTS,
+    // MODE_OPTIONS,
     MODE_HELP,
     MODE_COUNT
 };

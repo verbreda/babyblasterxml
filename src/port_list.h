@@ -53,6 +53,16 @@ class PortList : public std::vector<PortPCAP*>
     void LockPortList(){m_mutex.lock();}
     void UnlockPortList(){m_mutex.unlock();}
 
+    void Home()
+    {
+        m_selectedIdx = 0;
+    }
+
+    void End()
+    {
+        m_selectedIdx = size()-1;
+    }
+
     void LineUp() 
     { 
         m_selectedIdx = 

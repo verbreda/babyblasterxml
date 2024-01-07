@@ -34,65 +34,98 @@ SOFTWARE.
 #define COL_IDX_PROTO 4
 #define COL_IDX_LEN 5
 
-PageLog::PageLog(WINDOW *pWin, Data &data) : PageBase(pWin, data, "Log")
+PageLog::PageLog(WINDOW *pWin, Data &data) : PageBase(pWin, data, "Log"), TableDef(data.Config, (LINES-5)/2, COLS)
 {
-    SetColumn(COL_IDX_NO, "No.", 5, AlignRight);
-    SetColumn(COL_IDX_TIME, "Time", 17, AlignLeft);
-    SetColumn(COL_IDX_SRC, "Source", MAC_ADDRESS_STR_LEN-1, AlignLeft);
-    SetColumn(COL_IDX_DST, "Destination", MAC_ADDRESS_STR_LEN-1, AlignLeft);
-    SetColumn(COL_IDX_PROTO, "Proto", 4, AlignLeft);
-    SetColumn(COL_IDX_LEN, "LenB", 4, AlignRight);
-
-    m_displayRowCount = (RowCount()-3)/2;
+    m_selectedIdx = GetData().Log.Count();
 }
 
-void PageLog::DrawData()
+
+static const std::string g_colHeaders[] =
 {
-    char tmpStr[64];
+    "No",
+    "Time",
+    "Source",
+    "Destination",
+    "Proto",
+    "LenB"
+};
 
-    uint8_t selectedPkt[ETH_MAX_PKT_LEN_B] = {0};
-    uint32_t selectedPktLen = 0;
-    bool selectedPktValid = false;
 
-    ClearData();
+static const uint32_t g_colWidths[] =
+{
+    5, 17, MAC_ADDRESS_STR_LEN-1, MAC_ADDRESS_STR_LEN-1, 4, 4
+};
+
+static const Align g_colAlign[] =
+{
+    AlignRight, AlignLeft, AlignLeft, AlignLeft, AlignLeft, AlignRight
+};
+
+
+uint32_t PageLog::GetColumnWidth(uint32_t colIdx)
+{
+    return g_colWidths[colIdx];
+}
+
+Align PageLog::GetColumnAlignment(uint32_t colIdx)
+{
+    return g_colAlign[colIdx];
+}
+
+std::string PageLog::GetColumnHeader1(uint32_t colIdx)
+{
+    return g_colHeaders[colIdx];
+}
+
+void PageLog::DrawHeaders()
+{
     GetData().Log.LockList();
+    TableDef::DrawHeaders(m_pWin);
+    GetData().Log.UnlockList();
+}
 
-    for(uint32_t rowIdx = 0; rowIdx < m_displayRowCount; rowIdx++)
+
+uint32_t PageLog::GetColumnCount(void)
+{
+    return 6;
+}
+
+uint32_t PageLog::GetRowCount(void)
+{
+    return GetData().Log.Count();
+}
+
+
+std::string PageLog::GetCellStringData(uint32_t entryIdx, uint32_t line, uint32_t col)
+{
+    std::string str = "";
+    char tmpStr[32];
+
+    LogEntry *pEntry = GetData().Log.GetItemFromHead(entryIdx);
+    if(pEntry == NULL)
     {
-        uint32_t cntFromTail = m_displayRowCount - rowIdx-1;
-        
-        LogEntry *pEntry = GetData().Log.GetItemFromTail(cntFromTail);
-        if(pEntry != NULL)
+        str = "";
+    }
+    else
+    {
+        switch(col)
         {
-            if(rowIdx == m_selectedRowIdx)
-            {
-                selectedPktLen = (pEntry->pkt.pktLenB > ETH_MAX_PKT_LEN_B) ? ETH_MAX_PKT_LEN_B: pEntry->pkt.pktLenB;
-                memcpy(selectedPkt, pEntry->pkt.lastPacket, selectedPktLen);
-                selectedPktValid = true;
-                //SetRowColor(rowIdx, THEME_COLOR_SELECTED_FG, THEME_COLOR_SELECTED_BG);
-                SetSelectedRow(rowIdx);
-            }
-            
-            if(GetData().IsMACMe(pEntry->pkt.ethHdr.srcMac))
-            {
-                SetCellForeColor(rowIdx, COL_IDX_SRC, THEME_COLOR_HIGHLIGHTED_FG);
-            }
-            if(GetData().IsMACMe(pEntry->pkt.ethHdr.dstMac))
-            {
-                SetCellForeColor(rowIdx, COL_IDX_DST, THEME_COLOR_HIGHLIGHTED_FG);
-            }
-            
-            SetData(rowIdx, COL_IDX_NO, std::to_string(pEntry->pktNo));
-
+            case COL_IDX_NO:
+            str = std::to_string(pEntry->pktNo);
+            break;
+            case COL_IDX_TIME:
             sprintf(tmpStr, "%ld.%06ld", pEntry->ts.tv_sec, pEntry->ts.tv_usec);
-
-            SetData(rowIdx, COL_IDX_TIME, std::string(tmpStr));
-            
+            str = std::string(tmpStr);
+            break;
+            case COL_IDX_SRC:
             pEntry->pkt.ethHdr.srcMac.ToString(tmpStr);
-            SetData(rowIdx, COL_IDX_SRC, std::string(tmpStr));
+            str = std::string(tmpStr);
+            break;
+            case COL_IDX_DST:
             pEntry->pkt.ethHdr.dstMac.ToString(tmpStr);
-            SetData(rowIdx, COL_IDX_DST, std::string(tmpStr));
-
+            str = std::string(tmpStr);
+            break;
+            case COL_IDX_PROTO:
             if(pEntry->pkt.ethHdr.ethType == ETH_TYPE_IPV4)
             {
                 IPProtoToStr(pEntry->pkt.ipHdr.protocol, tmpStr);
@@ -101,27 +134,77 @@ void PageLog::DrawData()
             {
                 EthTypeToStr(pEntry->pkt.ethHdr.ethType, tmpStr);
             }
-            
-            SetData(rowIdx, COL_IDX_PROTO, std::string(tmpStr));
-            SetData(rowIdx, COL_IDX_LEN, std::to_string(pEntry->pkt.pktLenB));
-        }
+            str = std::string(tmpStr);
+            break;
+            case COL_IDX_LEN:
+            str = std::to_string(pEntry->pkt.pktLenB);
+            break;
+            default:
+            break;
+        };
     }
 
+    return str;
+}
+
+
+ThemeColor PageLog::GetCellForeColor(uint32_t entryIdx, uint32_t line, uint32_t col)
+{
+    if(col == 0)
+    {
+        return THEME_COLOR_HEADER_FG;
+    }
+    else
+    {
+        LogEntry *pEntry = GetData().Log.GetItemFromHead(entryIdx);
+        if(pEntry == NULL)
+        {
+            return THEME_COLOR_HEADER_FG;
+        }
+        else
+        {
+            if((col == COL_IDX_DST) &&
+                GetData().IsMACMe(pEntry->pkt.ethHdr.dstMac))
+            {
+                return THEME_COLOR_HIGHLIGHTED_FG;
+            }
+            else if((col == COL_IDX_SRC) && 
+                GetData().IsMACMe(pEntry->pkt.ethHdr.srcMac))
+            {
+                return THEME_COLOR_HIGHLIGHTED_FG;
+            }
+            else
+            {
+                return THEME_COLOR_NORMAL_FG;
+            }
+        }
+    }
+}
+
+int32_t PageLog::GetSelectedIdx(void)
+{
+    return m_selectedIdx;
+}
+
+
+void PageLog::DrawData()
+{
+    GetData().Log.LockList();
+    TableDef::DrawData(m_pWin);
     GetData().Log.UnlockList();
 
-    PageBase::TableDef::DrawData(m_pWin);
 
+    uint32_t row = (LINES-5)/2 + 3;
 
-    uint32_t row = m_displayRowCount+3;
     mvwhline(m_pWin, row, 0, 0, COLS);
-    //row++;
+    row++;
 
-    if(selectedPktValid)
+    LogEntry *pEntry = GetData().Log.GetItemFromHead(m_selectedIdx);
+
+    if(pEntry != NULL)
     {
-        uint8_t *pPtr = selectedPkt;
-            
         int col = 4;
-        for(uint32_t b = 0; b < selectedPktLen; b++)
+        for(uint32_t b = 0; b < pEntry->pkt.pktLenB; b++)
         {
             if(b % 16 == 0)
             {
@@ -137,9 +220,8 @@ void PageLog::DrawData()
             }
             
             SetColor(THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
-            mvwprintw(m_pWin, row, col, "%02x ", *pPtr);
+            mvwprintw(m_pWin, row, col, "%02x ", pEntry->pkt.lastPacket[b]);
             col+=3;
-            pPtr++;  
         }
     }
 
@@ -154,23 +236,28 @@ bool PageLog::OnKeyPress(int ch)
 {
     switch(ch)
     {
+        case KEY_HOME:
+        Home();
+        return true;
+        break;
+        case KEY_END:
+        End();
+        return true;
+        break;
         case KEY_PPAGE:
-        m_selectedRowIdx = (m_selectedRowIdx > 10)? m_selectedRowIdx - 10: 0;
+        PageUp();
         return true;
         break;
-
         case KEY_NPAGE:
-        m_selectedRowIdx = (m_selectedRowIdx + 10 < m_displayRowCount)? m_selectedRowIdx + 10: m_displayRowCount-1;
+        PageDown();
         return true;
         break;
-
         case KEY_UP:
-         m_selectedRowIdx = (m_selectedRowIdx > 0)? m_selectedRowIdx - 1: 0;
+        LineUp();
         return true;
         break;
-
         case KEY_DOWN:
-        m_selectedRowIdx = (m_selectedRowIdx + 1 < m_displayRowCount)? m_selectedRowIdx + 1: m_displayRowCount-1;
+        LineDown();
         return true;
         break;
 

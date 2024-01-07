@@ -31,6 +31,8 @@ SOFTWARE.
 LogList::LogList()
 {
     m_nextIdx = 0;
+    m_nextPktNo = 0;
+    m_count = 0;
 }
 
 
@@ -42,24 +44,55 @@ void LogList::Clear()
 {
     m_count = 0;
     m_nextIdx = 0;
+    m_nextPktNo = 0;
 }
 
 void LogList::AddEntry(const PktParser pktParser, struct timeval ts)
 {
     LockList();
     m_list[m_nextIdx].pkt = pktParser;
-    m_list[m_nextIdx].pktNo = m_count;
+    m_list[m_nextIdx].pktNo = m_nextPktNo;
     m_list[m_nextIdx].ts = ts;
     m_nextIdx = (m_nextIdx + 1) % LOG_MAX_COUNT;
     
-    m_count++;
+    m_nextPktNo++;
+    if(m_count < LOG_MAX_COUNT)
+    {
+        m_count ++;
+    }
+
     UnlockList();
 }
 
 
+struct LogEntry * LogList::GetItemFromHead(uint32_t idx)
+{
+    if(idx >= m_count)
+    {
+        return NULL;
+    }
+
+    uint32_t retIdx = 0;
+    
+    //If we have not yet filled our buffer and wrapped around
+    if(m_count < LOG_MAX_COUNT)
+    {
+        //Oldest entry must be at location zero
+        retIdx = idx;
+    }
+    else
+    {
+        //We have filled our buffer and wrapped around so all entries are valid
+        //so the oldest entry is at the next idx
+        retIdx = (m_nextIdx + idx) % LOG_MAX_COUNT;
+    }
+    
+    return &m_list[retIdx];
+}
+
 struct LogEntry * LogList::GetItemFromTail(uint32_t idx)
 {
-    if((idx >= m_count) || (idx >= LOG_MAX_COUNT))
+    if(idx >= m_count)
     {
         return NULL;
     }

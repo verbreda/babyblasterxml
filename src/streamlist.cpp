@@ -45,6 +45,14 @@ StreamList::~StreamList()
     }
 }
 
+void StreamList::Clear()
+{
+    for(uint32_t i = 0; i < STREAM_MAX_COUNT; i++)
+    {
+        m_list[i]->Clear();
+    }
+}
+
 void StreamList::updateEntry(struct StreamItem *pItem, const PktParser &pktParser)
 {
     pItem->SetParsedPkt(pktParser);

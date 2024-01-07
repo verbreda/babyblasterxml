@@ -31,7 +31,7 @@ SOFTWARE.
 #include "config.h"
 
 
-class PageBase: public TableDef
+class PageBase
 {
 protected:
 
@@ -48,9 +48,7 @@ public:
 
     const char * Title() { return m_title; }
 
-    void DrawPage();
-
-    virtual void DrawHeaders();
+    virtual void DrawHeaders() = 0;
     virtual void DrawData() = 0;
 
     virtual bool OnKeyPress(int ch) {return false;}

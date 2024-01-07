@@ -35,84 +35,172 @@ SOFTWARE.
 #define COL_IDX_RX_STATUS 4
 #define COL_IDX_TX_STATUS 5
 
-#define COL_WIDTH_ID 2
-#define COL_WIDTH_NAME IFNAMSIZ
-#define COL_WIDTH_MAC (MAC_ADDRESS_STR_LEN-1)
-#define COL_WIDTH_IP  (IPV4_MAX_STR_LEN-1)
-#define COL_WIDTH_RX_STATUS 9
-#define COL_WIDTH_TX_STATUS 9
-
-
-
-PageIfaces::PageIfaces(WINDOW *pWin, Data &data) : PageBase(pWin, data, "IF")
+static const std::string g_colHeaders[] = 
 {
-    SetColumn(COL_IDX_ID, "Id", COL_WIDTH_ID, AlignRight);
-    SetColumn(COL_IDX_NAME, "Interface", COL_WIDTH_NAME, AlignLeft);
-    SetColumn(COL_IDX_MAC, "MAC Address", COL_WIDTH_MAC, AlignLeft);
-    SetColumn(COL_IDX_IP, "IPv4 Address", COL_WIDTH_IP, AlignLeft);
-    SetColumn(COL_IDX_RX_STATUS, "RX Status", COL_WIDTH_RX_STATUS, AlignLeft);
-    SetColumn(COL_IDX_TX_STATUS, "TX Status", COL_WIDTH_TX_STATUS, AlignLeft);
+    "Id",
+    "Interface",
+    "MAC Address", 
+    "IPv4 Address",
+    "RX Status",
+    "TX Status"
+};
+
+static const uint32_t g_colWidths[] = 
+{
+    2,
+    IFNAMSIZ,
+    MAC_ADDRESS_STR_LEN-1,
+    IPV4_MAX_STR_LEN-1,
+    9,
+    9
+};
+
+static const Align g_colAlign[] = 
+{
+    AlignRight,
+    AlignLeft,
+    AlignLeft,
+    AlignLeft,
+    AlignLeft,
+    AlignLeft
+};
+
+PageIfaces::PageIfaces(WINDOW *pWin, Data &data) : PageBase(pWin, data, "IF"), TableDef(data.Config, LINES-5, COLS)
+{
 }
 
 
-void PageIfaces::DrawData()
+uint32_t PageIfaces::GetColumnWidth(uint32_t colIdx)
 {
-    ClearData();
+    return g_colWidths[colIdx];
+}
 
+Align PageIfaces::GetColumnAlignment(uint32_t colIdx)
+{
+    return g_colAlign[colIdx];
+}
+
+std::string PageIfaces::GetColumnHeader1(uint32_t colIdx)
+{
+    return g_colHeaders[colIdx];
+}
+
+uint32_t PageIfaces::GetColumnCount(void)
+{
+    return 6;
+}
+
+uint32_t PageIfaces::GetRowCount(void)
+{
+    return GetData().Ports.size();
+}
+
+std::string PageIfaces::GetCellStringData(uint32_t entryIdx, uint32_t line, uint32_t col)
+{
     char tmpStr[32];
-
-    int row = 0;
-    
-    for(uint32_t i = 0; i < GetData().Ports.size(); i++)
+    std::string str = "";
+    PortPCAP *pEntry = GetData().Ports[entryIdx];
+    if(pEntry != NULL)
     {
-        PortPCAP *pEntry =GetData().Ports[i];
-
-        SetCellForeColor(row, COL_IDX_ID, THEME_COLOR_HEADER_FG);
-        SetData(row, COL_IDX_ID, std::to_string(i));
-
-        if(i == GetData().Ports.SelectedIdx())
+        switch(col)
         {
-            SetSelectedRow(i);
-        }
-        
-        SetData(row, COL_IDX_NAME, std::string(pEntry->ifName));
+            case COL_IDX_ID:
+            str = std::to_string(entryIdx);
+            break;
 
-        pEntry->macAddress.ToString(tmpStr);
-        SetData(row, COL_IDX_MAC, std::string(tmpStr));
+            case COL_IDX_NAME:
+            str = std::string(pEntry->ifName);
+            break;
 
+            case COL_IDX_MAC:
+            pEntry->macAddress.ToString(tmpStr);
+            str = std::string(tmpStr);
+            break;
 
-        pEntry->ipAddress.ToString(tmpStr);
-        SetData(row, COL_IDX_IP, std::string(tmpStr));
+            case COL_IDX_IP:
+            pEntry->ipAddress.ToString(tmpStr);
+            str = std::string(tmpStr);
+            break;
 
-        if(pEntry->isActive)
-        {
-            SetCellForeColor(row, COL_IDX_RX_STATUS, THEME_COLOR_ACTIVE_FG);
-            SetData(row, COL_IDX_RX_STATUS, "Active");
-        }
-        else
-        {
-            SetCellForeColor(row, COL_IDX_RX_STATUS, THEME_COLOR_INACTIVE_FG);
-            SetData(row, COL_IDX_RX_STATUS, "Inactive");
-        }
+            case COL_IDX_RX_STATUS:
+            if(pEntry->isActive)
+            {
+                str = "Active";
+            }
+            else
+            {
+                str = "Inactive";
+            }
+            break;
 
-        if(pEntry->isTxActive)
-        {
-            SetCellForeColor(row, COL_IDX_TX_STATUS, THEME_COLOR_ACTIVE_FG);
-            SetData(row, COL_IDX_TX_STATUS, "Active");
-        }
-        else
-        {
-            SetCellForeColor(row, COL_IDX_TX_STATUS, THEME_COLOR_INACTIVE_FG);
-            SetData(row, COL_IDX_TX_STATUS, "Inactive");
-        }
+            case COL_IDX_TX_STATUS:
+            if(pEntry->isTxActive)
+            {
+                str = "Active";
+            }
+            else
+            {
+                str = "Inactive";
+            }
+            break;
 
-        row++;
+            default:
+            break;
+        };
     }
 
-    PageBase::TableDef::DrawData(m_pWin);
+    return str;
+}
+
+uint32_t PageIfaces::GetHeaderCount(void)
+{
+    return 1;
+}
+
+ThemeColor PageIfaces::GetCellForeColor(uint32_t entryIdx, uint32_t line, uint32_t col)
+{
+    PortPCAP *pEntry = GetData().Ports[entryIdx];
+
+    if(pEntry != NULL)
+    {
+        switch(col)
+        {
+            case COL_IDX_ID:
+            return THEME_COLOR_HEADER_FG;
+            break;
+
+            case COL_IDX_RX_STATUS:
+            case COL_IDX_TX_STATUS:
+            if(pEntry->isActive)
+            {
+                return THEME_COLOR_ACTIVE_FG;
+            }
+            else
+            {
+                return THEME_COLOR_INACTIVE_FG;
+            }
+            break;
+
+            default:
+            break;
+        };
+    }
+
+    return THEME_COLOR_NORMAL_FG;
+}
+
+void PageIfaces::DrawData()
+{
+    TableDef::DrawData(m_pWin);
 
     SetColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
     mvwprintw(m_pWin, PAGE_INPUT_ROW, PAGE_INPUT_COL, "[Space] to toggle receive on interface; Set capture [F]ilter");
+}
+
+
+void PageIfaces::DrawHeaders()
+{
+    TableDef::DrawHeaders(m_pWin);
 }
 
 bool PageIfaces::OnKeyPress(int ch) 
@@ -135,6 +223,16 @@ bool PageIfaces::OnKeyPress(int ch)
                 GetData().Ports.at(selectedPort)->PortOpen();
             }
         }
+        return true;
+        break;
+
+    case KEY_HOME:
+        GetData().Ports.Home();
+        return true;
+        break;
+
+    case KEY_END:
+        GetData().Ports.End();
         return true;
         break;
 
@@ -186,4 +284,15 @@ bool PageIfaces::OnKeyPress(int ch)
 
     return false;
 
+}
+
+
+int32_t PageIfaces::GetSelectedIdx(void)
+{
+    return (int32_t) GetData().Ports.SelectedIdx();
+}
+
+bool PageIfaces::IsCellSelected(uint32_t rowIdx, uint32_t colIdx)
+{
+    return false;
 }

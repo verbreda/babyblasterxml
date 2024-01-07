@@ -41,10 +41,14 @@ void PageHelp::DrawHeaders()
 
     int row = HEADER_ROW_START;
 
-    mvwprintw(m_pWin, row, COL_1, "%s", "Baby Shark Network Sniffer");
+    mvwprintw(m_pWin, row, COL_1, "%s", "Baby Shark Network Sniffer v. " VERSION);
     row++;
-    mvwprintw(m_pWin, row, COL_1, "Version " VERSION);
-    row+=2;
+    mvwprintw(m_pWin, row, COL_1, "Config: %s", GetData().GetConfigFilePath().c_str());
+    row++;
+    mvwprintw(m_pWin, row, COL_1, "Rows: %02u Cols: %02u", LINES, COLS);
+    row++;
+    
+    row++;
     
     mvwprintw(m_pWin, row, COL_1, "%-*s", COL_1_WIDTH, "Keystroke");
     mvwhline(m_pWin, row+1, COL_1, 0, COL_1_WIDTH);

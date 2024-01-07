@@ -48,6 +48,7 @@ SOFTWARE.
 
 PageIGMP::PageIGMP(WINDOW *pWin, Data &data) : PageBase(pWin, data, "IGMP")
 {
+    #ifdef DISABLED
     SetColumn(COL_IDX_ID, "", "Id", COL_ID_WIDTH, AlignRight);
     SetColumn(COL_IDX_TYPE, "", "Type", COL_TYPE_WIDTH, AlignRight);
     SetColumn(COL_IDX_IP, "Src IP", "Dst IP", COL_IP_WIDTH, AlignLeft);
@@ -55,11 +56,13 @@ PageIGMP::PageIGMP(WINDOW *pWin, Data &data) : PageBase(pWin, data, "IGMP")
     
     SetColumn(COL_IDX_CNT, "", "Cnt", COL_CNT_WIDTH, AlignRight);
     SetColumn(COL_IDX_AGE, "Age", "(s)", COL_AGE_WIDTH, AlignRight);
+    #endif
 }
 
 
 void PageIGMP::DrawData()
 {
+    #ifdef DISABLED
     GetData().IGMP.Lock();
 
     ClearData();
@@ -136,10 +139,10 @@ void PageIGMP::DrawData()
         igmpEntry.dstIP.ToString(tmpStr);
         SetData(row+1, COL_IDX_IP, std::string(tmpStr));
 
-        sprintf(tmpStr, "%*u", ColumnWidth(COL_IDX_CNT), igmpEntry.count);
+        sprintf(tmpStr, "%*u", GetColumnWidth(COL_IDX_CNT), igmpEntry.count);
         SetData(row, COL_IDX_CNT, std::string(tmpStr));
 
-        sprintf(tmpStr, "%*u", ColumnWidth(COL_IDX_AGE), ageS);
+        sprintf(tmpStr, "%*u", GetColumnWidth(COL_IDX_AGE), ageS);
         SetData(row, COL_IDX_AGE, std::string(tmpStr));
 
         igmpEntry.groupIP.ToString(tmpStr);
@@ -148,7 +151,7 @@ void PageIGMP::DrawData()
         
         row+=2;
         
-        if(row >= RowCount()-1)
+        if(row >= GetRowCount()-1)
         {
             break;
         }
@@ -160,6 +163,7 @@ void PageIGMP::DrawData()
     mvwprintw(m_pWin, PAGE_INPUT_ROW, PAGE_INPUT_COL, "[C]lear data");
 
     GetData().IGMP.Unlock();
+    #endif
 }
 
 

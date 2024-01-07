@@ -36,6 +36,7 @@ SOFTWARE.
 #define COL_IDX_BW 6
 #define COL_IDX_PEAK_BW 7
 
+
 #define COL_WIDTH_ID 2
 #define COL_WIDTH_IP (IPV6_MAX_STR_LEN-1)
 #define COL_WIDTH_PROTO 4
@@ -46,183 +47,360 @@ SOFTWARE.
 #define COL_WIDTH_PEAK_BW 8
 
 
-PageL3::PageL3(WINDOW *pWin, Data &data) : PageBase(pWin, data, "L3")
+static const std::string g_colWireHeaders1[] =
 {
-    m_scrollStart = 0;
-    
-    SetColumn(COL_IDX_ID, "", "Id", COL_WIDTH_ID, AlignRight);
-    SetColumn(COL_IDX_IP, "Dst IP", "Src IP", COL_WIDTH_IP, AlignLeft);
-    SetColumn(COL_IDX_PROTO, "", "Prot", COL_WIDTH_PROTO, AlignLeft);
-    SetColumn(COL_IDX_PORT, "DPort", "SPort", COL_WIDTH_PORT, AlignRight);
-    SetColumn(COL_IDX_PKTS, "Packets", "No.", COL_WIDTH_PKTS, AlignRight);
-    SetColumn(COL_IDX_BYTES, "Data", "Bytes", COL_WIDTH_BYTES, AlignRight);
-    SetColumn(COL_IDX_BW, "BW", "bps", COL_WIDTH_BW, AlignRight);
-    SetColumn(COL_IDX_PEAK_BW, "Peak BW", "bps", COL_WIDTH_PEAK_BW, AlignRight);
+    "",
+    "Dst IP",
+    "",
+    "DPort",
+    "Packets",
+    "Wire",
+    "BW",
+    "Peak BW"
+};
+
+static const std::string g_colDataHeaders1[] =
+{
+    "",
+    "Dst IP",
+    "",
+    "DPort",
+    "Packets",
+    "Data",
+    "BW",
+    "Peak BW"
+};
+
+
+static const std::string  g_colHeaders2[] =
+{
+    "Id",
+    "Src IP",
+    "Proto",
+    "SPort",
+    "no.",
+    "Bytes",
+    "bps",
+    "bps"
+};
+
+static const uint32_t g_colWidths[] =
+{
+    COL_WIDTH_ID,
+    COL_WIDTH_IP,
+    COL_WIDTH_PROTO,
+    COL_WIDTH_PORT,
+    COL_WIDTH_PKTS,
+    COL_WIDTH_BYTES ,
+    COL_WIDTH_BW,
+    COL_WIDTH_PEAK_BW
+};
+
+static const Align g_colAlign[] =
+{
+    AlignRight,
+    AlignLeft,
+    AlignLeft,
+    AlignRight,
+    AlignRight,
+    AlignRight,
+    AlignRight,
+    AlignRight
+};
+
+PageL3::PageL3(WINDOW *pWin, Data &data) : PageBase(pWin, data, "L3"), TableDef(data.Config, LINES-5, COLS)
+{
+}
+
+
+uint32_t PageL3::GetColumnWidth(uint32_t colIdx)
+{
+    return g_colWidths[colIdx];
+}
+
+Align PageL3::GetColumnAlignment(uint32_t colIdx)
+{
+    return g_colAlign[colIdx];
+}
+
+std::string PageL3::GetColumnHeader1(uint32_t colIdx)
+{
+    if(GetData().IsWireStats())
+    {
+        return g_colWireHeaders1[colIdx];
+    }
+    else
+    {
+        return g_colDataHeaders1[colIdx];
+    }
+}
+
+void PageL3::DrawHeaders()
+{
+    GetData().Streams.LockList();
+    TableDef::DrawHeaders(m_pWin);
+    GetData().Streams.UnlockList();
+}
+
+std::string PageL3::GetColumnHeader2(uint32_t colIdx)
+{
+    return g_colHeaders2[colIdx];
+}
+
+uint32_t PageL3::GetColumnCount(void)
+{
+    return 8;
+}
+
+uint32_t PageL3::GetRowCount(void)
+{
+    return STREAM_MAX_COUNT;
+}
+
+uint32_t PageL3::GetHeaderCount(void)
+{
+    return 2;
+}
+
+
+uint32_t PageL3::GetRowsPerEntry(void)
+{
+    return 2;
 }
 
 
 
-void PageL3::DrawData()
+std::string PageL3::GetCellStringData(uint32_t entryIdx, uint32_t line, uint32_t col)
 {
-    uint32_t row = 0;
-
+    std::string str = "";
     char tmpStr[32];
-
-    ClearData();
-
-    GetData().Streams.LockList();
-
-    uint32_t entriesPerScreen = (RowCount()-1)/2;
     
-    while(GetData().Streams.SelectedIdx() >= m_scrollStart + entriesPerScreen)
+    struct StreamItem *pItem = GetData().Streams.GetItem(entryIdx);
+
+    if(pItem == NULL)
     {
-        m_scrollStart++;
+        str = "";
     }
-    if(GetData().Streams.SelectedIdx() < m_scrollStart)
+    else if(pItem->IsInUse())
     {
-        m_scrollStart = GetData().Streams.SelectedIdx();
-    }
-    
+        PktParser pkt = pItem->ParsedPkt();
 
-    for(uint32_t i = m_scrollStart; ((i < STREAM_MAX_COUNT) && (row  < RowCount()-1)); i++)
-    {
-        struct StreamItem *pItem = GetData().Streams.GetItem(i);
-
-        SetCellColor(row, COL_IDX_ID, THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
-        SetData(row, COL_IDX_ID, std::to_string(i));
-
-        if(i == GetData().Streams.SelectedIdx())
+        if(pkt.ipHdr.isValid)
         {
-            SetSelectedRow(row);
+            if(line == 0)
+            {
+                switch(col)
+                {
+                    case COL_IDX_ID:
+                    str = std::to_string(entryIdx);
+                    break;
+                    case COL_IDX_IP:
+                    pkt.ipHdr.dstAddress.ToString(tmpStr);
+                    str = std::string(tmpStr);
+                    break;
+                    case COL_IDX_PROTO:
+                    IPProtoToStr(pkt.ipHdr.protocol, tmpStr);
+                    str = std::string(tmpStr);
+                    break;
+                    case COL_IDX_PORT:
+                    if(pkt.udpHdr.isValid)
+                    {
+                        if(GetData().IsPortNamesEnabled())
+                        {
+                            UDPPortToStr(pkt.udpHdr.dstPort, tmpStr);
+                            str = std::string(tmpStr);
+                        }
+                        else
+                        {
+                            str = std::to_string(pkt.udpHdr.dstPort);
+                        }
+                    }
+                    else if(pkt.tcpHdr.isValid)
+                    {
+                        if(GetData().IsPortNamesEnabled())
+                        {
+                            UDPPortToStr(pkt.tcpHdr.dstPort, tmpStr);
+                            str = std::string(tmpStr);
+                        }
+                        else
+                        {
+                            str = std::to_string(pkt.tcpHdr.dstPort);
+                        }
+                    }
+                    else
+                    {
+                        str ="not UDP";
+                    }
+                    break;
+                    case COL_IDX_PKTS:
+                    str = std::to_string(pItem->TotalPkts());
+                    break;
+                    case COL_IDX_BYTES:
+                    if(GetData().IsWireStats())
+                    {
+                        str = std::to_string(pItem->TotalWireBytes());
+                    }
+                    else
+                    {
+                        str = std::to_string(pItem->TotalDataBytes());
+                    }
+                    break;
+                    case COL_IDX_BW:
+                    if(GetData().IsWireStats())
+                    {
+                        str = std::to_string(pItem->WireBandwidth());
+                    }
+                    else
+                    {
+                        str = std::to_string(pItem->DataBandwidth());
+                    }
+                    break;
+                    case COL_IDX_PEAK_BW:
+                    if(GetData().IsWireStats())
+                    {
+                        str = std::to_string(pItem->PeakWireBandwidth());
+                    }
+                    else
+                    {
+                        str = std::to_string(pItem->PeakDataBandwidth());
+                    }
+                    break;
+                    default:
+                    break;
+                }
+            }
+            else
+            {
+                switch(col)
+                {
+                    case COL_IDX_IP:
+                    pkt.ipHdr.srcAddress.ToString(tmpStr);
+                    str = std::string(tmpStr);
+                    break;
+                    case COL_IDX_PORT:
+                    if(pkt.udpHdr.isValid)
+                    {
+                        if(GetData().IsPortNamesEnabled())
+                        {
+                            UDPPortToStr(pkt.udpHdr.srcPort, tmpStr);
+                            str = std::string(tmpStr);
+                        }
+                        else
+                        {
+                            str = std::to_string(pkt.udpHdr.srcPort);
+                        }
+                    }
+                    else if(pkt.tcpHdr.isValid)
+                    {
+                        if(GetData().IsPortNamesEnabled())
+                        {
+                            UDPPortToStr(pkt.tcpHdr.srcPort, tmpStr);
+                            str = std::string(tmpStr);
+                        }
+                        else
+                        {
+                            str = std::to_string(pkt.tcpHdr.srcPort);
+                        }
+                    }
+                    else
+                    {
+                        str ="or TCP";
+                    }
+                    default:
+                    break;
+                };
+            }
         }
-
-        if(pItem->IsInUse())
+        else if(line == 0)
         {
-            bool isL3 = false;
+            switch(col)
+            {
+                case COL_IDX_IP:
+                str = "(not layer 3)";
+                break;
+                case COL_IDX_ID:
+                str = std::to_string(entryIdx);
+                break;
+                default:
+                break;
+            };
+        }
+    }
+    else if(line == 0)
+    {
+        switch(col)
+        {
+            case COL_IDX_IP:
+            str = "(slot empty)";
+            break;
+            case COL_IDX_ID:
+            str = std::to_string(entryIdx);
+            break;
+            default:
+            break;
+        };
+    }
+
+    return str;
+}
+
+
+
+ThemeColor PageL3::GetCellForeColor(uint32_t entryIdx, uint32_t line, uint32_t col)
+{
+    if(col == 0)
+    {
+        return THEME_COLOR_HEADER_FG;
+    }
+    else
+    {
+        struct StreamItem *pItem = GetData().Streams.GetItem(entryIdx);
+
+        if(pItem && pItem->IsInUse())
+        {
             PktParser pkt = pItem->ParsedPkt();
 
             bool old = (pItem->AgeMS() > ENTRY_EXPIRE_MS/2);
 
-            if(old)
+            if(!pkt.ipHdr.isValid)
             {
-                SetRowForeColor(row, THEME_COLOR_OLD_FG);
+                return THEME_COLOR_HEADER_FG;
             }
-            
-            if(pkt.ipHdr.isValid)
+            else if(old)
             {
-                isL3 = true;
-                if(GetData().IsIPv4Me(pkt.ipHdr.dstAddress))
-                {
-                    SetCellForeColor(row, COL_IDX_IP, THEME_COLOR_HIGHLIGHTED_FG);
-                }
-
-                pkt.ipHdr.dstAddress.ToString(tmpStr);
-                SetData(row, COL_IDX_IP, std::string(tmpStr));
-
-                if(GetData().IsIPv4Me(pkt.ipHdr.srcAddress))
-                {
-                    SetCellForeColor(row+1, COL_IDX_IP, THEME_COLOR_HIGHLIGHTED_FG);
-                }
-                
-                pkt.ipHdr.srcAddress.ToString(tmpStr);
-                SetData(row+1, COL_IDX_IP, std::string(tmpStr));
-
-                IPProtoToStr(pkt.ipHdr.protocol, tmpStr);
-                SetData(row, COL_IDX_PROTO, std::string(tmpStr));
+                return THEME_COLOR_OLD_FG;
             }
-            else if(pkt.ipv6Hdr.isValid)
+            else if((col == COL_IDX_IP) && (line == 0) && 
+                GetData().IsIPv4Me(pkt.ipHdr.dstAddress))
             {
-                isL3 = true;
-
-                sprintf(tmpStr, IPV6_FORMAT, 
-                    IPV6_VARS(pkt.ipv6Hdr.dstAddress));
-                SetData(row, COL_IDX_IP, std::string(tmpStr));
-                sprintf(tmpStr, IPV6_FORMAT,
-                    IPV6_VARS(pkt.ipv6Hdr.srcAddress));
-                SetData(row+1, COL_IDX_IP, std::string(tmpStr));
-                IPProtoToStr(pkt.ipv6Hdr.protocol, tmpStr);
-                SetData(row, COL_IDX_PROTO, std::string(tmpStr));
+                return THEME_COLOR_HIGHLIGHTED_FG;
             }
-
-            if(isL3)
+            else if((col == COL_IDX_IP) && (line == 1) && 
+                GetData().IsIPv4Me(pkt.ipHdr.srcAddress))
             {
-                if(pkt.udpHdr.isValid)
-                {
-                    if(GetData().IsPortNamesEnabled())
-                    {
-                        UDPPortToStr(pkt.udpHdr.dstPort, tmpStr);
-                        SetData(row, COL_IDX_PORT, std::string(tmpStr));
-                        UDPPortToStr(pkt.udpHdr.srcPort, tmpStr);
-                        SetData(row+1, COL_IDX_PORT, std::string(tmpStr));
-                    }
-                    else
-                    {
-                        SetData(row, COL_IDX_PORT, std::to_string(
-                            pkt.udpHdr.dstPort));
-                        SetData(row+1, COL_IDX_PORT, std::to_string(
-                            pkt.udpHdr.srcPort));
-                    }
-                }
-                else if(pkt.tcpHdr.isValid)
-                {
-                    if(GetData().IsPortNamesEnabled())
-                    {
-                        TCPPortToStr(pkt.tcpHdr.dstPort, tmpStr);
-                        SetData(row, COL_IDX_PORT, std::string(tmpStr));
-                        TCPPortToStr(pkt.tcpHdr.srcPort, tmpStr);
-                        SetData(row+1, COL_IDX_PORT, std::string(tmpStr));
-                    }
-                    else
-                    {
-                        SetData(row, COL_IDX_PORT, std::to_string(
-                            pkt.tcpHdr.dstPort));
-                        SetData(row+1, COL_IDX_PORT, std::to_string(
-                            pkt.tcpHdr.srcPort));
-                    }
-                }
-
-                SetData(row, COL_IDX_PKTS, std::to_string(pItem->TotalPkts()));
-
-                if(GetData().IsWireStats())
-                {
-                    SetData(row, COL_IDX_BYTES, std::to_string(
-                        pItem->TotalWireBytes()));
-                    Base10ToSIStr(pItem->WireBandwidth(), tmpStr);
-                    SetData(row, COL_IDX_BW, std::string(tmpStr));
-                    Base10ToSIStr(pItem->PeakWireBandwidth(), tmpStr);
-                    SetData(row, COL_IDX_PEAK_BW, std::string(tmpStr));
-                }
-                else
-                {
-                    SetData(row, COL_IDX_BYTES, std::to_string(
-                        pItem->TotalDataBytes()));
-                    Base10ToSIStr(pItem->DataBandwidth(), tmpStr);
-                    SetData(row, COL_IDX_BW, std::string(tmpStr));
-                    Base10ToSIStr(pItem->PeakDataBandwidth(), tmpStr);
-                    SetData(row, COL_IDX_PEAK_BW, std::string(tmpStr));
-                }
-
+                return THEME_COLOR_HIGHLIGHTED_FG;
             }
             else
             {
-                SetData(row, COL_IDX_IP, "(not Layer 3)");
+                return THEME_COLOR_NORMAL_FG;
             }
         }
         else
         {
-            SetData(row, COL_IDX_IP, "(slot empty)");
+            return THEME_COLOR_HEADER_FG;
         }
-        
-        row+=2;
     }
+}
+
+
+void PageL3::DrawData()
+{
+    GetData().Streams.LockList();
+    TableDef::DrawData(m_pWin);
     GetData().Streams.UnlockList();
 
-    PageBase::TableDef::DrawData(m_pWin);
-
     SetColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
-    mvwprintw(m_pWin, PAGE_INPUT_ROW, PAGE_INPUT_COL, 
-        "[C]lear stats; Sort [B]W, dst [I]P, [P]port; Toggle [W]ire stats, port [N]ames");
-
+    mvwprintw(m_pWin, PAGE_INPUT_ROW, PAGE_INPUT_COL, "[C]lear all; Clear [S]tats; Sort [B]W, dst [I]P; Toggle [W]ire stats, port [N]ames");
 }
 
 
@@ -230,6 +408,16 @@ bool PageL3::OnKeyPress(int ch)
 {
     switch(ch)
     {
+        case KEY_HOME:
+        GetData().Streams.Home();
+        return true;
+        break;
+
+        case KEY_END:
+        GetData().Streams.End();
+        return true;
+        break;
+
         case KEY_PPAGE:
         GetData().Streams.PageUp();
         return true;
@@ -266,6 +454,11 @@ bool PageL3::OnKeyPress(int ch)
         break;
 
         case 'C':
+        GetData().Streams.Clear();
+        return true;
+        break;
+
+        case 'S':
         GetData().Streams.ClearStats();
         return true;
         break;
@@ -274,12 +467,11 @@ bool PageL3::OnKeyPress(int ch)
         if(GetData().IsWireStats())
         {
             GetData().SetDataStats();
-            SetColumnLabel(COL_IDX_BYTES, "Data", "Bytes");
+
         }
         else
         {
             GetData().SetWireStats();
-            SetColumnLabel(COL_IDX_BYTES, "Wire", "Bytes");
         }
 
         case 'N':
@@ -298,5 +490,16 @@ bool PageL3::OnKeyPress(int ch)
         break;
     }
     
+    return false;
+}
+
+
+int32_t PageL3::GetSelectedIdx(void)
+{
+    return (int32_t)GetData().Streams.SelectedIdx();
+}
+
+bool PageL3::IsCellSelected(uint32_t rowIdx, uint32_t colIdx)
+{
     return false;
 }

@@ -3,10 +3,55 @@ project(babyshark VERSION 1.2 LANGUAGES CXX)
 
 message("${CMAKE_PROJECT_NAME} version ${CMAKE_PROJECT_VERSION}")
 
-FILE(GLOB C_SOURCES src/*.c)
-FILE(GLOB CPP_SOURCES src/*.cpp)
+# FILE(GLOB CPP_SOURCES src/*.cpp)
 
-add_executable(${CMAKE_PROJECT_NAME} ${C_SOURCES} ${CPP_SOURCES})
+set(CPP_SOURCES  
+src/arpdata.cpp       
+src/main.cpp          
+src/pkt_defs.cpp
+src/arp_parser.cpp    
+src/page_arp.cpp      
+src/pkt_parser.cpp
+src/checksum16.cpp    
+src/page_base.cpp     
+src/pktstats.cpp
+src/common.cpp        
+# src/page_gen.cpp      
+src/port.cpp
+src/config.cpp        
+src/page_help.cpp     
+src/port_list.cpp
+src/data.cpp          
+src/page_ifaces.cpp   
+src/streamitem.cpp
+src/draw_common.cpp   
+# src/page_igmp.cpp     
+src/streamlist.cpp
+src/eth_parser.cpp    
+src/page_l2.cpp       
+src/table.cpp
+src/igmpdata.cpp      
+src/page_l3.cpp       
+src/tcp_parser.cpp
+src/igmp_parser.cpp   
+src/page_log.cpp      
+src/theme.cpp
+src/ipv4_address.cpp  
+# src/page_options.cpp  
+src/themes.cpp
+src/ipv4_parser.cpp   
+# src/page_pkts.cpp     
+src/tinyxml2.cpp
+src/ipv6_parser.cpp   
+src/page_raw.cpp      
+src/udp_parser.cpp
+src/loglist.cpp       
+src/pages.cpp
+src/mac_address.cpp   
+src/page_stats.cpp)
+
+
+add_executable(${CMAKE_PROJECT_NAME} ${CPP_SOURCES})
 target_link_libraries(${CMAKE_PROJECT_NAME} pcap ncurses pthread)
 target_compile_definitions(${CMAKE_PROJECT_NAME} PUBLIC VERSION=\"${CMAKE_PROJECT_VERSION}\")
 

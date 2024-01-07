@@ -44,8 +44,8 @@ PagePkts::PagePkts(WINDOW *pWin, Data &data) : PageBase(pWin, data, "Pkts")
 
 void PagePkts::DrawHeaders()
 {
-    SetRowSelect(false);
-    SetSelectedColumn(1);
+    // SetRowSelect(false);
+    // SetSelectedColumn(1);
 
     int row = HEADER_ROW_START;
 

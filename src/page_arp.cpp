@@ -34,101 +34,198 @@ SOFTWARE.
 #define COL_IDX_RESP_CNT 4
 #define COL_IDX_AGE 5
 
-PageARP::PageARP(WINDOW *pWin, Data &data) : PageBase(pWin, data, "ARP")
+
+static const std::string g_colHeaders[6][2] =
 {
-    SetColumn(COL_IDX_ID, "", "Id", 2, AlignRight);
-    SetColumn(COL_IDX_IP, "Requested IP", "Requester IP", (IPV4_MAX_STR_LEN-1), AlignLeft);
-    SetColumn(COL_IDX_MAC, "", "Response MAC", (MAC_ADDRESS_STR_LEN-1), AlignLeft);
+    {"", "Id"},
+    {"Requested IP", "Requester IP"},
+    {"Response MAC", ""},
+    {"Req", "Count"},
+    {"Resp", "Count"},
+    {"Req Age (s)", "Resp Age (s)"}
+};
+
+static const uint32_t g_colWidths[6] =
+{
+    2,
+    (IPV4_MAX_STR_LEN-1),
+    (MAC_ADDRESS_STR_LEN-1),
+    8,
+    8,
+    13
+};
+
+static const Align g_colAlign[6] =
+{
+    AlignRight,
+    AlignLeft,
+    AlignLeft,
+    AlignRight,
+    AlignRight,
+    AlignRight
+};
+
+
+PageARP::PageARP(WINDOW *pWin, Data &data) : PageBase(pWin, data, "ARP"), TableDef(data.Config, LINES-5, COLS)
+{
+}
+
+
+uint32_t PageARP::GetColumnWidth(uint32_t colIdx)
+{
+    return g_colWidths[colIdx];
+}
+
+Align PageARP::GetColumnAlignment(uint32_t colIdx)
+{
+    return g_colAlign[colIdx];
+}
+
+std::string PageARP::GetColumnHeader1(uint32_t colIdx)
+{
+    return g_colHeaders[colIdx][0];
+}
+
+std::string PageARP::GetColumnHeader2(uint32_t colIdx)
+{
+    return g_colHeaders[colIdx][1];
+}
+
+uint32_t PageARP::GetColumnCount(void)
+{
+    return 6;
+}
+
+uint32_t PageARP::GetHeaderCount(void)
+{
+    return 2;
+}
+
+
+uint32_t PageARP::GetRowsPerEntry(void)
+{
+    return 2;
+}
+
+uint32_t PageARP::GetRowCount(void)
+{
+    return GetData().ARP.size();
+}
+
+void PageARP::DrawHeaders()
+{
+    GetData().ARP.Lock();
+    TableDef::DrawHeaders(m_pWin);
+    GetData().ARP.Unlock();
+}
+
+
+std::string PageARP::GetCellStringData(uint32_t entryIdx, uint32_t line, uint32_t col)
+{
+    std::string str = "";
+    char tmpStr[32];
     
-    SetColumn(COL_IDX_REQ_CNT, "Req", "Count", 8, AlignRight);
-    SetColumn(COL_IDX_RESP_CNT, "Resp", "Count", 8, AlignRight);
-    SetColumn(COL_IDX_AGE, "Req Age (s)", "Resp Age (s)", 13, AlignRight);
+    ARPEntry arpEntry = GetData().ARP[entryIdx];
+
+    uint64_t nowUS = getTimeUS();
+
+    uint32_t requestAgeS;
+    uint32_t responseAgeS;
+        
+    if(line == 0)
+    {
+        switch(col)
+        {
+            case COL_IDX_ID:
+            str = std::to_string(entryIdx);
+            break;
+
+            case COL_IDX_IP:
+            arpEntry.requestedIP.ToString(tmpStr);
+            str = std::string(tmpStr);
+            break;
+            case COL_IDX_MAC:
+            if(arpEntry.responseValid)
+            {
+                arpEntry.responseMAC.ToString(tmpStr);
+                str = std::string(tmpStr);
+            }
+            break;
+            case COL_IDX_REQ_CNT:
+            str = std::to_string(arpEntry.requestCount);
+            break;
+            case COL_IDX_RESP_CNT:
+            str = std::to_string(arpEntry.responseCount);
+            break;
+            case COL_IDX_AGE:
+            requestAgeS  = (arpEntry.lastRequestTimeUS == 0) ? 0:
+                (nowUS - arpEntry.lastRequestTimeUS) /1000000ull;
+            str = std::to_string(requestAgeS);
+            break;
+
+            default:
+            break;
+        };
+    }
+    else
+    {
+        switch(col)
+        {
+            case COL_IDX_IP:
+            arpEntry.requesterIP.ToString(tmpStr);
+            str = std::string(tmpStr);
+            break;
+            case COL_IDX_MAC:
+            break;
+            
+            case COL_IDX_AGE:
+            responseAgeS  = (arpEntry.lastResponseTimeUS == 0) ? 0:
+                (nowUS - arpEntry.lastResponseTimeUS) /1000000ull;
+            str = std::to_string(responseAgeS);
+            break;
+            
+            default:
+            break;
+        };
+    }
+
+    return str;
+}
+
+ThemeColor PageARP::GetCellForeColor(uint32_t entryIdx, uint32_t line, uint32_t col)
+{
+    if(col == 0)
+    {
+        return THEME_COLOR_HEADER_FG;
+    }
+    else
+    {
+        ARPEntry arpEntry = GetData().ARP[entryIdx];
+
+        uint64_t nowUS = getTimeUS();
+        uint32_t requestAgeS  = (arpEntry.lastRequestTimeUS == 0) ? 0:
+            (nowUS - arpEntry.lastRequestTimeUS) /1000000ull;
+
+        if(requestAgeS > 5)
+        {
+            return THEME_COLOR_OLD_FG;
+        }
+        else
+        {
+            return THEME_COLOR_NORMAL_FG;
+        }
+    }
 }
 
 
 void PageARP::DrawData()
 {
     GetData().ARP.Lock();
-
-    ClearData();
-    
-    uint32_t row = 0;
-    
-    char tmpStr[32];
-
-    for(uint32_t i = GetData().ARP.SelectedIdx(); i < GetData().ARP.size(); i++)
-    {
-        ARPEntry arpEntry = GetData().ARP[i];
-
-        SetCellForeColor(row, COL_IDX_ID, THEME_COLOR_HEADER_FG);
-        SetData(row, COL_IDX_ID, std::to_string(i));
-
-        uint64_t nowUS = getTimeUS();
-        uint32_t requestAgeS  = (arpEntry.lastRequestTimeUS == 0) ? 0:
-            (nowUS - arpEntry.lastRequestTimeUS) /1000000ull;
-
-        uint32_t responseAgeS  = (arpEntry.lastResponseTimeUS == 0) ? 0:
-            (nowUS - arpEntry.lastResponseTimeUS) /1000000ull;
-
-        if(requestAgeS > 5)
-        {
-            SetCellForeColor(row, COL_IDX_IP, THEME_COLOR_OLD_FG);
-            SetCellForeColor(row+1, COL_IDX_IP, THEME_COLOR_OLD_FG);
-            SetCellForeColor(row, COL_IDX_MAC, THEME_COLOR_OLD_FG);
-            SetCellForeColor(row, COL_IDX_REQ_CNT, THEME_COLOR_OLD_FG);
-            SetCellForeColor(row, COL_IDX_RESP_CNT, THEME_COLOR_OLD_FG);
-            SetCellForeColor(row, COL_IDX_AGE, THEME_COLOR_OLD_FG);
-            SetCellForeColor(row+1, COL_IDX_AGE, THEME_COLOR_OLD_FG);
-        }
-        else
-        {
-            SetCellForeColor(row, COL_IDX_IP, THEME_COLOR_NORMAL_FG);
-            SetCellForeColor(row+1, COL_IDX_IP, THEME_COLOR_NORMAL_FG);
-            SetCellForeColor(row, COL_IDX_MAC, THEME_COLOR_NORMAL_FG);
-            SetCellForeColor(row, COL_IDX_REQ_CNT, THEME_COLOR_NORMAL_FG);
-            SetCellForeColor(row, COL_IDX_RESP_CNT, THEME_COLOR_NORMAL_FG);
-            SetCellForeColor(row, COL_IDX_AGE, THEME_COLOR_NORMAL_FG);
-            SetCellForeColor(row+1, COL_IDX_AGE, THEME_COLOR_NORMAL_FG);
-        }
-
-        arpEntry.requestedIP.ToString(tmpStr);
-        SetData(row, COL_IDX_IP, std::string(tmpStr));
-
-        arpEntry.requesterIP.ToString(tmpStr);
-        SetData(row+1, COL_IDX_IP, std::string(tmpStr));
-        
-        sprintf(tmpStr, "%*u", ColumnWidth(COL_IDX_REQ_CNT), arpEntry.requestCount);
-        SetData(row, COL_IDX_REQ_CNT, std::string(tmpStr));
-
-        sprintf(tmpStr, "%*u", ColumnWidth(COL_IDX_AGE), requestAgeS);
-        SetData(row, COL_IDX_AGE, std::string(tmpStr));
-
-        if(arpEntry.responseValid)
-        {
-            arpEntry.responseMAC.ToString(tmpStr);
-            SetData(row, COL_IDX_MAC, std::string(tmpStr));
-
-            sprintf(tmpStr, "%*u", ColumnWidth(COL_IDX_RESP_CNT), arpEntry.responseCount);
-            SetData(row, COL_IDX_RESP_CNT, std::string(tmpStr));
-
-            sprintf(tmpStr, "%*u", ColumnWidth(COL_IDX_AGE), responseAgeS);
-            SetData(row+1, COL_IDX_AGE, std::string(tmpStr));
-        }
-
-        row += 2;
-        
-        if(row >= RowCount()-1)
-        {
-            break;
-        }
-    }
-
-    PageBase::TableDef::DrawData(m_pWin);
+    TableDef::DrawData(m_pWin);
+    GetData().ARP.Unlock();
 
     SetColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
     mvwprintw(m_pWin, PAGE_INPUT_ROW, PAGE_INPUT_COL, "[C]lear data");
-
-    GetData().ARP.Unlock();
 }
 
 
@@ -167,4 +264,10 @@ bool PageARP::OnKeyPress(int ch)
     }
     
     return false;
+}
+
+
+int32_t PageARP::GetSelectedIdx(void)
+{
+    return (int32_t)GetData().ARP.SelectedIdx();
 }

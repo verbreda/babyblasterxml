@@ -29,18 +29,65 @@ SOFTWARE.
 #include "draw_common.h"
 #include "page_base.h"
 #include "data.h"
+#include "loglist.h"
 
-
-class PageLog : public PageBase
+class PageLog : public PageBase, TableDef
 {
-    uint32_t m_displayRowCount;
-    uint32_t m_selectedRowIdx;
-    // uint32_t m_scrollPktNo;
-    bool m_autoScroll;
+    uint32_t m_selectedIdx;
 public:
     PageLog(WINDOW *pWin, Data &data);
+    void DrawHeaders() override;
     void DrawData() override;
     bool OnKeyPress(int ch) override;
+
+    uint32_t GetColumnCount(void) override;
+    uint32_t GetRowCount(void) override;
+    std::string GetCellStringData(uint32_t entryIdx, uint32_t line, uint32_t col) override;
+    ThemeColor GetCellForeColor(uint32_t entryIdx, uint32_t line, uint32_t col) override;
+    uint32_t GetColumnWidth(uint32_t colIdx) override;
+    Align GetColumnAlignment(uint32_t colIdx) override;
+    std::string GetColumnHeader1(uint32_t colIdx) override;
+    int32_t GetSelectedIdx(void) override;
+
+
+    void Home()
+    {
+        m_selectedIdx = 0;
+    }
+    void End()
+    {
+        m_selectedIdx = GetData().Log.Count()-1;
+    }
+
+    void PageUp() 
+    { 
+        m_selectedIdx = 
+            (m_selectedIdx >= PAGE_SCROLL_DEFAULT_COUNT) ?
+            m_selectedIdx - PAGE_SCROLL_DEFAULT_COUNT :
+            0;
+    }
+    void PageDown() 
+    { 
+        m_selectedIdx = 
+            (m_selectedIdx + PAGE_SCROLL_DEFAULT_COUNT < GetData().Log.Count()) ?
+            m_selectedIdx + PAGE_SCROLL_DEFAULT_COUNT :
+            GetData().Log.Count()-1;
+    }
+    void LineUp() 
+    { 
+        m_selectedIdx = 
+            (m_selectedIdx > 0) ?
+            m_selectedIdx - 1 :
+            0;
+    }
+    void LineDown() 
+    { 
+        m_selectedIdx = 
+            (m_selectedIdx + 1 < GetData().Log.Count()) ?
+            m_selectedIdx + 1 :
+            GetData().Log.Count() - 1;
+    }
+
 };
 
 #endif

@@ -42,6 +42,7 @@ SOFTWARE.
 
 PageGen::PageGen(WINDOW *pWin, Data &data) : PageBase(pWin, data, "Gen")
 {
+    #ifdef DISABLED
     SetColumn(COL_IDX_ID, "Id", COL_WIDTH_ID, AlignRight);
     SetColumn(COL_IDX_NAME, "Interface", COL_WIDTH_NAME, AlignLeft);
     SetColumn(COL_IDX_TX_STATUS, "TX Status", COL_WIDTH_TX_STATUS, AlignLeft);
@@ -50,11 +51,13 @@ PageGen::PageGen(WINDOW *pWin, Data &data) : PageBase(pWin, data, "Gen")
 
     SetRowSelect(false);
     SetSelectedColumn(COL_IDX_NAME);
+    #endif
 }
 
 
 void PageGen::DrawData()
 {
+    #ifdef DISABLED
     ClearData();
     
     uint32_t row = 0;
@@ -110,7 +113,7 @@ void PageGen::DrawData()
     SetColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
     mvwprintw(m_pWin, PAGE_INPUT_ROW, PAGE_INPUT_COL, "[Space] to toggle transmit on interface");
     
-    
+    #endif
 }
 
 bool PageGen::OnKeyPress(int ch) 

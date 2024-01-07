@@ -45,6 +45,9 @@ class LogList
     uint32_t m_nextIdx = 0;
     uint32_t m_lastIdx = 0;
     uint32_t m_count = 0;
+    uint32_t m_nextPktNo = 0;
+
+
 
 public:
     LogList();
@@ -63,6 +66,7 @@ public:
 public:
 
     struct LogEntry * GetItemFromTail(uint32_t idx);
+    struct LogEntry * GetItemFromHead(uint32_t idx);
 
 };
 
