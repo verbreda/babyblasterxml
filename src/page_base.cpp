@@ -92,8 +92,8 @@ void PageBase::DrawPacketHexView(PktParser & pkt, uint32_t startRow, uint32_t ro
 
     if(pkt.tcpHdr.isValid)
     {
-        memset(&hdrColors[hdrOffset], COLOR_BRIGHT_MAGENTA, pkt.tcpHdr.dataOffset);
-        hdrOffset += pkt.tcpHdr.dataOffset;
+        memset(&hdrColors[hdrOffset], COLOR_BRIGHT_MAGENTA, pkt.tcpHdr.dataOffset*4);
+        hdrOffset += pkt.tcpHdr.dataOffset*4;
     }
 
     uint8_t *pPtr = pkt.lastPacket;
