@@ -117,7 +117,7 @@ std::string PageGen::GetCellStringData(uint32_t entryIdx, uint32_t line, uint32_
             break;
 
             case COL_IDX_TX_STATUS:
-            if(pEntry->isActive)
+            if(pEntry->isTxActive)
             {
                 str = "Active";
             }
@@ -159,7 +159,7 @@ ThemeColor PageGen::GetCellForeColor(uint32_t entryIdx, uint32_t line, uint32_t 
             break;
 
             case COL_IDX_TX_STATUS:
-            if(pEntry->isActive)
+            if(pEntry->isTxActive)
             {
                 return THEME_COLOR_ACTIVE_FG;
             }
