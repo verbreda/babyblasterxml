@@ -173,13 +173,13 @@ Status_t InputIPv4Address(WINDOW *pWin, IPv4Address & ip)
     return STATUS_ERROR;
 }
 
-Status_t InputS32(WINDOW *pWin, int32_t *pNum)
+Status_t InputS32(WINDOW *pWin, int32_t *pNum, int32_t min, int32_t max)
 {
     char str[10]={0};
     if(STATUS_OK == InputStr(pWin, str, 10))
     {
         long val = strtol(str, NULL, 0);
-        if((val != LONG_MIN) && (val != LONG_MAX))
+        if((val >= min) && (val <= max))
         {
             *pNum = (int32_t) val;
             return STATUS_OK;
@@ -189,10 +189,10 @@ Status_t InputS32(WINDOW *pWin, int32_t *pNum)
     return STATUS_ERROR;
 }
 
-Status_t InputU32(WINDOW *pWin, uint32_t *pNum)
+Status_t InputU32(WINDOW *pWin, uint32_t *pNum, uint32_t min, uint32_t max)
 {
     int32_t val =0;
-    if(STATUS_OK == InputS32(pWin, &val))
+    if(STATUS_OK == InputS32(pWin, &val, (int32_t)min, (int32_t)max))
     {
         *pNum = (uint32_t)val;
         return STATUS_OK;
@@ -200,10 +200,10 @@ Status_t InputU32(WINDOW *pWin, uint32_t *pNum)
     return STATUS_ERROR;
 }
 
-Status_t InputU8(WINDOW *pWin, uint8_t *pNum)
+Status_t InputU8(WINDOW *pWin, uint8_t *pNum, uint8_t min, uint8_t max)
 {
     int32_t val =0;
-    if(STATUS_OK == InputS32(pWin, &val))
+    if(STATUS_OK == InputS32(pWin, &val, (int32_t)min, (int32_t)max))
     {
         *pNum = (uint8_t)val;
         return STATUS_OK;
@@ -211,10 +211,10 @@ Status_t InputU8(WINDOW *pWin, uint8_t *pNum)
     return STATUS_ERROR;
 }
 
-Status_t InputU16(WINDOW *pWin, uint16_t *pNum)
+Status_t InputU16(WINDOW *pWin, uint16_t *pNum, uint16_t min, uint16_t max)
 {
     int32_t val =0;
-    if(STATUS_OK == InputS32(pWin, &val))
+    if(STATUS_OK == InputS32(pWin, &val, (int32_t)min, (int32_t)max))
     {
         *pNum = (uint16_t)val;
         return STATUS_OK;

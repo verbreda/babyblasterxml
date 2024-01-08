@@ -59,12 +59,12 @@ void PageRaw::DrawHeaders()
 
 void PageRaw::DrawData()
 {
+    uint32_t row = DATA_ROW_START;
+
     char tmpStr[32];
 
-    int row = DATA_ROW_START;
-
     wmove(m_pWin, row, COL_S);
-    wclrtobot(m_pWin);
+    //wclrtobot(m_pWin);
 
     row = HEADER_ROW_START;
     setcolor(m_pWin, COLOR_BRIGHT_RED, GetConfig().GetThemeColor(THEME_COLOR_PRIMARY_BG));

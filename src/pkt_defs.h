@@ -37,9 +37,10 @@ struct PktDef
 {
     std::string name;
     uint32_t periodUS;
+    uint32_t noThreads;
     PktParser def;
     
-    PktDef() : name("undefined"), periodUS(1000000)
+    PktDef() : name("undefined"), periodUS(1000000), noThreads(1)
     {
         def.Clear();
         def.ethHdr.dstMac.FromString(DEFAULT_DST_MAC);
@@ -56,7 +57,7 @@ struct PktDef
         def.udpHdr.dstPort = 1234;
         def.udpHdr.isValid = true;
         def.pktLenB = 128;
-        def.payloadLen = DEFAULT_PAYLOAD_LEN;
+        def.payloadLen = def.pktLenB - 18 - 20 - 8;
     }
 };
 

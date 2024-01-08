@@ -33,8 +33,6 @@ SOFTWARE.
 #include <vector>
 #include <mutex>
 
-
-
 class PortList : public std::vector<PortPCAP*>
 {
     std::mutex m_mutex;
@@ -44,6 +42,8 @@ class PortList : public std::vector<PortPCAP*>
     
     explicit PortList();
     virtual ~PortList();
+
+    void QueryInterfaces();
 
     void SetCallback(fPCAPRecvCallback rxCallback, void * pRef);
 

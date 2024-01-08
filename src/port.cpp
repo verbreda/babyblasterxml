@@ -204,7 +204,7 @@ void PortPCAP::captureThread()
         }
         else
         {
-            usleep(12);
+            usleep(5);
         }
         
     }
@@ -216,16 +216,17 @@ void PortPCAP::transmitThread()
     uint8_t payload[ETH_MAX_PKT_LEN_B];
     
     uint8_t pPacket[ETH_MAX_PKT_LEN_B];
-   
+
     while(isTxActive)
     {
         UNPACK_U32_ARR(payload, 0, seqNo);
-        for(uint32_t i=4; i< ETH_MAX_PKT_LEN_B; i++)
+        
+        for(uint32_t i=4; i< m_txPktDef.def.payloadLen; i++)
         {
             payload[i] = (uint8_t)(seqNo+i)%255;
         }
 
-        uint32_t pktLen = m_txPktDef.def.Build(pPacket, payload, m_txPktDef.def.pktLenB);
+        uint32_t pktLen = m_txPktDef.def.Build(pPacket, payload, m_txPktDef.def.payloadLen);
     
         pcap_inject(m_pcap, pPacket, pktLen);
         usleep(m_txPktDef.periodUS);
@@ -279,25 +280,55 @@ Status_t PortPCAP::StartTransmit()
 {
     if(m_txPktDef.name != "undefined")
     {
-        
-        m_transmitThreadRef = std::thread (&PortPCAP::transmitThread, this);
+        m_txPktDef.def.payloadLen = m_txPktDef.def.pktLenB;
+
+        if(m_txPktDef.def.ethHdr.isValid)
+        {
+            m_txPktDef.def.payloadLen -= 14;
+            if(m_txPktDef.def.ethHdr.isTagged)
+            {
+                m_txPktDef.def.payloadLen -= 4;
+            }
+
+            if(m_txPktDef.def.ipHdr.isValid)
+            {
+                m_txPktDef.def.payloadLen -= 20;
+
+                if(m_txPktDef.def.udpHdr.isValid)
+                {
+                    m_txPktDef.def.payloadLen -= 8;
+                }
+            }
+        }
 
         isTxActive = true;
-        if(m_transmitThreadRef.joinable())
+
+        for(uint32_t i=0; i< m_txPktDef.noThreads; i++)
         {
-            return STATUS_OK;
+            m_transmitThreadRef[i] = std::thread (&PortPCAP::transmitThread, this);
+        }
+
+        for(uint32_t i=0; i< m_txPktDef.noThreads; i++)
+        {
+            if(!m_transmitThreadRef[i].joinable())
+            {
+                return STATUS_ERROR;
+            }
         }
     }
 
-    return STATUS_ERROR;
+    return STATUS_OK;
 }
 
 void PortPCAP::StopTransmit()
 {
     isTxActive = false;
-    if (m_transmitThreadRef.joinable())
+    for(uint32_t i=0; i< m_txPktDef.noThreads; i++)
     {
-        m_transmitThreadRef.join();
+        if (m_transmitThreadRef[i].joinable())
+        {
+            m_transmitThreadRef[i].join();
+        }
     }
 }
 
