@@ -52,6 +52,7 @@ Data::Data()
     m_isPaused = false;
     m_showWireStats = false;
     m_showPortNames = true;
+    m_isPktHexViewEnabled = true;
 
     Ports.SetCallback(captureCallback, this);
 

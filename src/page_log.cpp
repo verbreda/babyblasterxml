@@ -203,25 +203,13 @@ void PageLog::DrawData()
 
     if(pEntry != NULL)
     {
-        int col = 4;
-        for(uint32_t b = 0; b < pEntry->pkt.pktLenB; b++)
+        if(GetData().IsPacketHexViewEnabled())
         {
-            if(b % 16 == 0)
-            {
-                row++;
-                col = 2;
-                SetColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
-                mvwprintw(m_pWin, row, col, "%4u ", b);
-                col+=6;
-            }
-            if(b % 8 == 0)
-            {
-                col+=3;
-            }
-            
-            SetColor(THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
-            mvwprintw(m_pWin, row, col, "%02x ", pEntry->pkt.lastPacket[b]);
-            col+=3;
+            DrawPacketHexView(pEntry->pkt, row, PAGE_INPUT_ROW-row-1);
+        }
+        else
+        {
+            DrawPacketDecodeView(pEntry->pkt, row, PAGE_INPUT_ROW-row-1);
         }
     }
 

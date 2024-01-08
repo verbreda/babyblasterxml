@@ -57,3 +57,156 @@ void PageBase::SetColor(ThemeColor fg, ThemeColor bg)
         GetConfig().GetThemeColor(bg));
 }
 
+void PageBase::DrawPacketHexView(PktParser & pkt, uint32_t startRow, uint32_t rowCount)
+{
+    uint8_t hdrColors[64];
+    memset(hdrColors, COLOR_BRIGHT_WHITE, 64);
+
+    uint32_t row = startRow;
+    uint32_t lastRow = startRow + rowCount;
+
+    uint32_t hdrOffset = 0;
+
+    if(pkt.ethHdr.isTagged)
+    {
+        memset(&hdrColors[hdrOffset], COLOR_BRIGHT_RED,  ETH_MAX_HDR_LEN_B);
+        hdrOffset += ETH_MAX_HDR_LEN_B;
+    }
+    else
+    {
+        memset(&hdrColors[hdrOffset], COLOR_BRIGHT_RED, ETH_MIN_HDR_LEN_B);
+        hdrOffset += ETH_MIN_HDR_LEN_B;
+    }
+
+    if(pkt.ipHdr.isValid)
+    {
+        memset(&hdrColors[hdrOffset], COLOR_BRIGHT_YELLOW, pkt.ipHdr.IHL*4);
+        hdrOffset += pkt.ipHdr.IHL*4;
+    }
+    
+    if(pkt.udpHdr.isValid)
+    {
+        memset(&hdrColors[hdrOffset], COLOR_BRIGHT_GREEN, 8);
+        hdrOffset += 8;
+    }
+
+    if(pkt.tcpHdr.isValid)
+    {
+        memset(&hdrColors[hdrOffset], COLOR_BRIGHT_MAGENTA, pkt.tcpHdr.dataOffset);
+        hdrOffset += pkt.tcpHdr.dataOffset;
+    }
+
+    uint8_t *pPtr = pkt.lastPacket;
+    
+    int col = 4;
+    uint32_t copyLen = MIN(pkt.pktLenB, ETH_MAX_PKT_LEN_B);
+
+    for(uint32_t b = 0; b < copyLen; b++)
+    {
+        if(b % 16 == 0)
+        {
+            col = 2;
+            SetColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
+            mvwprintw(m_pWin, row, col, "%4u ", b);
+            col+=6;
+        }
+
+        if(b % 8 == 0)
+        {
+            col+=3;
+        }
+        
+        if(b < 64)
+        {
+            setcolor(m_pWin, hdrColors[b], THEME_COLOR_PRIMARY_BG);
+        }
+        else
+        {
+            SetColor(THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
+        }
+
+        mvwprintw(m_pWin, row, col, "%02x ", *pPtr);
+        col+=3;
+        pPtr++;  
+
+        if(b % 16 == 15)
+        {
+            row++;
+            if(row > lastRow)
+            {
+                break;
+            }
+        }
+    }
+}
+
+void PageBase::DrawPacketDecodeView(PktParser & pkt, uint32_t startRow, uint32_t rowCount)
+{
+    char tmpStr[32];
+    uint32_t col = 4;
+    //uint32_t col2 = 24;
+
+    uint32_t row = startRow;
+    wmove(m_pWin, row, col);
+
+    setcolor(m_pWin, COLOR_BRIGHT_RED, THEME_COLOR_PRIMARY_BG);
+
+    pkt.ethHdr.dstMac.ToString(tmpStr);   
+    wprintw(m_pWin, "Dst MAC: %s", tmpStr);
+
+    pkt.ethHdr.srcMac.ToString(tmpStr);
+    wprintw(m_pWin, "\tSrc MAC: %s", tmpStr);
+
+    row++;
+    wmove(m_pWin, row, col);
+
+    EthTypeToStr(pkt.ethHdr.ethType, tmpStr);
+    wprintw(m_pWin, "EthType: %s\tVID: %u\tPCP: %u\tDEI: %u", 
+        tmpStr, pkt.ethHdr.vid, pkt.ethHdr.pcp, pkt.ethHdr.dei);
+
+    row++;
+    wmove(m_pWin, row, col);
+
+    if(pkt.ipHdr.isValid)
+    {
+        setcolor(m_pWin, COLOR_BRIGHT_YELLOW, THEME_COLOR_PRIMARY_BG);
+        
+        pkt.ipHdr.srcAddress.ToString(tmpStr);
+        wprintw(m_pWin, "Src IP: %s", tmpStr);
+
+        pkt.ipHdr.dstAddress.ToString(tmpStr);
+        wprintw(m_pWin, "\tDst IP: %s", tmpStr);
+
+        row++;
+        wmove(m_pWin, row, col);
+
+        IPProtoToStr(pkt.ipHdr.protocol, tmpStr);
+        wprintw(m_pWin, "Proto: %s", tmpStr);
+
+        row++;
+        wmove(m_pWin, row, col);
+    }
+    else if(pkt.ipv6Hdr.isValid)
+    {
+        setcolor(m_pWin, COLOR_BRIGHT_YELLOW, THEME_COLOR_PRIMARY_BG);
+    }
+
+    if(pkt.udpHdr.isValid)
+    {
+        setcolor(m_pWin, COLOR_BRIGHT_GREEN, THEME_COLOR_PRIMARY_BG);
+        
+    }
+    else if(pkt.tcpHdr.isValid)
+    {
+        setcolor(m_pWin, COLOR_BRIGHT_MAGENTA, THEME_COLOR_PRIMARY_BG);
+    }
+
+    if(pkt.arpHdr.isValid)
+    {
+        setcolor(m_pWin, COLOR_BRIGHT_CYAN, THEME_COLOR_PRIMARY_BG);
+    }
+    else if(pkt.igmpHdr.isValid)
+    {
+
+    }
+}

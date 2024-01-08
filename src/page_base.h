@@ -61,6 +61,9 @@ public:
     void NoticeMsg(const char * msg);
 
     void SetColor(ThemeColor fg, ThemeColor bg);
+
+    void DrawPacketHexView(PktParser & pkt, uint32_t startRow, uint32_t rowCount);
+    void DrawPacketDecodeView(PktParser & pkt, uint32_t startRow, uint32_t rowCount);
 };
 
 

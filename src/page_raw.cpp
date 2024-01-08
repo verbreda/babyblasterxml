@@ -92,7 +92,7 @@ void PageRaw::DrawData()
         if(pItem->IsInUse())
         {          
             PktParser pkt = pItem->ParsedPkt();
-        
+
             //If new entry, make brighter
             if(pItem->AgeMS() <= ENTRY_EXPIRE_MS/2)
             {
@@ -112,71 +112,13 @@ void PageRaw::DrawData()
             mvwprintw(m_pWin, row, COL_1, "%*u", COL_1_WIDTH, pkt.pktLenB);
             row+=2;
 
-            uint8_t hdrColors[64];
-            memset(hdrColors, COLOR_BRIGHT_WHITE, 64);
-
-            uint32_t hdrOffset = 0;
-
-            if(pkt.ethHdr.isTagged)
+            if(GetData().IsPacketHexViewEnabled())
             {
-                memset(&hdrColors[hdrOffset], COLOR_BRIGHT_RED,  ETH_MAX_HDR_LEN_B);
-                hdrOffset += ETH_MAX_HDR_LEN_B;
+                DrawPacketHexView(pkt, row, PAGE_INPUT_ROW-row-1);
             }
             else
             {
-                memset(&hdrColors[hdrOffset], COLOR_BRIGHT_RED, ETH_MIN_HDR_LEN_B);
-                hdrOffset += ETH_MIN_HDR_LEN_B;
-            }
-
-            if(pkt.ipHdr.isValid)
-            {
-                memset(&hdrColors[hdrOffset], COLOR_BRIGHT_YELLOW, pkt.ipHdr.IHL*4);
-                hdrOffset += pkt.ipHdr.IHL*4;
-            }
-            
-            if(pkt.udpHdr.isValid)
-            {
-                memset(&hdrColors[hdrOffset], COLOR_BRIGHT_GREEN, 8);
-                hdrOffset += 8;
-            }
-
-            if(pkt.tcpHdr.isValid)
-            {
-                memset(&hdrColors[hdrOffset], COLOR_BRIGHT_MAGENTA, pkt.tcpHdr.dataOffset);
-                hdrOffset += pkt.tcpHdr.dataOffset;
-            }
-
-            uint8_t *pPtr = pkt.lastPacket;
-            
-            int col = 4;
-            uint32_t copyLen = MIN(pkt.pktLenB, ETH_MAX_PKT_LEN_B);
-            for(uint32_t b = 0; b < copyLen; b++)
-            {
-                if(b % 16 == 0)
-                {
-                    row++;
-                    col = 2;
-                    SetColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
-                    mvwprintw(m_pWin, row, col, "%4u ", b);
-                    col+=6;
-                }
-                if(b % 8 == 0)
-                {
-                    col+=3;
-                }
-                
-                if(b < 64)
-                {
-                    setcolor(m_pWin, hdrColors[b], THEME_COLOR_PRIMARY_BG);
-                }
-                else
-                {
-                    SetColor(THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
-                }
-
-                mvwprintw(m_pWin, row, col, "%02x ", *pPtr);
-                col+=3;
-                pPtr++;  
+                DrawPacketDecodeView(pkt, row, PAGE_INPUT_ROW-row-1);
             }
         }
         else
