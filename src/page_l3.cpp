@@ -238,33 +238,40 @@ std::string PageL3::GetCellStringData(uint32_t entryIdx, uint32_t line, uint32_t
                     case COL_IDX_BYTES:
                     if(GetData().IsWireStats())
                     {
-                        str = std::to_string(pItem->TotalWireBytes());
+                        Base10ToSIStr(pItem->TotalWireBytes(), tmpStr);
+                        str = std::string(tmpStr);
                     }
                     else
                     {
-                        str = std::to_string(pItem->TotalDataBytes());
+                        Base10ToSIStr(pItem->TotalDataBytes(), tmpStr);
+                        str = std::string(tmpStr);
                     }
                     break;
                     case COL_IDX_BW:
                     if(GetData().IsWireStats())
                     {
-                        str = std::to_string(pItem->WireBandwidth());
+                        Base10ToSIStr(pItem->WireBandwidth(), tmpStr);
+                        str = std::string(tmpStr);
                     }
                     else
                     {
-                        str = std::to_string(pItem->DataBandwidth());
+                        Base10ToSIStr(pItem->DataBandwidth(), tmpStr);
+                        str = std::string(tmpStr);
                     }
                     break;
                     case COL_IDX_PEAK_BW:
                     if(GetData().IsWireStats())
                     {
-                        str = std::to_string(pItem->PeakWireBandwidth());
+                        Base10ToSIStr(pItem->PeakWireBandwidth(), tmpStr);
+                        str = std::string(tmpStr);
                     }
                     else
                     {
-                        str = std::to_string(pItem->PeakDataBandwidth());
+                        Base10ToSIStr(pItem->PeakDataBandwidth(), tmpStr);
+                        str = std::string(tmpStr);
                     }
                     break;
+                    
                     default:
                     break;
                 }
