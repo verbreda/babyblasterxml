@@ -34,8 +34,8 @@ Status_t UDPParser::Parse(const uint8_t *const pIPPayload, uint32_t ipPayloadLen
     {
         srcPort = PACK_U16_ARR(pIPPayload, 0);
         dstPort = PACK_U16_ARR(pIPPayload, 2);
-        length = PACK_U16_ARR(pIPPayload, 2);
-        checksum = PACK_U16_ARR(pIPPayload, 2);
+        length = PACK_U16_ARR(pIPPayload, 4);
+        checksum = PACK_U16_ARR(pIPPayload, 6);
         if(pUDPPayload != NULL)
         {
             *pUDPPayload = &pIPPayload[8];
