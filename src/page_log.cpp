@@ -53,7 +53,7 @@ static const std::string g_colHeaders[] =
 
 static const uint32_t g_colWidths[] =
 {
-    5, 17, MAC_ADDRESS_STR_LEN-1, MAC_ADDRESS_STR_LEN-1, 4, 4
+    7, 17, MAC_ADDRESS_STR_LEN-1, MAC_ADDRESS_STR_LEN-1, 5, 4
 };
 
 static const Align g_colAlign[] =
