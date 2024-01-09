@@ -177,6 +177,11 @@ std::string PageL3::GetCellStringData(uint32_t entryIdx, uint32_t line, uint32_t
     
     struct StreamItem *pItem = GetData().Streams.GetItem(entryIdx);
 
+    if((col == COL_IDX_ID) && (line == 0))
+    {
+        str = std::to_string(entryIdx);
+    }
+
     if(pItem == NULL)
     {
         str = "";
@@ -185,167 +190,165 @@ std::string PageL3::GetCellStringData(uint32_t entryIdx, uint32_t line, uint32_t
     {
         PktParser pkt = pItem->ParsedPkt();
 
-        if(pkt.ipHdr.isValid)
-        {
-            if(line == 0)
-            {
-                switch(col)
-                {
-                    case COL_IDX_ID:
-                    str = std::to_string(entryIdx);
-                    break;
-                    case COL_IDX_IP:
-                    pkt.ipHdr.dstAddress.ToString(tmpStr);
-                    str = std::string(tmpStr);
-                    break;
-                    case COL_IDX_PROTO:
-                    IPProtoToStr(pkt.ipHdr.protocol, tmpStr);
-                    str = std::string(tmpStr);
-                    break;
-                    case COL_IDX_PORT:
-                    if(pkt.udpHdr.isValid)
-                    {
-                        if(GetData().IsPortNamesEnabled())
-                        {
-                            UDPPortToStr(pkt.udpHdr.dstPort, tmpStr);
-                            str = std::string(tmpStr);
-                        }
-                        else
-                        {
-                            str = std::to_string(pkt.udpHdr.dstPort);
-                        }
-                    }
-                    else if(pkt.tcpHdr.isValid)
-                    {
-                        if(GetData().IsPortNamesEnabled())
-                        {
-                            UDPPortToStr(pkt.tcpHdr.dstPort, tmpStr);
-                            str = std::string(tmpStr);
-                        }
-                        else
-                        {
-                            str = std::to_string(pkt.tcpHdr.dstPort);
-                        }
-                    }
-                    else
-                    {
-                        str ="not UDP";
-                    }
-                    break;
-                    case COL_IDX_PKTS:
-                    str = std::to_string(pItem->TotalPkts());
-                    break;
-                    case COL_IDX_BYTES:
-                    if(GetData().IsWireStats())
-                    {
-                        Base10ToSIStr(pItem->TotalWireBytes(), tmpStr);
-                        str = std::string(tmpStr);
-                    }
-                    else
-                    {
-                        Base10ToSIStr(pItem->TotalDataBytes(), tmpStr);
-                        str = std::string(tmpStr);
-                    }
-                    break;
-                    case COL_IDX_BW:
-                    if(GetData().IsWireStats())
-                    {
-                        Base10ToSIStr(pItem->WireBandwidth(), tmpStr);
-                        str = std::string(tmpStr);
-                    }
-                    else
-                    {
-                        Base10ToSIStr(pItem->DataBandwidth(), tmpStr);
-                        str = std::string(tmpStr);
-                    }
-                    break;
-                    case COL_IDX_PEAK_BW:
-                    if(GetData().IsWireStats())
-                    {
-                        Base10ToSIStr(pItem->PeakWireBandwidth(), tmpStr);
-                        str = std::string(tmpStr);
-                    }
-                    else
-                    {
-                        Base10ToSIStr(pItem->PeakDataBandwidth(), tmpStr);
-                        str = std::string(tmpStr);
-                    }
-                    break;
-                    
-                    default:
-                    break;
-                }
-            }
-            else
-            {
-                switch(col)
-                {
-                    case COL_IDX_IP:
-                    pkt.ipHdr.srcAddress.ToString(tmpStr);
-                    str = std::string(tmpStr);
-                    break;
-                    case COL_IDX_PORT:
-                    if(pkt.udpHdr.isValid)
-                    {
-                        if(GetData().IsPortNamesEnabled())
-                        {
-                            UDPPortToStr(pkt.udpHdr.srcPort, tmpStr);
-                            str = std::string(tmpStr);
-                        }
-                        else
-                        {
-                            str = std::to_string(pkt.udpHdr.srcPort);
-                        }
-                    }
-                    else if(pkt.tcpHdr.isValid)
-                    {
-                        if(GetData().IsPortNamesEnabled())
-                        {
-                            UDPPortToStr(pkt.tcpHdr.srcPort, tmpStr);
-                            str = std::string(tmpStr);
-                        }
-                        else
-                        {
-                            str = std::to_string(pkt.tcpHdr.srcPort);
-                        }
-                    }
-                    else
-                    {
-                        str ="or TCP";
-                    }
-                    default:
-                    break;
-                };
-            }
-        }
-        else if(line == 0)
+        if(line == 0)
         {
             switch(col)
             {
                 case COL_IDX_IP:
-                str = "(not layer 3)";
+                if(pkt.ipHdr.isValid)
+                {
+                    pkt.ipHdr.dstAddress.ToString(tmpStr);
+                    str = std::string(tmpStr);
+                }
+                else if(pkt.ipv6Hdr.isValid)
+                {
+                    pkt.ipv6Hdr.dstAddress.ToString(tmpStr);
+                    str = std::string(tmpStr);
+                }
+                else
+                {
+                    str = "(not layer 3)";
+                }
                 break;
-                case COL_IDX_ID:
-                str = std::to_string(entryIdx);
+                case COL_IDX_PROTO:
+                if(pkt.ipHdr.isValid)
+                {
+                    IPProtoToStr(pkt.ipHdr.protocol, tmpStr);
+                    str = std::string(tmpStr);
+                }
+                else if(pkt.ipv6Hdr.isValid)
+                {
+                    IPProtoToStr(pkt.ipv6Hdr.protocol, tmpStr);
+                    str = std::string(tmpStr);
+                }
                 break;
+                case COL_IDX_PORT:
+                if(pkt.udpHdr.isValid)
+                {
+                    if(GetData().IsPortNamesEnabled())
+                    {
+                        UDPPortToStr(pkt.udpHdr.dstPort, tmpStr);
+                        str = std::string(tmpStr);
+                    }
+                    else
+                    {
+                        str = std::to_string(pkt.udpHdr.dstPort);
+                    }
+                }
+                else if(pkt.tcpHdr.isValid)
+                {
+                    if(GetData().IsPortNamesEnabled())
+                    {
+                        UDPPortToStr(pkt.tcpHdr.dstPort, tmpStr);
+                        str = std::string(tmpStr);
+                    }
+                    else
+                    {
+                        str = std::to_string(pkt.tcpHdr.dstPort);
+                    }
+                }
+                else
+                {
+                    str ="not UDP";
+                }
+                break;
+                case COL_IDX_PKTS:
+                str = std::to_string(pItem->TotalPkts());
+                break;
+                case COL_IDX_BYTES:
+                if(GetData().IsWireStats())
+                {
+                    Base10ToSIStr(pItem->TotalWireBytes(), tmpStr);
+                    str = std::string(tmpStr);
+                }
+                else
+                {
+                    Base10ToSIStr(pItem->TotalDataBytes(), tmpStr);
+                    str = std::string(tmpStr);
+                }
+                break;
+                case COL_IDX_BW:
+                if(GetData().IsWireStats())
+                {
+                    Base10ToSIStr(pItem->WireBandwidth(), tmpStr);
+                    str = std::string(tmpStr);
+                }
+                else
+                {
+                    Base10ToSIStr(pItem->DataBandwidth(), tmpStr);
+                    str = std::string(tmpStr);
+                }
+                break;
+                case COL_IDX_PEAK_BW:
+                if(GetData().IsWireStats())
+                {
+                    Base10ToSIStr(pItem->PeakWireBandwidth(), tmpStr);
+                    str = std::string(tmpStr);
+                }
+                else
+                {
+                    Base10ToSIStr(pItem->PeakDataBandwidth(), tmpStr);
+                    str = std::string(tmpStr);
+                }
+                break;
+                
+                default:
+                break;
+            }
+        }
+        else
+        {
+            switch(col)
+            {
+                case COL_IDX_IP:
+                if(pkt.ipHdr.isValid)
+                {
+                    pkt.ipHdr.srcAddress.ToString(tmpStr);
+                    str = std::string(tmpStr);
+                }
+                else if(pkt.ipv6Hdr.isValid)
+                {
+                    pkt.ipv6Hdr.srcAddress.ToString(tmpStr);
+                    str = std::string(tmpStr);
+                }
+                break;
+                case COL_IDX_PORT:
+                if(pkt.udpHdr.isValid)
+                {
+                    if(GetData().IsPortNamesEnabled())
+                    {
+                        UDPPortToStr(pkt.udpHdr.srcPort, tmpStr);
+                        str = std::string(tmpStr);
+                    }
+                    else
+                    {
+                        str = std::to_string(pkt.udpHdr.srcPort);
+                    }
+                }
+                else if(pkt.tcpHdr.isValid)
+                {
+                    if(GetData().IsPortNamesEnabled())
+                    {
+                        UDPPortToStr(pkt.tcpHdr.srcPort, tmpStr);
+                        str = std::string(tmpStr);
+                    }
+                    else
+                    {
+                        str = std::to_string(pkt.tcpHdr.srcPort);
+                    }
+                }
+                else
+                {
+                    str ="or TCP";
+                }
                 default:
                 break;
             };
         }
     }
-    else if(line == 0)
+    else if((line == 0) && (col == COL_IDX_IP))
     {
-        switch(col)
-        {
-            case COL_IDX_IP:
-            str = "(slot empty)";
-            break;
-            case COL_IDX_ID:
-            str = std::to_string(entryIdx);
-            break;
-            default:
-            break;
-        };
+        str = "(slot empty)";
     }
 
     return str;

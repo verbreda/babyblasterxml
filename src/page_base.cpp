@@ -83,6 +83,11 @@ void PageBase::DrawPacketHexView(PktParser & pkt, uint32_t startRow, uint32_t ro
         memset(&hdrColors[hdrOffset], COLOR_BRIGHT_YELLOW, pkt.ipHdr.IHL*4);
         hdrOffset += pkt.ipHdr.IHL*4;
     }
+    if(pkt.ipv6Hdr.isValid)
+    {
+        memset(&hdrColors[hdrOffset], COLOR_BRIGHT_YELLOW, 40);
+        hdrOffset += 40;
+    }
     
     if(pkt.udpHdr.isValid)
     {
@@ -180,8 +185,16 @@ void PageBase::DrawPacketDecodeView(PktParser & pkt, uint32_t startRow, uint32_t
         row++;
         wmove(m_pWin, row, col);
 
+        wprintw(m_pWin, "Len: %hu", pkt.ipHdr.totalLength);
+        wprintw(m_pWin, "\tId: %hu", pkt.ipHdr.identification);
+        wprintw(m_pWin, "\tFragOff: %hu", pkt.ipHdr.fragmentOffset);
+        
+        row++;
+        wmove(m_pWin, row, col);
+        wprintw(m_pWin, "TTL: %hhu", pkt.ipHdr.timeToLive);
+
         IPProtoToStr(pkt.ipHdr.protocol, tmpStr);
-        wprintw(m_pWin, "Proto: %s", tmpStr);
+        wprintw(m_pWin, "\tProto: %s", tmpStr);
 
         row++;
         wmove(m_pWin, row, col);
@@ -189,16 +202,51 @@ void PageBase::DrawPacketDecodeView(PktParser & pkt, uint32_t startRow, uint32_t
     else if(pkt.ipv6Hdr.isValid)
     {
         setcolor(m_pWin, COLOR_BRIGHT_YELLOW, THEME_COLOR_PRIMARY_BG);
+
+        pkt.ipv6Hdr.srcAddress.ToString(tmpStr);
+        wprintw(m_pWin, "Src IP: %s", tmpStr);
+
+        pkt.ipv6Hdr.dstAddress.ToString(tmpStr);
+        wprintw(m_pWin, "\tDst IP: %s", tmpStr);
+
+        row++;
+        wmove(m_pWin, row, col);
+
+        IPProtoToStr(pkt.ipv6Hdr.protocol, tmpStr);
+        wprintw(m_pWin, "Proto: %s", tmpStr);
+
+        row++;
+        wmove(m_pWin, row, col);
     }
 
     if(pkt.udpHdr.isValid)
     {
         setcolor(m_pWin, COLOR_BRIGHT_GREEN, THEME_COLOR_PRIMARY_BG);
+
+        UDPPortToStr(pkt.udpHdr.srcPort, tmpStr);
+        wprintw(m_pWin, "Src port: %s", tmpStr);
+        
+        UDPPortToStr(pkt.udpHdr.dstPort, tmpStr);
+        wprintw(m_pWin, "\tDst port: %s", tmpStr);
+        wprintw(m_pWin, "\tLen: %hu", pkt.udpHdr.length);
+        
+        row++;
+        wmove(m_pWin, row, col);
         
     }
     else if(pkt.tcpHdr.isValid)
     {
         setcolor(m_pWin, COLOR_BRIGHT_MAGENTA, THEME_COLOR_PRIMARY_BG);
+
+        TCPPortToStr(pkt.tcpHdr.srcPort, tmpStr);
+        wprintw(m_pWin, "Src port: %s", tmpStr);
+        
+        TCPPortToStr(pkt.tcpHdr.dstPort, tmpStr);
+        wprintw(m_pWin, "\tDst port: %s", tmpStr);
+        wprintw(m_pWin, "\tDataOff: %hhu", pkt.tcpHdr.dataOffset);
+        
+        row++;
+        wmove(m_pWin, row, col);
     }
 
     if(pkt.arpHdr.isValid)

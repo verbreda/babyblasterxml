@@ -46,8 +46,8 @@ Status_t IPV6Parser::Parse(const uint8_t *const pIPPayload, uint32_t ipPayloadLe
             payloadLengthB = PACK_U16_ARR(pIPPayload, 4);
             protocol = pIPPayload[6];
             hopLimit = pIPPayload[7];
-            memcpy(srcAddress, &pIPPayload[8], IPV6_ADDRESS_LEN_B);
-            memcpy(dstAddress, &pIPPayload[8], IPV6_ADDRESS_LEN_B);
+            srcAddress.FromByteArray(&pIPPayload[8]);
+            dstAddress.FromByteArray(&pIPPayload[24]);
             
             if(pPayload != NULL)
             {

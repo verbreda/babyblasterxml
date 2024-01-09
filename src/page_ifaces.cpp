@@ -170,8 +170,18 @@ ThemeColor PageIfaces::GetCellForeColor(uint32_t entryIdx, uint32_t line, uint32
             break;
 
             case COL_IDX_RX_STATUS:
-            case COL_IDX_TX_STATUS:
             if(pEntry->isActive)
+            {
+                return THEME_COLOR_ACTIVE_FG;
+            }
+            else
+            {
+                return THEME_COLOR_INACTIVE_FG;
+            }
+            break;
+
+            case COL_IDX_TX_STATUS:
+            if(pEntry->isTxActive)
             {
                 return THEME_COLOR_ACTIVE_FG;
             }

@@ -64,13 +64,13 @@ void PageRaw::DrawData()
     char tmpStr[32];
 
     wmove(m_pWin, row, COL_S);
-    //wclrtobot(m_pWin);
+    wclrtobot(m_pWin);
 
     row = HEADER_ROW_START;
     setcolor(m_pWin, COLOR_BRIGHT_RED, GetConfig().GetThemeColor(THEME_COLOR_PRIMARY_BG));
     mvwprintw(m_pWin, row++, COLS-30, "%s", "Layer 2 / Ether Frame");
     setcolor(m_pWin, COLOR_BRIGHT_YELLOW, GetConfig().GetThemeColor(THEME_COLOR_PRIMARY_BG));
-    mvwprintw(m_pWin, row++, COLS-30, "%s", "Layer 3 / IPv4");
+    mvwprintw(m_pWin, row++, COLS-30, "%s", "Layer 3 / IP");
     setcolor(m_pWin, COLOR_BRIGHT_GREEN, GetConfig().GetThemeColor(THEME_COLOR_PRIMARY_BG));
     mvwprintw(m_pWin, row++, COLS-30, "%s", "Layer 4 / UDP");
     setcolor(m_pWin, COLOR_BRIGHT_MAGENTA, GetConfig().GetThemeColor(THEME_COLOR_PRIMARY_BG));

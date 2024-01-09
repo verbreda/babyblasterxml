@@ -27,6 +27,7 @@ SOFTWARE.
 
 #include "common.h"
 #include "ipv4_parser.h"
+#include "ipv6_address.h"
 #include <cstring>
 
 
@@ -34,8 +35,6 @@ SOFTWARE.
 #define IPV6_HDR_LEN_B 40
 #define IPV6_DEF_MTU_B 1280
 
-#define IPV6_ADDRESS_LEN_B 16
-#define IPV6_MAX_STR_LEN 20 //includes null
 
 struct IPV6Parser
 {
@@ -45,8 +44,8 @@ struct IPV6Parser
     uint16_t payloadLengthB;
     uint8_t protocol;
     uint8_t hopLimit;
-    uint8_t srcAddress[IPV6_ADDRESS_LEN_B];
-    uint8_t dstAddress[IPV6_ADDRESS_LEN_B];
+    IPv6Address srcAddress;
+    IPv6Address dstAddress;
     
     bool isValid;
 
@@ -63,16 +62,16 @@ struct IPV6Parser
         payloadLengthB = 0;
         protocol = 0;
         hopLimit = 0;
-        memset(srcAddress, 0, IPV6_ADDRESS_LEN_B);
-        memset(dstAddress, 0, IPV6_ADDRESS_LEN_B);
+        srcAddress.Zero();
+        dstAddress.Zero();
         isValid = false;
     }
 
     bool IsEqual(const IPV6Parser &pOther)
     {
         if( (isValid && pOther.isValid) &&
-            (memcmp(srcAddress, pOther.srcAddress, IPV6_ADDRESS_LEN_B)==0) &&
-            (memcmp(dstAddress, pOther.dstAddress, IPV6_ADDRESS_LEN_B)==0) &&
+            (srcAddress == pOther.srcAddress) &&
+            (dstAddress == pOther.dstAddress) &&
             (protocol == pOther.protocol)
             )
         {
