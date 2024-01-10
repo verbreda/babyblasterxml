@@ -106,41 +106,79 @@ void PageBase::DrawPacketHexView(PktParser & pkt, uint32_t startRow, uint32_t ro
     int col = 4;
     uint32_t copyLen = MIN(pkt.pktLenB, ETH_MAX_PKT_LEN_B);
 
-    for(uint32_t b = 0; b < copyLen; b++)
+    //for each row
+    for(uint32_t b = 0; b < copyLen; b += 16)
     {
-        if(b % 16 == 0)
-        {
-            col = 2;
-            SetColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
-            mvwprintw(m_pWin, row, col, "%4u ", b);
-            col+=6;
-        }
+        //Print offset
+        col = 2;
+        SetColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
+        mvwprintw(m_pWin, row, col, "%4u ", b);
+        col+=6;
 
-        if(b % 8 == 0)
+        //Print hex data
+        for(uint32_t i = 0; i < 16; i++)
         {
-            col+=3;
-        }
-        
-        if(b < 64)
-        {
-            setcolor(m_pWin, hdrColors[b], THEME_COLOR_PRIMARY_BG);
-        }
-        else
-        {
-            SetColor(THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
-        }
-
-        mvwprintw(m_pWin, row, col, "%02x ", *pPtr);
-        col+=3;
-        pPtr++;  
-
-        if(b % 16 == 15)
-        {
-            row++;
-            if(row > lastRow)
+            if(b + i >= copyLen)
             {
                 break;
             }
+
+            if(b + i < 64)
+            {
+                setcolor(m_pWin, hdrColors[b+i], THEME_COLOR_PRIMARY_BG);
+            }
+            else
+            {
+                SetColor(THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
+            }
+
+            //Add gap every 8 bytes
+            if(i % 8 == 0)
+            {
+                col+=3;
+            }
+            mvwprintw(m_pWin, row, col, "%02x ", pPtr[b+i]);
+            col+=3;
+        }
+
+        col=60;
+
+        //Print ascii data
+        for(uint32_t i = 0; i < 16; i++)
+        {
+            if(b + i >= copyLen)
+            {
+                break;
+            }
+
+            if(b+i < 64)
+            {
+                setcolor(m_pWin, hdrColors[b+i], THEME_COLOR_PRIMARY_BG);
+            }
+            else
+            {
+                SetColor(THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
+            }
+
+            //Add gap every 8 chars
+            if(i % 8 == 0)
+            {
+                col+=3;
+            }
+
+            char ch = (char)pPtr[b+i];
+            if((ch <= 31) || (ch == 127))
+            {
+                ch = '.';
+            }
+            mvwaddch(m_pWin, row, col++, ch);
+        }
+
+        row++;
+
+        if(row > lastRow)
+        {
+            break;
         }
     }
 }
@@ -156,11 +194,12 @@ void PageBase::DrawPacketDecodeView(PktParser & pkt, uint32_t startRow, uint32_t
 
     setcolor(m_pWin, COLOR_BRIGHT_RED, THEME_COLOR_PRIMARY_BG);
 
-    pkt.ethHdr.dstMac.ToString(tmpStr);   
-    wprintw(m_pWin, "Dst MAC: %s", tmpStr);
-
     pkt.ethHdr.srcMac.ToString(tmpStr);
-    wprintw(m_pWin, "\tSrc MAC: %s", tmpStr);
+    wprintw(m_pWin, "%s => ", tmpStr);
+
+    pkt.ethHdr.dstMac.ToString(tmpStr);   
+    wprintw(m_pWin, "%s", tmpStr);
+    
 
     row++;
     wmove(m_pWin, row, col);
@@ -177,10 +216,10 @@ void PageBase::DrawPacketDecodeView(PktParser & pkt, uint32_t startRow, uint32_t
         setcolor(m_pWin, COLOR_BRIGHT_YELLOW, THEME_COLOR_PRIMARY_BG);
         
         pkt.ipHdr.srcAddress.ToString(tmpStr);
-        wprintw(m_pWin, "Src IP: %s", tmpStr);
+        wprintw(m_pWin, "%s => ", tmpStr);
 
         pkt.ipHdr.dstAddress.ToString(tmpStr);
-        wprintw(m_pWin, "\tDst IP: %s", tmpStr);
+        wprintw(m_pWin, "%s", tmpStr);
 
         if(pkt.ipHdr.dstAddress.IsMulticast())
         {
