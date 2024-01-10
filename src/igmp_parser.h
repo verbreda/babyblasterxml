@@ -176,5 +176,7 @@ struct IGMPParser
 };
 
 
+std::string IGMPGroupIPToStr(IPv4Address groupIP);
+
 
 #endif

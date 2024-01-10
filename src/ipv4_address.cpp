@@ -30,6 +30,13 @@ IPv4Address::IPv4Address()
 {
     Zero();
 }
+IPv4Address::IPv4Address(uint8_t b0, uint8_t b1, uint8_t b2, uint8_t b3)
+{
+    ipAddr[0] = b0;
+    ipAddr[1] = b1;
+    ipAddr[2] = b2;
+    ipAddr[3] = b3;
+}
 
 void IPv4Address::ToString(char * str)
 {
@@ -39,6 +46,18 @@ void IPv4Address::ToString(char * str)
 void IPv4Address::Zero()
 {
     memset(ipAddr, 0, IPV4_ADDRESS_SIZE);
+}
+
+bool IPv4Address::IsMulticast(void)
+{
+    if(ipAddr[0] & 0xe0)
+    {
+        return true;
+    }
+    else
+    {
+        return false;
+    }
 }
 
 Status_t IPv4Address::FromString(const char * const str)

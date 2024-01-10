@@ -41,6 +41,7 @@ class IPv4Address
     public:
 
     IPv4Address();
+    IPv4Address(uint8_t b0, uint8_t b1, uint8_t b2, uint8_t b3);
 
     void Zero();
 
@@ -68,6 +69,8 @@ class IPv4Address
     bool operator>(const IPv4Address& other);
     bool operator>=(const IPv4Address& other);
     bool operator<=(const IPv4Address& other);
+
+    bool IsMulticast(void);
 };
 
 #endif

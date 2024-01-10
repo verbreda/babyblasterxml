@@ -182,6 +182,11 @@ void PageBase::DrawPacketDecodeView(PktParser & pkt, uint32_t startRow, uint32_t
         pkt.ipHdr.dstAddress.ToString(tmpStr);
         wprintw(m_pWin, "\tDst IP: %s", tmpStr);
 
+        if(pkt.ipHdr.dstAddress.IsMulticast())
+        {
+            wprintw(m_pWin, " %s", IGMPGroupIPToStr(pkt.ipHdr.dstAddress).c_str());
+        }
+
         row++;
         wmove(m_pWin, row, col);
 

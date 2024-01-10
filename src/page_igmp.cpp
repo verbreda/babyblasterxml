@@ -207,6 +207,10 @@ std::string PageIGMP::GetCellStringData(uint32_t entryIdx, uint32_t line, uint32
             igmpEntry.dstIP.ToString(tmpStr);
             str = std::string(tmpStr);
             break;
+
+            case COL_IDX_GROUP_IP:
+            str = IGMPGroupIPToStr(igmpEntry.groupIP);
+            break;
             
             default:
             break;

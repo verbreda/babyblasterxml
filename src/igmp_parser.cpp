@@ -23,8 +23,28 @@ SOFTWARE.
 */
 
 #include "igmp_parser.h"
+#include "ipv4_address.h"
+struct IGMPGroupIPToStrEntry
+{
+    IPv4Address ip;
+    std::string str;
+};
 
+static IGMPGroupIPToStrEntry g_igmpGroupIPToStr[] =
+{
+    { IPv4Address(224,0,0,1), "AllHosts" },
+    { IPv4Address(224,0,0,2), "AllRouters" },
+    { IPv4Address(224,0,0,13), "PIM" },
+    { IPv4Address(224,0,0,22), "IGMPv3" },
+    { IPv4Address(224,0,0,107), "PTPv2 pdly" },
+    { IPv4Address(224,0,0,251), "mDNS" },
+    { IPv4Address(224,0,0,252), "LLMNR" },
+    { IPv4Address(224,0,1,1), "NTP" },
+    { IPv4Address(224,0,1,129), "PTP except pdly" },
+    { IPv4Address(239,255,255,250), "SSDP" }
+};
 
+static const uint32_t g_igmpGroupCount = sizeof(g_igmpGroupIPToStr) / sizeof(IGMPGroupIPToStrEntry);
 
 Status_t IGMPParser::Parse(
     const uint8_t *const pIGMPPayload, uint32_t igmpPayloadLen)
@@ -160,4 +180,17 @@ Status_t IGMPParser::Parse(
         return STATUS_ERROR;
     }
    
+}
+
+std::string IGMPGroupIPToStr(IPv4Address groupIP)
+{
+    for(uint32_t i = 0; i < g_igmpGroupCount; i++)
+    {
+        if(g_igmpGroupIPToStr[i].ip == groupIP)
+        {
+            return g_igmpGroupIPToStr[i].str;
+        }
+    }
+
+    return "";
 }
