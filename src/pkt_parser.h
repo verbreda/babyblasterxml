@@ -77,32 +77,91 @@ struct PktParser
 
     bool IsEqual(const PktParser &other)
     {
-        if(ethHdr.IsEqual(other.ethHdr))
+        if(ethHdr.isValid)
         {
-            if( (ipHdr.isValid && (ipHdr.IsEqual(other.ipHdr))) ||
-                (ipv6Hdr.isValid && (ipv6Hdr.IsEqual(other.ipv6Hdr)))
-              )
+            if(!ethHdr.IsEqual(other.ethHdr))
             {
-                if(udpHdr.isValid && udpHdr.IsEqual(other.udpHdr))
-                {
-                    return true;
-                }
-                //both invalid
-                else if(!udpHdr.isValid && !other.udpHdr.isValid)
-                {
-                    return true;
-                }
-            }
-            //Else if both are invalid
-            else if((!ipHdr.isValid && !other.ipHdr.isValid) &&
-                (!ipv6Hdr.isValid && !other.ipv6Hdr.isValid))
-            {
-
-                return true;
+                return false;
             }
         }
+        else if(other.ethHdr.isValid)
+        {
+            return false;
+        }
+            
+        if(ipHdr.isValid)
+        {
+            if(!ipHdr.IsEqual(other.ipHdr))
+            {
+                return false;
+            }
+        }
+        else if(other.ipHdr.isValid)
+        {
+            return false;
+        }
+
+        if(ipv6Hdr.isValid)
+        {
+            if(!ipv6Hdr.IsEqual(other.ipv6Hdr))
+            {
+                return false;
+            }
+        }
+        else if(other.ipv6Hdr.isValid)
+        {
+            return false;
+        }
+
+        if(udpHdr.isValid)
+        {
+            if(!udpHdr.IsEqual(other.udpHdr))
+            {
+                return false;
+            }
+        }
+        else if(other.udpHdr.isValid)
+        {
+            return false;
+        }
+
+        if(tcpHdr.isValid)
+        {
+            if(!tcpHdr.IsEqual(other.tcpHdr))
+            {
+                return false;
+            }
+        }
+        else if(other.tcpHdr.isValid)
+        {
+            return false;
+        }
         
-        return false;
+        if(igmpHdr.isValid)
+        {
+            if(!igmpHdr.IsEqual(other.igmpHdr))
+            {
+                return false;
+            }
+        }
+        else if(other.igmpHdr.isValid)
+        {
+            return false;
+        }
+
+        if(arpHdr.isValid)
+        {
+            if(!arpHdr.IsEqual(other.arpHdr))
+            {
+                return false;
+            }
+        }
+        else if(other.arpHdr.isValid)
+        {
+            return false;
+        }
+        
+        return true;
     }
 };
 
