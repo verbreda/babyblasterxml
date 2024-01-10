@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.13)
-project(babyshark VERSION 1.2 LANGUAGES CXX)
+project(babyshark VERSION 2.0 LANGUAGES CXX)
 
 message("${CMAKE_PROJECT_NAME} version ${CMAKE_PROJECT_VERSION}")
 
