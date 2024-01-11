@@ -36,7 +36,7 @@ void PageBase::ErrorMsg(const char * msg)
 {
     SetColor(THEME_COLOR_ERROR_FG, THEME_COLOR_PRIMARY_BG);
     EraseRow(m_pWin, PAGE_INPUT_ROW);
-    wprintw(m_pWin, msg);
+    wprintw(m_pWin, "%s", msg);
     wrefresh(m_pWin);
     sleep(2);
 }
@@ -45,7 +45,7 @@ void PageBase::NoticeMsg(const char * msg)
 {
     SetColor(THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
     EraseRow(m_pWin, PAGE_INPUT_ROW);
-    wprintw(m_pWin, msg);
+    wprintw(m_pWin, "%s", msg);
     wrefresh(m_pWin);
     sleep(2);
 }
