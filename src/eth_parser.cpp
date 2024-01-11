@@ -123,26 +123,26 @@ void EthTypeToStr(uint16_t ethType, char * ethTypeStr)
         strcpy(ethTypeStr, "ARP");
         return;
         case ETH_TYPE_IPV4:
-        strcpy(ethTypeStr, "IPV4");
+        strcpy(ethTypeStr, "IPv4");
         return;
         case ETH_TYPE_VLAN:
         strcpy(ethTypeStr, "VLAN");
         return;
         case ETH_TYPE_IPV6:
-        strcpy(ethTypeStr, "IPV6");
+        strcpy(ethTypeStr, "IPv6");
         return;
         case ETH_TYPE_PTP:
         strcpy(ethTypeStr, "PTP");
         return;
 
         default:
-        if(ethType >= 1536)
+        if(ethType <= 1500)
         {
             strcpy(ethTypeStr, "EII");
         }
         else
         {
-            sprintf(ethTypeStr, "%04x", ethType);
+            sprintf(ethTypeStr, "0x%04X", ethType);
         }
         break;
     }
