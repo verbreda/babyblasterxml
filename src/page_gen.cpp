@@ -196,7 +196,7 @@ void PageGen::DrawData()
     for(uint32_t idx = 0; idx < GetConfig().PacketDefs.size(); idx++)
     {
         PktDef def = GetConfig().PacketDefs.at(idx);
-        mvwprintw(m_pWin, row, COL_DEFS_START, "%c. %-s", def.name.c_str());
+        mvwprintw(m_pWin, row, COL_DEFS_START, "%c. %-s", ch, def.name.c_str());
         row++;
         ch++;
     }
