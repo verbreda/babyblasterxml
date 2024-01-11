@@ -192,14 +192,11 @@ void PageGen::DrawData()
     SetColor(THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
 
     char ch = 'a';
-    char tmpStr[32];
 
     for(uint32_t idx = 0; idx < GetConfig().PacketDefs.size(); idx++)
     {
         PktDef def = GetConfig().PacketDefs.at(idx);
-        sprintf(tmpStr, "%c. %-s", ch, def.name.c_str());
-
-        mvwprintw(m_pWin, row, COL_DEFS_START, tmpStr);
+        mvwprintw(m_pWin, row, COL_DEFS_START, "%c. %-s", def.name.c_str());
         row++;
         ch++;
     }
