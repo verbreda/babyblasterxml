@@ -67,16 +67,26 @@ void PageRaw::DrawData()
     wclrtobot(m_pWin);
 
     row = HEADER_ROW_START;
-    setcolor(m_pWin, COLOR_BRIGHT_RED, GetConfig().GetThemeColor(THEME_COLOR_PRIMARY_BG));
-    mvwprintw(m_pWin, row++, COLS-30, "%s", "Layer 2 / Ether Frame");
-    setcolor(m_pWin, COLOR_BRIGHT_YELLOW, GetConfig().GetThemeColor(THEME_COLOR_PRIMARY_BG));
-    mvwprintw(m_pWin, row++, COLS-30, "%s", "Layer 3 / IP");
-    setcolor(m_pWin, COLOR_BRIGHT_GREEN, GetConfig().GetThemeColor(THEME_COLOR_PRIMARY_BG));
-    mvwprintw(m_pWin, row++, COLS-30, "%s", "Layer 4 / UDP");
-    setcolor(m_pWin, COLOR_BRIGHT_MAGENTA, GetConfig().GetThemeColor(THEME_COLOR_PRIMARY_BG));
-    mvwprintw(m_pWin, row++, COLS-30, "%s", "Layer 4 / TCP");
+    uint32_t col = COLS-30;
+
+    wmove(m_pWin, row, col);
     setcolor(m_pWin, COLOR_BRIGHT_WHITE, GetConfig().GetThemeColor(THEME_COLOR_PRIMARY_BG));
-    mvwprintw(m_pWin, row++, COLS-30, "%s", "Payload");
+    wprintw(m_pWin, "Key: ");
+
+    setcolor(m_pWin, COLOR_BRIGHT_CYAN, GetConfig().GetThemeColor(THEME_COLOR_PRIMARY_BG));
+    wprintw(m_pWin, "Ether ");
+    setcolor(m_pWin, COLOR_BRIGHT_YELLOW, GetConfig().GetThemeColor(THEME_COLOR_PRIMARY_BG));
+    wprintw(m_pWin, "IP ");
+    setcolor(m_pWin, COLOR_BRIGHT_GREEN, GetConfig().GetThemeColor(THEME_COLOR_PRIMARY_BG));
+    wprintw(m_pWin, "UDP ");
+    setcolor(m_pWin, COLOR_BRIGHT_MAGENTA, GetConfig().GetThemeColor(THEME_COLOR_PRIMARY_BG));
+    wprintw(m_pWin, "TCP ");
+    setcolor(m_pWin, COLOR_BRIGHT_RED, GetConfig().GetThemeColor(THEME_COLOR_PRIMARY_BG));
+    wprintw(m_pWin, "ARP ");
+    setcolor(m_pWin, COLOR_BRIGHT_BLUE, GetConfig().GetThemeColor(THEME_COLOR_PRIMARY_BG));
+    wprintw(m_pWin, "IGMP ");
+
+    setcolor(m_pWin, COLOR_BRIGHT_WHITE, GetConfig().GetThemeColor(THEME_COLOR_PRIMARY_BG));
 
     row = DATA_ROW_START;
 

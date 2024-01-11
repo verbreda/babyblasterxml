@@ -196,6 +196,7 @@ void PageLog::DrawData()
 
     uint32_t row = (LINES-5)/2 + 3;
 
+    SetColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
     mvwhline(m_pWin, row, 0, 0, COLS);
     row++;
 

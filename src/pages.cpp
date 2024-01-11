@@ -102,7 +102,13 @@ void Pages::ShowSplash(WINDOW * win)
 Pages::Pages(Data &data) : m_data(data)
 {
     m_pWin = initscr();
-    
+
+    if(!has_colors())
+    {	endwin();
+        printf("Your terminal does not support color\n");
+        exit(1);
+    }
+
     start_color();
     raw();  //instead of cbreak(); so we can capture ctrl-c and exit gracefully
     noecho();
