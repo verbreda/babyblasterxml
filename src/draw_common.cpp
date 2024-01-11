@@ -100,15 +100,7 @@ static bool IsValidChar(int ch)
         return false;
     }
 
-    if((ch >= 'a' && ch <= 'z') || 
-    (ch >= 'A' && ch <= 'Z') ||
-    (ch >= '0' && ch <= '9') ||
-    (ch == '_') ||
-    (ch == ':') ||
-    (ch == '-') ||
-    (ch == '.') ||
-    (ch == '=') ||
-    (ch == ' '))
+    if((ch >= 32 && ch <= 127))
     {
         return true;
     }
@@ -125,11 +117,11 @@ Status_t InputStr(WINDOW *pWin, char * str, uint32_t maxLen)
     for(;;)
     {
         int ch = wgetch(pWin);
-        if(ch == '\n')
+        if((ch == '\n') || (ch == KEY_ENTER))
         {
             return STATUS_OK;
         }
-        else if(ch == 0x8) //backspace
+        else if((ch == 0x8)||(ch == KEY_BACKSPACE))
         {
             if(n > 0)
             {
