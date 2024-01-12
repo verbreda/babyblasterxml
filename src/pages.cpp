@@ -47,14 +47,74 @@ static const char * g_shark =
     "| |_) / ____ \\| |_) | | |     ____) | |  | |/ ____ \\| | \\ \\| . \\ \n"
     "|____/_/    \\_\\____/  |_|    |_____/|_|  |_/_/    \\_\\_|  \\_\\_|\\_\\\n";
 
-void Pages::ShowSplash(WINDOW * win)
+void Pages::ShowSplash(void)
 {
-    wclear(win);
+    wclear(m_pWin);
 
     setbackground(m_pWin, 
         GetConfig().GetThemeColor(THEME_COLOR_NORMAL_FG), 
         GetConfig().GetThemeColor(THEME_COLOR_PRIMARY_BG));
+
+
+    wmove(m_pWin, 0, 0);
+
+#ifdef DISABLED
+    int c = 0;
+    int r = 0;
+
+    wprintw(m_pWin, "Colors: %d ColorPairs %d", COLORS, COLOR_PAIRS);
+    r++;
     
+    for (int bg = 0; bg < 8; bg++) 
+    {
+        if(bg % 2 ==0)
+        {
+            c = 0;
+            r++;
+        }
+
+        wmove(m_pWin, r, c);
+        for (int fg = 0; fg < 8; fg++)
+        {
+            wattron(m_pWin, COLOR_PAIR(colornum(fg, bg)));
+            wprintw(m_pWin, "%02d", colornum(fg, bg));
+            c+=2;
+            wattroff(m_pWin, COLOR_PAIR(colornum(fg, bg)));
+            waddch(m_pWin, ' ');
+            c++;
+        }
+    }
+    r++;
+    
+    wattron(m_pWin, A_BOLD);
+    for (int bg = 0; bg < 8; bg++) 
+    {
+        if(bg % 2 ==0)
+        {
+            c = 0;
+            r++;
+        }
+
+        wmove(m_pWin, r, c);
+        for (int fg = 0; fg < 8; fg++)
+        {
+            wattron(m_pWin, COLOR_PAIR(colornum(fg, bg)));
+            wprintw(m_pWin, "%02d", colornum(fg, bg));
+            c+=2;
+            wattroff(m_pWin, COLOR_PAIR(colornum(fg, bg)));
+            waddch(m_pWin, ' ');
+            c++;
+        }
+    }
+    r++;
+
+    wattroff(m_pWin, A_BOLD);
+
+    while(getch() == -1)
+    {
+        sleep(1);
+    }
+#endif
 
     char msg[1024];
 
@@ -86,7 +146,7 @@ void Pages::ShowSplash(WINDOW * win)
         switch(msg[i])
         {
             default:
-            mvwaddch(win, row, col++, msg[i]);
+            mvwaddch(m_pWin, row, col++, msg[i]);
             break;
             case '\n':
             row++;
@@ -95,28 +155,35 @@ void Pages::ShowSplash(WINDOW * win)
         }
     }
 
-    wrefresh(win);
+    wrefresh(m_pWin);
     sleep(1);
+    
 }
 
 Pages::Pages(Data &data) : m_data(data)
 {
     m_pWin = initscr();
 
-    if(!has_colors())
-    {	endwin();
-        printf("Your terminal does not support color\n");
-        exit(1);
+    if(has_colors ())
+    {
+        start_color ();
+        use_default_colors ();
+        init_colorpairs();
     }
+    // else
+    // {
+    //     endwin();
+    //     printf("Your terminal does not support color\n");
+    //     exit(1);
+    // }
 
-    start_color();
     raw();  //instead of cbreak(); so we can capture ctrl-c and exit gracefully
     noecho();
-    init_colorpairs();
+    
     keypad(m_pWin, TRUE);
     nodelay(m_pWin, TRUE);
 
-    ShowSplash(m_pWin);
+    ShowSplash();
 
     m_pages[MODE_IFACES] = new PageIfaces(m_pWin, m_data);
     m_pages[MODE_L2] = new PageL2(m_pWin, m_data);
@@ -209,7 +276,6 @@ void Pages::DrawModeBar()
         else
         {
             SetColor(THEME_COLOR_MENU_FG, THEME_COLOR_MENU_BG);
-            
         }
 
         mvwprintw(m_pWin, row, col, " %-*s", 8, m_pages[m]->Title());
@@ -347,8 +413,27 @@ void Pages::ChangeMode(Mode_e newmode)
 
 void Pages::SetColor(ThemeColor fg, ThemeColor bg)
 {
-    setcolor(m_pWin, 
-        GetConfig().GetThemeColor(fg), 
-        GetConfig().GetThemeColor(bg));
+    if(has_colors())
+    {
+        setcolor(m_pWin, 
+            GetConfig().GetThemeColor(fg), 
+            GetConfig().GetThemeColor(bg));
+    }
+    else
+    {
+        switch(fg)
+        {
+            case THEME_COLOR_HIGHLIGHTED_FG:
+            case THEME_COLOR_MENU_SELECTED_FG:
+            case THEME_COLOR_SELECTED_FG:
+            wattron(m_pWin, A_STANDOUT);
+            break;
+
+            default:
+            wattroff(m_pWin, A_STANDOUT);
+            break;
+
+        };
+    }
 }
 
