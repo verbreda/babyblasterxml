@@ -52,9 +52,26 @@ void PageBase::NoticeMsg(const char * msg)
 
 void PageBase::SetColor(ThemeColor fg, ThemeColor bg)
 {
-    setcolor(m_pWin, 
-        GetConfig().GetThemeColor(fg), 
-        GetConfig().GetThemeColor(bg));
+    if(has_colors())
+    {
+        setcolor(m_pWin, 
+            GetConfig().GetThemeColor(fg), 
+            GetConfig().GetThemeColor(bg));
+    }
+    else
+    {
+        switch(fg)
+        {
+            case THEME_COLOR_MENU_SELECTED_FG:
+            case THEME_COLOR_SELECTED_FG:
+            wattron(m_pWin, A_STANDOUT);
+            break;
+
+            default:
+            wattroff(m_pWin, A_STANDOUT);
+            break;
+        };
+    }
 }
 
 void PageBase::DrawPacketHexView(PktParser & pkt, uint32_t startRow, uint32_t rowCount)
@@ -125,7 +142,8 @@ void PageBase::DrawPacketHexView(PktParser & pkt, uint32_t startRow, uint32_t ro
 
             if(b + i < 64)
             {
-                setcolor(m_pWin, hdrColors[b+i], THEME_COLOR_PRIMARY_BG);
+                setcolor(m_pWin, hdrColors[b+i], 
+                    GetConfig().GetThemeColor(THEME_COLOR_PRIMARY_BG));
             }
             else
             {
@@ -145,7 +163,8 @@ void PageBase::DrawPacketHexView(PktParser & pkt, uint32_t startRow, uint32_t ro
         wmove(m_pWin, row, col);
 
 
-        setcolor(m_pWin, COLOR_WHITE, GetConfig().GetThemeColor(THEME_COLOR_PRIMARY_BG));
+        setcolor(m_pWin, COLOR_WHITE, 
+            GetConfig().GetThemeColor(THEME_COLOR_PRIMARY_BG));
 
         //Print ascii data
         for(uint32_t i = 0; i < 16; i++)
@@ -188,7 +207,8 @@ void PageBase::DrawPacketDecodeView(PktParser & pkt, uint32_t startRow, uint32_t
     uint32_t row = startRow;
     wmove(m_pWin, row, col);
 
-    setcolor(m_pWin, COLOR_BRIGHT_CYAN, THEME_COLOR_PRIMARY_BG);
+    setcolor(m_pWin, COLOR_BRIGHT_CYAN, 
+        GetConfig().GetThemeColor(THEME_COLOR_PRIMARY_BG));
 
     pkt.ethHdr.srcMac.ToString(tmpStr);
     wprintw(m_pWin, "%s => ", tmpStr);
@@ -209,7 +229,8 @@ void PageBase::DrawPacketDecodeView(PktParser & pkt, uint32_t startRow, uint32_t
 
     if(pkt.ipHdr.isValid)
     {
-        setcolor(m_pWin, COLOR_BRIGHT_YELLOW, THEME_COLOR_PRIMARY_BG);
+        setcolor(m_pWin, COLOR_BRIGHT_YELLOW, 
+            GetConfig().GetThemeColor(THEME_COLOR_PRIMARY_BG));
         
         pkt.ipHdr.srcAddress.ToString(tmpStr);
         wprintw(m_pWin, "%s => ", tmpStr);
@@ -241,7 +262,8 @@ void PageBase::DrawPacketDecodeView(PktParser & pkt, uint32_t startRow, uint32_t
     }
     else if(pkt.ipv6Hdr.isValid)
     {
-        setcolor(m_pWin, COLOR_BRIGHT_YELLOW, THEME_COLOR_PRIMARY_BG);
+        setcolor(m_pWin, COLOR_BRIGHT_YELLOW, 
+            GetConfig().GetThemeColor(THEME_COLOR_PRIMARY_BG));
 
         pkt.ipv6Hdr.srcAddress.ToString(tmpStr);
         wprintw(m_pWin, "Src IP: %s", tmpStr);
@@ -261,7 +283,8 @@ void PageBase::DrawPacketDecodeView(PktParser & pkt, uint32_t startRow, uint32_t
 
     if(pkt.udpHdr.isValid)
     {
-        setcolor(m_pWin, COLOR_BRIGHT_GREEN, THEME_COLOR_PRIMARY_BG);
+        setcolor(m_pWin, COLOR_BRIGHT_GREEN, 
+            GetConfig().GetThemeColor(THEME_COLOR_PRIMARY_BG));
 
         UDPPortToStr(pkt.udpHdr.srcPort, tmpStr);
         wprintw(m_pWin, "Src port: %s", tmpStr);
@@ -276,7 +299,8 @@ void PageBase::DrawPacketDecodeView(PktParser & pkt, uint32_t startRow, uint32_t
     }
     else if(pkt.tcpHdr.isValid)
     {
-        setcolor(m_pWin, COLOR_BRIGHT_MAGENTA, THEME_COLOR_PRIMARY_BG);
+        setcolor(m_pWin, COLOR_BRIGHT_MAGENTA, 
+            GetConfig().GetThemeColor(THEME_COLOR_PRIMARY_BG));
 
         TCPPortToStr(pkt.tcpHdr.srcPort, tmpStr);
         wprintw(m_pWin, "Src port: %s", tmpStr);
@@ -291,7 +315,8 @@ void PageBase::DrawPacketDecodeView(PktParser & pkt, uint32_t startRow, uint32_t
 
     if(pkt.arpHdr.isValid)
     {
-        setcolor(m_pWin, COLOR_BRIGHT_RED, THEME_COLOR_PRIMARY_BG);
+        setcolor(m_pWin, COLOR_BRIGHT_RED, 
+            GetConfig().GetThemeColor(THEME_COLOR_PRIMARY_BG));
     }
     else if(pkt.igmpHdr.isValid)
     {

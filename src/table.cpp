@@ -122,21 +122,39 @@ void TableDef::DrawEntry(WINDOW *pWin, uint32_t entryIdx, uint32_t row)
 {
     for(uint32_t line = 0; line < GetRowsPerEntry(); line++)
     {
+        wattroff(pWin, A_STANDOUT);
+
         if(GetSelectedIdx() == (int32_t)entryIdx)
         {
-            setcolor(pWin, 
-                m_config.GetSelectedTheme().colors[THEME_COLOR_SELECTED_FG], 
-                m_config.GetSelectedTheme().colors[THEME_COLOR_SELECTED_BG]); 
+            if(has_colors())
+            {
+                setcolor(pWin, 
+                    m_config.GetSelectedTheme().colors[THEME_COLOR_SELECTED_FG], 
+                    m_config.GetSelectedTheme().colors[THEME_COLOR_SELECTED_BG]); 
+            }
+            else
+            {
+                wattron(pWin, A_STANDOUT);
+            }
             mvwprintw(pWin, row, 0, "%*s", GetTableWidth(), " ");
         }
 
         for(uint32_t colIdx = 0; colIdx < GetColumnCount(); colIdx++)
         {
+            wattroff(pWin, A_STANDOUT);
+            
             if(GetSelectedIdx() == (int32_t)entryIdx)
             {
-                setcolor(pWin, 
-                    m_config.GetSelectedTheme().colors[THEME_COLOR_SELECTED_FG], 
-                    m_config.GetSelectedTheme().colors[THEME_COLOR_SELECTED_BG]); 
+                if(has_colors())
+                {
+                    setcolor(pWin, 
+                        m_config.GetSelectedTheme().colors[THEME_COLOR_SELECTED_FG], 
+                        m_config.GetSelectedTheme().colors[THEME_COLOR_SELECTED_BG]); 
+                }
+                else
+                {
+                    wattron(pWin, A_STANDOUT);
+                }
             }
             else
             {
