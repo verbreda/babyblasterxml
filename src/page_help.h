@@ -32,11 +32,14 @@ SOFTWARE.
 
 class PageHelp : public PageBase
 {
-
+    uint32_t m_scrollHelpStartRow;
+    uint32_t m_helpDocRows;
 public:
     explicit PageHelp(WINDOW *pWin, Data & data);
     void DrawHeaders() override;
     void DrawData() override;
+
+    bool OnKeyPress(int ch) override;
 };
 
 #endif

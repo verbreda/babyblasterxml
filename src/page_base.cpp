@@ -25,6 +25,8 @@ SOFTWARE.
 #include "page_base.h"
 #include "data.h"
 #include <unistd.h>
+#include <stdio.h>
+#include <stdarg.h>
 
 PageBase::PageBase(WINDOW *pWin, Data & data, const char * title) : 
     m_pWin(pWin), m_data(data), m_title(title)
@@ -32,25 +34,41 @@ PageBase::PageBase(WINDOW *pWin, Data & data, const char * title) :
 }
 
 
-void PageBase::ErrorMsg(const char * msg)
+void PageBase::ErrorMsg(const char *fmt, ...)
 {
-    SetColor(THEME_COLOR_ERROR_FG, THEME_COLOR_PRIMARY_BG);
+    char buf[COLS+1];
+    SetThemeColor(THEME_COLOR_ERROR_FG, THEME_COLOR_PRIMARY_BG);
     EraseRow(m_pWin, PAGE_INPUT_ROW);
-    wprintw(m_pWin, "%s", msg);
+
+    va_list args;
+    va_start(args, fmt);
+    vsnprintf(buf, COLS, fmt, args);
+    va_end(args);
+
+    wprintw(m_pWin, "%s", buf);
+    
     wrefresh(m_pWin);
     sleep(2);
 }
 
-void PageBase::NoticeMsg(const char * msg)
+void PageBase::NoticeMsg(const char *fmt, ...)
 {
-    SetColor(THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
+    char buf[COLS+1];
+    SetThemeColor(THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
     EraseRow(m_pWin, PAGE_INPUT_ROW);
-    wprintw(m_pWin, "%s", msg);
+
+    va_list args;
+    va_start(args, fmt);
+    vsnprintf(buf, COLS, fmt, args);
+    va_end(args);
+
+    wprintw(m_pWin, "%s", buf);
+    
     wrefresh(m_pWin);
     sleep(2);
 }
 
-void PageBase::SetColor(ThemeColor fg, ThemeColor bg)
+void PageBase::SetThemeColor(ThemeColor fg, ThemeColor bg)
 {
     if(has_colors())
     {
@@ -74,7 +92,7 @@ void PageBase::SetColor(ThemeColor fg, ThemeColor bg)
     }
 }
 
-void PageBase::DrawPacketHexView(PktParser & pkt, uint32_t startRow, uint32_t rowCount)
+void PageBase::DrawPacketHexView(PktParser & pkt, uint32_t startRow, uint32_t rowCount, uint32_t dataRowStartOffset)
 {
     uint8_t hdrColors[64];
     memset(hdrColors, COLOR_BRIGHT_WHITE, 64);
@@ -120,16 +138,16 @@ void PageBase::DrawPacketHexView(PktParser & pkt, uint32_t startRow, uint32_t ro
 
     uint8_t *pPtr = pkt.lastPacket;
     
-    int col = 4;
+    int col = 0;
     uint32_t copyLen = MIN(pkt.pktLenB, ETH_MAX_PKT_LEN_B);
 
     //for each row
-    for(uint32_t b = 0; b < copyLen; b += 16)
+    for(uint32_t b = dataRowStartOffset * 16; b < ETH_MAX_PKT_LEN_B; b += 16)
     {
         //Print offset
         col = 0;
         wmove(m_pWin, row, col);
-        SetColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
+        SetThemeColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
         mvwprintw(m_pWin, row, col, "%4u ", b);
 
         //Print hex data
@@ -147,7 +165,7 @@ void PageBase::DrawPacketHexView(PktParser & pkt, uint32_t startRow, uint32_t ro
             }
             else
             {
-                SetColor(THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
+                SetThemeColor(THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
             }
 
             wprintw(m_pWin, "%02x ", pPtr[b+i]);

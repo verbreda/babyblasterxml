@@ -32,11 +32,20 @@ SOFTWARE.
 
 class PageRaw : public PageBase
 {
+    uint32_t m_hexViewRowStartOffset;
+    uint32_t m_pktLen;
 public:
     PageRaw(WINDOW *pWin, Data &data);
     void DrawHeaders() override;
     void DrawData() override;
     bool OnKeyPress(int ch) override;
+
+    void CtrlUp();
+    void CtrlDown();
+    void CtrlPageUp();
+    void CtrlPageDown();
+    void CtrlHome();
+    void CtrlEnd();
 };
 
 #endif

@@ -30,72 +30,106 @@ SOFTWARE.
 #define COL_2 (COL_1 + COL_1_WIDTH + COL_GAP)
 #define COL_2_WIDTH 40
 
+#define DATA_ROW_START 3
+#define DATA_ROWS  ((uint32_t)LINES - DATA_ROW_START-3)
+
+extern unsigned int help_len;
+extern unsigned char help[];
+
+
 PageHelp::PageHelp(WINDOW *pWin, Data &data) : PageBase(pWin, data, "Help")
 {
+    m_scrollHelpStartRow = 0;
+
+    m_helpDocRows = 0;
+    for(unsigned int i=0; i<help_len; i++)
+    {
+        if(help[i]=='\n')
+        {
+            m_helpDocRows++;
+        }
+    }
 }
 
 
 void PageHelp::DrawHeaders()
 {
-    SetColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
+    SetThemeColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
 
-    int row = HEADER_ROW_START;
-
-    mvwprintw(m_pWin, row, COL_1, "%s", "Baby Shark Network Sniffer v. " VERSION);
-    row++;
-    mvwprintw(m_pWin, row, COL_1, "Config: %s", GetData().GetConfigFilePath().c_str());
-    row++;
-    mvwprintw(m_pWin, row, COL_1, "Rows: %02u Cols: %02u", LINES, COLS);
-    row++;
-    
-    row++;
-    
-    mvwprintw(m_pWin, row, COL_1, "%-*s", COL_1_WIDTH, "Keystroke");
-    mvwhline(m_pWin, row+1, COL_1, 0, COL_1_WIDTH);
-    mvwprintw(m_pWin, row, COL_2, "%-*s", COL_2_WIDTH, "Description");
-    mvwhline(m_pWin, row+1, COL_2, 0, COL_2_WIDTH);
-    
-    row+=2;
-
-    SetColor(THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
-
-    mvwprintw(m_pWin, row, COL_1, "%s", "left arrow");
-    mvwprintw(m_pWin, row, COL_2, "%s", "change view to left");
-    row++;
-    mvwprintw(m_pWin, row, COL_1, "%s", "right arrow");
-    mvwprintw(m_pWin, row, COL_2, "%s", "change view to right");
-    row++;
-    mvwprintw(m_pWin, row, COL_1, "%s", "up arrow");
-    mvwprintw(m_pWin, row, COL_2, "%s", "move start row / scroll up");
-    row++;
-    mvwprintw(m_pWin, row, COL_1, "%s", "down arrow");
-    mvwprintw(m_pWin, row, COL_2, "%s", "move start row / scroll down");
-    row++;
-    mvwprintw(m_pWin, row, COL_1, "%s", "page up");
-    mvwprintw(m_pWin, row, COL_2, "%s", "move start row / scroll up 8 lines");
-    row++;
-    mvwprintw(m_pWin, row, COL_1, "%s", "page down");
-    mvwprintw(m_pWin, row, COL_2, "%s", "move start row / scroll down 8 lines");
-    row++;
-    mvwprintw(m_pWin, row, COL_1, "%s", "S");
-    mvwprintw(m_pWin, row, COL_2, "%s", "save config to file '$HOME/babyshark.xml'");
-    row++;
-    mvwprintw(m_pWin, row, COL_1, "%s", "L");
-    mvwprintw(m_pWin, row, COL_2, "%s", "(re)load config from '$HOME/babyshark.xml'");
-    row++;
-    mvwprintw(m_pWin, row, COL_1, "%s", "p");
-    mvwprintw(m_pWin, row, COL_2, "%s", "pause display update");
-    row++;
-    mvwprintw(m_pWin, row, COL_1, "%s", "q/Q/ctrl-C");
-    mvwprintw(m_pWin, row, COL_2, "%s", "quit");
-
-    row++;
-    mvwprintw(m_pWin, row, COL_1, "%s", "F on IF page");
-    mvwprintw(m_pWin, row, COL_2, "%s", "Set PCAP filter -- syntax described here:");
-    mvwprintw(m_pWin, row+1, COL_2, "%s", "https://www.tcpdump.org/manpages/pcap-filter.7.html");
+    mvwprintw(m_pWin, HEADER_ROW_START, COL_1, "Baby Shark Network Sniffer v. " VERSION 
+        "        Config: %s", GetData().GetConfigFilePath().c_str());
 }
 
 
 void PageHelp::DrawData()
 {
+    uint32_t row = DATA_ROW_START;
+
+    SetThemeColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
+
+    wmove(m_pWin, row, 0);
+    
+    uint32_t docRow = 0;
+    for(unsigned int i=0; i<help_len; i++)
+    {
+        if(docRow >= m_scrollHelpStartRow)
+        {
+            waddch(m_pWin, help[i]);
+        }
+
+        if(help[i] == '\n')
+        {
+            docRow++;
+        }
+
+        if(docRow > m_scrollHelpStartRow+DATA_ROWS)
+        {
+            break;
+        }
+    }
+
+    SetThemeColor(THEME_COLOR_SELECTED_FG, THEME_COLOR_SELECTED_BG);
+    mvwprintw(m_pWin, PAGE_STATUS_ROW-1, 0, "Line %u of %u", m_scrollHelpStartRow+1, m_helpDocRows);
+}
+
+
+bool PageHelp::OnKeyPress(int ch) 
+{
+    switch(ch)
+    {
+        case KEY_PPAGE:
+        m_scrollHelpStartRow = (m_scrollHelpStartRow > DATA_ROWS) ? 
+            m_scrollHelpStartRow - DATA_ROWS : 0;
+        return true;
+        break;
+
+        case KEY_NPAGE:
+        if(m_scrollHelpStartRow + DATA_ROWS  < m_helpDocRows)
+        {
+            m_scrollHelpStartRow += DATA_ROWS;
+        }
+        return true;
+        break;
+
+        case KEY_UP:
+        if(m_scrollHelpStartRow > 0) m_scrollHelpStartRow--;
+        return true;
+        break;
+
+        case KEY_DOWN:
+        if(m_scrollHelpStartRow+DATA_ROWS < m_helpDocRows) m_scrollHelpStartRow++;
+        return true;
+        break;
+
+        case KEY_HOME:
+        m_scrollHelpStartRow = 0;
+        return true;
+        break;
+
+        case KEY_END:
+        m_scrollHelpStartRow = m_helpDocRows - 1;
+        return true;
+        break;
+    };
+    return false;
 }

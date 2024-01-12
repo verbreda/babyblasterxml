@@ -185,11 +185,11 @@ void PageGen::DrawData()
 
 
     int32_t row = HEADER_ROW_START;
-    SetColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
+    SetThemeColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
     mvwprintw(m_pWin, row++, COL_DEFS_START, "Definitions");
     mvwhline(m_pWin, row++, COL_DEFS_START, 0, COL_WIDTH_DEFS);
     
-    SetColor(THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
+    SetThemeColor(THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
 
     char ch = 'a';
 
@@ -202,7 +202,7 @@ void PageGen::DrawData()
     }
 
 
-    SetColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
+    SetThemeColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
     mvwprintw(m_pWin, PAGE_INPUT_ROW, PAGE_INPUT_COL, "[Space] to toggle transmit on interface");
 
 }

@@ -35,7 +35,7 @@ void PageOptions::DrawData()
 {
     int row = HEADER_ROW_START;
 
-    SetColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
+    SetThemeColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
     mvwprintw(m_pWin, row++, 0, "Themes");
     mvwhline(m_pWin, row++, 0, 0, 32);
 
@@ -44,11 +44,11 @@ void PageOptions::DrawData()
         Theme th = GetConfig().GetThemes().GetByIndex(i);
         if(th.name == GetConfig().GetSelectedThemeName())
         {
-            SetColor(THEME_COLOR_SELECTED_FG, THEME_COLOR_SELECTED_BG);
+            SetThemeColor(THEME_COLOR_SELECTED_FG, THEME_COLOR_SELECTED_BG);
         }
         else
         {
-            SetColor(THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
+            SetThemeColor(THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
         }
 
         mvwprintw(m_pWin, row++, 0, "%-*s", 32, th.name.c_str());

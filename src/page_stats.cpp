@@ -42,7 +42,7 @@ void PageStats::DrawHeaders()
 {
     int row = HEADER_ROW_START;
 
-    SetColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
+    SetThemeColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
     mvwprintw(m_pWin, row, COL_0, "%s", "Cummulative Statistic");
     mvwhline(m_pWin, row+1, COL_0, 0, COL_0_WIDTH);
 
@@ -57,7 +57,7 @@ void PageStats::DrawData()
 
     char tmpStr[10];
 
-    SetColor(THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
+    SetThemeColor(THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
 
     mvwprintw(m_pWin, row, COL_0, "%s", "Packets");
     mvwprintw(m_pWin, row++, COL_1, "%*" PRIu64, COL_1_WIDTH, GetData().Stats.TotalPkts());

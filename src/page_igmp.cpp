@@ -254,7 +254,7 @@ void PageIGMP::DrawData()
     TableDef::DrawData(m_pWin);
     GetData().IGMP.Unlock();
 
-    SetColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
+    SetThemeColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
     mvwprintw(m_pWin, PAGE_INPUT_ROW, PAGE_INPUT_COL, "[C]lear data");
 }
 
@@ -285,7 +285,6 @@ bool PageIGMP::OnKeyPress(int ch)
         retval = true;
         break;
 
-        case 'c':
         case 'C':
         GetData().IGMP.clear();
         retval = true;

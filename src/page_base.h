@@ -57,12 +57,12 @@ public:
     ConfigData & GetConfig() { return m_data.Config; }
 
 
-    void ErrorMsg(const char * msg);
-    void NoticeMsg(const char * msg);
+    void ErrorMsg(const char *fmt, ...);
+    void NoticeMsg(const char *fmt, ...);
 
-    void SetColor(ThemeColor fg, ThemeColor bg);
+    void SetThemeColor(ThemeColor fg, ThemeColor bg);
 
-    void DrawPacketHexView(PktParser & pkt, uint32_t startRow, uint32_t rowCount);
+    void DrawPacketHexView(PktParser & pkt, uint32_t startRow, uint32_t rowCount, uint32_t dataRowStartOffset);
     void DrawPacketDecodeView(PktParser & pkt, uint32_t startRow, uint32_t rowCount);
 };
 

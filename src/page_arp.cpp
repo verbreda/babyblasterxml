@@ -224,7 +224,7 @@ void PageARP::DrawData()
     TableDef::DrawData(m_pWin);
     GetData().ARP.Unlock();
 
-    SetColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
+    SetThemeColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
     mvwprintw(m_pWin, PAGE_INPUT_ROW, PAGE_INPUT_COL, "[C]lear data");
 }
 
@@ -253,7 +253,6 @@ bool PageARP::OnKeyPress(int ch)
         return true;
         break;
 
-        case 'c':
         case 'C':
         GetData().ARP.clear();
         return true;

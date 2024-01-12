@@ -139,7 +139,7 @@ void Pages::ShowSplash(void)
     uint32_t row = 0;
     uint32_t col = 0;
 
-    SetColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
+    SetThemeColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
 
     for(uint32_t i =0; i< strlen(msg); i++)
     {
@@ -177,7 +177,8 @@ Pages::Pages(Data &data) : m_data(data)
     //     exit(1);
     // }
 
-    raw();  //instead of cbreak(); so we can capture ctrl-c and exit gracefully
+    //raw();  //instead of cbreak(); so we can capture ctrl-c and exit gracefully
+    cbreak();
     noecho();
     
     keypad(m_pWin, TRUE);
@@ -213,7 +214,7 @@ Pages::~Pages()
 
 void Pages::DrawStatusBar()
 {
-    SetColor(THEME_COLOR_STATUS_FG, THEME_COLOR_STATUS_BG);
+    SetThemeColor(THEME_COLOR_STATUS_FG, THEME_COLOR_STATUS_BG);
     mvwprintw(m_pWin, PAGE_STATUS_ROW, 0, "%-*s", COLS, " ");
 
     mvwprintw(m_pWin, PAGE_STATUS_ROW, COLS-48, "Pkts RX: %lu", m_data.Stats.TotalPkts());
@@ -221,41 +222,41 @@ void Pages::DrawStatusBar()
     mvwprintw(m_pWin, PAGE_STATUS_ROW, COLS-28, "RX: ");
     if(m_data.Ports.CapturingCount() > 0 )
     {
-        SetColor(THEME_COLOR_STATUS_ENABLE_FG, THEME_COLOR_STATUS_BG);
+        SetThemeColor(THEME_COLOR_STATUS_ENABLE_FG, THEME_COLOR_STATUS_BG);
         mvwprintw(m_pWin, PAGE_STATUS_ROW, COLS-25, "on");
     }
     else
     {
-        SetColor(THEME_COLOR_STATUS_DISABLE_FG, THEME_COLOR_STATUS_BG);
+        SetThemeColor(THEME_COLOR_STATUS_DISABLE_FG, THEME_COLOR_STATUS_BG);
         mvwprintw(m_pWin, PAGE_STATUS_ROW, COLS-25, "off");
     }
-    SetColor(THEME_COLOR_STATUS_FG, THEME_COLOR_STATUS_BG);
+    SetThemeColor(THEME_COLOR_STATUS_FG, THEME_COLOR_STATUS_BG);
 
     mvwprintw(m_pWin, PAGE_STATUS_ROW, COLS-20, "TX: ");
     if(m_data.Ports.TransmittingCount() > 0)
     {
-        SetColor(THEME_COLOR_STATUS_ENABLE_FG, THEME_COLOR_STATUS_BG);
+        SetThemeColor(THEME_COLOR_STATUS_ENABLE_FG, THEME_COLOR_STATUS_BG);
         mvwprintw(m_pWin, PAGE_STATUS_ROW, COLS-17, "on");
     }
     else
     {
-        SetColor(THEME_COLOR_STATUS_DISABLE_FG, THEME_COLOR_STATUS_BG);
+        SetThemeColor(THEME_COLOR_STATUS_DISABLE_FG, THEME_COLOR_STATUS_BG);
         mvwprintw(m_pWin, PAGE_STATUS_ROW, COLS-17, "off");
     }
-    SetColor(THEME_COLOR_STATUS_FG, THEME_COLOR_STATUS_BG);
+    SetThemeColor(THEME_COLOR_STATUS_FG, THEME_COLOR_STATUS_BG);
 
     mvwprintw(m_pWin, PAGE_STATUS_ROW, COLS-12, "Updates: ");
     if(m_data.IsPaused())
     {
-        SetColor(THEME_COLOR_STATUS_DISABLE_FG, THEME_COLOR_STATUS_BG);
+        SetThemeColor(THEME_COLOR_STATUS_DISABLE_FG, THEME_COLOR_STATUS_BG);
         mvwprintw(m_pWin, PAGE_STATUS_ROW, COLS-3, "off");
     }
     else
     {
-        SetColor(THEME_COLOR_STATUS_ENABLE_FG, THEME_COLOR_STATUS_BG);
+        SetThemeColor(THEME_COLOR_STATUS_ENABLE_FG, THEME_COLOR_STATUS_BG);
         mvwprintw(m_pWin, PAGE_STATUS_ROW, COLS-3, "on");
     }
-    SetColor(THEME_COLOR_STATUS_FG, THEME_COLOR_STATUS_BG);
+    SetThemeColor(THEME_COLOR_STATUS_FG, THEME_COLOR_STATUS_BG);
 }
 
 void Pages::DrawModeBar()
@@ -263,7 +264,7 @@ void Pages::DrawModeBar()
     int row = 0;
     int col = 0;
 
-    SetColor(THEME_COLOR_MENU_FG, THEME_COLOR_MENU_BG);
+    SetThemeColor(THEME_COLOR_MENU_FG, THEME_COLOR_MENU_BG);
     mvwprintw(m_pWin, row, col, "  %-*s", 1, " ");
     col = 1;
     
@@ -271,20 +272,20 @@ void Pages::DrawModeBar()
     {
         if(m_mode == m)
         {
-            SetColor(THEME_COLOR_MENU_SELECTED_FG, THEME_COLOR_MENU_SELECTED_BG);
+            SetThemeColor(THEME_COLOR_MENU_SELECTED_FG, THEME_COLOR_MENU_SELECTED_BG);
         }
         else
         {
-            SetColor(THEME_COLOR_MENU_FG, THEME_COLOR_MENU_BG);
+            SetThemeColor(THEME_COLOR_MENU_FG, THEME_COLOR_MENU_BG);
         }
 
         mvwprintw(m_pWin, row, col, " %-*s", 8, m_pages[m]->Title());
         col+=6;
     }
 
-    SetColor(THEME_COLOR_MENU_FG, THEME_COLOR_MENU_BG);
+    SetThemeColor(THEME_COLOR_MENU_FG, THEME_COLOR_MENU_BG);
     mvwprintw(m_pWin, row, col, "  %-*s", COLS-col-2, " ");
-    SetColor(THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
+    SetThemeColor(THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
 }
 
 void Pages::GuiThread(void)
@@ -366,6 +367,7 @@ void Pages::GuiThread(void)
                     break;
 
                     default:
+                    m_pCurrentPage->NoticeMsg("Unknown command: %d", ch);
                     break;
                 }
             }
@@ -411,7 +413,7 @@ void Pages::ChangeMode(Mode_e newmode)
 }
 
 
-void Pages::SetColor(ThemeColor fg, ThemeColor bg)
+void Pages::SetThemeColor(ThemeColor fg, ThemeColor bg)
 {
     if(has_colors())
     {

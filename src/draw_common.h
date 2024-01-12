@@ -50,12 +50,22 @@ SOFTWARE.
 
 #define HEADER_ROW_START 1
 
-#define PAGE_INPUT_ROW (LINES-2)
+#define PAGE_INPUT_ROW ((uint32_t)LINES-2)
 #define PAGE_INPUT_COL COL_S
 
-#define PAGE_STATUS_ROW (LINES-1)
+#define PAGE_STATUS_ROW ((uint32_t)LINES-1)
 
+//Only works with normal letters
 #define ctrl(x)           ((x) & 0x1f)
+
+#define KEY_CTRL_DN     530
+#define KEY_CTRL_END    535
+#define KEY_CTRL_HOME   540
+#define KEY_CTRL_PGDN   555
+#define KEY_CTRL_PGUP   560
+#define KEY_CTRL_UP     571
+
+
 
 
 void init_colorpairs(void);

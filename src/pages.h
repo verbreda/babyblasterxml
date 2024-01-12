@@ -100,7 +100,7 @@ public:
     void ChangeMode(Mode_e newmode);
     void GuiThread(void);
 
-    void SetColor(ThemeColor fg, ThemeColor bg);
+    void SetThemeColor(ThemeColor fg, ThemeColor bg);
 
     Data & GetData() { return m_data; }
     ConfigData & GetConfig() { return m_data.Config; }

@@ -205,7 +205,7 @@ void PageIfaces::DrawData()
     TableDef::DrawData(m_pWin);
     GetData().Ports.UnlockPortList();
 
-    SetColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
+    SetThemeColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
     mvwprintw(m_pWin, PAGE_INPUT_ROW, PAGE_INPUT_COL, "[Space] to toggle RX; [R]eload interfaces; Set capture [F]ilter");
 }
 
@@ -266,7 +266,7 @@ bool PageIfaces::OnKeyPress(int ch)
     case 'F':
         if(selectedPort < GetData().Ports.size())
         {
-            SetColor(THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
+            SetThemeColor(THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
             EraseRow(m_pWin, PAGE_INPUT_ROW);
             wprintw(m_pWin, "Set capture filter: ");
             if(STATUS_OK == InputStr(m_pWin, tmpStr, 128))

@@ -34,6 +34,8 @@ SOFTWARE.
 class PageLog : public PageBase, TableDef
 {
     uint32_t m_selectedIdx;
+    uint32_t m_hexViewRowStartOffset;
+    uint32_t m_pktLen;
 public:
     PageLog(WINDOW *pWin, Data &data);
     void DrawHeaders() override;
@@ -49,44 +51,19 @@ public:
     std::string GetColumnHeader1(uint32_t colIdx) override;
     int32_t GetSelectedIdx(void) override;
 
+    void Home();
+    void End();
+    void PageUp();
+    void PageDown();
+    void LineUp();
+    void LineDown();
 
-    void Home()
-    {
-        m_selectedIdx = 0;
-    }
-    void End()
-    {
-        m_selectedIdx = GetData().Log.Count()-1;
-    }
-
-    void PageUp() 
-    { 
-        m_selectedIdx = 
-            (m_selectedIdx >= PAGE_SCROLL_DEFAULT_COUNT) ?
-            m_selectedIdx - PAGE_SCROLL_DEFAULT_COUNT :
-            0;
-    }
-    void PageDown() 
-    { 
-        m_selectedIdx = 
-            (m_selectedIdx + PAGE_SCROLL_DEFAULT_COUNT < GetData().Log.Count()) ?
-            m_selectedIdx + PAGE_SCROLL_DEFAULT_COUNT :
-            GetData().Log.Count()-1;
-    }
-    void LineUp() 
-    { 
-        m_selectedIdx = 
-            (m_selectedIdx > 0) ?
-            m_selectedIdx - 1 :
-            0;
-    }
-    void LineDown() 
-    { 
-        m_selectedIdx = 
-            (m_selectedIdx + 1 < GetData().Log.Count()) ?
-            m_selectedIdx + 1 :
-            GetData().Log.Count() - 1;
-    }
+    void CtrlUp();
+    void CtrlDown();
+    void CtrlPageUp();
+    void CtrlPageDown();
+    void CtrlHome();
+    void CtrlEnd();
 
 };
 

@@ -49,7 +49,7 @@ void PagePkts::DrawHeaders()
 
     int row = HEADER_ROW_START;
 
-    SetColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
+    SetThemeColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
 
     mvwprintw(m_pWin, row, PAGE_PKTS_COL_LIST_START, "%-*s", PAGE_PKTS_COL_LIST_WIDTH, "Packet List");
     mvwhline(m_pWin, row+1, PAGE_PKTS_COL_LIST_START, 0, PAGE_PKTS_COL_LIST_WIDTH);
@@ -120,16 +120,16 @@ void PagePkts::DrawData()
 
     for(uint32_t i = 0; i < GetConfig().PacketDefs.size(); i++)
     {
-        SetColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
+        SetThemeColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
         mvwprintw(m_pWin, row, COL_S, "%u", i);
 
         if(i == selectedIdx)
         {
-            SetColor(THEME_COLOR_SELECTED_FG, THEME_COLOR_SELECTED_BG);
+            SetThemeColor(THEME_COLOR_SELECTED_FG, THEME_COLOR_SELECTED_BG);
         }
         else
         {
-            SetColor(THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
+            SetThemeColor(THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
         }
         
         strcpy(tmpStr, GetConfig().PacketDefs.at(i).name.c_str());
@@ -146,7 +146,7 @@ void PagePkts::DrawData()
     {
         PktDef &pkt = GetConfig().PacketDefs.at(selectedIdx);
 
-        SetColor(THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
+        SetThemeColor(THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
 
         pkt.def.ethHdr.dstMac.ToString(tmpStr);
         mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*s", PAGE_PKTS_COL_VALUE_WIDTH, tmpStr);
@@ -180,7 +180,7 @@ void PagePkts::DrawData()
         mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*u", PAGE_PKTS_COL_VALUE_WIDTH, pkt.noThreads);
     }
 
-    SetColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
+    SetThemeColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
     mvwprintw(m_pWin, PAGE_INPUT_ROW, PAGE_INPUT_COL, "[N]ew pkt def; [S]ave config");
 }
 
@@ -192,7 +192,7 @@ bool PagePkts::OnKeyPress(int ch)
     uint32_t selectedIdx = GetConfig().PacketDefs.SelectedIdx();
     if(selectedIdx < GetConfig().PacketDefs.size())
     {
-        SetColor(THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
+        SetThemeColor(THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
         EraseRow(m_pWin, PAGE_INPUT_ROW);
         switch(ch)
         {
@@ -324,7 +324,7 @@ bool PagePkts::OnKeyPress(int ch)
         break;
 
         case 'N':
-        SetColor(THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
+        SetThemeColor(THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
         EraseRow(m_pWin, PAGE_INPUT_ROW);
         mvwprintw(m_pWin, PAGE_INPUT_ROW, PAGE_INPUT_COL, "New pkt def description: ");
         if(STATUS_OK == InputStr(m_pWin, tmpStr, 32))

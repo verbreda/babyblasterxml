@@ -27,6 +27,15 @@ SOFTWARE.
 #include "data.h"
 
 
+#define PAGE_LOG_LIST_ROWS (((uint32_t)LINES-5)/2)
+
+#define PAGE_LOG_DIVIDER_ROW  (PAGE_LOG_LIST_ROWS + 3)
+
+#define PAGE_LOG_VIEW_START_ROW (PAGE_LOG_DIVIDER_ROW + 1)
+
+#define PAGE_LOG_VIEW_ROWS (PAGE_INPUT_ROW-PAGE_LOG_VIEW_START_ROW-1)
+
+
 #define COL_IDX_NO 0
 #define COL_IDX_TIME 1
 #define COL_IDX_SRC 2
@@ -34,9 +43,10 @@ SOFTWARE.
 #define COL_IDX_PROTO 4
 #define COL_IDX_LEN 5
 
-PageLog::PageLog(WINDOW *pWin, Data &data) : PageBase(pWin, data, "Log"), TableDef(data.Config, (LINES-5)/2, COLS)
+PageLog::PageLog(WINDOW *pWin, Data &data) : PageBase(pWin, data, "Log"), TableDef(data.Config, PAGE_LOG_LIST_ROWS, COLS)
 {
     m_selectedIdx = GetData().Log.Count();
+    m_hexViewRowStartOffset = 0;
 }
 
 
@@ -193,33 +203,39 @@ void PageLog::DrawData()
     TableDef::DrawData(m_pWin);
     GetData().Log.UnlockList();
 
-
-    uint32_t row = (LINES-5)/2 + 3;
-
-    SetColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
-    mvwhline(m_pWin, row, 0, 0, COLS);
-    row++;
+    SetThemeColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
+    mvwhline(m_pWin, PAGE_LOG_DIVIDER_ROW, 0, 0, COLS);
 
     LogEntry *pEntry = GetData().Log.GetItemFromHead(m_selectedIdx);
-
+    
     if(pEntry != NULL)
     {
+        m_pktLen = pEntry->pkt.pktLenB;
+        if(m_hexViewRowStartOffset > m_pktLen/16 + PAGE_LOG_VIEW_ROWS)
+        {
+            m_hexViewRowStartOffset = 0;
+        }
+
         if(GetData().IsPacketHexViewEnabled())
         {
-            DrawPacketHexView(pEntry->pkt, row, PAGE_INPUT_ROW-row-1);
+            DrawPacketHexView(pEntry->pkt, PAGE_LOG_VIEW_START_ROW, 
+                PAGE_LOG_VIEW_ROWS, m_hexViewRowStartOffset);
         }
         else
         {
-            DrawPacketDecodeView(pEntry->pkt, row, PAGE_INPUT_ROW-row-1);
+            DrawPacketDecodeView(pEntry->pkt, PAGE_LOG_VIEW_START_ROW, 
+                PAGE_LOG_VIEW_ROWS);
         }
     }
+    else
+    {
+        m_pktLen = 0;
+    }
 
-    SetColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
-    mvwprintw(m_pWin, PAGE_INPUT_ROW, PAGE_INPUT_COL, "[C]lear");
+    SetThemeColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
+    mvwprintw(m_pWin, PAGE_INPUT_ROW, PAGE_INPUT_COL, "[C]lear; Ctrl+up/down to scroll hex");
 
 }
-
-
 
 bool PageLog::OnKeyPress(int ch) 
 {
@@ -250,6 +266,31 @@ bool PageLog::OnKeyPress(int ch)
         return true;
         break;
 
+        case KEY_CTRL_UP:
+        CtrlUp();
+        return true;
+        break;
+        case KEY_CTRL_DN:
+        CtrlDown();
+        return true;
+        break;
+        case KEY_CTRL_HOME:
+        CtrlHome();
+        return true;
+        break;
+        case KEY_CTRL_END:
+        CtrlEnd();
+        return true;
+        break;
+        case KEY_CTRL_PGUP:
+        CtrlPageUp();
+        return true;
+        break;
+        case KEY_CTRL_PGDN:
+        CtrlPageDown();
+        return true;
+        break;
+
         case 'C':
         GetData().Log.Clear();
         return true;
@@ -257,7 +298,102 @@ bool PageLog::OnKeyPress(int ch)
 
         default:
         break;
-    }
+    };
     
     return false;
+}
+
+void PageLog::Home()
+{
+    m_selectedIdx = 0;
+}
+
+void PageLog::End()
+{
+    m_selectedIdx = GetData().Log.Count()-1;
+}
+
+void PageLog::PageUp() 
+{ 
+    m_selectedIdx = 
+        (m_selectedIdx >= PAGE_SCROLL_DEFAULT_COUNT) ?
+        m_selectedIdx - PAGE_SCROLL_DEFAULT_COUNT :
+        0;
+}
+
+void PageLog::PageDown() 
+{ 
+    m_selectedIdx = 
+        (m_selectedIdx + PAGE_SCROLL_DEFAULT_COUNT < GetData().Log.Count()) ?
+        m_selectedIdx + PAGE_SCROLL_DEFAULT_COUNT :
+        GetData().Log.Count()-1;
+}
+
+void PageLog::LineUp() 
+{ 
+    m_selectedIdx = 
+        (m_selectedIdx > 0) ?
+        m_selectedIdx - 1 :
+        0;
+}
+
+void PageLog::LineDown() 
+{ 
+    m_selectedIdx = 
+        (m_selectedIdx + 1 < GetData().Log.Count()) ?
+        m_selectedIdx + 1 :
+        GetData().Log.Count() - 1;
+}
+
+void PageLog::CtrlUp()
+{
+    if(m_hexViewRowStartOffset > 0)
+    {
+        m_hexViewRowStartOffset--;
+    }
+}
+
+void PageLog::CtrlDown()
+{
+    if(m_hexViewRowStartOffset+PAGE_LOG_VIEW_ROWS < (m_pktLen/16))
+    {
+        m_hexViewRowStartOffset++;
+    }
+}
+
+void PageLog::CtrlPageUp()
+{
+    if(m_hexViewRowStartOffset > PAGE_LOG_VIEW_ROWS)
+    {
+        m_hexViewRowStartOffset -= PAGE_LOG_VIEW_ROWS;
+    }
+    else
+    {
+        m_hexViewRowStartOffset = 0;
+    }
+}
+
+void PageLog::CtrlPageDown()
+{
+    if(m_hexViewRowStartOffset + PAGE_LOG_VIEW_ROWS < (m_pktLen/16))
+    {
+        m_hexViewRowStartOffset += PAGE_LOG_VIEW_ROWS;
+    }
+}
+
+void PageLog::CtrlHome()
+{
+    m_hexViewRowStartOffset = 0;
+}
+
+void PageLog::CtrlEnd()
+{
+    if(m_pktLen/16 >= PAGE_LOG_VIEW_ROWS)
+    {
+        m_hexViewRowStartOffset = (m_pktLen/16) - PAGE_LOG_VIEW_ROWS;
+    }
+    else
+    {
+        m_hexViewRowStartOffset = 0;
+    }
 }

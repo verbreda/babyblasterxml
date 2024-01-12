@@ -27,8 +27,6 @@ SOFTWARE.
 #include "data.h"
 
 
-
-
 #define COL_0_WIDTH (MAC_ADDRESS_STR_LEN-1) //mac/ip
 #define COL_1_WIDTH 9
 
@@ -36,16 +34,19 @@ SOFTWARE.
 #define COL_1 (COL_0 + COL_0_WIDTH + COL_GAP)
 
 #define DATA_ROW_START 4
+#define PKT_VIEW_START (DATA_ROW_START+2)
+#define PKT_VIEW_ROWS (PAGE_INPUT_ROW-PKT_VIEW_START-1)
 
 PageRaw::PageRaw(WINDOW *pWin, Data &data) : PageBase(pWin, data, "Raw")
 {
+    m_hexViewRowStartOffset = 0;
 }
 
 void PageRaw::DrawHeaders()
 {
     uint32_t row = HEADER_ROW_START;
 
-    SetColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
+    SetThemeColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
     mvwprintw(m_pWin, row+1, COL_S, "%s", "Id");
     mvwhline(m_pWin, row+2, COL_S, 0, COL_S_WIDTH);
     mvwprintw(m_pWin, row, COL_0, "%s", "Dst MAC");
@@ -104,54 +105,56 @@ void PageRaw::DrawData()
 
     GetData().Streams.LockList();
 
-    for(uint32_t i = GetData().Streams.SelectedIdx(); i < STREAM_MAX_COUNT; i++)
+    uint32_t selectedIdx = GetData().Streams.SelectedIdx();
+
+    SetThemeColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
+    mvwprintw(m_pWin, row, COL_S, "%u", selectedIdx);
+
+    StreamItem *pItem = GetData().Streams.GetItem(selectedIdx);
+
+    if((pItem != NULL) && (pItem->IsInUse()))
     {
-        struct StreamItem *pItem = GetData().Streams.GetItem(i);
+        PktParser pkt = pItem->ParsedPkt();
+        m_pktLen = pkt.pktLenB;
 
-        SetColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
-        mvwprintw(m_pWin, row, COL_S, "%u", i);
-        
-        if(pItem->IsInUse())
-        {          
-            PktParser pkt = pItem->ParsedPkt();
-
-            //If new entry, make brighter
-            if(pItem->AgeMS() <= ENTRY_EXPIRE_MS/2)
-            {
-                SetColor(THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
-            }
-            else
-            {
-                SetColor(THEME_COLOR_OLD_FG, THEME_COLOR_PRIMARY_BG);
-            }
-
-            pkt.ethHdr.dstMac.ToString(tmpStr);
-            mvwprintw(m_pWin, row, COL_0, "%*s", COL_0_WIDTH, tmpStr);
-            
-            pkt.ethHdr.srcMac.ToString(tmpStr);
-            mvwprintw(m_pWin, row+1, COL_0, "%*s", COL_0_WIDTH, tmpStr);
-
-            mvwprintw(m_pWin, row, COL_1, "%*u", COL_1_WIDTH, pkt.pktLenB);
-            row+=2;
-
-            if(GetData().IsPacketHexViewEnabled())
-            {
-                DrawPacketHexView(pkt, row, PAGE_INPUT_ROW-row-1);
-            }
-            else
-            {
-                DrawPacketDecodeView(pkt, row, PAGE_INPUT_ROW-row-1);
-            }
+        //If new entry, make brighter
+        if(pItem->AgeMS() <= ENTRY_EXPIRE_MS/2)
+        {
+            SetThemeColor(THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
         }
         else
         {
-            mvwprintw(m_pWin, row, COL_0, "(slot empty)");
+            SetThemeColor(THEME_COLOR_OLD_FG, THEME_COLOR_PRIMARY_BG);
         }
-        break;
+
+        pkt.ethHdr.dstMac.ToString(tmpStr);
+        mvwprintw(m_pWin, row, COL_0, "%*s", COL_0_WIDTH, tmpStr);
+        
+        pkt.ethHdr.srcMac.ToString(tmpStr);
+        mvwprintw(m_pWin, row+1, COL_0, "%*s", COL_0_WIDTH, tmpStr);
+
+        mvwprintw(m_pWin, row, COL_1, "%*u", COL_1_WIDTH, pkt.pktLenB);
+
+        if(GetData().IsPacketHexViewEnabled())
+        {
+            DrawPacketHexView(pkt, PKT_VIEW_START, PKT_VIEW_ROWS, m_hexViewRowStartOffset);
+        }
+        else
+        {
+            DrawPacketDecodeView(pkt, PKT_VIEW_START, PKT_VIEW_ROWS);
+        }
+    }
+    else
+    {
+        mvwprintw(m_pWin, row, COL_0, "(slot empty)");
+        m_pktLen = 0;
     }
 
     GetData().Streams.UnlockList();
 
+
+    SetThemeColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
+    mvwprintw(m_pWin, PAGE_INPUT_ROW, PAGE_INPUT_COL, "Ctrl+up/down/pgup/pgdn/home/end to scroll hex");
 }
 
 
@@ -179,9 +182,89 @@ bool PageRaw::OnKeyPress(int ch)
         return true;
         break;
 
+        case KEY_CTRL_UP:
+        CtrlUp();
+        return true;
+        break;
+        case KEY_CTRL_DN:
+        CtrlDown();
+        return true;
+        break;
+        case KEY_CTRL_HOME:
+        CtrlHome();
+        return true;
+        break;
+        case KEY_CTRL_END:
+        CtrlEnd();
+        return true;
+        break;
+        case KEY_CTRL_PGUP:
+        CtrlPageUp();
+        return true;
+        break;
+        case KEY_CTRL_PGDN:
+        CtrlPageDown();
+        return true;
+        break;
+
+
         default:
         break;
     }
     
     return false;
+}
+
+
+void PageRaw::CtrlUp()
+{
+    if(m_hexViewRowStartOffset > 0)
+    {
+        m_hexViewRowStartOffset--;
+    }
+}
+
+void PageRaw::CtrlDown()
+{
+    if(m_hexViewRowStartOffset+PKT_VIEW_ROWS < (m_pktLen/16))
+    {
+        m_hexViewRowStartOffset++;
+    }
+}
+
+void PageRaw::CtrlPageUp()
+{
+    if(m_hexViewRowStartOffset > PKT_VIEW_ROWS)
+    {
+        m_hexViewRowStartOffset -= PKT_VIEW_ROWS;
+    }
+    else
+    {
+        m_hexViewRowStartOffset = 0;
+    }
+}
+
+void PageRaw::CtrlPageDown()
+{
+    if(m_hexViewRowStartOffset + PKT_VIEW_ROWS < (m_pktLen/16))
+    {
+        m_hexViewRowStartOffset += PKT_VIEW_ROWS;
+    }
+}
+
+void PageRaw::CtrlHome()
+{
+    m_hexViewRowStartOffset = 0;
+}
+
+void PageRaw::CtrlEnd()
+{
+    if(m_pktLen/16 >= PKT_VIEW_ROWS)
+    {
+        m_hexViewRowStartOffset = (m_pktLen/16) - PKT_VIEW_ROWS;
+    }
+    else
+    {
+        m_hexViewRowStartOffset = 0;
+    }
 }
