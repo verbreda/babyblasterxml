@@ -33,7 +33,7 @@ SOFTWARE.
 class PageGen : public PageBase, TableDef
 {    
 public:
-    PageGen(WINDOW *pWin, Data &data);
+    PageGen(WINDOW *pWin, uint32_t rows, uint32_t cols, Data &data);
     void DrawHeaders() override;
     void DrawData() override;
     bool OnKeyPress(int ch) override;
@@ -47,6 +47,8 @@ public:
     Align GetColumnAlignment(uint32_t colIdx);
     std::string GetColumnHeader1(uint32_t colIdx);
     int32_t GetSelectedIdx(void);
+
+    void Resize(uint32_t rows, uint32_t cols) override;
 };
 
 #endif

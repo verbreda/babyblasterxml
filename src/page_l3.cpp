@@ -108,10 +108,18 @@ static const Align g_colAlign[] =
     AlignRight
 };
 
-PageL3::PageL3(WINDOW *pWin, Data &data) : PageBase(pWin, data, "L3"), TableDef(data.Config, LINES-5, COLS)
+PageL3::PageL3(WINDOW *pWin, uint32_t rows, uint32_t cols, Data &data) : 
+    PageBase(pWin, rows, cols, data, "L3"), 
+    TableDef(data.Config, rows-5, cols)
 {
 }
 
+
+void PageL3::Resize(uint32_t rows, uint32_t cols)
+{
+    PageBase::Resize(rows, cols);
+    TableDef::SetSize(rows-5, cols);
+}
 
 uint32_t PageL3::GetColumnWidth(uint32_t colIdx)
 {
@@ -410,7 +418,7 @@ void PageL3::DrawData()
     GetData().Streams.UnlockList();
 
     SetThemeColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
-    mvwprintw(m_pWin, PAGE_INPUT_ROW, PAGE_INPUT_COL, "[C]lear all, [S]tats; Sort [B]W, dst [I]P; Toggle [W]ire stats, port [N]ames");
+    mvwprintw(m_pWin, GetInputRow(), PAGE_INPUT_COL, "[C]lear all, [S]tats; Sort [B]W, dst [I]P; Toggle [W]ire stats, port [N]ames");
 }
 
 

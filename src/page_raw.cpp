@@ -35,9 +35,10 @@ SOFTWARE.
 
 #define DATA_ROW_START 4
 #define PKT_VIEW_START (DATA_ROW_START+2)
-#define PKT_VIEW_ROWS (PAGE_INPUT_ROW-PKT_VIEW_START-1)
+#define PKT_VIEW_ROWS (GetInputRow()-PKT_VIEW_START-1)
 
-PageRaw::PageRaw(WINDOW *pWin, Data &data) : PageBase(pWin, data, "Raw")
+PageRaw::PageRaw(WINDOW *pWin, uint32_t rows, uint32_t cols, Data &data) : 
+    PageBase(pWin, rows, cols, data, "Raw")
 {
     m_hexViewRowStartOffset = 0;
 }
@@ -68,7 +69,7 @@ void PageRaw::DrawData()
     wclrtobot(m_pWin);
 
     row = HEADER_ROW_START;
-    uint32_t col = COLS-30;
+    uint32_t col = m_pageCols-30;
 
     wmove(m_pWin, row, col);
 
@@ -154,7 +155,7 @@ void PageRaw::DrawData()
 
 
     SetThemeColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
-    mvwprintw(m_pWin, PAGE_INPUT_ROW, PAGE_INPUT_COL, "Ctrl+up/down/pgup/pgdn/home/end to scroll hex");
+    mvwprintw(m_pWin, GetInputRow(), PAGE_INPUT_COL, "Ctrl+up/down/pgup/pgdn/home/end to scroll hex");
 }
 
 

@@ -35,7 +35,7 @@ SOFTWARE.
 class PageARP : public PageBase, TableDef
 {
 public:
-    PageARP(WINDOW *pWin, Data &data);
+    PageARP(WINDOW *pWin, uint32_t rows, uint32_t cols, Data &data);
     void DrawHeaders() override;
     void DrawData() override;
     bool OnKeyPress(int ch) override;
@@ -52,6 +52,9 @@ public:
     std::string GetColumnHeader1(uint32_t colIdx) override;
     std::string GetColumnHeader2(uint32_t colIdx) override;
     int32_t GetSelectedIdx(void) override;
+
+
+    void Resize(uint32_t rows, uint32_t cols) override;
 };
 
 

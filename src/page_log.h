@@ -36,8 +36,12 @@ class PageLog : public PageBase, TableDef
     uint32_t m_selectedIdx;
     uint32_t m_hexViewRowStartOffset;
     uint32_t m_pktLen;
+    uint32_t m_dividerRow;
+    uint32_t m_pktViewStartRow;
+    uint32_t m_pktViewRowCount;
+
 public:
-    PageLog(WINDOW *pWin, Data &data);
+    PageLog(WINDOW *pWin, uint32_t rows, uint32_t cols, Data &data);
     void DrawHeaders() override;
     void DrawData() override;
     bool OnKeyPress(int ch) override;
@@ -50,6 +54,8 @@ public:
     Align GetColumnAlignment(uint32_t colIdx) override;
     std::string GetColumnHeader1(uint32_t colIdx) override;
     int32_t GetSelectedIdx(void) override;
+
+    void Resize(uint32_t rows, uint32_t cols) override;
 
     void Home();
     void End();

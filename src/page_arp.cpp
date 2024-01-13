@@ -66,7 +66,8 @@ static const Align g_colAlign[6] =
 };
 
 
-PageARP::PageARP(WINDOW *pWin, Data &data) : PageBase(pWin, data, "ARP"), TableDef(data.Config, LINES-5, COLS)
+PageARP::PageARP(WINDOW *pWin, uint32_t rows, uint32_t cols, Data &data) : 
+    PageBase(pWin, rows, cols, data, "ARP"), TableDef(data.Config, rows-5, cols)
 {
 }
 
@@ -119,6 +120,12 @@ void PageARP::DrawHeaders()
     GetData().ARP.Unlock();
 }
 
+
+void PageARP::Resize(uint32_t rows, uint32_t cols)
+{
+    PageBase::Resize(rows, cols);
+    TableDef::SetSize(rows-5, cols);
+}
 
 std::string PageARP::GetCellStringData(uint32_t entryIdx, uint32_t line, uint32_t col)
 {
@@ -225,7 +232,7 @@ void PageARP::DrawData()
     GetData().ARP.Unlock();
 
     SetThemeColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
-    mvwprintw(m_pWin, PAGE_INPUT_ROW, PAGE_INPUT_COL, "[C]lear data");
+    mvwprintw(m_pWin, GetInputRow(), PAGE_INPUT_COL, "[C]lear data");
 }
 
 

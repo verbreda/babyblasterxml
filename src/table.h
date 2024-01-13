@@ -61,8 +61,7 @@ class TableDef
     public:
 
     TableDef(ConfigData &config, uint32_t rows, uint32_t cols);
-
-    uint32_t GetViewRowCount(void) { return m_viewColCount; }
+    void SetSize(uint32_t rows, uint32_t cols);
 
     virtual int32_t GetSelectedIdx(void) = 0;
 

@@ -31,17 +31,18 @@ SOFTWARE.
 #define COL_2_WIDTH 40
 
 #define DATA_ROW_START 3
-#define DATA_ROWS  ((uint32_t)LINES - DATA_ROW_START-3)
+#define DATA_ROWS  (m_pageRows - DATA_ROW_START-3+1)
 
 extern unsigned int help_len;
 extern unsigned char help[];
 
 
-PageHelp::PageHelp(WINDOW *pWin, Data &data) : PageBase(pWin, data, "Help")
+PageHelp::PageHelp(WINDOW *pWin, uint32_t rows, uint32_t cols, Data &data) : 
+    PageBase(pWin, rows, cols, data, "Help")
 {
     m_scrollHelpStartRow = 0;
 
-    m_helpDocRows = 0;
+    m_helpDocRows = 1;
     for(unsigned int i=0; i<help_len; i++)
     {
         if(help[i]=='\n')
@@ -80,16 +81,19 @@ void PageHelp::DrawData()
         if(help[i] == '\n')
         {
             docRow++;
+            if(docRow > m_scrollHelpStartRow+DATA_ROWS)
+            {
+                break;
+            }
         }
 
-        if(docRow > m_scrollHelpStartRow+DATA_ROWS)
-        {
-            break;
-        }
     }
 
     SetThemeColor(THEME_COLOR_SELECTED_FG, THEME_COLOR_SELECTED_BG);
-    mvwprintw(m_pWin, PAGE_STATUS_ROW-1, 0, "Line %u of %u", m_scrollHelpStartRow+1, m_helpDocRows);
+    mvwprintw(m_pWin, GetStatusRow()-1, 0, "Lines %u through %u of %u (Up/Dn/PgUp/PgDn/Home/End to scroll)", 
+        m_scrollHelpStartRow + 1, 
+        m_scrollHelpStartRow + DATA_ROWS, 
+        m_helpDocRows);
 }
 
 
@@ -104,10 +108,8 @@ bool PageHelp::OnKeyPress(int ch)
         break;
 
         case KEY_NPAGE:
-        if(m_scrollHelpStartRow + DATA_ROWS  < m_helpDocRows)
-        {
-            m_scrollHelpStartRow += DATA_ROWS;
-        }
+        m_scrollHelpStartRow = (m_scrollHelpStartRow + DATA_ROWS + DATA_ROWS  <= m_helpDocRows) ?
+            m_scrollHelpStartRow + DATA_ROWS: ((m_helpDocRows > DATA_ROWS) ? m_helpDocRows - DATA_ROWS: 0);
         return true;
         break;
 
@@ -117,7 +119,7 @@ bool PageHelp::OnKeyPress(int ch)
         break;
 
         case KEY_DOWN:
-        if(m_scrollHelpStartRow+DATA_ROWS < m_helpDocRows) m_scrollHelpStartRow++;
+        if(m_scrollHelpStartRow + DATA_ROWS < m_helpDocRows) m_scrollHelpStartRow++;
         return true;
         break;
 
@@ -127,7 +129,7 @@ bool PageHelp::OnKeyPress(int ch)
         break;
 
         case KEY_END:
-        m_scrollHelpStartRow = m_helpDocRows - 1;
+        m_scrollHelpStartRow = (m_helpDocRows > DATA_ROWS) ? m_helpDocRows - DATA_ROWS: 0;
         return true;
         break;
     };

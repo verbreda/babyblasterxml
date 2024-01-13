@@ -37,7 +37,8 @@ SOFTWARE.
 
 #define DATA_ROW_START 3
 
-PagePkts::PagePkts(WINDOW *pWin, Data &data) : PageBase(pWin, data, "Pkts")
+PagePkts::PagePkts(WINDOW *pWin, uint32_t rows, uint32_t cols, Data &data) : 
+    PageBase(pWin, rows, cols, data, "Pkts")
 {
 }
 
@@ -181,7 +182,7 @@ void PagePkts::DrawData()
     }
 
     SetThemeColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
-    mvwprintw(m_pWin, PAGE_INPUT_ROW, PAGE_INPUT_COL, "[N]ew pkt def; [S]ave config");
+    mvwprintw(m_pWin, GetInputRow(), PAGE_INPUT_COL, "[N]ew pkt def; [S]ave config");
 }
 
 bool PagePkts::OnKeyPress(int ch) 
@@ -193,7 +194,7 @@ bool PagePkts::OnKeyPress(int ch)
     if(selectedIdx < GetConfig().PacketDefs.size())
     {
         SetThemeColor(THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
-        EraseRow(m_pWin, PAGE_INPUT_ROW);
+        EraseRow(m_pWin, GetInputRow());
         switch(ch)
         {
             case 'D':
@@ -325,8 +326,8 @@ bool PagePkts::OnKeyPress(int ch)
 
         case 'N':
         SetThemeColor(THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
-        EraseRow(m_pWin, PAGE_INPUT_ROW);
-        mvwprintw(m_pWin, PAGE_INPUT_ROW, PAGE_INPUT_COL, "New pkt def description: ");
+        EraseRow(m_pWin, GetInputRow());
+        mvwprintw(m_pWin, GetInputRow(), PAGE_INPUT_COL, "New pkt def description: ");
         if(STATUS_OK == InputStr(m_pWin, tmpStr, 32))
         {
             d.name = std::string(tmpStr);

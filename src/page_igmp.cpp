@@ -78,10 +78,19 @@ static const Align g_colAlign[6] =
 };
 
 
-PageIGMP::PageIGMP(WINDOW *pWin, Data &data) : PageBase(pWin, data, "IGMP"), TableDef(data.Config, LINES-5, COLS)
+PageIGMP::PageIGMP(WINDOW *pWin, uint32_t rows, uint32_t cols, Data &data) : 
+    PageBase(pWin, rows, cols, data, "IGMP"), 
+    TableDef(data.Config, rows-5, cols)
 {
 }
 
+
+
+void PageIGMP::Resize(uint32_t rows, uint32_t cols)
+{
+    PageBase::Resize(rows, cols);
+    TableDef::SetSize(rows-5, cols);
+}
 
 uint32_t PageIGMP::GetColumnWidth(uint32_t colIdx)
 {
@@ -255,7 +264,7 @@ void PageIGMP::DrawData()
     GetData().IGMP.Unlock();
 
     SetThemeColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
-    mvwprintw(m_pWin, PAGE_INPUT_ROW, PAGE_INPUT_COL, "[C]lear data");
+    mvwprintw(m_pWin, GetInputRow(), PAGE_INPUT_COL, "[C]lear data");
 }
 
 

@@ -65,10 +65,18 @@ static const Align g_colAlign[] =
     AlignLeft
 };
 
-PageIfaces::PageIfaces(WINDOW *pWin, Data &data) : PageBase(pWin, data, "IF"), TableDef(data.Config, LINES-5, COLS)
+PageIfaces::PageIfaces(WINDOW *pWin, uint32_t rows, uint32_t cols, Data &data) : 
+    PageBase(pWin, rows, cols, data, "IF"), 
+    TableDef(data.Config, rows-5, cols)
 {
 }
 
+
+void PageIfaces::Resize(uint32_t rows, uint32_t cols)
+{
+    PageBase::Resize(rows, cols);
+    TableDef::SetSize(rows-5, cols);
+}
 
 uint32_t PageIfaces::GetColumnWidth(uint32_t colIdx)
 {
@@ -206,7 +214,7 @@ void PageIfaces::DrawData()
     GetData().Ports.UnlockPortList();
 
     SetThemeColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
-    mvwprintw(m_pWin, PAGE_INPUT_ROW, PAGE_INPUT_COL, "[Space] to toggle RX; [R]eload interfaces; Set capture [F]ilter");
+    mvwprintw(m_pWin, GetInputRow(), PAGE_INPUT_COL, "[Space] to toggle RX; [R]eload interfaces; Set capture [F]ilter");
 }
 
 
@@ -267,7 +275,7 @@ bool PageIfaces::OnKeyPress(int ch)
         if(selectedPort < GetData().Ports.size())
         {
             SetThemeColor(THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
-            EraseRow(m_pWin, PAGE_INPUT_ROW);
+            EraseRow(m_pWin, GetInputRow());
             wprintw(m_pWin, "Set capture filter: ");
             if(STATUS_OK == InputStr(m_pWin, tmpStr, 128))
             {
@@ -289,7 +297,7 @@ bool PageIfaces::OnKeyPress(int ch)
         }
         else
         {
-            EraseRow(m_pWin, PAGE_INPUT_ROW);
+            EraseRow(m_pWin, GetInputRow());
             ErrorMsg("ERROR: select inteface first.");
         }
         return true;

@@ -35,7 +35,7 @@ class PageHelp : public PageBase
     uint32_t m_scrollHelpStartRow;
     uint32_t m_helpDocRows;
 public:
-    explicit PageHelp(WINDOW *pWin, Data & data);
+    explicit PageHelp(WINDOW *pWin, uint32_t rows, uint32_t cols, Data & data);
     void DrawHeaders() override;
     void DrawData() override;
 

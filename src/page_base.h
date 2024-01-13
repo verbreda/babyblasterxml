@@ -34,8 +34,10 @@ SOFTWARE.
 class PageBase
 {
 protected:
-
     WINDOW * m_pWin;
+    uint32_t m_pageRows;
+    uint32_t m_pageCols;
+    
     Data & m_data;
     const char *m_title;
 
@@ -43,8 +45,13 @@ protected:
     
 public:
 
-    PageBase(WINDOW *pWin, Data &data, const char * title);
+    PageBase(WINDOW *pWin, uint32_t rows, uint32_t cols, Data &data, const char * title);
     virtual ~PageBase(){}
+
+    uint32_t GetInputRow() { return m_pageRows-2; }
+    uint32_t GetStatusRow() { return m_pageRows-1; }
+
+    virtual void Resize(uint32_t rows, uint32_t cols);
 
     const char * Title() { return m_title; }
 

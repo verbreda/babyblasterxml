@@ -107,7 +107,8 @@ static const Align g_colAlign[] =
     AlignRight
 };
 
-PageL2::PageL2(WINDOW *pWin, Data &data) : PageBase(pWin, data, "L2"), TableDef(data.Config, LINES-5, COLS)
+PageL2::PageL2(WINDOW *pWin, uint32_t rows, uint32_t cols, Data &data) : 
+    PageBase(pWin, rows, cols, data, "L2"), TableDef(data.Config, rows-5, cols)
 {
 }
 
@@ -131,6 +132,12 @@ std::string PageL2::GetColumnHeader1(uint32_t colIdx)
     {
         return g_colDataHeaders1[colIdx];
     }
+}
+
+void PageL2::Resize(uint32_t rows, uint32_t cols)
+{
+    PageBase::Resize(rows, cols);
+    TableDef::SetSize(rows-5, cols);
 }
 
 void PageL2::DrawHeaders()
@@ -322,7 +329,7 @@ void PageL2::DrawData()
     GetData().Streams.UnlockList();
 
     SetThemeColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
-    mvwprintw(m_pWin, PAGE_INPUT_ROW, PAGE_INPUT_COL, "[C]lear all; Clear [S]tats; Sort [B]W, dst [M]AC; Toggle [W]ire stats");
+    mvwprintw(m_pWin, GetInputRow(), PAGE_INPUT_COL, "[C]lear all; Clear [S]tats; Sort [B]W, dst [M]AC; Toggle [W]ire stats");
 }
 
 bool PageL2::OnKeyPress(int ch) 

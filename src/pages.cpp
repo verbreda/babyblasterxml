@@ -131,8 +131,8 @@ void Pages::ShowSplash(void)
         "MIT License. See LICENSE file for full license text.\n",
         g_shark, 
         m_data.GetConfigFilePath().c_str(),
-        LINES,
-        COLS
+        m_pageRows,
+        m_pageCols
         );
     
 
@@ -170,34 +170,31 @@ Pages::Pages(Data &data) : m_data(data)
         use_default_colors ();
         init_colorpairs();
     }
-    // else
-    // {
-    //     endwin();
-    //     printf("Your terminal does not support color\n");
-    //     exit(1);
-    // }
-
-    //raw();  //instead of cbreak(); so we can capture ctrl-c and exit gracefully
-    cbreak();
+   
+    raw();  //instead of cbreak(); so we can capture ctrl-c and exit gracefully
+    //cbreak();
     noecho();
     
     keypad(m_pWin, TRUE);
     nodelay(m_pWin, TRUE);
 
+    m_pageCols = COLS;
+    m_pageRows = LINES;
+
     ShowSplash();
 
-    m_pages[MODE_IFACES] = new PageIfaces(m_pWin, m_data);
-    m_pages[MODE_L2] = new PageL2(m_pWin, m_data);
-    m_pages[MODE_L3] = new PageL3(m_pWin, m_data);
-    m_pages[MODE_RAW] = new PageRaw(m_pWin, m_data);
-    m_pages[MODE_LOG] = new PageLog(m_pWin, m_data);
-    m_pages[MODE_ARP] = new PageARP(m_pWin, m_data);
-    m_pages[MODE_IGMP] = new PageIGMP(m_pWin, m_data);
-    m_pages[MODE_STATS] = new PageStats(m_pWin, m_data);
-    m_pages[MODE_GEN] = new PageGen(m_pWin, m_data);
-    m_pages[MODE_PKTS] = new PagePkts(m_pWin, m_data);
-    m_pages[MODE_OPTIONS] = new PageOptions(m_pWin, m_data);
-    m_pages[MODE_HELP] = new PageHelp(m_pWin, m_data);
+    m_pages[MODE_IFACES] = new PageIfaces(m_pWin, m_pageRows, m_pageCols, m_data);
+    m_pages[MODE_L2] = new PageL2(m_pWin, m_pageRows, m_pageCols, m_data);
+    m_pages[MODE_L3] = new PageL3(m_pWin, m_pageRows, m_pageCols, m_data);
+    m_pages[MODE_RAW] = new PageRaw(m_pWin, m_pageRows, m_pageCols, m_data);
+    m_pages[MODE_LOG] = new PageLog(m_pWin, m_pageRows, m_pageCols, m_data);
+    m_pages[MODE_ARP] = new PageARP(m_pWin, m_pageRows, m_pageCols, m_data);
+    m_pages[MODE_IGMP] = new PageIGMP(m_pWin, m_pageRows, m_pageCols, m_data);
+    m_pages[MODE_STATS] = new PageStats(m_pWin, m_pageRows, m_pageCols, m_data);
+    m_pages[MODE_GEN] = new PageGen(m_pWin, m_pageRows, m_pageCols, m_data);
+    m_pages[MODE_PKTS] = new PagePkts(m_pWin, m_pageRows, m_pageCols, m_data);
+    m_pages[MODE_OPTIONS] = new PageOptions(m_pWin, m_pageRows, m_pageCols, m_data);
+    m_pages[MODE_HELP] = new PageHelp(m_pWin, m_pageRows, m_pageCols, m_data);
 
     m_mode = MODE_IFACES;
     m_pCurrentPage = m_pages[MODE_IFACES];
@@ -212,49 +209,60 @@ Pages::~Pages()
     }
 }
 
+void Pages::Resize(uint32_t rows, uint32_t cols)
+{
+    m_pageRows = rows;
+    m_pageCols = cols;
+
+    for(Mode_e m = MODE_IFACES; m < MODE_COUNT; ++m)
+    {
+        m_pages[m]->Resize(rows, cols);
+    }
+}
+
 void Pages::DrawStatusBar()
 {
     SetThemeColor(THEME_COLOR_STATUS_FG, THEME_COLOR_STATUS_BG);
-    mvwprintw(m_pWin, PAGE_STATUS_ROW, 0, "%-*s", COLS, " ");
+    mvwprintw(m_pWin, GetStatusRow(), 0, "%-*s", m_pageCols, " ");
 
-    mvwprintw(m_pWin, PAGE_STATUS_ROW, COLS-48, "Pkts RX: %lu", m_data.Stats.TotalPkts());
+    mvwprintw(m_pWin, GetStatusRow(), m_pageCols-48, "Pkts RX: %lu", m_data.Stats.TotalPkts());
     
-    mvwprintw(m_pWin, PAGE_STATUS_ROW, COLS-28, "RX: ");
+    mvwprintw(m_pWin, GetStatusRow(), m_pageCols-28, "RX: ");
     if(m_data.Ports.CapturingCount() > 0 )
     {
         SetThemeColor(THEME_COLOR_STATUS_ENABLE_FG, THEME_COLOR_STATUS_BG);
-        mvwprintw(m_pWin, PAGE_STATUS_ROW, COLS-25, "on");
+        mvwprintw(m_pWin, GetStatusRow(), m_pageCols-25, "on");
     }
     else
     {
         SetThemeColor(THEME_COLOR_STATUS_DISABLE_FG, THEME_COLOR_STATUS_BG);
-        mvwprintw(m_pWin, PAGE_STATUS_ROW, COLS-25, "off");
+        mvwprintw(m_pWin, GetStatusRow(), m_pageCols-25, "off");
     }
     SetThemeColor(THEME_COLOR_STATUS_FG, THEME_COLOR_STATUS_BG);
 
-    mvwprintw(m_pWin, PAGE_STATUS_ROW, COLS-20, "TX: ");
+    mvwprintw(m_pWin, GetStatusRow(), m_pageCols-20, "TX: ");
     if(m_data.Ports.TransmittingCount() > 0)
     {
         SetThemeColor(THEME_COLOR_STATUS_ENABLE_FG, THEME_COLOR_STATUS_BG);
-        mvwprintw(m_pWin, PAGE_STATUS_ROW, COLS-17, "on");
+        mvwprintw(m_pWin, GetStatusRow(), m_pageCols-17, "on");
     }
     else
     {
         SetThemeColor(THEME_COLOR_STATUS_DISABLE_FG, THEME_COLOR_STATUS_BG);
-        mvwprintw(m_pWin, PAGE_STATUS_ROW, COLS-17, "off");
+        mvwprintw(m_pWin, GetStatusRow(), m_pageCols-17, "off");
     }
     SetThemeColor(THEME_COLOR_STATUS_FG, THEME_COLOR_STATUS_BG);
 
-    mvwprintw(m_pWin, PAGE_STATUS_ROW, COLS-12, "Updates: ");
+    mvwprintw(m_pWin, GetStatusRow(), m_pageCols-12, "Updates: ");
     if(m_data.IsPaused())
     {
         SetThemeColor(THEME_COLOR_STATUS_DISABLE_FG, THEME_COLOR_STATUS_BG);
-        mvwprintw(m_pWin, PAGE_STATUS_ROW, COLS-3, "off");
+        mvwprintw(m_pWin, GetStatusRow(), m_pageCols-3, "off");
     }
     else
     {
         SetThemeColor(THEME_COLOR_STATUS_ENABLE_FG, THEME_COLOR_STATUS_BG);
-        mvwprintw(m_pWin, PAGE_STATUS_ROW, COLS-3, "on");
+        mvwprintw(m_pWin, GetStatusRow(), m_pageCols-3, "on");
     }
     SetThemeColor(THEME_COLOR_STATUS_FG, THEME_COLOR_STATUS_BG);
 }
@@ -284,7 +292,7 @@ void Pages::DrawModeBar()
     }
 
     SetThemeColor(THEME_COLOR_MENU_FG, THEME_COLOR_MENU_BG);
-    mvwprintw(m_pWin, row, col, "  %-*s", COLS-col-2, " ");
+    mvwprintw(m_pWin, row, col, "  %-*s", m_pageCols-col-2, " ");
     SetThemeColor(THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
 }
 
@@ -308,6 +316,11 @@ void Pages::GuiThread(void)
             {
                 switch(ch)
                 {
+                    case KEY_RESIZE:
+                    Resize(LINES, COLS);
+                    m_refreshPage = true;
+                    break;
+
                     case ctrl('c'):
                     case 'Q':
                     case 'q':

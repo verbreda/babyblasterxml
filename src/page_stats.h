@@ -34,7 +34,7 @@ SOFTWARE.
 class PageStats : public PageBase
 {
 public:
-    PageStats(WINDOW *pWin, Data &data);
+    PageStats(WINDOW *pWin, uint32_t rows, uint32_t cols, Data &data);
     void DrawHeaders() override;
     void DrawData() override;
 };

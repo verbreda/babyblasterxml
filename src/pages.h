@@ -84,6 +84,8 @@ inline Mode_e& operator++(Mode_e& eDOW)
 class Pages
 {
     WINDOW *m_pWin;
+    uint32_t m_pageRows;
+    uint32_t m_pageCols;
     Data & m_data;
     Mode_e m_mode;
     PageBase * m_pages[MODE_COUNT];
@@ -94,11 +96,17 @@ public:
     Pages(Data &data);
     ~Pages();
 
+
+    uint32_t GetInputRow() { return m_pageRows-2; }
+    uint32_t GetStatusRow() { return m_pageRows-1; }
+
     void ShowSplash(void);
     void DrawModeBar(void);
     void DrawStatusBar(void);
     void ChangeMode(Mode_e newmode);
     void GuiThread(void);
+
+    void Resize(uint32_t rows, uint32_t cols);
 
     void SetThemeColor(ThemeColor fg, ThemeColor bg);
 

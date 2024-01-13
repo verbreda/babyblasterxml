@@ -28,21 +28,21 @@ SOFTWARE.
 #include <stdio.h>
 #include <stdarg.h>
 
-PageBase::PageBase(WINDOW *pWin, Data & data, const char * title) : 
-    m_pWin(pWin), m_data(data), m_title(title)
+PageBase::PageBase(WINDOW *pWin, uint32_t rows, uint32_t cols, Data & data, const char * title) : 
+    m_pWin(pWin), m_pageRows(rows), m_pageCols(cols), m_data(data), m_title(title)
 {
 }
 
 
 void PageBase::ErrorMsg(const char *fmt, ...)
 {
-    char buf[COLS+1];
+    char buf[m_pageCols+1];
     SetThemeColor(THEME_COLOR_ERROR_FG, THEME_COLOR_PRIMARY_BG);
-    EraseRow(m_pWin, PAGE_INPUT_ROW);
+    EraseRow(m_pWin, GetInputRow());
 
     va_list args;
     va_start(args, fmt);
-    vsnprintf(buf, COLS, fmt, args);
+    vsnprintf(buf, m_pageCols, fmt, args);
     va_end(args);
 
     wprintw(m_pWin, "%s", buf);
@@ -53,13 +53,13 @@ void PageBase::ErrorMsg(const char *fmt, ...)
 
 void PageBase::NoticeMsg(const char *fmt, ...)
 {
-    char buf[COLS+1];
+    char buf[m_pageCols+1];
     SetThemeColor(THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
-    EraseRow(m_pWin, PAGE_INPUT_ROW);
+    EraseRow(m_pWin, GetInputRow());
 
     va_list args;
     va_start(args, fmt);
-    vsnprintf(buf, COLS, fmt, args);
+    vsnprintf(buf, m_pageCols, fmt, args);
     va_end(args);
 
     wprintw(m_pWin, "%s", buf);
@@ -340,4 +340,10 @@ void PageBase::DrawPacketDecodeView(PktParser & pkt, uint32_t startRow, uint32_t
     {
 
     }
+}
+
+void PageBase::Resize(uint32_t rows, uint32_t cols)
+{
+    m_pageRows = rows;
+    m_pageCols = cols;
 }

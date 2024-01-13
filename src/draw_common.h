@@ -50,10 +50,8 @@ SOFTWARE.
 
 #define HEADER_ROW_START 1
 
-#define PAGE_INPUT_ROW ((uint32_t)LINES-2)
 #define PAGE_INPUT_COL COL_S
 
-#define PAGE_STATUS_ROW ((uint32_t)LINES-1)
 
 //Only works with normal letters
 #define ctrl(x)           ((x) & 0x1f)

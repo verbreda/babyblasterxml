@@ -26,7 +26,8 @@ SOFTWARE.
 #include "page_options.h"
 
 
-PageOptions::PageOptions(WINDOW *pWin, Data &data) : PageBase(pWin, data, "Opts")
+PageOptions::PageOptions(WINDOW *pWin, uint32_t rows, uint32_t cols, Data &data) : 
+    PageBase(pWin, rows, cols, data, "Opts")
 {
 }
 

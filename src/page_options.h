@@ -33,7 +33,7 @@ SOFTWARE.
 class PageOptions : public PageBase
 {    
 public:
-    PageOptions(WINDOW *pWin, Data &data);
+    PageOptions(WINDOW *pWin, uint32_t rows, uint32_t cols, Data &data);
     void DrawData() override;
     bool OnKeyPress(int ch) override;
 };

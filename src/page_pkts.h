@@ -32,10 +32,8 @@ SOFTWARE.
 
 class PagePkts : public PageBase
 {
-    //uint32_t m_selectedPktIdx = 0;
-
 public:
-    PagePkts(WINDOW *pWin, Data &data);
+    PagePkts(WINDOW *pWin, uint32_t rows, uint32_t cols, Data &data);
     void DrawHeaders() override;
     void DrawData() override;
     bool OnKeyPress(int ch) override;

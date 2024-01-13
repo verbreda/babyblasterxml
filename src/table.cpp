@@ -27,19 +27,15 @@ SOFTWARE.
 
 TableDef::TableDef(ConfigData &config, uint32_t rows, uint32_t cols) : m_config(config)
 {
-    if((int)rows > LINES-5)
-    {
-        throw std::invalid_argument("TableDef: rows must be <= LINES");
-    }
-    if((int)cols > COLS)
-    {
-        throw std::invalid_argument("TableDef: cols must be <= COLS");
-    }
-
-    m_viewRowCount = rows;
-    m_viewColCount = cols;
+    SetSize(rows, cols);
 
     m_scrollStartIdx = 0;
+}
+
+void TableDef::SetSize(uint32_t rows, uint32_t cols)
+{
+    m_viewRowCount = rows;
+    m_viewColCount = cols;
 }
 
 

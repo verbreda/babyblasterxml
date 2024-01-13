@@ -40,7 +40,7 @@ SOFTWARE.
 
 
 #define COL_WIDTH_DEFS 20
-#define COL_DEFS_START (COLS-COL_WIDTH_DEFS-1)
+#define COL_DEFS_START (m_pageCols-COL_WIDTH_DEFS-1)
 
 static const std::string g_colHeaders[] = 
 {
@@ -68,10 +68,19 @@ static const Align g_colAlign[] =
 };
 
 
-PageGen::PageGen(WINDOW *pWin, Data &data) : PageBase(pWin, data, "Gen"), TableDef(data.Config, LINES-5, COLS)
+PageGen::PageGen(WINDOW *pWin, uint32_t rows, uint32_t cols, Data &data) : 
+    PageBase(pWin, rows, cols, data, "Gen"), 
+    TableDef(data.Config, rows-5, cols)
 {
 }
 
+
+
+void PageGen::Resize(uint32_t rows, uint32_t cols)
+{
+    PageBase::Resize(rows, cols);
+    TableDef::SetSize(rows-5, cols);
+}
 
 uint32_t PageGen::GetColumnWidth(uint32_t colIdx)
 {
@@ -203,7 +212,7 @@ void PageGen::DrawData()
 
 
     SetThemeColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
-    mvwprintw(m_pWin, PAGE_INPUT_ROW, PAGE_INPUT_COL, "[Space] to toggle transmit on interface");
+    mvwprintw(m_pWin, GetInputRow(), PAGE_INPUT_COL, "[Space] to toggle transmit on interface");
 
 }
 
