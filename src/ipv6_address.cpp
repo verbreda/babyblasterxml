@@ -25,15 +25,90 @@ SOFTWARE.
 #include "ipv6_address.h"
 #include <cstring>
 #include <cstdio>
+#include <sstream>
 
 IPv6Address::IPv6Address()
 {
     Zero();
 }
 
-void IPv6Address::ToString(char * str)
+std::string IPv6Address::ToString(void)
 {
-    sprintf(str, IPV6_FORMAT, IPV6_VARS(ipAddr));
+    std::stringstream ss;
+
+    uint16_t addr16[8];
+    for(int i = 0; i < IPV6_ADDRESS_SIZE; i+=2)
+    {
+        addr16[i/2] = PACK_U16_ARR(ipAddr, i);
+    }
+
+    int longestZeroCnt = 0;
+    int longestZeroStartIdx = -1;
+
+    int currentZeroCnt = 0;
+    int currentZeroStartIdx = -1;
+    
+    bool zeroCountInProgress = false;
+
+    for(int i = 0; i < 8; i++)
+    {
+        if(zeroCountInProgress)
+        {
+            if(addr16[i] == 0)
+            {
+                currentZeroCnt++;
+            }
+            else
+            {
+                if((currentZeroCnt > longestZeroCnt) || (longestZeroCnt == -1))
+                {
+                    longestZeroCnt = currentZeroCnt;
+                    longestZeroStartIdx = currentZeroStartIdx;
+                }
+                zeroCountInProgress = false;
+            }
+        }
+        else
+        {
+            if(addr16[i] == 0)
+            {
+                currentZeroStartIdx = i;
+                currentZeroCnt = 1;
+                zeroCountInProgress = true;
+            }
+        }
+    }
+
+    //If we ended on a zero
+    if(zeroCountInProgress)
+    {
+        if(currentZeroCnt > longestZeroCnt)
+        {
+            longestZeroCnt = currentZeroCnt;
+            longestZeroStartIdx = currentZeroStartIdx;
+        }
+        zeroCountInProgress = false;
+    }
+
+    for(int i = 0; i < 8; i++)
+    {
+        if(i == longestZeroStartIdx)
+        {
+            ss << ":";
+
+            i += (longestZeroCnt-1);
+        }
+        else
+        {
+            ss << std::hex << addr16[i];
+            if(i < 8-1)
+            {
+                ss << ":";
+            }
+        }
+    }
+
+    return ss.str();
 }
 
 void IPv6Address::Zero()

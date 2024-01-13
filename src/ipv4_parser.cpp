@@ -26,6 +26,7 @@ SOFTWARE.
 #include <string.h>
 #include "checksum16.h"
 #include <cstdio>
+#include <sstream>
 
 #define IPV4_HDR_CHECKSUM_OFFSET 10
 
@@ -132,4 +133,27 @@ void IPProtoToStr(uint8_t proto, char * protoStr)
         sprintf(protoStr, "%u", proto);
         break;
     };
+}
+
+std::string IPV4Parser::ToString(void)
+{
+    std::stringstream ss;
+
+    ss << "IPv4 Header:" << std::endl;
+    ss << "\tVer: " << std::dec << unsigned(version) << 
+        " IHL: " << std::dec << unsigned(IHL) << 
+        " DSCP: " << std::dec << unsigned(DSCP) << 
+        " ECN: " << std::dec << unsigned(ECN) << std::endl;
+    ss << "\tTotal length:   " << std::dec << totalLength << std::endl;
+    ss << "\tIdentification: " << std::dec << identification << std::endl;
+    ss << "\tFlags:          0x" << std::hex << unsigned(flags) << std::endl;
+    ss << "\tFrag offset:    " << std::dec << fragmentOffset << std::endl;
+    ss << "\tTTL:            " << std::dec << unsigned(timeToLive) << std::endl;
+    ss << "\tProtocol:       " << std::dec << unsigned(protocol) << std::endl;
+    ss << "\tHdr checksum:   0x" << std::hex << headerChecksum << std::endl;
+    ss << "\tSrc IP:         " << srcAddress.ToString() << std::endl;
+    ss << "\tDst IP:         " << dstAddress.ToString() << std::endl;
+    ss << "\t(options not yet supported)" << std::endl;
+        
+    return ss.str();
 }

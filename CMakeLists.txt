@@ -11,12 +11,14 @@ add_executable(${CMAKE_PROJECT_NAME} ${CPP_SOURCES} help.cpp)
 target_link_libraries(${CMAKE_PROJECT_NAME} pcap ncurses pthread)
 target_compile_definitions(${CMAKE_PROJECT_NAME} PUBLIC VERSION=\"${CMAKE_PROJECT_VERSION}\")
 
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-set(CMAKE_CXX_FLAGS_DEBUG_INIT "-Wall -Werror -g -O0" )
-set(CMAKE_CXX_FLAGS_RELEASE_INIT "-Wall -Werror")
+set(CMAKE_CXX_FLAGS_DEBUG_INIT "-Wall -Werror -g -O0 -std=c++20" )
+set(CMAKE_CXX_FLAGS_RELEASE_INIT "-Wall -Werror -std=c++20")
 
-set( CMAKE_CXX_FLAGS_DEBUG "-Wall -g -O0" )
-set( CMAKE_CXX_FLAGS_RELEASE "-Wall -Werror" )
+set( CMAKE_CXX_FLAGS_DEBUG "-Wall -g -O0 -std=c++20" )
+set( CMAKE_CXX_FLAGS_RELEASE "-Wall -Werror -std=c++20" )
 
 set( CMAKE_EXPORT_COMPILE_COMMANDS ON)
 

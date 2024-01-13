@@ -105,7 +105,6 @@ uint32_t PageIfaces::GetRowCount(void)
 
 std::string PageIfaces::GetCellStringData(uint32_t entryIdx, uint32_t line, uint32_t col)
 {
-    char tmpStr[32];
     std::string str = "";
     PortPCAP *pEntry = GetData().Ports[entryIdx];
     if(pEntry != NULL)
@@ -121,13 +120,11 @@ std::string PageIfaces::GetCellStringData(uint32_t entryIdx, uint32_t line, uint
             break;
 
             case COL_IDX_MAC:
-            pEntry->macAddress.ToString(tmpStr);
-            str = std::string(tmpStr);
+            str = pEntry->macAddress.ToString();
             break;
 
             case COL_IDX_IP:
-            pEntry->ipAddress.ToString(tmpStr);
-            str = std::string(tmpStr);
+            str = pEntry->ipAddress.ToString();
             break;
 
             case COL_IDX_RX_STATUS:

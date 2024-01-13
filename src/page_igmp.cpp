@@ -144,7 +144,6 @@ void PageIGMP::DrawHeaders()
 std::string PageIGMP::GetCellStringData(uint32_t entryIdx, uint32_t line, uint32_t col)
 {
     std::string str = "";
-    char tmpStr[32];
     
     IGMPEntry igmpEntry = GetData().IGMP[entryIdx];
 
@@ -190,12 +189,10 @@ std::string PageIGMP::GetCellStringData(uint32_t entryIdx, uint32_t line, uint32
                 }
             break;
             case COL_IDX_IP:
-            igmpEntry.srcIP.ToString(tmpStr);
-            str = std::string(tmpStr);
+            str = igmpEntry.srcIP.ToString();
             break;
             case COL_IDX_GROUP_IP:
-            igmpEntry.groupIP.ToString(tmpStr);
-            str = std::string(tmpStr);
+            str = igmpEntry.groupIP.ToString();
             break;
             case COL_IDX_CNT:
             str = std::to_string(igmpEntry.count);
@@ -213,8 +210,7 @@ std::string PageIGMP::GetCellStringData(uint32_t entryIdx, uint32_t line, uint32
         switch(col)
         {
             case COL_IDX_IP:
-            igmpEntry.dstIP.ToString(tmpStr);
-            str = std::string(tmpStr);
+            str = igmpEntry.dstIP.ToString();
             break;
 
             case COL_IDX_GROUP_IP:

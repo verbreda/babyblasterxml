@@ -105,8 +105,6 @@ Status_t ConfigData::LoadFromXmlFile(std::string filePath)
 
 Status_t ConfigData::SaveToXmlFile(std::string filePath)
 {
-    char tmpStr[32];
-
     XMLDocument doc;
     
     XMLElement *pPktDefs = doc.NewElement("packetDefs");
@@ -116,19 +114,15 @@ Status_t ConfigData::SaveToXmlFile(std::string filePath)
     {
         XMLElement *pPktDef = pPktDefs->InsertNewChildElement("pktDef");
         pPktDef->SetAttribute("name", it->name.c_str());
-        it->def.ethHdr.dstMac.ToString(tmpStr);
-        pPktDef->SetAttribute("dstMAC", tmpStr);
-        it->def.ethHdr.srcMac.ToString(tmpStr);
-        pPktDef->SetAttribute("srcMAC", tmpStr);
+        pPktDef->SetAttribute("dstMAC", it->def.ethHdr.dstMac.ToString().c_str());
+        pPktDef->SetAttribute("srcMAC", it->def.ethHdr.srcMac.ToString().c_str());
         pPktDef->SetAttribute("ethType", it->def.ethHdr.ethType);
         pPktDef->SetAttribute("isVlanTagged", it->def.ethHdr.isTagged);
         pPktDef->SetAttribute("vid", it->def.ethHdr.vid);
         pPktDef->SetAttribute("pcp", it->def.ethHdr.pcp);
 
-        it->def.ipHdr.dstAddress.ToString(tmpStr);
-        pPktDef->SetAttribute("dstIP", tmpStr);
-        it->def.ipHdr.srcAddress.ToString(tmpStr);
-        pPktDef->SetAttribute("srcIP", tmpStr);
+        pPktDef->SetAttribute("dstIP", it->def.ipHdr.dstAddress.ToString().c_str());
+        pPktDef->SetAttribute("srcIP", it->def.ipHdr.srcAddress.ToString().c_str());
         pPktDef->SetAttribute("protocol", it->def.ipHdr.protocol);
 
         pPktDef->SetAttribute("dstUdpPort", it->def.udpHdr.dstPort);

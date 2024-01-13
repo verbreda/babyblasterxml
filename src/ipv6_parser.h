@@ -29,6 +29,7 @@ SOFTWARE.
 #include "ipv4_parser.h"
 #include "ipv6_address.h"
 #include <cstring>
+#include <string>
 
 
 #define IPV6_MAX_PKT_LEN_B (ETH_MAX_PKT_LEN_B-ETH_MAX_HDR_LEN_B)
@@ -87,6 +88,8 @@ struct IPV6Parser
 
     Status_t Parse(const uint8_t *const pIPPayload, uint32_t ipPayloadLen,
     const uint8_t **pPayload, uint32_t *pPayloadLen);
+
+    std::string ToString(void);
 
 };
 

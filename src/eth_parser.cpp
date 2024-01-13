@@ -26,6 +26,7 @@ SOFTWARE.
 #include <cstring>
 #include <cstdlib>
 #include <cstdio>
+#include <sstream>
 
 Status_t EthParser::Parse(const uint8_t * const pRawPacket, 
     uint32_t packetLenBytes, const uint8_t **pPayload, uint32_t *pPayloadLen)
@@ -115,35 +116,56 @@ uint32_t EthParser::Build(
     return pktLen;    
 }
 
-void EthTypeToStr(uint16_t ethType, char * ethTypeStr)
+std::string EthTypeToStr(uint16_t ethType)
 {
+    std::stringstream ss;
     switch(ethType)
     {
         case ETH_TYPE_ARP:
-        strcpy(ethTypeStr, "ARP");
-        return;
+        ss << "ARP";
+        break;
         case ETH_TYPE_IPV4:
-        strcpy(ethTypeStr, "IPv4");
-        return;
+        ss << "IPv4";
+        break;
         case ETH_TYPE_VLAN:
-        strcpy(ethTypeStr, "VLAN");
-        return;
+        ss << "VLAN";
+        break;
         case ETH_TYPE_IPV6:
-        strcpy(ethTypeStr, "IPv6");
-        return;
+        ss << "IPv6";
+        break;
         case ETH_TYPE_PTP:
-        strcpy(ethTypeStr, "PTP");
-        return;
+        ss << "PTP";
+        break;
 
         default:
         if(ethType <= 1500)
         {
-            strcpy(ethTypeStr, "EII");
+            ss << "EII";
         }
         else
         {
-            sprintf(ethTypeStr, "0x%04X", ethType);
+            ss << "0x" << std::hex << ethType;
         }
         break;
-    }
+    };
+
+    return ss.str();
 }
+
+
+std::string EthParser::ToString(void)
+{
+    std::stringstream ss;
+
+    ss << "Ether Frame Header:" << std::endl;
+    ss << "\tDst MAC: " << dstMac.ToString() << std::endl;
+    ss << "\tSrc MAC: " << srcMac.ToString() << std::endl;
+    ss << "\tEthType: 0x" << std::hex << ethType << std::endl;
+    if(isTagged)
+    {
+        ss << "\tVID: " << std::dec << vid << " PCP: " << pcp << " DEI: " << dei << std::endl;
+    }
+    
+    return ss.str();
+}
+    

@@ -88,6 +88,8 @@ struct ARPParser
 
     Status_t Parse(
         const uint8_t *const pARPPayload, uint32_t arpPayloadLen);
+
+    std::string ToString(void);
 };
 
 

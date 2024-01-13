@@ -24,6 +24,8 @@ SOFTWARE.
 
 #include "igmp_parser.h"
 #include "ipv4_address.h"
+#include <sstream>
+
 struct IGMPGroupIPToStrEntry
 {
     IPv4Address ip;
@@ -193,4 +195,88 @@ std::string IGMPGroupIPToStr(IPv4Address groupIP)
     }
 
     return "";
+}
+
+std::string IGMPParser::ToString()
+{
+    std::stringstream ss;
+
+    ss << "IGMP Message" << std::endl;
+
+    ss << "\tType: 0x" << std::hex << unsigned(type) <<
+     "(" << IGMPTypeToStr(type) << ")" << std::endl;
+
+    switch(type)
+    {
+    case IGMP_TYPE_V1_QUERY:
+    case IGMP_TYPE_V1_REPORT:
+    ss << "\tGroup Address: " << groupAddress.ToString() << std::endl;
+    break;
+
+    case IGMP_TYPE_V2_V1_REPORT:
+    case IGMP_TYPE_V2_REPORT:
+    case IGMP_TYPE_V2_LEAVE_GROUP:
+    case IGMP_TYPE_V2_V3_QUERY:
+    ss << "\tGroup Address: " << groupAddress.ToString() << std::endl;
+    ss << "\tMax Resp Time: " << std::dec << maxRespTimeMS << " ms" << std::endl;
+    for(uint32_t i =0; i<querySources.size(); i++)
+    {
+        ss << "\tSource " << std::dec << i << ": " << querySources[i].ToString() << std::endl;
+    }
+    break;
+
+    
+
+    case IGMP_TYPE_V3_REPORT:
+    for(uint32_t i =0; i<v3Report.groupRecords.size(); i++)
+    {
+        ss << "\tGroup: " << v3Report.groupRecords[i].mcastAddr.ToString() << std::endl;
+        for(uint32_t j =0; j<v3Report.groupRecords[i].sources.size(); j++)
+        {
+            ss << "\tSource " << std::dec << i << ": " << v3Report.groupRecords[i].sources[j].ToString() << std::endl;
+        }
+    }
+    break;
+    default:
+    break;
+    };
+
+
+    return ss.str();
+}
+
+
+std::string IGMPTypeToStr(IGMPType type)
+{
+    std::string str = "";
+
+    switch(type)
+    {
+    case IGMP_TYPE_V1_QUERY:
+    str = "V1 query";
+    break;
+    case IGMP_TYPE_V1_REPORT:
+    str = "V1 query";
+    break;
+    case IGMP_TYPE_V2_V3_QUERY:
+    str = "V2 or V3 query";
+    break;
+    case IGMP_TYPE_V2_V1_REPORT:
+    str = "V2 as V1 report";
+    break;
+    case IGMP_TYPE_V2_REPORT:
+    str = "V2 report";
+    break;
+    case IGMP_TYPE_V2_LEAVE_GROUP:
+    str = "V2 leave group";
+    break;
+    case IGMP_TYPE_V3_REPORT:
+    str = "V3 report";
+    break;
+    default:
+    str = "unknown";
+    break;
+    };
+
+    return str;
 }

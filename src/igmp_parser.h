@@ -173,10 +173,14 @@ struct IGMPParser
 
     Status_t Parse(
         const uint8_t *const pIGMPPayload, uint32_t igmpPayloadLen);
+
+    std::string ToString();
 };
 
 
 std::string IGMPGroupIPToStr(IPv4Address groupIP);
+
+std::string IGMPTypeToStr(IGMPType type);
 
 
 #endif

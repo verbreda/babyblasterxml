@@ -51,7 +51,7 @@ class MACAddress
     void Zero();
     bool IsZero();
 
-    void ToString(char * str);
+    std::string ToString(void);
 
     Status_t FromString(const char *const str);
 

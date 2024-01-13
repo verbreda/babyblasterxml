@@ -27,6 +27,7 @@ SOFTWARE.
 #define PKT_PARSER_H
 
 #include "common.h"
+#include <string>
 #include "eth_parser.h"
 #include "ipv4_parser.h"
 #include "ipv6_parser.h"
@@ -34,6 +35,7 @@ SOFTWARE.
 #include "tcp_parser.h"
 #include "arp_parser.h"
 #include "igmp_parser.h"
+#include <algorithm>
 
 struct PktParser
 {
@@ -163,7 +165,12 @@ struct PktParser
         
         return true;
     }
+
+    std::string ToString(void);
 };
+
+
+uint32_t StrNewlineCount(std::string str);
 
 
 #endif

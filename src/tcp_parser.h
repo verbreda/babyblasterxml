@@ -111,6 +111,8 @@ struct TCPParser
     bool IsEqual(const TCPParser &pOther);
     Status_t Parse(const uint8_t * const pIPPayload, uint32_t ipPayloadLenBytes, 
         const uint8_t **pPayload, uint32_t *pPayloadLen);
+
+    std::string ToString(void);
 };
 
 

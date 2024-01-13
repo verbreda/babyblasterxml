@@ -205,13 +205,11 @@ std::string PageL3::GetCellStringData(uint32_t entryIdx, uint32_t line, uint32_t
                 case COL_IDX_IP:
                 if(pkt.ipHdr.isValid)
                 {
-                    pkt.ipHdr.dstAddress.ToString(tmpStr);
-                    str = std::string(tmpStr);
+                    str = pkt.ipHdr.dstAddress.ToString();
                 }
                 else if(pkt.ipv6Hdr.isValid)
                 {
-                    pkt.ipv6Hdr.dstAddress.ToString(tmpStr);
-                    str = std::string(tmpStr);
+                    str = pkt.ipv6Hdr.dstAddress.ToString();
                 }
                 else
                 {
@@ -311,13 +309,11 @@ std::string PageL3::GetCellStringData(uint32_t entryIdx, uint32_t line, uint32_t
                 case COL_IDX_IP:
                 if(pkt.ipHdr.isValid)
                 {
-                    pkt.ipHdr.srcAddress.ToString(tmpStr);
-                    str = std::string(tmpStr);
+                    str = pkt.ipHdr.srcAddress.ToString();
                 }
                 else if(pkt.ipv6Hdr.isValid)
                 {
-                    pkt.ipv6Hdr.srcAddress.ToString(tmpStr);
-                    str = std::string(tmpStr);
+                    str = pkt.ipv6Hdr.srcAddress.ToString();
                 }
                 break;
                 case COL_IDX_PORT:

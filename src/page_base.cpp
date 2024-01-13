@@ -142,7 +142,7 @@ void PageBase::DrawPacketHexView(PktParser & pkt, uint32_t startRow, uint32_t ro
     uint32_t copyLen = MIN(pkt.pktLenB, ETH_MAX_PKT_LEN_B);
 
     //for each row
-    for(uint32_t b = dataRowStartOffset * 16; b < ETH_MAX_PKT_LEN_B; b += 16)
+    for(uint32_t b = dataRowStartOffset * 16; b < copyLen; b += 16)
     {
         //Print offset
         col = 0;
@@ -217,128 +217,43 @@ void PageBase::DrawPacketHexView(PktParser & pkt, uint32_t startRow, uint32_t ro
     }
 }
 
-void PageBase::DrawPacketDecodeView(PktParser & pkt, uint32_t startRow, uint32_t rowCount)
+void PageBase::DrawPacketDecodeView(PktParser & pkt, uint32_t startRow, uint32_t rowCount,
+    uint32_t dataRowStartOffset)
 {
-    char tmpStr[32];
-    uint32_t col = 0;
+    uint32_t col = 2;
 
     uint32_t row = startRow;
+
     wmove(m_pWin, row, col);
 
-    setcolor(m_pWin, COLOR_BRIGHT_CYAN, 
-        GetConfig().GetThemeColor(THEME_COLOR_PRIMARY_BG));
+    SetThemeColor(THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
 
-    pkt.ethHdr.srcMac.ToString(tmpStr);
-    wprintw(m_pWin, "%s => ", tmpStr);
-
-    pkt.ethHdr.dstMac.ToString(tmpStr);   
-    wprintw(m_pWin, "%s", tmpStr);
+    std::string str = pkt.ToString();
     
+    uint32_t dataRow = 0;
 
-    row++;
-    wmove(m_pWin, row, col);
-
-    EthTypeToStr(pkt.ethHdr.ethType, tmpStr);
-    wprintw(m_pWin, "EthType: %s\tVID: %u\tPCP: %u\tDEI: %u", 
-        tmpStr, pkt.ethHdr.vid, pkt.ethHdr.pcp, pkt.ethHdr.dei);
-
-    row++;
-    wmove(m_pWin, row, col);
-
-    if(pkt.ipHdr.isValid)
+    for(uint32_t i = 0; i < str.size(); i++)
     {
-        setcolor(m_pWin, COLOR_BRIGHT_YELLOW, 
-            GetConfig().GetThemeColor(THEME_COLOR_PRIMARY_BG));
-        
-        pkt.ipHdr.srcAddress.ToString(tmpStr);
-        wprintw(m_pWin, "%s => ", tmpStr);
-
-        pkt.ipHdr.dstAddress.ToString(tmpStr);
-        wprintw(m_pWin, "%s", tmpStr);
-
-        if(pkt.ipHdr.dstAddress.IsMulticast())
+        if(dataRow >= dataRowStartOffset)
         {
-            wprintw(m_pWin, " %s", IGMPGroupIPToStr(pkt.ipHdr.dstAddress).c_str());
+            waddch(m_pWin, str[i]);
+
+            if(str[i] == '\n')
+            {
+                row++;
+                wmove(m_pWin, row, col);
+            }
         }
 
-        row++;
-        wmove(m_pWin, row, col);
+        if(str[i] == '\n')
+        {
+            dataRow++;
 
-        wprintw(m_pWin, "Len: %hu", pkt.ipHdr.totalLength);
-        wprintw(m_pWin, "\tId: %hu", pkt.ipHdr.identification);
-        wprintw(m_pWin, "\tFragOff: %hu", pkt.ipHdr.fragmentOffset);
-        
-        row++;
-        wmove(m_pWin, row, col);
-        wprintw(m_pWin, "TTL: %hhu", pkt.ipHdr.timeToLive);
-
-        IPProtoToStr(pkt.ipHdr.protocol, tmpStr);
-        wprintw(m_pWin, "\tProto: %s", tmpStr);
-
-        row++;
-        wmove(m_pWin, row, col);
-    }
-    else if(pkt.ipv6Hdr.isValid)
-    {
-        setcolor(m_pWin, COLOR_BRIGHT_YELLOW, 
-            GetConfig().GetThemeColor(THEME_COLOR_PRIMARY_BG));
-
-        pkt.ipv6Hdr.srcAddress.ToString(tmpStr);
-        wprintw(m_pWin, "Src IP: %s", tmpStr);
-
-        pkt.ipv6Hdr.dstAddress.ToString(tmpStr);
-        wprintw(m_pWin, "\tDst IP: %s", tmpStr);
-
-        row++;
-        wmove(m_pWin, row, col);
-
-        IPProtoToStr(pkt.ipv6Hdr.protocol, tmpStr);
-        wprintw(m_pWin, "Proto: %s", tmpStr);
-
-        row++;
-        wmove(m_pWin, row, col);
-    }
-
-    if(pkt.udpHdr.isValid)
-    {
-        setcolor(m_pWin, COLOR_BRIGHT_GREEN, 
-            GetConfig().GetThemeColor(THEME_COLOR_PRIMARY_BG));
-
-        UDPPortToStr(pkt.udpHdr.srcPort, tmpStr);
-        wprintw(m_pWin, "Src port: %s", tmpStr);
-        
-        UDPPortToStr(pkt.udpHdr.dstPort, tmpStr);
-        wprintw(m_pWin, "\tDst port: %s", tmpStr);
-        wprintw(m_pWin, "\tLen: %hu", pkt.udpHdr.length);
-        
-        row++;
-        wmove(m_pWin, row, col);
-        
-    }
-    else if(pkt.tcpHdr.isValid)
-    {
-        setcolor(m_pWin, COLOR_BRIGHT_MAGENTA, 
-            GetConfig().GetThemeColor(THEME_COLOR_PRIMARY_BG));
-
-        TCPPortToStr(pkt.tcpHdr.srcPort, tmpStr);
-        wprintw(m_pWin, "Src port: %s", tmpStr);
-        
-        TCPPortToStr(pkt.tcpHdr.dstPort, tmpStr);
-        wprintw(m_pWin, "\tDst port: %s", tmpStr);
-        wprintw(m_pWin, "\tDataOff: %hhu", pkt.tcpHdr.dataOffset);
-        
-        row++;
-        wmove(m_pWin, row, col);
-    }
-
-    if(pkt.arpHdr.isValid)
-    {
-        setcolor(m_pWin, COLOR_BRIGHT_RED, 
-            GetConfig().GetThemeColor(THEME_COLOR_PRIMARY_BG));
-    }
-    else if(pkt.igmpHdr.isValid)
-    {
-
+            if(dataRow >= dataRowStartOffset + rowCount)
+            {
+                break;
+            }
+        }
     }
 }
 

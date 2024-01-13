@@ -107,10 +107,11 @@ struct EthParser
     uint32_t Build(
         uint8_t *pPacket, uint32_t packetMaxLen, 
         uint8_t *pPayload, uint32_t payloadLenBytes);
+
+    std::string ToString(void);
 };
 
 
-void EthTypeToStr(uint16_t ethType, char * ethTypeStr);
-
+std::string EthTypeToStr(uint16_t ethType);
 
 #endif

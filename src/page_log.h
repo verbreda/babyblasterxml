@@ -35,7 +35,7 @@ class PageLog : public PageBase, TableDef
 {
     uint32_t m_selectedIdx;
     uint32_t m_hexViewRowStartOffset;
-    uint32_t m_pktLen;
+    uint32_t m_pktDataRows;
     uint32_t m_dividerRow;
     uint32_t m_pktViewStartRow;
     uint32_t m_pktViewRowCount;

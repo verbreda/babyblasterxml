@@ -25,6 +25,7 @@ SOFTWARE.
 #include "tcp_parser.h"
 #include <stdio.h>
 #include <string.h>
+#include <sstream>
 #include "checksum16.h"
 
 #define TCP_HDR_CHECKSUM_OFFSET 16
@@ -256,4 +257,34 @@ void TCPPortToStr(uint16_t portNo, char * portName)
         sprintf(portName, "%u", portNo);
         break;
     };
+}
+
+std::string TCPParser::ToString(void)
+{
+    std::stringstream ss;
+    
+    ss << "TCP Header:" << std::endl;
+    ss << "\tSrc port: " << std::dec << srcPort << std::endl;
+    ss << "\tDst port: " << std::dec << dstPort << std::endl;
+    ss << "\tSeq no.:  " << std::dec << seg.seq << std::endl;
+    ss << "\tAck no.:  " << std::dec << seg.ack << std::endl;
+    ss << "\tData off: " << std::dec << unsigned(dataOffset) << std::endl;
+    ss << "\tFlags:    0x" << std::hex << unsigned(seg.ctl) << std::endl;
+    ss << "\tWin sz:   " << std::dec << seg.wnd << std::endl;
+    ss << "\tChecksum: 0x" << std::hex << checksum << std::endl;
+    ss << "\tUrg ptr:  " << std::dec << urgentPtr << std::endl;
+
+    for(uint32_t o = 0; o < optionCount; o++)
+    {
+        ss << "\tOption kind: " << std::dec << options[o].kind << std::endl;
+        ss << "\tOption length: " << std::dec << unsigned(options[o].length) << std::endl;
+        ss << "\tOption data: ";
+        for(uint32_t ol = 0; ol < options[o].length; ol++)
+        {
+            ss << "0x" << std::hex << unsigned(options[o].data[ol]) << " ";
+        }
+        ss << std::endl;
+    }
+
+    return ss.str();
 }

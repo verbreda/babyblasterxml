@@ -148,11 +148,11 @@ void PagePkts::DrawData()
         PktDef &pkt = GetConfig().PacketDefs.at(selectedIdx);
 
         SetThemeColor(THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
-
-        pkt.def.ethHdr.dstMac.ToString(tmpStr);
-        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*s", PAGE_PKTS_COL_VALUE_WIDTH, tmpStr);
-        pkt.def.ethHdr.srcMac.ToString(tmpStr);
-        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*s", PAGE_PKTS_COL_VALUE_WIDTH, tmpStr);
+    
+        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*s", 
+            PAGE_PKTS_COL_VALUE_WIDTH, pkt.def.ethHdr.dstMac.ToString().c_str());
+        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*s", 
+            PAGE_PKTS_COL_VALUE_WIDTH, pkt.def.ethHdr.srcMac.ToString().c_str());
 
         mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*s", PAGE_PKTS_COL_VALUE_WIDTH, 
             pkt.def.ethHdr.isTagged ? "true": "false");
@@ -161,11 +161,10 @@ void PagePkts::DrawData()
         mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*u", PAGE_PKTS_COL_VALUE_WIDTH, 
             pkt.def.ethHdr.pcp);
         
-        pkt.def.ipHdr.dstAddress.ToString(tmpStr);
-        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*s", PAGE_PKTS_COL_VALUE_WIDTH, tmpStr);
-        pkt.def.ipHdr.srcAddress.ToString(tmpStr);
-        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*s", PAGE_PKTS_COL_VALUE_WIDTH, tmpStr);
-
+        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*s", 
+            PAGE_PKTS_COL_VALUE_WIDTH, pkt.def.ipHdr.dstAddress.ToString().c_str());
+        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*s", 
+            PAGE_PKTS_COL_VALUE_WIDTH, pkt.def.ipHdr.srcAddress.ToString().c_str());
 
         UDPPortToStr(pkt.def.udpHdr.dstPort, tmpStr);
         mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*s", PAGE_PKTS_COL_VALUE_WIDTH, tmpStr);

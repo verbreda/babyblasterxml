@@ -25,6 +25,7 @@ SOFTWARE.
 #include "ipv6_parser.h"
 #include <string.h>
 #include "checksum16.h"
+#include <sstream>
 
 #define IPV4_HDR_CHECKSUM_OFFSET 10
 
@@ -62,4 +63,21 @@ Status_t IPV6Parser::Parse(const uint8_t *const pIPPayload, uint32_t ipPayloadLe
         }
     }
     return STATUS_ERROR;
+}
+
+
+std::string IPV6Parser::ToString(void)
+{
+    std::stringstream ss;
+    ss << "IPv6 Header:" << std::endl;
+    ss << "\tVer:         " << std::dec << unsigned(version) << 
+        " Class: " << std::dec << unsigned (trafficClass) << 
+        " Label: 0x" << std::hex << flowLabel << std::endl;
+    ss << "\tPayload len: " << std::dec << payloadLengthB << std::endl;
+    ss << "\tProtocol:    " << std::dec << unsigned(protocol) << std::endl;
+    ss << "\tHop limit:   " << std::dec << unsigned(hopLimit) << std::endl;
+    ss << "\tSrc addr:    " << srcAddress.ToString() << std::endl;
+    ss << "\tDst addr:    " << dstAddress.ToString() << std::endl;
+
+    return ss.str();
 }

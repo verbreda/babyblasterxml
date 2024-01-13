@@ -53,9 +53,11 @@ bool MACAddress::IsZero()
     return (zero == *this);
 }
 
-void MACAddress::ToString(char * str)
+std::string MACAddress::ToString(void)
 {
+    char str[MAC_ADDRESS_STR_LEN];
     sprintf(str, MAC_FORMAT, MAC_VARS(m_macAddr));
+    return std::string(str);
 }
 
 Status_t MACAddress::FromString(const char * const str)

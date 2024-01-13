@@ -25,6 +25,7 @@ SOFTWARE.
 #include "udp_parser.h"
 #include <cstdio>
 #include <cstring>
+#include <sstream>
 
 Status_t UDPParser::Parse(const uint8_t *const pIPPayload, uint32_t ipPayloadLen,
     const uint8_t **pUDPPayload, uint32_t *pUDPPayloadLen)
@@ -160,3 +161,16 @@ void UDPPortToStr(uint16_t portNo, char * portName)
     };
 }
 
+
+std::string UDPParser::ToString(void)
+{
+    std::stringstream ss;
+
+    ss << "UDP Header:" << std::endl;
+    ss << "\tSrc port: " << std::dec << srcPort << std::endl;
+    ss << "\tDst port: " << std::dec << dstPort << std::endl;
+    ss << "\tLength:   " << std::dec << length << std::endl;
+    ss << "\tChecksum: 0x" << std::hex << checksum << std::endl;
+
+    return ss.str();
+}

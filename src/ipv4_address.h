@@ -32,6 +32,7 @@ SOFTWARE.
 #define IPV4_VARS(var)  (var)[0],(var)[1],(var)[2],(var)[3]
 
 #include "common.h"
+#include <string>
 
 
 class IPv4Address
@@ -45,7 +46,7 @@ class IPv4Address
 
     void Zero();
 
-    void ToString(char * str);
+    std::string ToString();
 
     Status_t FromString(const char *const str);
 

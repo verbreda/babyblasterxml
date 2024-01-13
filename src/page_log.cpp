@@ -40,6 +40,7 @@ PageLog::PageLog(WINDOW *pWin, uint32_t rows, uint32_t cols, Data &data) :
 {
     m_selectedIdx = GetData().Log.Count();
     m_hexViewRowStartOffset = 0;
+    m_pktDataRows = 0;
     Resize(rows, cols);
 }
 
@@ -134,12 +135,10 @@ std::string PageLog::GetCellStringData(uint32_t entryIdx, uint32_t line, uint32_
             str = std::string(tmpStr);
             break;
             case COL_IDX_SRC:
-            pEntry->pkt.ethHdr.srcMac.ToString(tmpStr);
-            str = std::string(tmpStr);
+            str = pEntry->pkt.ethHdr.srcMac.ToString();
             break;
             case COL_IDX_DST:
-            pEntry->pkt.ethHdr.dstMac.ToString(tmpStr);
-            str = std::string(tmpStr);
+            str = pEntry->pkt.ethHdr.dstMac.ToString();
             break;
             case COL_IDX_PROTO:
             if(pEntry->pkt.ethHdr.ethType == ETH_TYPE_IPV4)
@@ -148,7 +147,7 @@ std::string PageLog::GetCellStringData(uint32_t entryIdx, uint32_t line, uint32_
             }
             else
             {
-                EthTypeToStr(pEntry->pkt.ethHdr.ethType, tmpStr);
+                str = EthTypeToStr(pEntry->pkt.ethHdr.ethType);
             }
             str = std::string(tmpStr);
             break;
@@ -209,8 +208,6 @@ void PageLog::DrawData()
     TableDef::DrawData(m_pWin);
     GetData().Log.UnlockList();
 
-
-
     SetThemeColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
     mvwhline(m_pWin, m_dividerRow, 0, 0, m_pageCols);
 
@@ -218,8 +215,16 @@ void PageLog::DrawData()
     
     if(pEntry != NULL)
     {
-        m_pktLen = pEntry->pkt.pktLenB;
-        if(m_hexViewRowStartOffset > m_pktLen/16 + m_pktViewRowCount)
+        if(GetData().IsPacketHexViewEnabled())
+        {
+            m_pktDataRows = pEntry->pkt.pktLenB/16;
+        }
+        else
+        {
+            m_pktDataRows = StrNewlineCount(pEntry->pkt.ToString());
+        }
+
+        if(m_hexViewRowStartOffset + m_pktViewRowCount > m_pktDataRows)
         {
             m_hexViewRowStartOffset = 0;
         }
@@ -232,16 +237,16 @@ void PageLog::DrawData()
         else
         {
             DrawPacketDecodeView(pEntry->pkt, m_pktViewStartRow, 
-                m_pktViewRowCount);
+                m_pktViewRowCount, m_hexViewRowStartOffset);
         }
     }
     else
     {
-        m_pktLen = 0;
+        m_pktDataRows = 0;
     }
 
     SetThemeColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
-    mvwprintw(m_pWin, GetInputRow(), PAGE_INPUT_COL, "[C]lear; Ctrl+up/down to scroll hex");
+    mvwprintw(m_pWin, GetInputRow(), PAGE_INPUT_COL, "[C]lear; Ctrl+up/down to scroll; [TAB] toggle hex/decode view");
 
 }
 
@@ -363,7 +368,7 @@ void PageLog::CtrlUp()
 
 void PageLog::CtrlDown()
 {
-    if(m_hexViewRowStartOffset+m_pktViewRowCount < (m_pktLen/16))
+    if(m_hexViewRowStartOffset+m_pktViewRowCount < m_pktDataRows)
     {
         m_hexViewRowStartOffset++;
     }
@@ -383,7 +388,7 @@ void PageLog::CtrlPageUp()
 
 void PageLog::CtrlPageDown()
 {
-    if(m_hexViewRowStartOffset + m_pktViewRowCount < (m_pktLen/16))
+    if(m_hexViewRowStartOffset + m_pktViewRowCount < m_pktDataRows)
     {
         m_hexViewRowStartOffset += m_pktViewRowCount;
     }
@@ -396,9 +401,9 @@ void PageLog::CtrlHome()
 
 void PageLog::CtrlEnd()
 {
-    if(m_pktLen/16 >= m_pktViewRowCount)
+    if(m_pktDataRows >= m_pktViewRowCount)
     {
-        m_hexViewRowStartOffset = (m_pktLen/16) - m_pktViewRowCount;
+        m_hexViewRowStartOffset = m_pktDataRows - m_pktViewRowCount;
     }
     else
     {

@@ -122,6 +122,8 @@ struct IPV4Parser
     uint32_t Build(uint8_t * const pPacket, uint32_t packetMaxLen, 
         uint8_t * const pPayload, uint32_t payloadLenBytes);
 
+    std::string ToString(void);
+
 };
 
 

@@ -33,7 +33,7 @@ SOFTWARE.
 class PageRaw : public PageBase
 {
     uint32_t m_hexViewRowStartOffset;
-    uint32_t m_pktLen;
+    uint32_t m_pktDataRows;
 public:
     PageRaw(WINDOW *pWin, uint32_t rows, uint32_t cols, Data &data);
     void DrawHeaders() override;

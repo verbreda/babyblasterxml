@@ -23,6 +23,7 @@ SOFTWARE.
 */
 
 #include "arp_parser.h"
+#include <sstream>
 
 #define ARP_PAYLOAD_LEN_B 28
 
@@ -61,4 +62,20 @@ Status_t ARPParser::Parse(
         isValid = true;
         return STATUS_OK;
     }
+}
+
+std::string ARPParser::ToString(void)
+{
+    std::stringstream ss;
+    ss << "ARP Message" << std::endl;
+    ss << "\tHTYPE: " << std::dec << htype << std::endl;
+    ss << "\tPTYPE: " << ptype << std::endl;
+    ss << "\tHLEN:  " << unsigned(hlen) << std::endl;
+    ss << "\tPLEN:  " << unsigned(plen) << std::endl;
+    ss << "\tOPER:  " << oper << std::endl;
+    ss << "\tSHA:   " << sha.ToString() << std::endl;
+    ss << "\tSPA:   " << spa.ToString() << std::endl;
+    ss << "\tTHA:   " << tha.ToString() << std::endl;
+    ss << "\tTPA:   " << tpa.ToString() << std::endl;
+    return ss.str();
 }

@@ -197,12 +197,10 @@ std::string PageL2::GetCellStringData(uint32_t entryIdx, uint32_t line, uint32_t
                 str = std::to_string(entryIdx);
                 break;
                 case COL_IDX_MAC:
-                pkt.ethHdr.dstMac.ToString(tmpStr);
-                str = std::string(tmpStr);
+                str = pkt.ethHdr.dstMac.ToString();
                 break;
                 case COL_IDX_TYPE:
-                EthTypeToStr(pkt.ethHdr.ethType, tmpStr);
-                str = std::string(tmpStr);
+                str = EthTypeToStr(pkt.ethHdr.ethType);
                 break;
                 case COL_IDX_VID:
                 str = std::to_string(pkt.ethHdr.vid);
@@ -255,8 +253,7 @@ std::string PageL2::GetCellStringData(uint32_t entryIdx, uint32_t line, uint32_t
             switch(col)
             {
                 case COL_IDX_MAC:
-                pkt.ethHdr.srcMac.ToString(tmpStr);
-                str = std::string(tmpStr);
+                str = pkt.ethHdr.srcMac.ToString();
                 break;
                 case COL_IDX_VID:
                 str = std::to_string(pkt.ethHdr.pcp);

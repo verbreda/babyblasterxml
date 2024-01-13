@@ -130,7 +130,6 @@ void PageARP::Resize(uint32_t rows, uint32_t cols)
 std::string PageARP::GetCellStringData(uint32_t entryIdx, uint32_t line, uint32_t col)
 {
     std::string str = "";
-    char tmpStr[32];
     
     ARPEntry arpEntry = GetData().ARP[entryIdx];
 
@@ -148,14 +147,12 @@ std::string PageARP::GetCellStringData(uint32_t entryIdx, uint32_t line, uint32_
             break;
 
             case COL_IDX_IP:
-            arpEntry.requestedIP.ToString(tmpStr);
-            str = std::string(tmpStr);
+            str = arpEntry.requestedIP.ToString();
             break;
             case COL_IDX_MAC:
             if(arpEntry.responseValid)
             {
-                arpEntry.responseMAC.ToString(tmpStr);
-                str = std::string(tmpStr);
+                str = arpEntry.responseMAC.ToString();
             }
             break;
             case COL_IDX_REQ_CNT:
@@ -179,8 +176,7 @@ std::string PageARP::GetCellStringData(uint32_t entryIdx, uint32_t line, uint32_
         switch(col)
         {
             case COL_IDX_IP:
-            arpEntry.requesterIP.ToString(tmpStr);
-            str = std::string(tmpStr);
+            str = arpEntry.requesterIP.ToString();
             break;
             case COL_IDX_MAC:
             break;

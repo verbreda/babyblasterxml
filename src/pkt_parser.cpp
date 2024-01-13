@@ -107,3 +107,47 @@ uint32_t PktParser::Build(uint8_t *pPktBuffer, uint8_t * pPayload, uint32_t payl
         return 0;
     }
 }
+
+std::string PktParser::ToString(void)
+{
+    std::string str = "";
+    if(ethHdr.isValid)
+    {
+        str += ethHdr.ToString();
+    }
+    if(ipHdr.isValid)
+    {
+        str += ipHdr.ToString();
+    }
+    if(ipv6Hdr.isValid)
+    {
+        str += ipv6Hdr.ToString();
+    }
+    if(tcpHdr.isValid)
+    {
+        str += tcpHdr.ToString();
+    }
+    if(udpHdr.isValid)
+    {
+        str += udpHdr.ToString();
+    }
+    if(arpHdr.isValid)
+    {
+        str += arpHdr.ToString();
+    }
+    if(igmpHdr.isValid)
+    {
+        str += igmpHdr.ToString();
+    }
+    
+
+    return str;
+}
+
+
+
+uint32_t StrNewlineCount(std::string str)
+{
+    std::string::difference_type n = std::count(str.begin(), str.end(), '\n');
+    return (uint32_t)n;
+}

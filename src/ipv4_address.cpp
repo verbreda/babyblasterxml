@@ -38,9 +38,11 @@ IPv4Address::IPv4Address(uint8_t b0, uint8_t b1, uint8_t b2, uint8_t b3)
     ipAddr[3] = b3;
 }
 
-void IPv4Address::ToString(char * str)
+std::string IPv4Address::ToString()
 {
+    char str[IPV4_MAX_STR_LEN];
     sprintf(str, IPV4_FORMAT, IPV4_VARS(ipAddr));
+    return std::string(str);
 }
 
 void IPv4Address::Zero()

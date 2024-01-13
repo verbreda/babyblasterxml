@@ -74,7 +74,10 @@ struct UDPParser
     Status_t Parse(const uint8_t *const pIPPayload, uint32_t ipPayloadLen,
     const uint8_t **pUDPPayload, uint32_t *pUDPPayloadLen);
 
-    uint32_t Build(const uint8_t *const pUDPPayload, uint32_t udpPayloadLen, uint8_t * pIPPayload);
+    uint32_t Build(const uint8_t *const pUDPPayload, 
+        uint32_t udpPayloadLen, uint8_t * pIPPayload);
+
+    std::string ToString(void);
 };
 
 
