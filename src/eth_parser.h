@@ -26,6 +26,7 @@ SOFTWARE.
 #define ETH_PARSER_H
 
 #include "common.h"
+#include "parser.h"
 #include <cstdlib>
 #include <cstring>
 #include "mac_address.h"
@@ -55,7 +56,7 @@ typedef enum EthType_e
 } EthType_t;
 
 
-struct EthParser
+struct EthParser: public Parser
 {
     MACAddress dstMac;
     MACAddress srcMac;
@@ -71,7 +72,7 @@ struct EthParser
         Clear();
     }
 
-    void Clear(void)
+    void Clear(void)  override
     {
         dstMac.Zero();
         srcMac.Zero();
@@ -101,14 +102,14 @@ struct EthParser
     }
 
     Status_t Parse(const uint8_t * const pRawPacket, 
-        uint32_t packetLenBytes, const uint8_t **pPayload, uint32_t *pPayloadLen);
+        uint32_t packetLenBytes, const uint8_t **pPayload, uint32_t *pPayloadLen) override;
 
 
     uint32_t Build(
         uint8_t *pPacket, uint32_t packetMaxLen, 
         uint8_t *pPayload, uint32_t payloadLenBytes);
 
-    std::string ToString(void);
+    std::string ToString(void)  override;
 };
 
 

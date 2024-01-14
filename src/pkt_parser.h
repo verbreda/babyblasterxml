@@ -35,6 +35,7 @@ SOFTWARE.
 #include "tcp_parser.h"
 #include "arp_parser.h"
 #include "igmp_parser.h"
+#include "ptp_parser.h"
 #include <algorithm>
 
 struct PktParser
@@ -47,6 +48,7 @@ struct PktParser
     TCPParser tcpHdr;
     ARPParser arpHdr;
     IGMPParser igmpHdr;
+    PTPParser ptpHdr;
 
     uint8_t lastPacket[ETH_MAX_PKT_LEN_B];
     const uint8_t * pPayload;
