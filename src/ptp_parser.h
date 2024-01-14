@@ -3,6 +3,9 @@
 
 #include "common.h"
 
+#define PTP_V2_CLOCK_ID_LEN 8
+typedef uint8_t PTPv2ClockId[PTP_V2_CLOCK_ID_LEN];
+
 enum PTPv2TimeSource
 {
     PTP_TIME_SOURCE_ATOMIC_CLOCK = 0x10,
@@ -31,9 +34,13 @@ enum PTPv1CtrlFieldType: uint8_t
 
 enum PTPv2MsgType: uint8_t
 {
-    PTP_V2_MSG_TYPE_ANNOUNCE = 0xb,
+    PTP_V2_MSG_TYPE_SYNC = 0x0,
     PTP_V2_MSG_TYPE_PDLY_REQ = 0x2,
-    PTP_V2_MSG_TYPE_SYNC = 0x0
+    PTP_V2_MSG_TYPE_PDLY_RSP = 0x3,
+    PTP_V2_MSG_TYPE_FUP = 0x8,
+    PTP_V2_MSG_TYPE_PDLY_RSP_FUP = 0xa,
+    PTP_V2_MSG_TYPE_ANNOUNCE = 0xb,
+    PTP_V2_MSG_TYPE_SIGNALING = 0xc    
 };
 
 struct PTPParser
@@ -121,7 +128,7 @@ struct PTPParser
             uint16_t flags;
             double correctionFieldNS;
             uint32_t msgTypeSpecific;
-            uint8_t clockId[8];
+            PTPv2ClockId clockId;
             uint16_t srcPortId;
             uint16_t seqId;
             uint8_t ctrlField;
@@ -130,19 +137,48 @@ struct PTPParser
 
         double originTimestampS;
     
-        struct 
+        union
         {
-            //For announce only
-            uint16_t originCurrentUTCOffset;
-            uint8_t priority1;
-            uint8_t gmClockClass;
-            uint8_t gmClockAccuracy;
-            int16_t gmClockVariance;
-            uint8_t priority2;
-            uint8_t gmClockIdentity[8];
-            uint16_t locStepsRemoved;
-            PTPv2TimeSource timeSource;
-        }announce;
+            struct 
+            {
+                //For announce only
+                uint16_t originCurrentUTCOffset;
+                uint8_t priority1;
+                uint8_t gmClockClass;
+                uint8_t gmClockAccuracy;
+                int16_t gmClockVariance;
+                uint8_t priority2;
+                PTPv2ClockId gmClockIdentity;
+                uint16_t locStepsRemoved;
+                PTPv2TimeSource timeSource;
+
+                uint16_t tlvType;
+                uint16_t tlvLength;
+                PTPv2ClockId pathTrace[7];
+            }announce;
+
+            struct
+            {
+                double originTimestampS;
+            } sync;
+
+            struct
+            {
+                double preciseOriginTimestampS;
+            } fup;
+            struct
+            {
+                double requestRcptTimestampS;
+                uint8_t requestingPortId[10];
+            } pDlyRsp;
+            struct
+            {
+                double responseOriginTimestampS;
+                uint8_t requestingPortId[10];
+                
+            } pDlyRspFup;
+        };
+        
     }v2;
 
 

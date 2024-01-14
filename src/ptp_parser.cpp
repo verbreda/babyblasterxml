@@ -225,6 +225,12 @@ Status_t PTPParser::ParseV1(const uint8_t * const pPacket,
 Status_t PTPParser::ParseV2(const uint8_t * const pPacket, 
     uint32_t packetLenBytes)
 {
+    //Make sure packets is at least long enough for the header
+    if(packetLenBytes < 34)
+    {
+        return STATUS_ERROR;
+    }
+
     uint32_t offset = 0;
     v2.hdr.majorSdoId = pPacket[offset]>>4;
     v2.hdr.msgType = (PTPv2MsgType)(pPacket[offset] & 0x0f);
@@ -257,8 +263,8 @@ Status_t PTPParser::ParseV2(const uint8_t * const pPacket,
     v2.hdr.msgTypeSpecific = PACK_U32_ARR(pPacket, offset);
     offset += 4;
 
-    memcpy(v2.hdr.clockId, &pPacket[offset], 8);
-    offset += 8;
+    memcpy(v2.hdr.clockId, &pPacket[offset], PTP_V2_CLOCK_ID_LEN);
+    offset += PTP_V2_CLOCK_ID_LEN;
 
     v2.hdr.srcPortId = PACK_U16_ARR(pPacket, offset);
     offset += 2;
@@ -270,23 +276,22 @@ Status_t PTPParser::ParseV2(const uint8_t * const pPacket,
 
     v2.hdr.logMsgPeriod = pPacket[offset++];
 
-    uint64_t sec = (uint64_t)PACK_U16_ARR(pPacket, offset) << 32;
-    offset += 2;
-
-    sec += PACK_U32_ARR(pPacket, offset);
-    offset += 4;
-
-    uint32_t ns32 = PACK_U32_ARR(pPacket, offset);
-    offset += 4;
-
-    v2.originTimestampS = (double)sec + ((double)ns32 / 1000000000.0);
+    //end of header
 
     if(v2.hdr.msgType == PTP_V2_MSG_TYPE_ANNOUNCE)
     {
+        if(packetLenBytes < 64)
+        {
+            return STATUS_ERROR;
+        }
+
+        //reserved
+        offset += 10;
+
         v2.announce.originCurrentUTCOffset = PACK_U16_ARR(pPacket, offset);
         offset += 2;
 
-        //skip 1 B
+        //skip 1 B reserved
         offset++;
 
         v2.announce.priority1 = pPacket[offset++];
@@ -296,16 +301,102 @@ Status_t PTPParser::ParseV2(const uint8_t * const pPacket,
         offset += 2;
         v2.announce.priority2 = pPacket[offset++];
 
-        memcpy(v2.announce.gmClockIdentity, &pPacket[offset], 8);
-        offset += 8;
+        memcpy(v2.announce.gmClockIdentity, &pPacket[offset], PTP_V2_CLOCK_ID_LEN);
+        offset += PTP_V2_CLOCK_ID_LEN;
 
         v2.announce.locStepsRemoved = PACK_U16_ARR(pPacket, offset);
         offset += 2;
 
         v2.announce.timeSource = (PTPv2TimeSource)pPacket[offset++];
-    }
 
-    return STATUS_OK;
+        if(offset < packetLenBytes)
+        {
+            //Parse path trace TLV
+            v2.announce.tlvType = PACK_U16_ARR(pPacket, offset);
+            offset += 2;
+            v2.announce.tlvLength = PACK_U16_ARR(pPacket, offset);
+            offset += 2;
+            for(uint32_t i = 0; i < v2.announce.tlvLength/8; i++)
+            {
+                memcpy(v2.announce.pathTrace[i], &pPacket[offset], PTP_V2_CLOCK_ID_LEN);
+                offset += PTP_V2_CLOCK_ID_LEN;
+            }
+        }
+
+        return STATUS_OK;
+    }
+    else if(v2.hdr.msgType == PTP_V2_MSG_TYPE_SIGNALING)
+    {
+        // targetPortIdentity - 8B
+        // message interval request TLV, gPTP-capable TLV, or
+        //gPTP-capable message interval request TLV - 16 B
+
+        return STATUS_OK;
+    }
+    else if(v2.hdr.msgType == PTP_V2_MSG_TYPE_SYNC)
+    {
+        //These following 10 bytes are reserved announce messages
+        uint64_t sec = (uint64_t)PACK_U16_ARR(pPacket, offset) << 32;
+        offset += 2;
+        sec += PACK_U32_ARR(pPacket, offset);
+        offset += 4;
+        uint32_t ns32 = PACK_U32_ARR(pPacket, offset);
+        offset += 4;
+        v2.sync.originTimestampS = (double)sec + ((double)ns32 / 1000000000.0);
+
+        //todo follow_up tlv
+
+        return STATUS_OK;
+    }
+    else if(v2.hdr.msgType == PTP_V2_MSG_TYPE_PDLY_REQ)
+    {
+        return STATUS_OK;
+    }
+    else if(v2.hdr.msgType == PTP_V2_MSG_TYPE_PDLY_RSP)
+    {
+        uint64_t sec = (uint64_t)PACK_U16_ARR(pPacket, offset) << 32;
+        offset += 2;
+        sec += PACK_U32_ARR(pPacket, offset);
+        offset += 4;
+        uint32_t ns32 = PACK_U32_ARR(pPacket, offset);
+        offset += 4;
+        v2.pDlyRsp.requestRcptTimestampS = (double)sec + ((double)ns32 / 1000000000.0);
+        memcpy(v2.pDlyRsp.requestingPortId, &pPacket[offset], 10);
+        offset += 10;
+
+        return STATUS_OK;
+    }
+    else if(v2.hdr.msgType == PTP_V2_MSG_TYPE_FUP)
+    {
+        uint64_t sec = (uint64_t)PACK_U16_ARR(pPacket, offset) << 32;
+        offset += 2;
+        sec += PACK_U32_ARR(pPacket, offset);
+        offset += 4;
+        uint32_t ns32 = PACK_U32_ARR(pPacket, offset);
+        offset += 4;
+        v2.fup.preciseOriginTimestampS = (double)sec + ((double)ns32 / 1000000000.0);
+
+        //todo follow_up tlv
+        return STATUS_OK;
+    }
+    else if(v2.hdr.msgType == PTP_V2_MSG_TYPE_PDLY_RSP_FUP)
+    {
+        uint64_t sec = (uint64_t)PACK_U16_ARR(pPacket, offset) << 32;
+        offset += 2;
+        sec += PACK_U32_ARR(pPacket, offset);
+        offset += 4;
+        uint32_t ns32 = PACK_U32_ARR(pPacket, offset);
+        offset += 4;
+        v2.pDlyRspFup.responseOriginTimestampS = (double)sec + ((double)ns32 / 1000000000.0);
+        memcpy(v2.pDlyRspFup.requestingPortId, &pPacket[offset], 10);
+        offset += 10;
+        return STATUS_OK;
+    }
+    else
+    {
+        return STATUS_ERROR;
+    }
+    return STATUS_ERROR;
 }
 
 Status_t PTPParser::Parse(const uint8_t * const pPacket, 
