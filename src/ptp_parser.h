@@ -18,7 +18,7 @@ enum PTPv2TimeSource
     PTP_TIME_SOURCE_INT_OSC = 0xA0
 };
 
-enum PTPv1MessageType: uint8_t
+enum PTPv1MsgType: uint8_t
 {
     PTP_V1_MSG_TYPE_EVENT = 1,
     PTP_V1_MSG_TYPE_GENERAL = 2,
@@ -52,11 +52,10 @@ struct PTPParser
     //v1 sync
     struct
     {
-        //sync, fup, delay req, delay resp
         uint16_t versionPTP;
         uint16_t versionNet;
         char subdomain[16];
-        PTPv1MessageType msgType;
+        PTPv1MsgType msgType;
         uint8_t srcCommTech;
         uint8_t srcUuid[6];
         uint16_t srcPortId;
@@ -132,10 +131,10 @@ struct PTPParser
             uint16_t srcPortId;
             uint16_t seqId;
             uint8_t ctrlField;
-            uint8_t logMsgPeriod;
+            int8_t logMsgPeriod;
         }hdr;
 
-        double originTimestampS;
+        //double originTimestampS;
     
         union
         {
@@ -201,5 +200,9 @@ struct PTPParser
         uint32_t packetLenBytes);
 };
 
+
+std::string PTPv1MsgTypeToStr(PTPv1MsgType msgType);
+
+std::string PTPv2MessageTypeToStr(PTPv2MsgType msgType);
 
 #endif

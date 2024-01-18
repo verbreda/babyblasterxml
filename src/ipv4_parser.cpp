@@ -112,27 +112,30 @@ uint32_t IPV4Parser::Build(uint8_t * const pPacket, uint32_t packetMaxLen,
 }
 
 
-void IPProtoToStr(uint8_t proto, char * protoStr)
+std::string IPProtoToStr(uint8_t proto)
 {
+    std::string str;
     switch(proto)
     {
         case 0x1:
-        strcpy(protoStr, "ICMP");
+        str = "ICMP";
         break;
         case 0x2:
-        strcpy(protoStr, "IGMP");
+        str = "IGMP";
         break;
         case 0x6:
-        strcpy(protoStr, "TCP");
+        str = "TCP";
         break;
         case 0x11:
-        strcpy(protoStr, "UDP");
+        str = "UDP";
         break;
 
         default:
-        sprintf(protoStr, "%u", proto);
+        str = std::to_string(proto);
         break;
     };
+
+    return str;
 }
 
 std::string IPV4Parser::ToString(void)

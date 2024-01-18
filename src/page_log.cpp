@@ -143,13 +143,12 @@ std::string PageLog::GetCellStringData(uint32_t entryIdx, uint32_t line, uint32_
             case COL_IDX_PROTO:
             if(pEntry->pkt.ethHdr.ethType == ETH_TYPE_IPV4)
             {
-                IPProtoToStr(pEntry->pkt.ipHdr.protocol, tmpStr);
+                str = IPProtoToStr(pEntry->pkt.ipHdr.protocol);
             }
             else
             {
                 str = EthTypeToStr(pEntry->pkt.ethHdr.ethType);
             }
-            str = std::string(tmpStr);
             break;
             case COL_IDX_LEN:
             str = std::to_string(pEntry->pkt.pktLenB);

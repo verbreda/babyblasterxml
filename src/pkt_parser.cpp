@@ -173,6 +173,10 @@ std::string PktParser::ToString(void)
     {
         str += igmpHdr.ToString();
     }
+    if(ptpHdr.isValid)
+    {
+        str += ptpHdr.ToString();
+    }
     
 
     return str;

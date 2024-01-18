@@ -1,7 +1,75 @@
 #include "ptp_parser.h"
 #include <cstring>
+#include <sstream>
+#include <iomanip>
+#include <string>
 
 
+inline std::string BufferToHexStr(uint8_t * pBuf, uint32_t len)
+{
+    std::stringstream ss;
+    ss << std::hex;
+
+    for(uint32_t i = 0; i < len; i++)
+    {
+        ss << std::setw(2) << std::setfill('0') << (int)pBuf[i];
+    }
+    return ss.str();
+}
+
+std::string PTPv1MsgTypeToStr(PTPv1MsgType msgType)
+{
+    std::string str = "";
+    switch(msgType)
+    {
+        case PTP_V1_MSG_TYPE_EVENT:
+        str = "event";
+        break;
+        case PTP_V1_MSG_TYPE_GENERAL:
+        str = "general";
+        break;
+        default:
+        str = "invalid";
+        break;
+    };
+
+    return str;
+}
+
+std::string PTPv2MessageTypeToStr(PTPv2MsgType msgType)
+{
+    std::string str = "";
+
+    switch(msgType)
+    {
+    case PTP_V2_MSG_TYPE_SYNC:
+    str = "sync";
+    break;
+    case PTP_V2_MSG_TYPE_PDLY_REQ:
+    str = "pdelay request";
+    break;
+    case PTP_V2_MSG_TYPE_PDLY_RSP:
+    str = "pdelay response";
+    break;
+    case PTP_V2_MSG_TYPE_FUP:
+    str = "follow-up";
+    break;
+    case PTP_V2_MSG_TYPE_PDLY_RSP_FUP:
+    str = "pdelay response follow-up";
+    break;
+    case PTP_V2_MSG_TYPE_ANNOUNCE:
+    str = "announce";
+    break;
+    case PTP_V2_MSG_TYPE_SIGNALING:
+    str = "signaling";
+    break;
+    default:
+    str = "invalid";
+    break;
+    };
+
+    return str;
+}
 
 PTPParser::PTPParser()
 {
@@ -33,7 +101,7 @@ Status_t PTPParser::ParseV1(const uint8_t * const pPacket,
     strncpy(v1.subdomain, (char*)&pPacket[offset], 16);
     offset += 16;
 
-    v1.msgType = (PTPv1MessageType)pPacket[offset++];
+    v1.msgType = (PTPv1MsgType)pPacket[offset++];
     v1.srcCommTech = pPacket[offset++];
     memcpy(v1.srcUuid, &pPacket[offset], 6);
     offset += 6;
@@ -161,6 +229,7 @@ Status_t PTPParser::ParseV1(const uint8_t * const pPacket,
 
             v1.dlyReqSync.utcReasonable = pPacket[offset++];
 
+            isValid = true;
             return STATUS_OK;
         }
         else
@@ -185,6 +254,8 @@ Status_t PTPParser::ParseV1(const uint8_t * const pPacket,
 
             v1.fup.preciseOriginTimestampS = 
                 (double)sec + ((double)ns / 1000000000.0);
+
+            isValid = true;
             return STATUS_OK;
         }
         else if(v1.ctrlField == PTP_V1_CTRL_FIELD_DLY_RSP)
@@ -210,6 +281,8 @@ Status_t PTPParser::ParseV1(const uint8_t * const pPacket,
 
             v1.dlyRsp.reqSrcSequId = PACK_U16_ARR(pPacket, offset);
             offset+=2;
+
+            isValid = true;
             return STATUS_OK;
         }
         else
@@ -323,6 +396,7 @@ Status_t PTPParser::ParseV2(const uint8_t * const pPacket,
             }
         }
 
+        isValid = true;
         return STATUS_OK;
     }
     else if(v2.hdr.msgType == PTP_V2_MSG_TYPE_SIGNALING)
@@ -331,6 +405,7 @@ Status_t PTPParser::ParseV2(const uint8_t * const pPacket,
         // message interval request TLV, gPTP-capable TLV, or
         //gPTP-capable message interval request TLV - 16 B
 
+        isValid = true;
         return STATUS_OK;
     }
     else if(v2.hdr.msgType == PTP_V2_MSG_TYPE_SYNC)
@@ -345,11 +420,12 @@ Status_t PTPParser::ParseV2(const uint8_t * const pPacket,
         v2.sync.originTimestampS = (double)sec + ((double)ns32 / 1000000000.0);
 
         //todo follow_up tlv
-
+        isValid = true;
         return STATUS_OK;
     }
     else if(v2.hdr.msgType == PTP_V2_MSG_TYPE_PDLY_REQ)
     {
+        isValid = true;
         return STATUS_OK;
     }
     else if(v2.hdr.msgType == PTP_V2_MSG_TYPE_PDLY_RSP)
@@ -364,6 +440,7 @@ Status_t PTPParser::ParseV2(const uint8_t * const pPacket,
         memcpy(v2.pDlyRsp.requestingPortId, &pPacket[offset], 10);
         offset += 10;
 
+        isValid = true;
         return STATUS_OK;
     }
     else if(v2.hdr.msgType == PTP_V2_MSG_TYPE_FUP)
@@ -377,6 +454,7 @@ Status_t PTPParser::ParseV2(const uint8_t * const pPacket,
         v2.fup.preciseOriginTimestampS = (double)sec + ((double)ns32 / 1000000000.0);
 
         //todo follow_up tlv
+        isValid = true;
         return STATUS_OK;
     }
     else if(v2.hdr.msgType == PTP_V2_MSG_TYPE_PDLY_RSP_FUP)
@@ -390,6 +468,7 @@ Status_t PTPParser::ParseV2(const uint8_t * const pPacket,
         v2.pDlyRspFup.responseOriginTimestampS = (double)sec + ((double)ns32 / 1000000000.0);
         memcpy(v2.pDlyRspFup.requestingPortId, &pPacket[offset], 10);
         offset += 10;
+        isValid = true;
         return STATUS_OK;
     }
     else
@@ -404,7 +483,7 @@ Status_t PTPParser::Parse(const uint8_t * const pPacket,
 {
     Status_t retval = STATUS_ERROR;
 
-    uint8_t versionPTP = pPacket[1] & 0x0F;
+    versionPTP = pPacket[1] & 0x0F;
 
     if(versionPTP == 1)
     {
@@ -423,6 +502,81 @@ Status_t PTPParser::Parse(const uint8_t * const pPacket,
 
 std::string PTPParser::ToString(void)
 {
-    return "";
+    std::stringstream ss;
+
+    ss.setf(std::ios::fixed);
+    ss.precision(8);
+
+    if(versionPTP == 1)
+    {
+        ss << "1588v1 Message:" << std::endl;
+        ss << "\tversionPTP: " << std::dec << v1.versionPTP << std::endl;
+        ss << "\tversionNet: " << std::dec << v1.versionNet << std::endl;
+        ss << "\tsubdomain:  " << std::string(v1.subdomain) << std::endl;
+        ss << "\tmessageType: " << PTPv1MsgTypeToStr(v1.msgType) << std::endl;
+
+        ss << "\tsrcCommTech: " << std::dec << (unsigned)v1.srcCommTech << std::endl;
+
+        ss << "DECODE NOT YET COMPLETED - WIP" << std::endl;
+    }
+    else if(versionPTP == 2)
+    {
+        ss << "1588v2 Message:" << std::endl;
+        ss << "\tmajorSdoId:        " << std::dec << (unsigned)v2.hdr.majorSdoId << std::endl;
+        ss << "\tmsgType:           " << PTPv2MessageTypeToStr(v2.hdr.msgType) << std::endl;
+        ss << "\tminorVersionPTP:   " << std::dec << (unsigned)v2.hdr.minorVersionPTP << std::endl;
+        ss << "\tversionPTP:        " << std::dec << (unsigned)v2.hdr.versionPTP << std::endl;
+        ss << "\tmsgLen:            " << std::dec << v2.hdr.msgLen << std::endl;
+        ss << "\tdomainNo:          " << std::dec << (unsigned)v2.hdr.domainNo << std::endl;
+        ss << "\tminorSdoId:        " << std::dec << (unsigned)v2.hdr.minorSdoId << std::endl;
+        ss << "\tflags:             0x" << std::hex << v2.hdr.flags << std::endl;
+        ss << "\tcorrectionFieldNS: " << std::dec << v2.hdr.correctionFieldNS << std::endl;
+        ss << "\tmsgTypeSpecific:   " << std::dec << v2.hdr.msgTypeSpecific << std::endl;
+        ss << "\tclockId:           " << BufferToHexStr(v2.hdr.clockId,8) << std::endl;
+        ss << "\tsrcPortId:         " << std::dec << v2.hdr.srcPortId << std::endl;
+        ss << "\tseqId:             " << std::dec << v2.hdr.seqId << std::endl;
+        ss << "\tctrlField:         0x" << std::hex << (unsigned)v2.hdr.ctrlField << std::endl;
+        ss << "\tlogMsgPeriod:      " << std::dec << (int)v2.hdr.logMsgPeriod << std::endl;
+
+        switch(v2.hdr.msgType)
+        {
+            case PTP_V2_MSG_TYPE_SYNC:
+            ss << "\toriginTimestampS: " << std::dec << v2.sync.originTimestampS << std::endl;
+            break;
+
+            case PTP_V2_MSG_TYPE_FUP:
+            ss << "\tpreciseOriginTimestampS: " << std::dec << v2.fup.preciseOriginTimestampS << std::endl;
+            break;
+            case PTP_V2_MSG_TYPE_PDLY_RSP:
+            ss << "\trequestRcptTimestampS: " << std::dec << v2.pDlyRsp.requestRcptTimestampS << std::endl;
+            ss << "\trequestingPortId:      " << BufferToHexStr(v2.pDlyRsp.requestingPortId,10) << std::endl;
+            break;
+            case PTP_V2_MSG_TYPE_PDLY_RSP_FUP:
+            ss << "\trequestRcptTimestampS: " << std::dec << v2.pDlyRspFup.responseOriginTimestampS << std::endl;
+            ss << "\trequestingPortId:      " << BufferToHexStr(v2.pDlyRspFup.requestingPortId,10) << std::endl;
+            break;
+
+            case PTP_V2_MSG_TYPE_ANNOUNCE:
+            ss << "\toriginCurrentUTCOffset: " << std::dec << v2.announce.originCurrentUTCOffset << std::endl;
+            ss << "\tpriority1:              " << std::dec << (unsigned)v2.announce.priority1 << std::endl;
+            ss << "\tgmClockClass:           " << std::dec << (unsigned)v2.announce.gmClockClass << std::endl;
+            ss << "\tgmClockAccuracy:        " << std::dec << (unsigned)v2.announce.gmClockAccuracy << std::endl;
+            ss << "\tgmClockVariance:        " << std::dec << v2.announce.gmClockVariance << std::endl;
+            ss << "\tpriority2:              " << std::dec << (unsigned)v2.announce.priority2 << std::endl;
+            ss << "\tgmClockIdentity:        " << BufferToHexStr(v2.announce.gmClockIdentity,8) << std::endl;
+            ss << "\tlocStepsRemoved:        " << std::dec << v2.announce.locStepsRemoved << std::endl;
+            ss << "\ttimeSource:             " << std::dec << v2.announce.timeSource << std::endl;
+            ss << "\ttlvType:                " << std::dec << v2.announce.tlvType << std::endl;
+            ss << "\ttlvLength:              " << std::dec << v2.announce.tlvLength << std::endl;
+            ss << "\tTLV decode not yet implemented" << std::endl;
+            break;
+
+            default:
+            break;
+        }
+
+    }
+    
+    return ss.str();
 }
 

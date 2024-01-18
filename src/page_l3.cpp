@@ -219,13 +219,11 @@ std::string PageL3::GetCellStringData(uint32_t entryIdx, uint32_t line, uint32_t
                 case COL_IDX_PROTO:
                 if(pkt.ipHdr.isValid)
                 {
-                    IPProtoToStr(pkt.ipHdr.protocol, tmpStr);
-                    str = std::string(tmpStr);
+                    str = IPProtoToStr(pkt.ipHdr.protocol);
                 }
                 else if(pkt.ipv6Hdr.isValid)
                 {
-                    IPProtoToStr(pkt.ipv6Hdr.protocol, tmpStr);
-                    str = std::string(tmpStr);
+                    str = IPProtoToStr(pkt.ipv6Hdr.protocol);
                 }
                 break;
                 case COL_IDX_PORT:

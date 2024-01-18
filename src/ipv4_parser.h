@@ -129,6 +129,6 @@ struct IPV4Parser
 
 
 
-void IPProtoToStr(uint8_t proto, char * protoStr);
+std::string IPProtoToStr(uint8_t proto);
 
 #endif
