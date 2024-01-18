@@ -18,10 +18,12 @@ target_include_directories(${CMAKE_PROJECT_NAME} PUBLIC src)
 target_link_libraries(${CMAKE_PROJECT_NAME} pcap ncurses pthread)
 target_compile_definitions(${CMAKE_PROJECT_NAME} PUBLIC VERSION=\"${CMAKE_PROJECT_VERSION}\")
 
-set(CMAKE_CXX_STANDARD 20)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
+# Disable c++ 20 for Ubuntu
+#set(CMAKE_CXX_STANDARD 20)
+#set(CMAKE_CXX_STANDARD_REQUIRED ON)
+#set( CMAKE_CXX_FLAGS "-Wall -std=c++20")
 
-set( CMAKE_CXX_FLAGS "-Wall -std=c++20")
+set( CMAKE_CXX_FLAGS "-Wall")
 
 set( CMAKE_CXX_FLAGS_DEBUG "-g -O0 --coverage" )
 set( CMAKE_CXX_FLAGS_RELEASE "-Werror" )
@@ -74,9 +76,9 @@ install(TARGETS ${CMAKE_PROJECT_NAME}
 )
 
 add_custom_command(
-    OUTPUT help.cpp
+    OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/help.cpp
     DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/help.txt
-    COMMAND ${XXD_BIN} -n help -i ${CMAKE_CURRENT_SOURCE_DIR}/help.txt help.cpp)
+    COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/scripts/gen_help_cpp.sh ${CMAKE_CURRENT_SOURCE_DIR}/help.txt ${CMAKE_CURRENT_BINARY_DIR}/help.cpp)
 
 SET(CPACK_GENERATOR "DEB")
 SET(CPACK_DEBIAN_PACKAGE_MAINTAINER "David Verbree") #required
