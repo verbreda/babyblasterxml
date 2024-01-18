@@ -80,7 +80,7 @@ static const Align g_colAlign[6] =
 
 PageIGMP::PageIGMP(WINDOW *pWin, uint32_t rows, uint32_t cols, Data &data) : 
     PageBase(pWin, rows, cols, data, "IGMP"), 
-    TableDef(data.Config, rows-5, cols)
+    TableDef(data.Config, SUBPAGE_HEADER_ROW, rows-6, cols)
 {
 }
 
@@ -89,7 +89,7 @@ PageIGMP::PageIGMP(WINDOW *pWin, uint32_t rows, uint32_t cols, Data &data) :
 void PageIGMP::Resize(uint32_t rows, uint32_t cols)
 {
     PageBase::Resize(rows, cols);
-    TableDef::SetSize(rows-5, cols);
+    TableDef::SetSize(rows-6, cols);
 }
 
 uint32_t PageIGMP::GetColumnWidth(uint32_t colIdx)

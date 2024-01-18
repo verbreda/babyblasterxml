@@ -29,6 +29,7 @@ SOFTWARE.
 #include "table.h"
 #include "data.h"
 #include "config.h"
+#include <string>
 
 
 class PageBase
@@ -39,13 +40,13 @@ protected:
     uint32_t m_pageCols;
     
     Data & m_data;
-    const char *m_title;
+    std::string m_title;
 
     uint32_t m_maxItems = 0;
     
 public:
 
-    PageBase(WINDOW *pWin, uint32_t rows, uint32_t cols, Data &data, const char * title);
+    PageBase(WINDOW *pWin, uint32_t rows, uint32_t cols, Data &data, std::string title);
     virtual ~PageBase(){}
 
     uint32_t GetInputRow() { return m_pageRows-2; }
@@ -53,7 +54,7 @@ public:
 
     virtual void Resize(uint32_t rows, uint32_t cols);
 
-    const char * Title() { return m_title; }
+    std::string Title() { return m_title; }
 
     virtual void DrawHeaders() {};
     virtual void DrawData() = 0;

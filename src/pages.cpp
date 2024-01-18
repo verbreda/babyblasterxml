@@ -28,7 +28,7 @@ SOFTWARE.
 #include "page_l3.h"
 #include "page_raw.h"
 #include "page_igmp.h"
-#include "page_arp.h"
+#include "page_protos.h"
 #include "page_stats.h"
 #include "page_help.h"
 #include "page_ifaces.h"
@@ -188,8 +188,7 @@ Pages::Pages(Data &data) : m_data(data)
     m_pages[MODE_L3] = new PageL3(m_pWin, m_pageRows, m_pageCols, m_data);
     m_pages[MODE_RAW] = new PageRaw(m_pWin, m_pageRows, m_pageCols, m_data);
     m_pages[MODE_LOG] = new PageLog(m_pWin, m_pageRows, m_pageCols, m_data);
-    m_pages[MODE_ARP] = new PageARP(m_pWin, m_pageRows, m_pageCols, m_data);
-    m_pages[MODE_IGMP] = new PageIGMP(m_pWin, m_pageRows, m_pageCols, m_data);
+    m_pages[MODE_PROTOS] = new PageProtos(m_pWin, m_pageRows, m_pageCols, m_data);
     m_pages[MODE_STATS] = new PageStats(m_pWin, m_pageRows, m_pageCols, m_data);
     m_pages[MODE_GEN] = new PageGen(m_pWin, m_pageRows, m_pageCols, m_data);
     m_pages[MODE_PKTS] = new PagePkts(m_pWin, m_pageRows, m_pageCols, m_data);
@@ -269,7 +268,7 @@ void Pages::DrawStatusBar()
 
 void Pages::DrawModeBar()
 {
-    int row = 0;
+    int row = MAIN_MODE_ROW;
     int col = 0;
 
     SetThemeColor(THEME_COLOR_MENU_FG, THEME_COLOR_MENU_BG);
@@ -287,7 +286,9 @@ void Pages::DrawModeBar()
             SetThemeColor(THEME_COLOR_MENU_FG, THEME_COLOR_MENU_BG);
         }
 
-        mvwprintw(m_pWin, row, col, " %-*s", 8, m_pages[m]->Title());
+        uint32_t pad = (8 - m_pages[m]->Title().size())/2;
+        mvwprintw(m_pWin, row, col, " %*s%*s", pad, m_pages[m]->Title().c_str(), pad, " ");
+
         col+=6;
     }
 
@@ -351,6 +352,7 @@ void Pages::GuiThread(void)
                     {
                         GetData().SetPacketHexView();
                     }
+                    m_refreshPage = true;
                     break;
 
                     case 'L':

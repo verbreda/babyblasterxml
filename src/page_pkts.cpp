@@ -45,9 +45,6 @@ PagePkts::PagePkts(WINDOW *pWin, uint32_t rows, uint32_t cols, Data &data) :
 
 void PagePkts::DrawHeaders()
 {
-    // SetRowSelect(false);
-    // SetSelectedColumn(1);
-
     int row = HEADER_ROW_START;
 
     SetThemeColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
@@ -113,8 +110,6 @@ void PagePkts::DrawHeaders()
 
 void PagePkts::DrawData()
 {
-    char tmpStr[32];
-
     uint32_t row = DATA_ROW_START;
 
     uint32_t selectedIdx = GetConfig().PacketDefs.SelectedIdx();
@@ -132,11 +127,9 @@ void PagePkts::DrawData()
         {
             SetThemeColor(THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
         }
-        
-        strcpy(tmpStr, GetConfig().PacketDefs.at(i).name.c_str());
-        
+                
         mvwprintw(m_pWin, row, PAGE_PKTS_COL_LIST_START, "%-*s", PAGE_PKTS_COL_LIST_WIDTH,
-                tmpStr);
+                GetConfig().PacketDefs.at(i).name.c_str());
     
         row++;
     }
@@ -166,10 +159,11 @@ void PagePkts::DrawData()
         mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*s", 
             PAGE_PKTS_COL_VALUE_WIDTH, pkt.def.ipHdr.srcAddress.ToString().c_str());
 
-        UDPPortToStr(pkt.def.udpHdr.dstPort, tmpStr);
-        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*s", PAGE_PKTS_COL_VALUE_WIDTH, tmpStr);
-        UDPPortToStr(pkt.def.udpHdr.srcPort, tmpStr);
-        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*s", PAGE_PKTS_COL_VALUE_WIDTH, tmpStr);
+        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*s", PAGE_PKTS_COL_VALUE_WIDTH, 
+            UDPPortToStr(pkt.def.udpHdr.dstPort).c_str());
+        
+        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*s", PAGE_PKTS_COL_VALUE_WIDTH, 
+            UDPPortToStr(pkt.def.udpHdr.srcPort).c_str());
 
         mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*u", PAGE_PKTS_COL_VALUE_WIDTH, pkt.def.pktLenB);
 

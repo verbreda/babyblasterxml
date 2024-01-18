@@ -50,6 +50,7 @@ struct ColumnDef
 
 class TableDef
 {
+    uint32_t m_startRow;
     uint32_t m_viewRowCount;
     uint32_t m_viewColCount;
     uint32_t m_scrollStartIdx;
@@ -60,7 +61,7 @@ class TableDef
     
     public:
 
-    TableDef(ConfigData &config, uint32_t rows, uint32_t cols);
+    TableDef(ConfigData &config, uint32_t startRow, uint32_t rows, uint32_t cols);
     void SetSize(uint32_t rows, uint32_t cols);
 
     virtual int32_t GetSelectedIdx(void) = 0;

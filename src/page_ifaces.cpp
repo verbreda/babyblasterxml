@@ -67,7 +67,7 @@ static const Align g_colAlign[] =
 
 PageIfaces::PageIfaces(WINDOW *pWin, uint32_t rows, uint32_t cols, Data &data) : 
     PageBase(pWin, rows, cols, data, "IF"), 
-    TableDef(data.Config, rows-5, cols)
+    TableDef(data.Config, HEADER_ROW_START, rows-5, cols)
 {
 }
 

@@ -35,11 +35,12 @@ using namespace tinyxml2;
 
 PktDefs::PktDefs()
 {
+    m_selectedIdx = 0;
 }
 
 PktDefs::~PktDefs()
 {
-    m_selectedIdx = 0;
+    clear();
 }
 
 uint32_t PktDefs::SelectedIdx() 

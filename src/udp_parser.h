@@ -27,7 +27,7 @@ SOFTWARE.
 
 
 #include "common.h"
-
+#include <string>
 
 struct UDPParser
 {
@@ -81,6 +81,6 @@ struct UDPParser
 };
 
 
-void UDPPortToStr(uint16_t portNo, char * portName);
+std::string UDPPortToStr(uint16_t portNo);
 
 #endif

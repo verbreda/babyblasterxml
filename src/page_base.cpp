@@ -24,11 +24,12 @@ SOFTWARE.
 
 #include "page_base.h"
 #include "data.h"
+#include <string>
 #include <unistd.h>
 #include <stdio.h>
 #include <stdarg.h>
 
-PageBase::PageBase(WINDOW *pWin, uint32_t rows, uint32_t cols, Data & data, const char * title) : 
+PageBase::PageBase(WINDOW *pWin, uint32_t rows, uint32_t cols, Data & data, std::string title) : 
     m_pWin(pWin), m_pageRows(rows), m_pageCols(cols), m_data(data), m_title(title)
 {
 }

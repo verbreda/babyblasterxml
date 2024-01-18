@@ -108,7 +108,7 @@ static const Align g_colAlign[] =
 };
 
 PageL2::PageL2(WINDOW *pWin, uint32_t rows, uint32_t cols, Data &data) : 
-    PageBase(pWin, rows, cols, data, "L2"), TableDef(data.Config, rows-5, cols)
+    PageBase(pWin, rows, cols, data, "L2"), TableDef(data.Config, HEADER_ROW_START, rows-5, cols)
 {
 }
 

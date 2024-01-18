@@ -110,7 +110,7 @@ static const Align g_colAlign[] =
 
 PageL3::PageL3(WINDOW *pWin, uint32_t rows, uint32_t cols, Data &data) : 
     PageBase(pWin, rows, cols, data, "L3"), 
-    TableDef(data.Config, rows-5, cols)
+    TableDef(data.Config, HEADER_ROW_START, rows-5, cols)
 {
 }
 
@@ -233,8 +233,7 @@ std::string PageL3::GetCellStringData(uint32_t entryIdx, uint32_t line, uint32_t
                 {
                     if(GetData().IsPortNamesEnabled())
                     {
-                        UDPPortToStr(pkt.udpHdr.dstPort, tmpStr);
-                        str = std::string(tmpStr);
+                        str = UDPPortToStr(pkt.udpHdr.dstPort);
                     }
                     else
                     {
@@ -245,8 +244,7 @@ std::string PageL3::GetCellStringData(uint32_t entryIdx, uint32_t line, uint32_t
                 {
                     if(GetData().IsPortNamesEnabled())
                     {
-                        UDPPortToStr(pkt.tcpHdr.dstPort, tmpStr);
-                        str = std::string(tmpStr);
+                        str = UDPPortToStr(pkt.tcpHdr.dstPort);
                     }
                     else
                     {
@@ -321,8 +319,7 @@ std::string PageL3::GetCellStringData(uint32_t entryIdx, uint32_t line, uint32_t
                 {
                     if(GetData().IsPortNamesEnabled())
                     {
-                        UDPPortToStr(pkt.udpHdr.srcPort, tmpStr);
-                        str = std::string(tmpStr);
+                        str = UDPPortToStr(pkt.udpHdr.srcPort);
                     }
                     else
                     {
@@ -333,8 +330,7 @@ std::string PageL3::GetCellStringData(uint32_t entryIdx, uint32_t line, uint32_t
                 {
                     if(GetData().IsPortNamesEnabled())
                     {
-                        UDPPortToStr(pkt.tcpHdr.srcPort, tmpStr);
-                        str = std::string(tmpStr);
+                        str = UDPPortToStr(pkt.tcpHdr.srcPort);
                     }
                     else
                     {

@@ -25,8 +25,9 @@ SOFTWARE.
 #include "table.h"
 #include <array>
 
-TableDef::TableDef(ConfigData &config, uint32_t rows, uint32_t cols) : m_config(config)
+TableDef::TableDef(ConfigData &config, uint32_t startRow, uint32_t rows, uint32_t cols) : m_config(config)
 {
+    m_startRow = startRow;
     SetSize(rows, cols);
 
     m_scrollStartIdx = 0;
@@ -69,7 +70,7 @@ uint32_t TableDef::GetTableWidth(void)
 
 void TableDef::DrawHeaders(WINDOW *pWin)
 {
-    uint32_t row = HEADER_ROW_START;
+    uint32_t row = m_startRow;
     wmove(pWin, row, COL_S);
     wclrtobot(pWin);
 
@@ -159,16 +160,25 @@ void TableDef::DrawEntry(WINDOW *pWin, uint32_t entryIdx, uint32_t row)
                     m_config.GetSelectedTheme().colors[GetCellBackColor(entryIdx, line, colIdx)]); 
             }
 
+            std::string str = GetCellStringData(entryIdx, line, colIdx);
+            Align align = GetColumnAlignment(colIdx);
 
-            if(GetColumnAlignment(colIdx) == AlignLeft)
+
+            if(align == AlignLeft)
             {
                 mvwprintw(pWin, row, GetColumnStartPos(colIdx), "%-s", 
-                    GetCellStringData(entryIdx, line, colIdx).c_str());
+                    str.c_str());
+            }
+            else if(align == AlignRight)
+            {
+                mvwprintw(pWin, row, GetColumnStartPos(colIdx), "%*s", 
+                    GetColumnWidth(colIdx), str.c_str());
             }
             else
             {
-                mvwprintw(pWin, row, GetColumnStartPos(colIdx), "%*s", 
-                    GetColumnWidth(colIdx), GetCellStringData(entryIdx, line, colIdx).c_str());
+                uint32_t leftPad = (GetColumnWidth(colIdx) - str.size())/2;
+                mvwprintw(pWin, row, GetColumnStartPos(colIdx)+leftPad, "%-s", 
+                    str.c_str());
             }
         }
         row++;
@@ -177,10 +187,10 @@ void TableDef::DrawEntry(WINDOW *pWin, uint32_t entryIdx, uint32_t row)
 
 void TableDef::DrawData(WINDOW *pWin)
 {
-    uint32_t row = GetHeaderCount() + 2;
+    uint32_t row = GetHeaderCount() + 1 + m_startRow;
 
     wmove(pWin, row, COL_S);
-    wclrtobot(pWin);
+    //wclrtobot(pWin);
 
     int32_t selectedIdx = GetSelectedIdx();
 

@@ -67,7 +67,7 @@ static const Align g_colAlign[6] =
 
 
 PageARP::PageARP(WINDOW *pWin, uint32_t rows, uint32_t cols, Data &data) : 
-    PageBase(pWin, rows, cols, data, "ARP"), TableDef(data.Config, rows-5, cols)
+    PageBase(pWin, rows, cols, data, "ARP"), TableDef(data.Config, SUBPAGE_HEADER_ROW, rows-6, cols)
 {
 }
 
