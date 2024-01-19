@@ -166,8 +166,8 @@ void TableDef::DrawEntry(WINDOW *pWin, uint32_t entryIdx, uint32_t row)
 
             if(align == AlignLeft)
             {
-                mvwprintw(pWin, row, GetColumnStartPos(colIdx), "%-s", 
-                    str.c_str());
+                mvwprintw(pWin, row, GetColumnStartPos(colIdx), "%-*s", 
+                    GetColumnWidth(colIdx), str.c_str());
             }
             else if(align == AlignRight)
             {
@@ -190,7 +190,7 @@ void TableDef::DrawData(WINDOW *pWin)
     uint32_t row = GetHeaderCount() + 1 + m_startRow;
 
     wmove(pWin, row, COL_S);
-    //wclrtobot(pWin);
+    wclrtobot(pWin);
 
     int32_t selectedIdx = GetSelectedIdx();
 

@@ -306,6 +306,25 @@ void Pages::GuiThread(void)
     while(m_data.IsRunning())
     {
         int ch = wgetch(m_pWin);
+        //hack for ansi ctrl-up and down arrows on some emus
+        if(ch == 0x1b)
+        {
+            int ch2 = wgetch(m_pWin);
+            if(ch2 == 0x5b)
+            {
+                int ch3 = wgetch(m_pWin);
+                if(ch3 == 0x42)
+                {
+                    ch = KEY_CTRL_DN;
+                }
+                else if(ch3 == 0x41)
+                {
+                    ch = KEY_CTRL_UP;
+                }
+            }
+        }
+
+
         if(ch != -1)
         {
             //If consumed by the page, do not do further processing

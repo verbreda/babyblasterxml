@@ -228,6 +228,7 @@ bool PageRaw::OnKeyPress(int ch)
 
 
         default:
+        //NoticeMsg("Unknown command: 0x%x", ch);
         break;
     }
     
