@@ -44,7 +44,6 @@ class Data
     bool m_isPaused;
     bool m_showWireStats;
     bool m_showPortNames;
-    bool m_isPktHexViewEnabled;
 
     std::string m_configFilePath;
     
@@ -64,10 +63,6 @@ class Data
     void SetDataStats();
     bool IsWireStats();
     bool IsRunning(void);
-
-    void SetPacketHexView() { m_isPktHexViewEnabled = true; }
-    void SetPacketDecodeView() { m_isPktHexViewEnabled = false; }
-    bool IsPacketHexViewEnabled() { return m_isPktHexViewEnabled; }
 
     bool IsPaused();
     void Pause();

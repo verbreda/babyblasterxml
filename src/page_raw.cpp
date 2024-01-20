@@ -25,6 +25,7 @@ SOFTWARE.
 #include "draw_common.h"
 #include "page_raw.h"
 #include "data.h"
+#include <tgmath.h>
 
 
 #define COL_START_ID 1
@@ -48,6 +49,9 @@ PageRaw::PageRaw(WINDOW *pWin, uint32_t rows, uint32_t cols, Data &data) :
     PageBase(pWin, rows, cols, data, "Raw")
 {
     m_hexViewRowStartOffset = 0;
+
+    m_pktView = PacketViewHex;
+    m_windowMS = 1000;
 }
 
 void PageRaw::DrawHeaders()
@@ -70,6 +74,68 @@ void PageRaw::DrawHeaders()
 }
 
 
+std::string GetCh(uint32_t prev, uint32_t now, uint32_t next)
+{
+    std::string ch = "-";
+    if(prev < now)
+    {
+        if(now < next)
+        {
+            //down down
+            ch = "\\";
+        }
+        else if(now > next)
+        {
+            //down up
+            ch = "\\/";
+        }
+        else
+        {
+            //down straight
+            ch = "\\-";
+        }
+    }
+    else if(prev > now)
+    {
+        if(now < next)
+        {
+            //up down
+            ch = "/\\";
+        }
+        else if(now > next)
+        {
+            //up up
+            ch = "/";
+        }
+        else
+        {
+            //up straight
+            ch = "/-";
+        }
+    }
+    else
+    {
+        if(now < next)
+        {
+            //straight down
+            ch = "-\\";
+        }
+        else if(now > next)
+        {
+            //straight up
+            ch = "-/";
+        }
+        else
+        {
+            //straight straight
+            ch = "--";
+        }
+    }
+
+    return ch;
+}
+
+
 void PageRaw::DrawData()
 {
     uint32_t row = DATA_ROW_START;
@@ -82,7 +148,7 @@ void PageRaw::DrawData()
 
     wmove(m_pWin, row, col);
 
-    if((has_colors()) && (GetData().IsPacketHexViewEnabled()))
+    if((has_colors()) && (GetPacketView()==PacketViewHex))
     {
         setcolor(m_pWin, COLOR_BRIGHT_WHITE, 
             GetConfig().GetThemeColor(THEME_COLOR_PRIMARY_BG));
@@ -123,15 +189,7 @@ void PageRaw::DrawData()
     if((pItem != NULL) && (pItem->IsInUse()))
     {
         PktParser pkt = pItem->ParsedPkt();
-        if(GetData().IsPacketHexViewEnabled())
-        {
-            m_pktDataRows = pkt.pktLenB/16;
-        }
-        else
-        {
-            m_pktDataRows = StrNewlineCount(pkt.ToString());
-        }
-
+        
         //If new entry, make brighter
         if(pItem->AgeMS() <= ENTRY_EXPIRE_MS/2)
         {
@@ -154,13 +212,115 @@ void PageRaw::DrawData()
 
         mvwhline(m_pWin, row, COL_START_ID, 0, m_pageCols-COL_START_ID);
 
-        if(GetData().IsPacketHexViewEnabled())
+        if((GetPacketView()==PacketViewHex))
         {
+            m_pktDataRows = pkt.pktLenB/16;
             DrawPacketHexView(pkt, PKT_VIEW_START, PKT_VIEW_ROWS, m_hexViewRowStartOffset);
+        }
+        else if((GetPacketView()==PacketViewDecode))
+        {
+            m_pktDataRows = StrNewlineCount(pkt.ToString());
+            DrawPacketDecodeView(pkt, PKT_VIEW_START, PKT_VIEW_ROWS, m_hexViewRowStartOffset);
         }
         else
         {
-            DrawPacketDecodeView(pkt, PKT_VIEW_START, PKT_VIEW_ROWS, m_hexViewRowStartOffset);
+            //Data rows and view rows are the same (no up/down scrolling)
+            m_pktDataRows = PKT_VIEW_ROWS;
+
+            SetThemeColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
+
+            uint32_t charsPerMark = 2;
+            uint32_t yAxisCol = 8;
+            uint32_t yStartRow = PKT_VIEW_START + m_pktDataRows - 2;
+            uint32_t interval = m_pktDataRows/10;
+            uint32_t r = yStartRow;
+            uint32_t xStartCol = yAxisCol+1;
+            uint32_t xCols = m_pageCols - xStartCol;
+            uint32_t x_intervals = xCols/charsPerMark;
+            double msPerI = (double)m_windowMS / ((double)x_intervals);
+
+            //Draw y axis
+            mvwvline(m_pWin, PKT_VIEW_START, yAxisCol, 0, PKT_VIEW_ROWS);
+
+            //Draw y labels
+            for(uint32_t y = 0; y<=1000; y+=100)
+            {
+                mvwprintw(m_pWin, r, 0, "%*u M -", 4, y);
+                r -= interval;
+            }
+
+            //Draw x axis
+
+            mvwhline(m_pWin, yStartRow+1, yAxisCol, 0, xCols);
+
+            uint32_t c = xStartCol;
+
+            for(uint32_t i = 0; i < x_intervals; i++)
+            {
+                uint64_t lastMS = pItem->GetLastUpdateTimeMS();
+
+                if((i % 4) == 0)
+                {
+                    double ms = msPerI * i + (double)(lastMS - m_windowMS);
+                    mvwprintw(m_pWin, yStartRow+2, c, "%-u", ((uint32_t)ms)&0xffff);
+                    mvwprintw(m_pWin, yStartRow+1, c, "|");
+                }
+                c+=charsPerMark;
+            }
+
+
+            SetThemeColor(THEME_COLOR_HIGHLIGHTED_FG, THEME_COLOR_PRIMARY_BG);
+
+
+            //Draw graph
+            double wireMbps[x_intervals];
+            pItem->GetWireMbps(wireMbps, x_intervals, m_windowMS);
+
+            
+            
+            c = xStartCol;
+
+            for(uint32_t i = 0; i < x_intervals; i++)
+            {
+                int r = yStartRow - (int)round((interval*(wireMbps[i]/100.0)));
+
+                int rnext = r;
+                int rprev = r;
+
+                if(i < x_intervals-1)
+                {
+                    rnext = yStartRow - (int)round((interval*(wireMbps[i+1]/100.0)));
+                }
+                if(i > 0)
+                {
+                    rprev = yStartRow - (int)round((interval*(wireMbps[i-1]/100.0)));
+                }
+
+                if(r >= PKT_VIEW_START)
+                {
+                    mvwprintw(m_pWin, r, c, GetCh( rprev, r, rnext).c_str());
+                }
+
+                if(c > xStartCol)
+                {
+                    for(int r2 = rprev+1; (r2 < r); r2++)
+                    {
+                        if(r2 >= PKT_VIEW_START)
+                        {
+                            mvwprintw(m_pWin, r2, c-1, "|");
+                        }
+                    }
+                    for(int r2 = rprev-1; (r2 > r); r2--)
+                    {
+                        if(r2 >= PKT_VIEW_START)
+                        {
+                            mvwprintw(m_pWin, r2, c-1, "|");
+                        }
+                    }
+                }
+                c+=charsPerMark;
+            }
+
         }
     }
     else
@@ -171,9 +331,33 @@ void PageRaw::DrawData()
 
     GetData().Streams.UnlockList();
 
+    if(GetPacketView()==PacketViewGraph)
+    {
+        SetThemeColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
+        mvwprintw(m_pWin, GetInputRow(), PAGE_INPUT_COL, "[TAB] cycle pkt view; +/- to zoom (%u ms window)", m_windowMS);
+    }
+    else
+    {
+        SetThemeColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
+        mvwprintw(m_pWin, GetInputRow(), PAGE_INPUT_COL, "[TAB] cycle pkt view; Ctrl+up/down to scroll");
+    }
+}
 
-    SetThemeColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
-    mvwprintw(m_pWin, GetInputRow(), PAGE_INPUT_COL, "Ctrl+up/down to scroll; [TAB] toggle hex/decode view");
+
+void PageRaw::ZoomIn(void)
+{
+    if(m_windowMS >= 200)
+    {
+        m_windowMS -= 100;
+    }
+}
+
+void PageRaw::ZoomOut(void)
+{
+    if(m_windowMS < 10000)
+    {
+        m_windowMS += 100;
+    }
 }
 
 
@@ -181,6 +365,22 @@ bool PageRaw::OnKeyPress(int ch)
 {
     switch(ch)
     {
+        case '\t':
+        if(m_pktView==PacketViewHex)
+        {
+            m_pktView = PacketViewDecode;
+        }
+        else if(m_pktView == PacketViewDecode)
+        {
+            m_pktView = PacketViewGraph;
+        }
+        else if(m_pktView == PacketViewGraph)
+        {
+            m_pktView = PacketViewHex;
+        }
+        return true;
+        break;
+
         case KEY_PPAGE:
         GetData().Streams.PageUp();
         return true;
@@ -226,6 +426,16 @@ bool PageRaw::OnKeyPress(int ch)
         return true;
         break;
 
+        case '-':
+        ZoomOut();
+        return true;
+        break;
+
+        case '+':
+        case '=':
+        ZoomIn();
+        return true;
+        break;
 
         default:
         break;

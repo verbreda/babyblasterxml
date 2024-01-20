@@ -40,8 +40,13 @@ class PageLog : public PageBase, TableDef
     uint32_t m_pktViewStartRow;
     uint32_t m_pktViewRowCount;
 
+    PacketView m_pktView;
+
 public:
     PageLog(WINDOW *pWin, uint32_t rows, uint32_t cols, Data &data);
+    PacketView GetPacketView() { return m_pktView; }
+    void SetPacketView(PacketView pktView) { m_pktView = pktView;}
+    
     void DrawHeaders() override;
     void DrawData() override;
     bool OnKeyPress(int ch) override;

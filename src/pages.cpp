@@ -343,18 +343,6 @@ void Pages::GuiThread(void)
                     m_refreshPage = true;
                     break;
 
-                    case '\t':
-                    if(GetData().IsPacketHexViewEnabled())
-                    {
-                        GetData().SetPacketDecodeView();
-                    }
-                    else
-                    {
-                        GetData().SetPacketHexView();
-                    }
-                    m_refreshPage = true;
-                    break;
-
                     case 'L':
                     if(m_data.LoadConfig() == STATUS_OK)
                     {

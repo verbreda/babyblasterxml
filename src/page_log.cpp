@@ -42,6 +42,8 @@ PageLog::PageLog(WINDOW *pWin, uint32_t rows, uint32_t cols, Data &data) :
     m_hexViewRowStartOffset = 0;
     m_pktDataRows = 0;
     Resize(rows, cols);
+
+    m_pktView = PacketViewHex;
 }
 
 
@@ -214,30 +216,31 @@ void PageLog::DrawData()
     
     if(pEntry != NULL)
     {
-        if(GetData().IsPacketHexViewEnabled())
+        if(GetPacketView() == PacketViewHex)
         {
             m_pktDataRows = pEntry->pkt.pktLenB/16;
         }
-        else
+        else if(GetPacketView() == PacketViewDecode)
         {
             m_pktDataRows = StrNewlineCount(pEntry->pkt.ToString());
         }
-
+        
         if(m_hexViewRowStartOffset + m_pktViewRowCount > m_pktDataRows)
         {
             m_hexViewRowStartOffset = 0;
         }
 
-        if(GetData().IsPacketHexViewEnabled())
+        if(GetPacketView() == PacketViewHex)
         {
             DrawPacketHexView(pEntry->pkt, m_pktViewStartRow, 
                 m_pktViewRowCount, m_hexViewRowStartOffset);
         }
-        else
+        else if(GetPacketView() == PacketViewDecode)
         {
             DrawPacketDecodeView(pEntry->pkt, m_pktViewStartRow, 
                 m_pktViewRowCount, m_hexViewRowStartOffset);
         }
+        
     }
     else
     {
@@ -253,6 +256,17 @@ bool PageLog::OnKeyPress(int ch)
 {
     switch(ch)
     {
+        case '\t':
+        if(m_pktView==PacketViewHex)
+        {
+            m_pktView = PacketViewDecode;
+        }
+        else if(m_pktView == PacketViewDecode)
+        {
+            m_pktView = PacketViewHex;
+        }
+        return true;
+        break;
         case KEY_HOME:
         Home();
         return true;

@@ -36,6 +36,13 @@ PortList::PortList()
     m_selectedIdx = 0;
 }
 
+void PortList::CloseAll()
+{
+    for(auto it = begin(); it != end(); it++)
+    {
+        (*it)->PortClose();
+    }
+}
 
 void PortList::QueryInterfaces()
 {

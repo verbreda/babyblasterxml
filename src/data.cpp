@@ -52,7 +52,6 @@ Data::Data()
     m_isPaused = false;
     m_showWireStats = false;
     m_showPortNames = true;
-    m_isPktHexViewEnabled = true;
 
     LoadInterfaces();
 
@@ -132,6 +131,7 @@ bool Data::IsRunning(void)
 
 void Data::StopThreads(void)
 {
+    Ports.CloseAll();
     m_isRunning = false;
 }
 

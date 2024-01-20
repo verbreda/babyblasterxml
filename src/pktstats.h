@@ -58,10 +58,14 @@ class PktStats
     void ClearStats();
     void UpdateBandwidth(uint32_t windowMS);
 
+    uint64_t GetLastUpdateTimeMS(void) { return m_lastUpdateTimeMS; }
+
     uint64_t TotalDataBytes()
     {
         return m_totalDataBytes;
     }
+
+    void GetWireMbps(double *pArrMbps, uint32_t cnt, uint64_t windowMS);
 
     uint64_t TotalWireBytes()
     {

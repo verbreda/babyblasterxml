@@ -30,10 +30,13 @@ SOFTWARE.
 #include "page_base.h"
 #include "data.h"
 
+
 class PageRaw : public PageBase
 {
     uint32_t m_hexViewRowStartOffset;
     uint32_t m_pktDataRows;
+    PacketView m_pktView;
+    uint32_t m_windowMS;
 public:
     PageRaw(WINDOW *pWin, uint32_t rows, uint32_t cols, Data &data);
     void DrawHeaders() override;
@@ -46,6 +49,11 @@ public:
     void CtrlPageDown();
     void CtrlHome();
     void CtrlEnd();
+    void ZoomIn(void);
+    void ZoomOut(void);
+
+    PacketView GetPacketView() { return m_pktView; }
+    void SetPacketView(PacketView pktView) { m_pktView = pktView;}
 };
 
 #endif

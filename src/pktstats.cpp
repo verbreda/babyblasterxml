@@ -88,6 +88,30 @@ void PktStats::AddToStats(uint32_t pktLenB)
     m_mutex.unlock();
 }
 
+void PktStats::GetWireMbps(double *pArrMbps, uint32_t cnt, uint64_t windowMS)
+{
+    m_mutex.lock();
+    
+    uint32_t msPerCnt = (uint32_t)((double)windowMS / (double)cnt);
+    uint32_t binIdx = m_lastBinIdx;
+
+    for(int i = (int)cnt - 1; i >=0; i--)
+    {
+        uint64_t bytesPerCnt = 0;
+        for(uint32_t j = 0; j < msPerCnt; j++)
+        {
+            binIdx = (binIdx == 0) ? BIN_CNT-1 : binIdx-1;
+            bytesPerCnt += m_sumsWireB[binIdx];
+        }
+
+        double cntPerS = (double)cnt * 1000.0 / (double)windowMS;
+
+        pArrMbps[i] = (double)(bytesPerCnt* 8.0) * cntPerS / 1000000.0;
+    }
+
+    m_mutex.unlock();
+}
+
 void PktStats::UpdateBandwidth(uint32_t windowMS)
 {
     m_mutex.lock();

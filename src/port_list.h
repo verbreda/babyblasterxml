@@ -47,6 +47,7 @@ class PortList : public std::vector<PortPCAP*>
 
     void SetCallback(fPCAPRecvCallback rxCallback, void * pRef);
 
+    void CloseAll();
 
     uint32_t SelectedIdx() { return m_selectedIdx; }
 

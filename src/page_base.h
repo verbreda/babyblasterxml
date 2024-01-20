@@ -32,6 +32,13 @@ SOFTWARE.
 #include <string>
 
 
+enum PacketView
+{
+    PacketViewHex,
+    PacketViewDecode,
+    PacketViewGraph
+};
+
 class PageBase
 {
 protected:

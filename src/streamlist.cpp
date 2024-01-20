@@ -39,10 +39,12 @@ StreamList::StreamList()
 
 StreamList::~StreamList()
 {
+    LockList();
     for(uint32_t i = 0; i < STREAM_MAX_COUNT; i++)
     {
         delete m_list[i];
     }
+    UnlockList();
 }
 
 void StreamList::Clear()
