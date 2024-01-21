@@ -70,7 +70,6 @@ SOFTWARE.
 
 
 
-
 void init_colorpairs(void);
 int colornum(int fg, int bg);
 void setcolor(WINDOW *win, int fg, int bg);

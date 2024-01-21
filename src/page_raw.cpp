@@ -26,7 +26,7 @@ SOFTWARE.
 #include "page_raw.h"
 #include "data.h"
 #include <tgmath.h>
-
+#include "chart.h"
 
 #define COL_START_ID 1
 #define COL_WIDTH_ID 3
@@ -71,68 +71,6 @@ void PageRaw::DrawHeaders()
 
     mvwprintw(m_pWin, row, COL_START_LEN, "%s", "PktLen (B)");
     mvwhline(m_pWin, row+1, COL_START_LEN, 0, COL_WIDTH_LEN);
-}
-
-
-std::string GetCh(uint32_t prev, uint32_t now, uint32_t next)
-{
-    std::string ch = "-";
-    if(prev < now)
-    {
-        if(now < next)
-        {
-            //down down
-            ch = "\\";
-        }
-        else if(now > next)
-        {
-            //down up
-            ch = "\\/";
-        }
-        else
-        {
-            //down straight
-            ch = "\\-";
-        }
-    }
-    else if(prev > now)
-    {
-        if(now < next)
-        {
-            //up down
-            ch = "/\\";
-        }
-        else if(now > next)
-        {
-            //up up
-            ch = "/";
-        }
-        else
-        {
-            //up straight
-            ch = "/-";
-        }
-    }
-    else
-    {
-        if(now < next)
-        {
-            //straight down
-            ch = "-\\";
-        }
-        else if(now > next)
-        {
-            //straight up
-            ch = "-/";
-        }
-        else
-        {
-            //straight straight
-            ch = "--";
-        }
-    }
-
-    return ch;
 }
 
 
@@ -224,103 +162,27 @@ void PageRaw::DrawData()
         }
         else
         {
-            //Data rows and view rows are the same (no up/down scrolling)
-            m_pktDataRows = PKT_VIEW_ROWS;
+            Chart ch("Stream bandwidth over time", "ms", "Mbps", 
+                PKT_VIEW_START, 0,
+                PKT_VIEW_ROWS,
+                m_pageCols
+                );
 
-            SetThemeColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
-
-            uint32_t charsPerMark = 2;
-            uint32_t yAxisCol = 8;
-            uint32_t yStartRow = PKT_VIEW_START + m_pktDataRows - 2;
-            uint32_t interval = m_pktDataRows/10;
-            uint32_t r = yStartRow;
-            uint32_t xStartCol = yAxisCol+1;
-            uint32_t xCols = m_pageCols - xStartCol;
-            uint32_t x_intervals = xCols/charsPerMark;
-            double msPerI = (double)m_windowMS / ((double)x_intervals);
-
-            //Draw y axis
-            mvwvline(m_pWin, PKT_VIEW_START, yAxisCol, 0, PKT_VIEW_ROWS);
-
-            //Draw y labels
-            for(uint32_t y = 0; y<=1000; y+=100)
-            {
-                mvwprintw(m_pWin, r, 0, "%*u M -", 4, y);
-                r -= interval;
-            }
-
-            //Draw x axis
-
-            mvwhline(m_pWin, yStartRow+1, yAxisCol, 0, xCols);
-
-            uint32_t c = xStartCol;
-
-            for(uint32_t i = 0; i < x_intervals; i++)
-            {
-                uint64_t lastMS = pItem->GetLastUpdateTimeMS();
-
-                if((i % 4) == 0)
-                {
-                    double ms = msPerI * i + (double)(lastMS - m_windowMS);
-                    mvwprintw(m_pWin, yStartRow+2, c, "%-u", ((uint32_t)ms)&0xffff);
-                    mvwprintw(m_pWin, yStartRow+1, c, "|");
-                }
-                c+=charsPerMark;
-            }
-
-
-            SetThemeColor(THEME_COLOR_HIGHLIGHTED_FG, THEME_COLOR_PRIMARY_BG);
-
+            
+            ch.bgColor = GetConfig().GetThemeColor(THEME_COLOR_PRIMARY_BG);
+            ch.titleColor = GetConfig().GetThemeColor(THEME_COLOR_NORMAL_FG);
+            ch.axisTitleColor = GetConfig().GetThemeColor(THEME_COLOR_NORMAL_FG);
+            ch.axisColor = GetConfig().GetThemeColor(THEME_COLOR_HEADER_FG);
+            ch.dataColor = GetConfig().GetThemeColor(THEME_COLOR_HIGHLIGHTED_FG);
 
             //Draw graph
-            double wireMbps[x_intervals];
-            pItem->GetWireMbps(wireMbps, x_intervals, m_windowMS);
+            double wireMbps[ch.xIntervalCnt];
+            pItem->GetWireMbps(wireMbps, ch.xIntervalCnt, m_windowMS);
 
-            
-            
-            c = xStartCol;
-
-            for(uint32_t i = 0; i < x_intervals; i++)
-            {
-                int r = yStartRow - (int)round((interval*(wireMbps[i]/100.0)));
-
-                int rnext = r;
-                int rprev = r;
-
-                if(i < x_intervals-1)
-                {
-                    rnext = yStartRow - (int)round((interval*(wireMbps[i+1]/100.0)));
-                }
-                if(i > 0)
-                {
-                    rprev = yStartRow - (int)round((interval*(wireMbps[i-1]/100.0)));
-                }
-
-                if(r >= PKT_VIEW_START)
-                {
-                    mvwprintw(m_pWin, r, c, GetCh( rprev, r, rnext).c_str());
-                }
-
-                if(c > xStartCol)
-                {
-                    for(int r2 = rprev+1; (r2 < r); r2++)
-                    {
-                        if(r2 >= PKT_VIEW_START)
-                        {
-                            mvwprintw(m_pWin, r2, c-1, "|");
-                        }
-                    }
-                    for(int r2 = rprev-1; (r2 > r); r2--)
-                    {
-                        if(r2 >= PKT_VIEW_START)
-                        {
-                            mvwprintw(m_pWin, r2, c-1, "|");
-                        }
-                    }
-                }
-                c+=charsPerMark;
-            }
-
+            ch.xMaxVal = pItem->GetLastUpdateTimeMS() & 0xffff;
+            ch.xMinVal = ch.xMaxVal - m_windowMS;
+            ch.xIntervalVal = m_windowMS/10;
+            ch.Draw(m_pWin, pItem->GetLastUpdateTimeMS(), wireMbps, ch.xIntervalCnt);
         }
     }
     else

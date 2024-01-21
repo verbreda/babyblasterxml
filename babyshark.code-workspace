@@ -80,7 +80,8 @@
             "typeinfo": "cpp",
             "variant": "cpp",
             "fstream": "cpp",
-            "strstream": "cpp"
+            "strstream": "cpp",
+            "complex": "cpp"
         }
 	}
 }
