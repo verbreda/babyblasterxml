@@ -9,7 +9,7 @@ echo "OUTFILE: ${OUTFILE}"
 INPATH="$(dirname -- ${INFILE})"
 echo "INPATH: ${INPATH}"
 
-ARR_NAME="$(echo $INPATH | tr \/ _)_help_txt"
+ARR_NAME="$(echo $INPATH | tr '\/-' '_')_help_txt"
 LEN_NAME="${ARR_NAME}_len"
 
 NEW_ARR_NAME="help"

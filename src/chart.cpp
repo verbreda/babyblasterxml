@@ -153,13 +153,13 @@ void Chart::Draw(WINDOW *pWin, uint64_t startTimeMS, double *pSeries, uint32_t s
 
     //Draw graph title
     mvwprintw(pWin, titleRow, plotCenterCol-title.size()/2,
-        title.c_str());
+        "%s", title.c_str());
 
     setcolor(pWin, axisTitleColor, bgColor);
 
     //Draw X title
     mvwprintw(pWin, xTitleRow, plotCenterCol-xTitle.size()/2,
-        xTitle.c_str());
+        "%s", xTitle.c_str());
 
     //Draw y title
     uint32_t r = plotCenterRow - yTitle.size()/2;
