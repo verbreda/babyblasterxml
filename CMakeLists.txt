@@ -26,7 +26,7 @@ target_compile_definitions(${CMAKE_PROJECT_NAME} PUBLIC VERSION=\"${CMAKE_PROJEC
 set( CMAKE_CXX_FLAGS "-Wall")
 
 set( CMAKE_CXX_FLAGS_DEBUG "-g -O0 --coverage" )
-set( CMAKE_CXX_FLAGS_RELEASE "-Werror -NDEBUG" )
+set( CMAKE_CXX_FLAGS_RELEASE "-Werror -DNDEBUG" )
 
 set( CMAKE_EXPORT_COMPILE_COMMANDS ON)
 

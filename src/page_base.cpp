@@ -95,8 +95,8 @@ void PageBase::SetThemeColor(ThemeColor fg, ThemeColor bg)
 
 void PageBase::DrawPacketHexView(PktParser & pkt, uint32_t startRow, uint32_t rowCount, uint32_t dataRowStartOffset)
 {
-    uint8_t hdrColors[64];
-    memset(hdrColors, COLOR_BRIGHT_WHITE, 64);
+    uint8_t hdrColors[128];
+    memset(hdrColors, COLOR_BRIGHT_WHITE, 128);
 
     uint32_t row = startRow;
     uint32_t lastRow = startRow + rowCount;
@@ -159,7 +159,7 @@ void PageBase::DrawPacketHexView(PktParser & pkt, uint32_t startRow, uint32_t ro
                 break;
             }
 
-            if(b + i < 64)
+            if(b + i < 128)
             {
                 setcolor(m_pWin, hdrColors[b+i], 
                     GetConfig().GetThemeColor(THEME_COLOR_PRIMARY_BG));
