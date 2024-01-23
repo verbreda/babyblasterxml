@@ -177,7 +177,7 @@ std::string PktParser::ToString(void)
     {
         str += ptpHdr.ToString();
     }
-    
+
 
     return str;
 }

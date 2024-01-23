@@ -49,10 +49,13 @@ PageLog::PageLog(WINDOW *pWin, uint32_t rows, uint32_t cols, Data &data) :
 
 void PageLog::Resize(uint32_t rows, uint32_t cols)
 {
+    assert((int)rows<=LINES);
+    assert((int)cols<=COLS);
+
     PageBase::Resize(rows, cols);
 
     m_dividerRow = ((rows-5)/2 + 3);
-    m_pktViewStartRow = m_dividerRow +1;
+    m_pktViewStartRow = m_dividerRow + 1;
     m_pktViewRowCount = GetInputRow()-m_pktViewStartRow-1;
 
     TableDef::SetSize((rows-5)/2, cols);
@@ -83,16 +86,19 @@ static const Align g_colAlign[] =
 
 uint32_t PageLog::GetColumnWidth(uint32_t colIdx)
 {
+    assert(colIdx<6);
     return g_colWidths[colIdx];
 }
 
 Align PageLog::GetColumnAlignment(uint32_t colIdx)
 {
+    assert(colIdx<6);
     return g_colAlign[colIdx];
 }
 
 std::string PageLog::GetColumnHeader1(uint32_t colIdx)
 {
+    assert(colIdx<6);
     return g_colHeaders[colIdx];
 }
 
@@ -117,15 +123,14 @@ uint32_t PageLog::GetRowCount(void)
 
 std::string PageLog::GetCellStringData(uint32_t entryIdx, uint32_t line, uint32_t col)
 {
+    assert(col<6);
+    assert(line==0);
+
     std::string str = "";
     char tmpStr[32];
 
     LogEntry *pEntry = GetData().Log.GetItemFromHead(entryIdx);
-    if(pEntry == NULL)
-    {
-        str = "";
-    }
-    else
+    if(pEntry != NULL)
     {
         switch(col)
         {
@@ -166,6 +171,9 @@ std::string PageLog::GetCellStringData(uint32_t entryIdx, uint32_t line, uint32_
 
 ThemeColor PageLog::GetCellForeColor(uint32_t entryIdx, uint32_t line, uint32_t col)
 {
+    assert(col<6);
+    assert(line==0);
+
     if(col == 0)
     {
         return THEME_COLOR_HEADER_FG;
@@ -207,8 +215,7 @@ void PageLog::DrawData()
 {
     GetData().Log.LockList();
     TableDef::DrawData(m_pWin);
-    GetData().Log.UnlockList();
-
+    
     SetThemeColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
     mvwhline(m_pWin, m_dividerRow, 0, 0, m_pageCols);
 
@@ -247,8 +254,11 @@ void PageLog::DrawData()
         m_pktDataRows = 0;
     }
 
+    GetData().Log.UnlockList();
+
     SetThemeColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
-    mvwprintw(m_pWin, GetInputRow(), PAGE_INPUT_COL, "[C]lear; Ctrl+up/down to scroll; [TAB] toggle hex/decode view");
+    mvwprintw(m_pWin, GetInputRow(), PAGE_INPUT_COL, 
+        "[C]lear; Ctrl+up/down to scroll; [TAB] toggle hex/decode view");
 
 }
 
@@ -336,7 +346,15 @@ void PageLog::Home()
 
 void PageLog::End()
 {
-    m_selectedIdx = GetData().Log.Count()-1;
+    uint32_t cnt = GetData().Log.Count();
+    if(cnt > 0)
+    {
+        m_selectedIdx = cnt - 1;
+    }
+    else
+    {
+        m_selectedIdx = 0;
+    }
 }
 
 void PageLog::PageUp() 
@@ -349,10 +367,18 @@ void PageLog::PageUp()
 
 void PageLog::PageDown() 
 { 
-    m_selectedIdx = 
-        (m_selectedIdx + PAGE_SCROLL_DEFAULT_COUNT < GetData().Log.Count()) ?
-        m_selectedIdx + PAGE_SCROLL_DEFAULT_COUNT :
-        GetData().Log.Count()-1;
+    uint32_t cnt = GetData().Log.Count();
+    if(cnt == 0)
+    {
+        m_selectedIdx = 0;
+    }
+    else
+    {
+        m_selectedIdx = 
+            (m_selectedIdx + PAGE_SCROLL_DEFAULT_COUNT < cnt) ?
+            m_selectedIdx + PAGE_SCROLL_DEFAULT_COUNT :
+            cnt - 1;
+    }
 }
 
 void PageLog::LineUp() 
@@ -365,10 +391,18 @@ void PageLog::LineUp()
 
 void PageLog::LineDown() 
 { 
-    m_selectedIdx = 
-        (m_selectedIdx + 1 < GetData().Log.Count()) ?
-        m_selectedIdx + 1 :
-        GetData().Log.Count() - 1;
+    uint32_t cnt = GetData().Log.Count();
+    if(cnt > 0)
+    {
+        m_selectedIdx = 
+            (m_selectedIdx + 1 < cnt) ?
+            m_selectedIdx + 1 :
+            cnt - 1;
+    }
+    else
+    {
+        m_selectedIdx = 0;
+    }
 }
 
 void PageLog::CtrlUp()
@@ -381,7 +415,7 @@ void PageLog::CtrlUp()
 
 void PageLog::CtrlDown()
 {
-    if(m_hexViewRowStartOffset+m_pktViewRowCount < m_pktDataRows)
+    if(m_hexViewRowStartOffset + m_pktViewRowCount < m_pktDataRows)
     {
         m_hexViewRowStartOffset++;
     }

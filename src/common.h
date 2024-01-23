@@ -30,6 +30,7 @@ SOFTWARE.
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdexcept>
+#include <cassert>
 
 typedef enum Status_e
 {
