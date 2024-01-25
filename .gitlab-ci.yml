@@ -33,7 +33,7 @@ unit-test-job:   # This job runs in the test stage.
   script:
     - echo "Running unit tests"
     - cd build/debug
-    - ./babyshark_tests
+    - ./babyshark_tests ../../tests
 
 deploy-job:      # This job runs in the deploy stage.
   stage: deploy  # It only runs when *both* jobs in the test stage complete successfully.
