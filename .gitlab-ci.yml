@@ -24,16 +24,24 @@ stages:          # List of stages for jobs, and their order of execution
 build-job:       # This job runs in the build stage, which runs first.
   stage: build
   script:
-    - echo "Compiling the code..."
-    - ./build_all.sh
+    - echo "Building babyshark with release config..."
+    - mkdir -p build
+    - cd build
+    - cmake -DCMAKE_BUILD_TYPE=Release ../
+    - make babyshark
     - echo "Compile complete."
 
 unit-test-job:   # This job runs in the test stage.
   stage: test    # It only starts when the job in the build stage completes successfully.
   script:
-    - echo "Running unit tests"
-    - cd build/debug
-    - ./babyshark_tests ../../tests
+    - echo "Building unit tests..."
+    - mkdir -p build
+    - cd build
+    - cmake -DCMAKE_BUILD_TYPE=Debug ../
+    - make babyshark_tests
+    - echo "Running unit tests..."
+    - ./babyshark_tests ../tests
+    - echo "Unit tests complete"
 
 deploy-job:      # This job runs in the deploy stage.
   stage: deploy  # It only runs when *both* jobs in the test stage complete successfully.
