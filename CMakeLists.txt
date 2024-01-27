@@ -46,46 +46,14 @@ SET(CPACK_DEBIAN_PACKAGE_CONTROL_EXTRA "${CMAKE_CURRENT_SOURCE_DIR}/scripts/post
 
 INCLUDE(CPack)
 
+add_subdirectory(googletest-src
+EXCLUDE_FROM_ALL)
 
-# ########################################################################
-# # Download a local copy of GoogleTest in build/
-# #
-# # Alternatives to this are:
-# #   1. Downloading GoogleTest separately somewhere then referencing the
-# #      source and include directories here. That could make for a simpler
-# #      CMake config but is problematic for continuous integration setups
-# #      where the CI would then become dependent on the environment.
-# #   2. Maintaining a static copy of GoogleTest along with the source code.
-# #      Aside from committing unnecessary code to the repo, it will make it
-# #      difficult to maintain versions of GoogleTest
+add_executable(babyshark_tests help.cpp ${CPP_TEST_SOURCES})
+target_link_libraries(babyshark_tests mainlib pcap ncurses pthread gtest_main)
 
-configure_file(CMakeLists.txt.googletest.in googletest-download/CMakeLists.txt)
-execute_process(COMMAND ${CMAKE_COMMAND} -G "${CMAKE_GENERATOR}" .
-    RESULT_VARIABLE result
-    WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/googletest-download
-)
-if(result)
-    message(FATAL_ERROR "CMake step for googletest failed: ${result}")
-endif()
-execute_process(COMMAND ${CMAKE_COMMAND} --build .
-    RESULT_VARIABLE result
-    WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/googletest-download
-)
-if(result)
-    message(FATAL_ERROR "Build step for googletest failed: ${result}")
-endif()
-
-add_subdirectory(${CMAKE_CURRENT_BINARY_DIR}/googletest-src
-    ${CMAKE_CURRENT_BINARY_DIR}/googletest-build
-    EXCLUDE_FROM_ALL)
-# ########################################################################
-
-    add_executable(babyshark_tests help.cpp ${CPP_TEST_SOURCES})
-    target_link_libraries(babyshark_tests mainlib pcap ncurses pthread gtest_main)
-
-    enable_testing()
-    add_test(babyshark_tests babyshark_tests)
-
+enable_testing()
+add_test(babyshark_tests babyshark_tests)
 
 message("CMAKE_BUILD_TYPE = ${CMAKE_BUILD_TYPE}")
 
@@ -93,6 +61,6 @@ if (CMAKE_BUILD_TYPE MATCHES "Debug")
 
     set(CMAKE_MODULE_PATH ${PROJECT_SOURCE_DIR})
     include(CodeCoverage)
-    setup_target_for_coverage(babyshark_tests_coverage babyshark_tests coverage/coverage.xml)
-    setup_target_for_coverage_cobertura(babyshark_tests_cobertura babyshark_tests coverage_cobertura.xml)
+    setup_target_for_coverage(babyshark_tests_coverage babyshark_tests coverage)
+    setup_target_for_coverage_cobertura(babyshark_tests_cobertura babyshark_tests coverage/coverage)
 endif()
