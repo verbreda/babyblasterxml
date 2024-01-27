@@ -125,9 +125,7 @@ int main(int argc, char **argv)
 
         const char * searchPaths[] = 
         {
-            "./tests",
-            "../tests",
-            "../../tests"
+            "./pcaps"
         };
 
         struct stat sb;
