@@ -40,7 +40,7 @@ unit-test-job:   # This job runs in the test stage.
     reports:
       coverage_report:
         coverage_format: cobertura
-        path: build/coverage/parser_tests_coverage_xml.xml
+        path: build/parser_tests_coverage_xml.xml
     paths:
       - build/parser_tests_coverage.zip
 
