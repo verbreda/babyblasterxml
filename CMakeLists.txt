@@ -9,8 +9,6 @@ FILE(GLOB CPP_SOURCES_NO_MAIN src/*.cpp)
 LIST(REMOVE_ITEM CPP_SOURCES_NO_MAIN
   ${CMAKE_CURRENT_SOURCE_DIR}/src/main.cpp)
 
-FILE(GLOB CPP_TEST_SOURCES tests/*.cpp)
-
 SET(CMAKE_CXX_STANDARD 11)
 SET(CMAKE_CXX_STANDARD_REQUIRED ON)
 SET(CMAKE_CXX_FLAGS "-Wall -std=c++11")
@@ -20,47 +18,35 @@ SET(CMAKE_CXX_FLAGS_RELEASE "-Werror -DNDEBUG" )
 SET(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 SET(CMAKE_COLOR_DIAGNOSTICS ON)
 
-include_directories(PRIVATE src)
 add_compile_definitions(VERSION=\"${CMAKE_PROJECT_VERSION}\")
 
-add_library(mainlib STATIC ${CPP_SOURCES_NO_MAIN})
 
+# Build libraries
+add_subdirectory(googletest-src EXCLUDE_FROM_ALL)
+
+include_directories(PRIVATE src pages/src parsers/src)
+add_subdirectory(pages)
+add_subdirectory(parsers)
+add_library(commonlib STATIC ${CPP_SOURCES_NO_MAIN})
+
+# Build main executable
 add_executable(${CMAKE_PROJECT_NAME} src/main.cpp help.cpp)
-target_link_libraries(${CMAKE_PROJECT_NAME} PRIVATE mainlib pcap ncurses pthread)
-
+target_link_libraries(${CMAKE_PROJECT_NAME} PRIVATE commonlib parserslib pageslib pcap ncurses pthread)
 
 add_custom_command(
     OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/help.cpp
     DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/help.txt
     COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/scripts/gen_help_cpp.sh ${CMAKE_CURRENT_SOURCE_DIR}/help.txt ${CMAKE_CURRENT_BINARY_DIR}/help.cpp)
 
+#Install instructions for main executable
 install(TARGETS ${CMAKE_PROJECT_NAME}
-    COMPONENT linapp
-    DESTINATION "/usr/sbin"
-    CONFIGURATIONS Release Debug)
+COMPONENT linapp
+DESTINATION "/usr/sbin"
+CONFIGURATIONS Release Debug)
 
+# Build debian package
 SET(CPACK_GENERATOR "DEB")
 SET(CPACK_DEBIAN_PACKAGE_MAINTAINER "David Verbree") #required
 SET(CPACK_DEBIAN_PACKAGE_DEPENDS "libpcap-dev (>=1.0), libncurses-dev (>=6.0), libc6-dev (>=2.0)")
 SET(CPACK_DEBIAN_PACKAGE_CONTROL_EXTRA "${CMAKE_CURRENT_SOURCE_DIR}/scripts/postinst;")
-
 INCLUDE(CPack)
-
-add_subdirectory(googletest-src
-EXCLUDE_FROM_ALL)
-
-add_executable(babyshark_tests help.cpp ${CPP_TEST_SOURCES})
-target_link_libraries(babyshark_tests mainlib pcap ncurses pthread gtest_main)
-
-enable_testing()
-add_test(babyshark_tests babyshark_tests)
-
-message("CMAKE_BUILD_TYPE = ${CMAKE_BUILD_TYPE}")
-
-if (CMAKE_BUILD_TYPE MATCHES "Debug")
-
-    set(CMAKE_MODULE_PATH ${PROJECT_SOURCE_DIR})
-    include(CodeCoverage)
-    setup_target_for_coverage(babyshark_tests_coverage babyshark_tests coverage)
-    setup_target_for_coverage_cobertura(babyshark_tests_cobertura babyshark_tests coverage/coverage)
-endif()
