@@ -38,8 +38,8 @@ unit-test-job:   # This job runs in the test stage.
     reports:
       coverage_report:
         coverage_format: cobertura
-        path: build/coverage.xml
-        path: build/coverage/**
+        path: coverage.xml
+        path: coverage/**
 
 deploy-job:      # This job runs in the deploy stage.
   stage: deploy  # It only runs when *both* jobs in the test stage complete successfully.
