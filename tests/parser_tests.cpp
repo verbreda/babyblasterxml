@@ -120,10 +120,43 @@ int main(int argc, char **argv)
     if(argc != 2)
     {
         std::cout << "Syntax: babyshark_tests <pcap_folder>" << std::endl;
-        return -1;
-    }
+        std::cout << "No pcap_folder specified -- searching default paths..." << std::endl;
 
-    strcpy(g_pcapPath, argv[1]);
+
+        const char * searchPaths[] = 
+        {
+            "./tests",
+            "../tests",
+            "../../tests"
+        };
+
+        struct stat sb;
+
+        bool foundPath = false;
+        for(int i = 0; i < 3; i++)
+        {
+            if (stat(searchPaths[i], &sb) == 0 && (sb.st_mode & S_IFDIR))
+            {
+                strcpy(g_pcapPath, searchPaths[i]);
+                foundPath = true;
+                break;
+            }
+        }
+
+        if(foundPath)
+        {
+            std::cout << "Using default path " << std::string(g_pcapPath) << std::endl;
+        }
+        else
+        {
+            std::cout << "tests folder not found in default paths"<< std::endl;
+            return -1;
+        }
+    }
+    else
+    {
+        strcpy(g_pcapPath, argv[1]);
+    }
 
     testing::InitGoogleTest(&argc, argv);
     return RUN_ALL_TESTS();

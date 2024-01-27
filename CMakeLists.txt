@@ -15,14 +15,13 @@ SET(CMAKE_CXX_STANDARD 11)
 SET(CMAKE_CXX_STANDARD_REQUIRED ON)
 SET(CMAKE_CXX_FLAGS "-Wall -std=c++11")
 SET(CMAKE_CXX_FLAGS "-Wall")
-SET(CMAKE_CXX_FLAGS_DEBUG "-g -O0 --coverage -DDEBUG" )
+SET(CMAKE_CXX_FLAGS_DEBUG "-g -O0 --coverage -DDEBUG -fprofile-arcs -ftest-coverage" )
 SET(CMAKE_CXX_FLAGS_RELEASE "-Werror -DNDEBUG" )
 SET(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 SET(CMAKE_COLOR_DIAGNOSTICS ON)
 
 include_directories(PRIVATE src)
 add_compile_definitions(VERSION=\"${CMAKE_PROJECT_VERSION}\")
-
 
 add_library(mainlib STATIC ${CPP_SOURCES_NO_MAIN})
 
@@ -81,9 +80,19 @@ add_subdirectory(${CMAKE_CURRENT_BINARY_DIR}/googletest-src
     EXCLUDE_FROM_ALL)
 # ########################################################################
 
+    add_executable(babyshark_tests help.cpp ${CPP_TEST_SOURCES})
+    target_link_libraries(babyshark_tests mainlib pcap ncurses pthread gtest_main)
 
-add_executable(babyshark_tests help.cpp ${CPP_TEST_SOURCES})
-target_link_libraries(babyshark_tests mainlib pcap ncurses pthread gtest_main)
+    enable_testing()
+    add_test(babyshark_tests babyshark_tests)
 
-enable_testing()
-add_test(babyshark_tests babyshark_tests)
+
+message("CMAKE_BUILD_TYPE = ${CMAKE_BUILD_TYPE}")
+
+if (CMAKE_BUILD_TYPE MATCHES "Debug")
+
+    set(CMAKE_MODULE_PATH ${PROJECT_SOURCE_DIR})
+    include(CodeCoverage)
+    setup_target_for_coverage(babyshark_tests_coverage babyshark_tests coverage)
+    setup_target_for_coverage_cobertura(babyshark_tests_cobertura babyshark_tests coverage)
+endif()
