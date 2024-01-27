@@ -93,6 +93,6 @@ if (CMAKE_BUILD_TYPE MATCHES "Debug")
 
     set(CMAKE_MODULE_PATH ${PROJECT_SOURCE_DIR})
     include(CodeCoverage)
-    setup_target_for_coverage(babyshark_tests_coverage babyshark_tests coverage)
-    setup_target_for_coverage_cobertura(babyshark_tests_cobertura babyshark_tests coverage)
+    setup_target_for_coverage(babyshark_tests_coverage babyshark_tests coverage/coverage.xml)
+    setup_target_for_coverage_cobertura(babyshark_tests_cobertura babyshark_tests coverage_cobertura.xml)
 endif()
