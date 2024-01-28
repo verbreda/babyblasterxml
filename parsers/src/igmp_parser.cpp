@@ -32,7 +32,7 @@ struct IGMPGroupIPToStrEntry
     std::string str;
 };
 
-static IGMPGroupIPToStrEntry g_igmpGroupIPToStr[] =
+static const IGMPGroupIPToStrEntry g_igmpGroupIPToStr[] =
 {
     { IPv4Address(224,0,0,1), "AllHosts" },
     { IPv4Address(224,0,0,2), "AllRouters" },
@@ -188,7 +188,7 @@ std::string IGMPGroupIPToStr(IPv4Address groupIP)
 {
     for(uint32_t i = 0; i < g_igmpGroupCount; i++)
     {
-        if(g_igmpGroupIPToStr[i].ip == groupIP)
+        if(groupIP == g_igmpGroupIPToStr[i].ip)
         {
             return g_igmpGroupIPToStr[i].str;
         }

@@ -2,7 +2,9 @@
 #include <gtest/gtest.h>
 #include "pkt_parser.h"
 #include <pcap/pcap.h>
-
+#include <string>
+#include <iostream>
+#include <dirent.h>
 
 
 #define PTP_V1_PCAP_FILE_NAME "PTP_sync.pcap"
@@ -15,6 +17,12 @@
 char g_errBuf[PCAP_ERRBUF_SIZE];
 
 char g_pcapPath[FILENAME_MAX];
+
+#define BUFFER_SIZE 65535
+
+PktParser parser;
+uint8_t pktBuffer[BUFFER_SIZE];
+uint32_t pktLen = 0;
 
 pcap_t * g_pcapHandle;
 
@@ -44,6 +52,11 @@ static Status_t GetPCAPPacket(const char * filename, uint32_t pktIdx, uint8_t *p
         }
     }
 
+    if(header->len > BUFFER_SIZE)
+    {
+        return STATUS_ERROR;
+    }
+
     memcpy(pBuffer, pkt_data, header->len);
     *pLen = (uint32_t)header->len;
 
@@ -53,36 +66,28 @@ static Status_t GetPCAPPacket(const char * filename, uint32_t pktIdx, uint8_t *p
 
 TEST(TestPTPParsing, TestPTPv1SyncParsing) 
 {
-    PktParser parser;
-    uint8_t pktBuffer[ETH_MAX_PKT_LEN_B];
-    uint32_t pktLen = 0;
+    parser.Clear();
     ASSERT_TRUE(STATUS_OK == GetPCAPPacket(PTP_V1_PCAP_FILE_NAME, 0, pktBuffer, &pktLen));
     ASSERT_TRUE(parser.Parse(pktBuffer, pktLen) == STATUS_OK);
 }
 
 TEST(TestPTPParsing, TestPTPv1FollowUpParsing) 
 {
-    PktParser parser;
-    uint8_t pktBuffer[ETH_MAX_PKT_LEN_B];
-    uint32_t pktLen = 0;
+    parser.Clear();
     ASSERT_TRUE(STATUS_OK == GetPCAPPacket(PTP_V1_PCAP_FILE_NAME, 1, pktBuffer, &pktLen));
     ASSERT_TRUE(parser.Parse(pktBuffer, pktLen) == STATUS_OK);
 }
 
 TEST(TestPTPParsing, TestPTPv1DelayRequestParsing) 
 {
-    PktParser parser;
-    uint8_t pktBuffer[ETH_MAX_PKT_LEN_B];
-    uint32_t pktLen = 0;
+    parser.Clear();
     ASSERT_TRUE(STATUS_OK == GetPCAPPacket(PTP_V1_PCAP_FILE_NAME, 2, pktBuffer, &pktLen));
     ASSERT_TRUE(parser.Parse(pktBuffer, pktLen) == STATUS_OK);
 }
 
 TEST(TestPTPParsing, TestPTPv1DelayResponseParsing) 
 {
-    PktParser parser;
-    uint8_t pktBuffer[ETH_MAX_PKT_LEN_B];
-    uint32_t pktLen = 0;
+    parser.Clear();
     ASSERT_TRUE(STATUS_OK == GetPCAPPacket(PTP_V1_PCAP_FILE_NAME, 3, pktBuffer, &pktLen));
     ASSERT_TRUE(parser.Parse(pktBuffer, pktLen) == STATUS_OK);
 }
@@ -90,29 +95,81 @@ TEST(TestPTPParsing, TestPTPv1DelayResponseParsing)
 
 TEST(TestPTPParsing, TestPTPv2DelayRequestParsing) 
 {
-    PktParser parser;
-    uint8_t pktBuffer[ETH_MAX_PKT_LEN_B];
-    uint32_t pktLen = 0;
+    parser.Clear();
     ASSERT_TRUE(STATUS_OK == GetPCAPPacket(PTP_V2_PCAP_FILE_NAME, PTP_V2_DELAY_REQ_PKT_IDX, pktBuffer, &pktLen));
     ASSERT_TRUE(parser.Parse(pktBuffer, pktLen) == STATUS_OK);
 }
 
 TEST(TestPTPParsing, TestPTPv2SyncParsing) 
 {
-    PktParser parser;
-    uint8_t pktBuffer[ETH_MAX_PKT_LEN_B];
-    uint32_t pktLen = 0;
+    parser.Clear();
     ASSERT_TRUE(STATUS_OK == GetPCAPPacket(PTP_V2_PCAP_FILE_NAME, PTP_V2_SYNC_PKT_IDX, pktBuffer, &pktLen));
     ASSERT_TRUE(parser.Parse(pktBuffer, pktLen) == STATUS_OK);
 }
 
 TEST(TestPTPParsing, TestPTPv2AnnounceParsing) 
 {
-    PktParser parser;
-    uint8_t pktBuffer[ETH_MAX_PKT_LEN_B];
-    uint32_t pktLen = 0;
+    parser.Clear();
     ASSERT_TRUE(STATUS_OK == GetPCAPPacket(PTP_V2_PCAP_FILE_NAME, PTP_V2_ANNOUNCE_IDX, pktBuffer, &pktLen));
     ASSERT_TRUE(parser.Parse(pktBuffer, pktLen) == STATUS_OK);
+}
+
+
+TEST(TestGenericParsing, TestGenericPCAPSForCoverage) 
+{
+    struct dirent *ent;
+    DIR *dir = opendir (g_pcapPath);
+    
+    ASSERT_TRUE(dir != NULL);
+
+    std::cout << "Reading directory: " << std::string(g_pcapPath) << std::endl;
+
+    while ((ent = readdir(dir)) != NULL) 
+    {
+        if((strcmp(ent->d_name, ".") == 0)||(strcmp(ent->d_name, "..") == 0))
+        {
+            continue;
+        }
+        
+        char * ext = strrchr(ent->d_name, '.');
+        if (!ext) 
+        {
+            continue;
+        } 
+        else if( (strcmp(ext+1, "pcap") != 0) && 
+                 (strcmp(ext+1, "cap") != 0) )
+        {
+            continue;
+        }
+
+        char filepath[FILENAME_MAX];
+        strcpy(filepath, g_pcapPath);
+        strcat(filepath, "/");
+        strcat(filepath, ent->d_name);
+
+    
+        std::cout << "Processing: " << std::string(filepath) << std::endl;
+
+        g_pcapHandle = pcap_open_offline(filepath, g_errBuf);
+
+        ASSERT_TRUE(g_pcapHandle != NULL);
+        
+        struct pcap_pkthdr *header;
+        const u_char *pkt_data;
+
+        while(1 == pcap_next_ex(g_pcapHandle, &header, &pkt_data))
+        {
+            if(header->len <= BUFFER_SIZE)
+            {
+                memcpy(pktBuffer, pkt_data, header->len);
+                parser.Parse(pktBuffer, (uint32_t)header->len);
+            }
+        }
+
+        pcap_close(g_pcapHandle);
+
+    }
+    closedir (dir);
 }
 
 int main(int argc, char **argv)

@@ -66,7 +66,7 @@ struct IGMPV3GroupRecord
 {
     IGMPV3RecordType recordType;
 
-    
+
     IPv4Address mcastAddr;
     std::vector<IPv4Address> sources;
 
@@ -74,9 +74,11 @@ struct IGMPV3GroupRecord
     {
         Clear();
     }
-
+    
     void Clear(void)
     {
+        recordType = MODE_IS_INCLUDE;
+        mcastAddr.Zero();
         sources.clear();
     }
 };
@@ -90,7 +92,7 @@ struct IGMPV3Report
     {
         Clear();
     }
-
+    
     void Clear(void)
     {
         for(auto it = groupRecords.begin(); it != groupRecords.end(); ++it)
