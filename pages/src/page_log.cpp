@@ -303,26 +303,32 @@ bool PageLog::OnKeyPress(int ch)
         break;
 
         case KEY_CTRL_UP:
+        case KEY_CTRL_UP_2:
         CtrlUp();
         return true;
         break;
         case KEY_CTRL_DN:
+        case KEY_CTRL_DN_2:
         CtrlDown();
         return true;
         break;
         case KEY_CTRL_HOME:
+        case KEY_CTRL_HOME_2:
         CtrlHome();
         return true;
         break;
         case KEY_CTRL_END:
+        case KEY_CTRL_END_2:
         CtrlEnd();
         return true;
         break;
         case KEY_CTRL_PGUP:
+        case KEY_CTRL_PGUP_2:
         CtrlPageUp();
         return true;
         break;
         case KEY_CTRL_PGDN:
+        case KEY_CTRL_PGDN_2:
         CtrlPageDown();
         return true;
         break;

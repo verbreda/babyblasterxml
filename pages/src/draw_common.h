@@ -61,12 +61,24 @@ SOFTWARE.
 //Only works with normal letters
 #define ctrl(x)           ((x) & 0x1f)
 
+#define ASCII_KEY_ESC       0x1b
+#define ASCII_KEY_LBRACK    0x5b
+
+//xterm-256color
 #define KEY_CTRL_DN     530
 #define KEY_CTRL_END    535
 #define KEY_CTRL_HOME   540
 #define KEY_CTRL_PGDN   555
 #define KEY_CTRL_PGUP   560
 #define KEY_CTRL_UP     571
+
+//tmux-256color
+#define KEY_CTRL_DN_2     (KEY_CTRL_DN+3)
+#define KEY_CTRL_END_2    (KEY_CTRL_END+3)
+#define KEY_CTRL_HOME_2   (KEY_CTRL_HOME+3)
+#define KEY_CTRL_PGDN_2   (KEY_CTRL_PGDN+3)
+#define KEY_CTRL_PGUP_2   (KEY_CTRL_PGUP+3)
+#define KEY_CTRL_UP_2     (KEY_CTRL_UP+3)
 
 
 

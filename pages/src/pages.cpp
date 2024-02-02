@@ -305,25 +305,65 @@ void Pages::GuiThread(void)
 
     while(m_data.IsRunning())
     {
-        int ch = wgetch(m_pWin);
-        //hack for ansi ctrl-up and down arrows on some emus
-        if(ch == 0x1b)
+        int stroke[6]={0};
+        int strokeCnt=0;
+
+        while(1)
         {
-            int ch2 = wgetch(m_pWin);
-            if(ch2 == 0x5b)
+            int ch = wgetch(m_pWin);
+            if(ch == -1)
             {
-                int ch3 = wgetch(m_pWin);
-                if(ch3 == 0x42)
-                {
-                    ch = KEY_CTRL_DN;
-                }
-                else if(ch3 == 0x41)
-                {
-                    ch = KEY_CTRL_UP;
-                }
+                break;
+            }
+            else
+            {
+                stroke[strokeCnt++] = ch;
+            }
+            if(strokeCnt >= 6)
+            {
+                break;
             }
         }
 
+        int ch = -1;
+        if(strokeCnt == 1)
+        {
+            ch = stroke[0];
+        }
+
+        if(strokeCnt >= 6)
+        {
+            //hack for ansi ctrl-up and down arrows on some emus
+            if(
+                (stroke[0] == ASCII_KEY_ESC) && 
+                (stroke[1] == '[') && 
+                (stroke[2] == '1') && 
+                (stroke[3] == ';') && 
+                (stroke[4] == '5'))
+            {
+                if(stroke[5] == 'B')
+                {
+                    ch = KEY_CTRL_DN;
+                }
+                else if(stroke[5] == 'A')
+                {
+                    ch = KEY_CTRL_UP;
+                }
+                else if(stroke[5] == 48)
+                {
+                    ch = KEY_CTRL_HOME;
+                }
+                else if(stroke[5] == 46)
+                {
+                    ch = KEY_CTRL_END;
+                }
+            }
+            else
+            {
+                m_pCurrentPage->NoticeMsg("Unknown command: %x %x %x %x %x %x", stroke[0],stroke[1],stroke[2],stroke[3],stroke[4],stroke[5]);
+            }
+        }
+        
 
         if(ch != -1)
         {
@@ -389,7 +429,7 @@ void Pages::GuiThread(void)
                     break;
 
                     default:
-                    m_pCurrentPage->NoticeMsg("Unknown command: %d", ch);
+                    //m_pCurrentPage->NoticeMsg("Unknown command: %d", ch);
                     break;
                 }
             }

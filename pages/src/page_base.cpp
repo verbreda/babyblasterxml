@@ -103,17 +103,20 @@ void PageBase::DrawPacketHexView(PktParser & pkt, uint32_t startRow, uint32_t ro
 
     uint32_t hdrOffset = 0;
 
-    if(pkt.ethHdr.isTagged)
+    if(pkt.ethHdr.isValid)
     {
-        memset(&hdrColors[hdrOffset], COLOR_BRIGHT_CYAN,  ETH_MAX_HDR_LEN_B);
-        hdrOffset += ETH_MAX_HDR_LEN_B;
+        if(pkt.ethHdr.isTagged)
+        {
+            memset(&hdrColors[hdrOffset], COLOR_BRIGHT_CYAN,  ETH_MAX_HDR_LEN_B);
+            hdrOffset += ETH_MAX_HDR_LEN_B;
+        }
+        else
+        {
+            memset(&hdrColors[hdrOffset], COLOR_BRIGHT_CYAN, ETH_MIN_HDR_LEN_B);
+            hdrOffset += ETH_MIN_HDR_LEN_B;
+        }
     }
-    else
-    {
-        memset(&hdrColors[hdrOffset], COLOR_BRIGHT_CYAN, ETH_MIN_HDR_LEN_B);
-        hdrOffset += ETH_MIN_HDR_LEN_B;
-    }
-
+    
     if(pkt.ipHdr.isValid)
     {
         memset(&hdrColors[hdrOffset], COLOR_BRIGHT_YELLOW, pkt.ipHdr.IHL*4);
