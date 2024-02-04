@@ -518,5 +518,15 @@ bool PageL3::OnMouseEvent(MEVENT event)
             return true;
         }
     }
+    else if(event.bstate == MOUSE_SCROLL_UP)
+    {
+        GetData().Streams.LineUp();
+        return true;
+    }
+    else if(event.bstate == MOUSE_SCROLL_DOWN)
+    {
+        GetData().Streams.LineDown();
+        return true;
+    }
     return false;
 }

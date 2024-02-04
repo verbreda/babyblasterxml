@@ -369,3 +369,19 @@ void PageRaw::CtrlEnd()
         m_hexViewRowStartOffset = 0;
     }
 }
+
+
+bool PageRaw::OnMouseEvent(MEVENT event)
+{
+    if(event.bstate == MOUSE_SCROLL_UP)
+    {
+        GetData().Streams.LineUp();
+        return true;
+    }
+    else if(event.bstate == MOUSE_SCROLL_DOWN)
+    {
+        GetData().Streams.LineDown();
+        return true;
+    }
+    return false;
+}

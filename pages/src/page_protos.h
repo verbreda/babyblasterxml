@@ -42,12 +42,15 @@ public:
     void DrawHeaders() override;
     void DrawData() override;
     bool OnKeyPress(int ch) override;
+    bool OnMouseEvent(MEVENT event) override;
 
     void Resize(uint32_t rows, uint32_t cols) override;
 
     private:
 
     void DrawSubModeBar();
+    bool OnSubModeBarClicked(int c);
+    
 };
 
 

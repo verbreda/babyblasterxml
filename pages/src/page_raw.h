@@ -42,6 +42,7 @@ public:
     void DrawHeaders() override;
     void DrawData() override;
     bool OnKeyPress(int ch) override;
+    bool OnMouseEvent(MEVENT event) override;
 
     void CtrlUp();
     void CtrlDown();

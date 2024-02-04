@@ -80,6 +80,8 @@ SOFTWARE.
 #define KEY_CTRL_PGUP_2   (KEY_CTRL_PGUP+3)
 #define KEY_CTRL_UP_2     (KEY_CTRL_UP+3)
 
+#define MOUSE_SCROLL_UP   (0x10000)
+#define MOUSE_SCROLL_DOWN   (0x200000)
 
 
 void init_colorpairs(void);

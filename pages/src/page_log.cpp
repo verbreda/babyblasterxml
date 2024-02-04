@@ -463,3 +463,28 @@ void PageLog::CtrlEnd()
         m_hexViewRowStartOffset = 0;
     }
 }
+
+
+bool PageLog::OnMouseEvent(MEVENT event)
+{
+    if(event.bstate == BUTTON1_CLICKED)
+    {
+        int32_t idx = GetEntryByRow((uint32_t)event.y);
+        if(idx >= 0)
+        {
+            m_selectedIdx = (uint32_t)idx;
+            return true;
+        }
+    }
+    else if(event.bstate == MOUSE_SCROLL_UP)
+    {
+        LineUp();
+        return true;
+    }
+    else if(event.bstate == MOUSE_SCROLL_DOWN)
+    {
+        LineDown();
+        return true;
+    }
+    return false;
+}

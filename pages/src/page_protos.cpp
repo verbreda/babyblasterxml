@@ -80,6 +80,23 @@ void PageProtos::DrawSubModeBar()
     mvwprintw(m_pWin, row, col, " %-s", "(Tab to change)");
 }
 
+
+bool PageProtos::OnSubModeBarClicked(int c)
+{
+    int col = 1;
+    
+    for(uint32_t i = 0; i < m_subPages.size(); i++)
+    {
+        if((c >= col) && (c <= (col+6)))
+        {
+            m_currentPageIdx = i;
+            return true;
+        }
+        col+=6;
+    }
+    return false;
+}
+
 void PageProtos::DrawHeaders()
 {
 
@@ -116,4 +133,17 @@ bool PageProtos::OnKeyPress(int ch)
     {
         return m_subPages[m_currentPageIdx]->OnKeyPress(ch);
     }
+}
+
+bool PageProtos::OnMouseEvent(MEVENT event)
+{
+    if((event.y == SUBPAGE_MODE_ROW)&&(event.bstate == BUTTON1_CLICKED))
+    {
+        return OnSubModeBarClicked(event.x);
+    }
+    if(m_subPages[m_currentPageIdx]->OnMouseEvent(event))
+    {
+        return true;
+    }
+    return false;
 }
