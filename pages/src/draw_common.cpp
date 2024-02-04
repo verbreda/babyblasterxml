@@ -104,7 +104,7 @@ Status_t InputStr(WINDOW *pWin, char * str, uint32_t maxLen)
 
     for(;;)
     {
-        int ch = wgetch(pWin);
+        int ch = getch();
         if((ch == '\n') || (ch == KEY_ENTER))
         {
             return STATUS_OK;
@@ -207,13 +207,4 @@ void EraseRow(WINDOW *pWin, int row)
     wmove(pWin, row, 0);
     wclrtoeol(pWin);
     wmove(pWin, row, 0);
-}
-
-
-void WaitForKey(WINDOW *pWin)
-{
-    while(wgetch(pWin)== -1)
-    {
-        usleep(12500);
-    }
 }

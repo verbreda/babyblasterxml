@@ -103,7 +103,11 @@ public:
     void DrawModeBar(void);
     void DrawStatusBar(void);
     void ChangeMode(Mode_e newmode);
+    bool OnModeBarClicked(int c);
     void GuiThread(void);
+
+    bool OnMouseEvent(MEVENT event);
+    bool OnKeyPress(int key);
 
     void Resize(uint32_t rows, uint32_t cols);
 

@@ -160,6 +160,9 @@ void Pages::ShowSplash(void)
     
 }
 
+#define WIDTH 80
+#define HEIGHT 25
+
 Pages::Pages(Data &data) : m_data(data)
 {
     m_pWin = initscr();
@@ -171,12 +174,15 @@ Pages::Pages(Data &data) : m_data(data)
         init_colorpairs();
     }
    
-    raw();  //instead of cbreak(); so we can capture ctrl-c and exit gracefully
-    //cbreak();
+    //raw();  //instead of cbreak(); so we can capture ctrl-c and exit gracefully
+    cbreak();
     noecho();
+    meta(m_pWin, TRUE); 
     
     keypad(m_pWin, TRUE);
     nodelay(m_pWin, TRUE);
+
+    mousemask(ALL_MOUSE_EVENTS, NULL);
 
     m_pageCols = COLS;
     m_pageRows = LINES;
@@ -266,6 +272,22 @@ void Pages::DrawStatusBar()
     SetThemeColor(THEME_COLOR_STATUS_FG, THEME_COLOR_STATUS_BG);
 }
 
+bool Pages::OnModeBarClicked(int c)
+{
+    int col = 1;
+    
+    for(Mode_e m = MODE_IFACES; m < MODE_COUNT; ++m)
+    {
+        if((c >= col) && (c <= (col+6)))
+        {
+            ChangeMode(m);
+            return true;
+        }
+        col+=6;
+    }
+    return false;
+}
+
 void Pages::DrawModeBar()
 {
     int row = MAIN_MODE_ROW;
@@ -297,6 +319,97 @@ void Pages::DrawModeBar()
     SetThemeColor(THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
 }
 
+
+bool Pages::OnMouseEvent(MEVENT event)
+{
+    if((event.y == MAIN_MODE_ROW)&&(event.bstate == BUTTON1_CLICKED))
+    {
+        return OnModeBarClicked(event.x);
+    }
+    if(m_pCurrentPage->OnMouseEvent(event))
+    {
+        return true;
+    }
+
+    //m_pCurrentPage->NoticeMsg("Row: %d Col: %d Event: 0x%x", event.y, event.x, event.bstate);
+    return true;
+}
+
+
+bool Pages::OnKeyPress(int ch)
+{
+    bool retval = false;
+    //If consumed by the page, do not do further processing
+    if(m_pCurrentPage->OnKeyPress(ch))
+    {
+        m_refreshPage = true;
+    }
+    else
+    {
+        switch(ch)
+        {
+            case KEY_RESIZE:
+            Resize(LINES, COLS);
+            m_refreshPage = true;
+            break;
+
+            case ctrl('c'):
+            case 'Q':
+            case 'q':
+            m_data.StopThreads();
+            break;
+
+            case '?':
+            ChangeMode(MODE_HELP);
+            m_refreshPage = true;
+            break;
+
+            case KEY_LEFT:
+            ChangeMode(m_mode-1);
+            m_refreshPage = true;
+            break;
+
+            case KEY_RIGHT:
+            ChangeMode(m_mode+1);
+            m_refreshPage = true;
+            break;
+
+            case 'L':
+            if(m_data.LoadConfig() == STATUS_OK)
+            {
+                m_pCurrentPage->NoticeMsg("(Re)loaded config from file");
+            }
+            else
+            {
+                m_pCurrentPage->ErrorMsg("ERROR: unable to load config from file");
+            }
+            break;
+
+            case 'S':
+            if(m_data.SaveConfig() == STATUS_OK)
+            {
+                m_pCurrentPage->NoticeMsg("Saved config to file");
+            }
+            else
+            {
+                m_pCurrentPage->ErrorMsg("ERROR: unable to save config to file");
+            }
+            break;
+
+            case 'p':
+            m_data.Pause();
+            break;
+
+            default:
+            //m_pCurrentPage->NoticeMsg("Unknown command: %d", ch);
+            break;
+        }
+    }
+
+    retval = m_refreshPage;
+    return retval;
+}
+
 void Pages::GuiThread(void)
 {
     m_refreshPage = true;
@@ -305,132 +418,62 @@ void Pages::GuiThread(void)
 
     while(m_data.IsRunning())
     {
-        int stroke[6]={0};
-        int strokeCnt=0;
+        int seqCnt = 0;
+        int keySeq[6]={0};
 
-        while(1)
+        int ch;
+        while(ERR != (ch = getch()))
         {
-            int ch = wgetch(m_pWin);
-            if(ch == -1)
+            keySeq[seqCnt++] = ch;
+            if(seqCnt>=6)
             {
+                //Check for asci sequence
+                if(
+                    (keySeq[0] == ASCII_KEY_ESC) && 
+                    (keySeq[1] == '[') && 
+                    (keySeq[2] == '1') && 
+                    (keySeq[3] == ';') && 
+                    (keySeq[4] == '5'))
+                {
+                    if(keySeq[5] == 'B')
+                    {
+                        ch = KEY_CTRL_DN;
+                    }
+                    else if(keySeq[5] == 'A')
+                    {
+                        ch = KEY_CTRL_UP;
+                    }
+                    else if(keySeq[5] == 48)
+                    {
+                        ch = KEY_CTRL_HOME;
+                    }
+                    else if(keySeq[5] == 46)
+                    {
+                        ch = KEY_CTRL_END;
+                    }
+                }
                 break;
             }
-            else
-            {
-                stroke[strokeCnt++] = ch;
-            }
-            if(strokeCnt >= 6)
-            {
-                break;
-            }
         }
 
-        int ch = -1;
-        if(strokeCnt == 1)
+        for(int i = 0; i < seqCnt; i++)
         {
-            ch = stroke[0];
-        }
-
-        if(strokeCnt >= 6)
-        {
-            //hack for ansi ctrl-up and down arrows on some emus
-            if(
-                (stroke[0] == ASCII_KEY_ESC) && 
-                (stroke[1] == '[') && 
-                (stroke[2] == '1') && 
-                (stroke[3] == ';') && 
-                (stroke[4] == '5'))
+            if(keySeq[i] == KEY_MOUSE)
             {
-                if(stroke[5] == 'B')
+                MEVENT event;
+                if(getmouse(&event) == OK)
                 {
-                    ch = KEY_CTRL_DN;
-                }
-                else if(stroke[5] == 'A')
-                {
-                    ch = KEY_CTRL_UP;
-                }
-                else if(stroke[5] == 48)
-                {
-                    ch = KEY_CTRL_HOME;
-                }
-                else if(stroke[5] == 46)
-                {
-                    ch = KEY_CTRL_END;
+                    if(OnMouseEvent(event))
+                    {
+                        m_refreshPage = true;
+                    }
                 }
             }
             else
             {
-                m_pCurrentPage->NoticeMsg("Unknown command: %x %x %x %x %x %x", stroke[0],stroke[1],stroke[2],stroke[3],stroke[4],stroke[5]);
-            }
-        }
-        
-
-        if(ch != -1)
-        {
-            //If consumed by the page, do not do further processing
-            if(m_pCurrentPage->OnKeyPress(ch))
-            {
-                m_refreshPage = true;
-            }
-            else
-            {
-                switch(ch)
+                if(OnKeyPress(keySeq[i]))
                 {
-                    case KEY_RESIZE:
-                    Resize(LINES, COLS);
                     m_refreshPage = true;
-                    break;
-
-                    case ctrl('c'):
-                    case 'Q':
-                    case 'q':
-                    m_data.StopThreads();
-                    break;
-
-                    case '?':
-                    ChangeMode(MODE_HELP);
-                    m_refreshPage = true;
-                    break;
-
-                    case KEY_LEFT:
-                    ChangeMode(m_mode-1);
-                    m_refreshPage = true;
-                    break;
-
-                    case KEY_RIGHT:
-                    ChangeMode(m_mode+1);
-                    m_refreshPage = true;
-                    break;
-
-                    case 'L':
-                    if(m_data.LoadConfig() == STATUS_OK)
-                    {
-                        m_pCurrentPage->NoticeMsg("(Re)loaded config from file");
-                    }
-                    else
-                    {
-                        m_pCurrentPage->ErrorMsg("ERROR: unable to load config from file");
-                    }
-                    break;
-
-                    case 'S':
-                    if(m_data.SaveConfig() == STATUS_OK)
-                    {
-                        m_pCurrentPage->NoticeMsg("Saved config to file");
-                    }
-                    else
-                    {
-                        m_pCurrentPage->ErrorMsg("ERROR: unable to save config to file");
-                    }
-                    break;
-
-                    case 'p':
-                    m_data.Pause();
-                    break;
-
-                    default:
-                    //m_pCurrentPage->NoticeMsg("Unknown command: %d", ch);
-                    break;
                 }
             }
         }

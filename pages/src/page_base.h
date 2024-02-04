@@ -67,6 +67,7 @@ public:
     virtual void DrawData() = 0;
 
     virtual bool OnKeyPress(int ch) {return false;}
+    virtual bool OnMouseEvent(MEVENT event) { return false;}
 
     Data & GetData() { return m_data; }
     ConfigData & GetConfig() { return m_data.Config; }

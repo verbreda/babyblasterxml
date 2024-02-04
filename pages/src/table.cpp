@@ -185,6 +185,30 @@ void TableDef::DrawEntry(WINDOW *pWin, uint32_t entryIdx, uint32_t row)
     }
 }
 
+int32_t TableDef::GetEntryByRow(uint32_t r)
+{
+    uint32_t row = GetHeaderCount() + 1 + m_startRow;
+    uint32_t entriesPerView = m_viewRowCount/GetRowsPerEntry();
+
+    for(uint32_t entryIdx = m_scrollStartIdx; entryIdx < m_scrollStartIdx + entriesPerView; entryIdx ++)
+    {
+        if(entryIdx < GetRowCount())
+        {
+            if((r >= row) && (r <= row + (GetRowsPerEntry()-1)))
+            {
+                return (int32_t)entryIdx;
+            }
+            row += GetRowsPerEntry();
+        }
+        else
+        {
+            break;
+        }
+    }
+
+    return -1;
+}
+
 void TableDef::DrawData(WINDOW *pWin)
 {
     uint32_t row = GetHeaderCount() + 1 + m_startRow;

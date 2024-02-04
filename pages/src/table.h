@@ -65,6 +65,7 @@ class TableDef
     void SetSize(uint32_t rows, uint32_t cols);
 
     virtual int32_t GetSelectedIdx(void) = 0;
+    int32_t GetEntryByRow(uint32_t r);
 
     uint32_t GetColumnStartPos(uint32_t colIdx);
     uint32_t GetTableWidth(void);

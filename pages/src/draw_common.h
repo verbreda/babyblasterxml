@@ -98,7 +98,5 @@ Status_t InputU8(WINDOW *pWin, uint8_t *pNum, uint8_t min, uint8_t max);
 Status_t InputU16(WINDOW *pWin, uint16_t *pNum, uint16_t min, uint16_t max);
 
 void EraseRow(WINDOW *pWin, int row);
-void WaitForKey(WINDOW *pWin);
-
 
 #endif

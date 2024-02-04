@@ -44,6 +44,13 @@ public:
     void UnlockList(){m_mutex.unlock();}
 
     uint32_t SelectedIdx() { return m_selectedIdx; }
+    void SetSelectedIdx(uint32_t selectedIdx) 
+    { 
+        if(selectedIdx < STREAM_MAX_COUNT)
+        {
+            m_selectedIdx = selectedIdx; 
+        }
+    }
 
     void Home()
     {

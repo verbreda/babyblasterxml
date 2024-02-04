@@ -39,6 +39,7 @@ public:
     void DrawData() override;
 
     bool OnKeyPress(int ch) override;
+    bool OnMouseEvent(MEVENT event) override;
 
     uint32_t GetColumnCount(void) override;
     uint32_t GetRowCount(void) override;

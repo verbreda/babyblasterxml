@@ -506,3 +506,17 @@ int32_t PageL3::GetSelectedIdx(void)
 {
     return (int32_t)GetData().Streams.SelectedIdx();
 }
+
+bool PageL3::OnMouseEvent(MEVENT event)
+{
+    if(event.bstate == BUTTON1_CLICKED)
+    {
+        int32_t idx = GetEntryByRow((uint32_t)event.y);
+        if(idx >= 0)
+        {
+            GetData().Streams.SetSelectedIdx((uint32_t)idx);
+            return true;
+        }
+    }
+    return false;
+}

@@ -288,3 +288,27 @@ int32_t PageGen::GetSelectedIdx(void)
 {
     return (int32_t) GetData().Ports.SelectedIdx();
 }
+
+
+bool PageGen::OnMouseEvent(MEVENT event)
+{
+    if(event.bstate == BUTTON1_CLICKED)
+    {
+        int32_t idx = GetEntryByRow((uint32_t)event.y);
+        if(idx >= 0)
+        {
+            GetData().Ports.SetSelectedIdx((uint32_t)idx);
+            return true;
+        }
+    }
+    else if(event.bstate == BUTTON1_DOUBLE_CLICKED)
+    {
+        int32_t idx = GetEntryByRow((uint32_t)event.y);
+        if(idx >= 0)
+        {
+            GetData().Ports.SetSelectedIdx((uint32_t)idx);
+            return OnKeyPress(' ');
+        }
+    }
+    return false;
+}
