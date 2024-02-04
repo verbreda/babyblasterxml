@@ -33,32 +33,38 @@ Status_t EthParser::Parse(const uint8_t * const pRawPacket,
 {
     Clear();
 
-    if((pRawPacket != NULL)&&(packetLenBytes>=14))
+    if((pRawPacket != NULL)&&(packetLenBytes>=ETH_MIN_HDR_LEN_B))
     {  
-        dstMac.FromByteArray(&pRawPacket[0]);
-        srcMac.FromByteArray(pRawPacket+ETH_ADDR_LEN_B);
+        dstMac.FromByteArray(&pRawPacket[ETH_HDR_OFF_DST]);
+        srcMac.FromByteArray(&pRawPacket[ETH_HDR_OFF_SRC]);
 
-        ethType = PACK_U16(pRawPacket[12], pRawPacket[13]);
+        uint32_t offset = ETH_HDR_OFF_UNTAGGED_ETHTYPE;
+
+        ethType = PACK_U16_ARR(pRawPacket, offset);
+        offset += 2;
             
         if(ethType == ETH_TYPE_VLAN)
         {
-            if(packetLenBytes>=18)
+            if(offset + ETH_VLAN_TAG_LEN_B <= packetLenBytes)
             {
                 isTagged = true;
-                pcp = pRawPacket[14]>>5;
-                dei = (pRawPacket[14]>>4)&0x1;
+                pcp = pRawPacket[offset]>>5;
+                dei = (pRawPacket[offset]>>4)&0x1;
                 vid = 
-                    ((uint16_t)(pRawPacket[14]&0xF)<<8) | 
-                    (uint16_t)(pRawPacket[15]);
-                ethType = PACK_U16(pRawPacket[16], pRawPacket[17]);
+                    ((uint16_t)(pRawPacket[offset]&0xF)<<8) | 
+                    (uint16_t)(pRawPacket[offset+1]);
+                offset += 2;
+                
+                ethType = PACK_U16_ARR(pRawPacket, offset);
+                offset += 2;
 
                 if(pPayload != NULL)
                 {
-                    *pPayload = &pRawPacket[18];
+                    *pPayload = &pRawPacket[offset];
                 }
                 if(pPayloadLen != NULL)
                 {
-                    *pPayloadLen = packetLenBytes-18;
+                    *pPayloadLen = packetLenBytes-offset;
                 }
                 isValid = true;
                 return STATUS_OK;
@@ -73,11 +79,11 @@ Status_t EthParser::Parse(const uint8_t * const pRawPacket,
             isTagged = false;
             if(pPayload != NULL)
             {
-                *pPayload = &pRawPacket[14];
+                *pPayload = &pRawPacket[offset];
             }
             if(pPayloadLen != NULL)
             {
-                *pPayloadLen = packetLenBytes-14;
+                *pPayloadLen = packetLenBytes-offset;
             }
             isValid = true;
             return STATUS_OK;
@@ -135,6 +141,12 @@ std::string EthTypeToStr(uint16_t ethType)
         break;
         case ETH_TYPE_PTP:
         ss << "PTP";
+        break;
+        case ETH_TYPE_MACSEC:
+        ss << "MACSec";
+        break;
+        case ETH_TYPE_EAPOL:
+        ss << "EAPoL";
         break;
 
         default:

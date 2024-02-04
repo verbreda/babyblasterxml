@@ -331,7 +331,7 @@ bool Pages::OnMouseEvent(MEVENT event)
         return true;
     }
 
-    m_pCurrentPage->NoticeMsg("Row: %d Col: %d Event: 0x%x", event.y, event.x, event.bstate);
+    //m_pCurrentPage->NoticeMsg("Row: %d Col: %d Event: 0x%x", event.y, event.x, event.bstate);
     return true;
 }
 

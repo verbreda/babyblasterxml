@@ -33,7 +33,6 @@ SOFTWARE.
 
 #include "ipv4_address.h"
 
-#define IP_MAX_PKT_LEN_B (ETH_MAX_PKT_LEN_B-ETH_MAX_HDR_LEN_B)
 #define IPV4_MIN_HDR_LEN_B 20 //without options
 
 #define IPV4_FLAG_NONE (1<<0)

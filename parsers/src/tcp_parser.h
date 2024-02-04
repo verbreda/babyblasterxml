@@ -27,9 +27,6 @@ SOFTWARE.
 
 #include "common.h"
 
-
-
-#define TCP_MAX_PKT_LEN_B (IP_MAX_PKT_LEN_B-IPV4_MIN_HDR_LEN_B)
 #define TCP_HDR_MIN_LEN_B 20
 
 #define TCP_MAX_OPTION_COUNT 10

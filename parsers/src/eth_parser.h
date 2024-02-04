@@ -32,9 +32,20 @@ SOFTWARE.
 #include "mac_address.h"
 
 #define ETH_ADDR_LEN_B 6u
-#define ETH_MAX_PKT_LEN_B 1522u
+#define ETH_MAX_PKT_LEN_B 2048u
 #define ETH_MIN_HDR_LEN_B 14u
-#define ETH_MAX_HDR_LEN_B 18u
+
+#define ETH_VLAN_TAG_LEN_B 4u
+
+#define ETH_HDR_OFF_DST 0
+#define ETH_HDR_OFF_SRC 6
+#define ETH_HDR_OFF_UNTAGGED_ETHTYPE 12
+#define ETH_HDR_OFF_SECTAG 14 //exclude ethtype
+
+#define ETH_MACSEC_HDR_LEN (ETH_MIN_HDR_LEN_B + ETH_HDR_OFF_SECTAG)
+
+
+#define ETH_HDR_OFF_TAGGED_ETHTYPE 1
 
 #define ETH_PACK_VLAN_TAG(pcp, dei, vid) (\
     (((uint32_t)ETH_TYPE_VLAN)<<16) | \
@@ -50,6 +61,8 @@ typedef enum EthType_e
     ETH_TYPE_RARP     = 0x8035,
     ETH_TYPE_VLAN     = 0x8100,
     ETH_TYPE_IPV6     = 0x86DD,
+    ETH_TYPE_MACSEC   = 0x88E5,
+    ETH_TYPE_EAPOL   = 0x888E,
     ETH_TYPE_PTP      = 0x88F7,
     ETH_TYPE_VLAN_DBL = 0x9100
 

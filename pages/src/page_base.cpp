@@ -103,17 +103,25 @@ void PageBase::DrawPacketHexView(PktParser & pkt, uint32_t startRow, uint32_t ro
 
     uint32_t hdrOffset = 0;
 
+    bool securePayload = false;
+
     if(pkt.ethHdr.isValid)
     {
         if(pkt.ethHdr.isTagged)
         {
-            memset(&hdrColors[hdrOffset], COLOR_BRIGHT_CYAN,  ETH_MAX_HDR_LEN_B);
-            hdrOffset += ETH_MAX_HDR_LEN_B;
+            memset(&hdrColors[hdrOffset], COLOR_BRIGHT_CYAN,  ETH_MIN_HDR_LEN_B + ETH_VLAN_TAG_LEN_B);
+            hdrOffset += (ETH_MIN_HDR_LEN_B + ETH_VLAN_TAG_LEN_B);
         }
         else
         {
             memset(&hdrColors[hdrOffset], COLOR_BRIGHT_CYAN, ETH_MIN_HDR_LEN_B);
             hdrOffset += ETH_MIN_HDR_LEN_B;
+
+            if(pkt.ethHdr.ethType == ETH_TYPE_MACSEC)
+            {
+                memset(&hdrColors[hdrOffset], COLOR_BRIGHT_RED,  ETH_HDR_OFF_SECTAG);
+                securePayload = true;
+            }
         }
     }
     
@@ -154,6 +162,12 @@ void PageBase::DrawPacketHexView(PktParser & pkt, uint32_t startRow, uint32_t ro
         SetThemeColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
         mvwprintw(m_pWin, row, col, "%4u ", b);
 
+        if(securePayload)
+        {
+            setcolor(m_pWin, COLOR_BRIGHT_RED, 
+                GetConfig().GetThemeColor(THEME_COLOR_PRIMARY_BG));
+        }
+
         //Print hex data
         for(uint32_t i = 0; i < 16; i++)
         {
@@ -162,14 +176,17 @@ void PageBase::DrawPacketHexView(PktParser & pkt, uint32_t startRow, uint32_t ro
                 break;
             }
 
-            if(b + i < 128)
+            if(!securePayload)
             {
-                setcolor(m_pWin, hdrColors[b+i], 
-                    GetConfig().GetThemeColor(THEME_COLOR_PRIMARY_BG));
-            }
-            else
-            {
-                SetThemeColor(THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
+                if(b + i < 128)
+                {
+                    setcolor(m_pWin, hdrColors[b+i], 
+                        GetConfig().GetThemeColor(THEME_COLOR_PRIMARY_BG));
+                }
+                else
+                {
+                    SetThemeColor(THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
+                }
             }
 
             wprintw(m_pWin, "%02x ", pPtr[b+i]);
