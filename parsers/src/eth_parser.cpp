@@ -175,7 +175,7 @@ std::string EthParser::ToString(void)
     ss << "\tEthType: 0x" << std::hex << ethType << std::endl;
     if(isTagged)
     {
-        ss << "\tVID: " << std::dec << vid << " PCP: " << pcp << " DEI: " << dei << std::endl;
+        ss << "\tVID: " << std::dec << vid << " PCP: " << (uint32_t)pcp << " DEI: " << dei << std::endl;
     }
     
     return ss.str();
