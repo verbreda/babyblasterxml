@@ -45,7 +45,8 @@ class PortList : public std::vector<PortPCAP*>
 
     void QueryInterfaces();
 
-    void SetCallback(fPCAPRecvCallback rxCallback, void * pRef);
+    void SetRxCallback(fPCAPRecvCallback rxCallback, void * pRef);
+    void SetTxCallback(fPCAPTransmitCallback txCallback, void * pRef);
 
     void CloseAll();
 

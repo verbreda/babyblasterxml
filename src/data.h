@@ -44,6 +44,7 @@ class Data
     bool m_isPaused;
     bool m_showWireStats;
     bool m_showPortNames;
+    bool m_enableMouse;
 
     std::string m_configFilePath;
     
@@ -63,6 +64,9 @@ class Data
     void SetDataStats();
     bool IsWireStats();
     bool IsRunning(void);
+    bool IsMouseEnabled(void);
+    void SetMouseEnabled(void);
+    void SetMouseDisabled(void);
 
     bool IsPaused();
     void Pause();
@@ -76,6 +80,8 @@ class Data
     StreamList Streams;
     LogList Log;
     PktStats Stats;
+    PktStats TxStats;
+    
     ARPData ARP;
     IGMPData IGMP;
     ConfigData Config;

@@ -54,16 +54,17 @@ Status_t ConfigData::LoadFromXmlFile(std::string filePath)
                 pktDef.def.ethHdr.srcMac.FromString(pPktDef->Attribute("srcMAC"));
                 pktDef.def.ethHdr.ethType = pPktDef->UnsignedAttribute("ethType");
                 pktDef.def.ethHdr.isTagged = pPktDef->BoolAttribute("isVlanTagged");
-                pktDef.def.ethHdr.vid = pPktDef->UnsignedAttribute("vid");
-                pktDef.def.ethHdr.pcp = pPktDef->UnsignedAttribute("pcp");
+                pktDef.def.ethHdr.vid = pPktDef->UnsignedAttribute("vid", 1);
+                pktDef.def.ethHdr.pcp = pPktDef->UnsignedAttribute("pcp", 0);
                 pktDef.def.ipHdr.dstAddress.FromString(pPktDef->Attribute("dstIP"));
                 pktDef.def.ipHdr.srcAddress.FromString(pPktDef->Attribute("srcIP"));
                 pktDef.def.ipHdr.protocol = pPktDef->UnsignedAttribute("protocol");
                 pktDef.def.udpHdr.dstPort = pPktDef->UnsignedAttribute("dstUdpPort");
                 pktDef.def.udpHdr.srcPort = pPktDef->UnsignedAttribute("srcUdpPort");
 
-                pktDef.def.pktLenB = pPktDef->UnsignedAttribute("pktLenB");
-                pktDef.periodUS = pPktDef->UnsignedAttribute("periodUS");
+                pktDef.def.pktLenB = pPktDef->UnsignedAttribute("pktLenB", 1472);
+                pktDef.periodUS = pPktDef->UnsignedAttribute("periodUS", 1000000);
+                pktDef.noThreads = pPktDef->UnsignedAttribute("noThreads", 1);
 
                 PacketDefs.push_back(pktDef);
             }
@@ -130,6 +131,8 @@ Status_t ConfigData::SaveToXmlFile(std::string filePath)
 
         pPktDef->SetAttribute("pktLenB", it->def.pktLenB);
         pPktDef->SetAttribute("periodUS", it->periodUS);
+
+        pPktDef->SetAttribute("noThreads", it->noThreads);
 
         pPktDefs->InsertEndChild(pPktDef);
     }

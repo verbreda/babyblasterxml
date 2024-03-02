@@ -43,12 +43,14 @@ class StreamItem : public PktStats
 {
     PktParser m_parsedPkt;
     bool m_isInUse;
+    bool m_isLocked;
     std::mutex m_mutex;    
     
     public:
 
     StreamItem()
     {
+        m_isLocked = false;
         Clear();
     }
     ~StreamItem()
@@ -58,17 +60,34 @@ class StreamItem : public PktStats
 
     void Clear()
     {
-        m_parsedPkt.Clear();
-        m_isInUse = false;
+        if(!m_isLocked)
+        {
+            m_parsedPkt.Clear();
+            m_isInUse = false;
+        }
     }
 
     bool IsInUse()
     {
         return m_isInUse;
     }
+    bool IsLocked()
+    {
+        return m_isLocked;
+    }
     void SetInUse(bool inUse)
     {
-        m_isInUse = inUse;
+        if(!m_isLocked)
+        {
+            m_isInUse = inUse;
+        }
+    }
+    void SetLocked(bool locked)
+    {
+        if(m_isInUse)
+        {
+            m_isLocked = locked;
+        }
     }
 
     void SetParsedPkt(const PktParser & parsedPkt);
@@ -80,7 +99,7 @@ class StreamItem : public PktStats
 
     int Compare(StreamSort sortType, StreamItem &other);
 
-    StreamItem(const StreamItem& other): m_parsedPkt(other.m_parsedPkt), m_isInUse(other.m_isInUse)
+    StreamItem(const StreamItem& other): m_parsedPkt(other.m_parsedPkt), m_isInUse(other.m_isInUse), m_isLocked(other.m_isLocked)
     {
         
     }

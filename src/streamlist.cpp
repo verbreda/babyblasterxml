@@ -114,6 +114,11 @@ struct StreamItem * StreamList::GetItem(uint32_t idx)
     return m_list[idx];
 }
 
+struct StreamItem * StreamList::GetSelectedItem(void)
+{
+    return m_list[SelectedIdx()];
+}
+
 void StreamList::Sort(StreamSort sortType)
 {
     LockList();

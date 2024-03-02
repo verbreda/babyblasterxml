@@ -38,6 +38,8 @@ SOFTWARE.
 
 static void captureCallback(PortPCAP *pPort, void * pRef, uint8_t *pPacket, uint32_t packetLen, struct timeval ts);
 
+static void transmitCallback(PortPCAP *pPort, void * pRef, uint8_t *pPacket, uint32_t packetLen);
+
 
 // static inline bool file_exists(const std::string& name) 
 // {
@@ -52,6 +54,7 @@ Data::Data()
     m_isPaused = false;
     m_showWireStats = false;
     m_showPortNames = true;
+    m_enableMouse = true;
 
     LoadInterfaces();
 
@@ -67,7 +70,8 @@ Data::~Data()
 void Data::LoadInterfaces()
 {
     Ports.QueryInterfaces();
-    Ports.SetCallback(captureCallback, this);
+    Ports.SetRxCallback(captureCallback, this);
+    Ports.SetTxCallback(transmitCallback, this);
 }
 
 void Data::SetWireStats()
@@ -85,6 +89,25 @@ bool Data::IsWireStats()
     return m_showWireStats;
 }
 
+bool Data::IsMouseEnabled(void)
+{
+    return m_enableMouse;
+}
+
+void Data::SetMouseEnabled(void)
+{
+    m_enableMouse = true;
+}
+void Data::SetMouseDisabled(void)
+{
+    m_enableMouse = false;
+}
+
+void transmitCallback(PortPCAP *pPort, void * pRef, uint8_t *pPacket, uint32_t packetLen)
+{
+    Data *pData = (Data*)pRef;
+    pData->TxStats.AddToStats(packetLen);
+}
 
 void captureCallback(PortPCAP *pPort, void * pRef, uint8_t *pPacket, uint32_t packetLen, struct timeval ts)
 {
@@ -141,6 +164,7 @@ void Data::UpdateStats()
     if(!m_isPaused)
     {
         Stats.UpdateBandwidth(3000);
+        TxStats.UpdateBandwidth(3000);
         Streams.UpdateStats();
     }
 }

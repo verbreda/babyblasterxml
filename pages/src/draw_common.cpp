@@ -53,6 +53,7 @@ void setbackground(WINDOW *win, int fg, int bg)
 
 void setcolor(WINDOW *win, int fg, int bg)
 {
+    wattroff(win, A_BLINK);
     if(has_colors())
     {
         wattron(win, COLOR_PAIR(colornum(fg, bg)));

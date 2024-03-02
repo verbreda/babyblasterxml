@@ -119,10 +119,19 @@ void PageRaw::DrawData()
 
     uint32_t selectedIdx = GetData().Streams.SelectedIdx();
 
-    SetThemeColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
-    mvwprintw(m_pWin, row, COL_START_ID, "%u", selectedIdx);
-
     StreamItem *pItem = GetData().Streams.GetItem(selectedIdx);
+
+    SetThemeColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
+    if((pItem != NULL) && (pItem->IsInUse()) && (pItem->IsLocked()))
+    {
+        mvwprintw(m_pWin, row, COL_START_ID, "*%u", selectedIdx);
+    }
+    else
+    {
+        mvwprintw(m_pWin, row, COL_START_ID, " %u", selectedIdx);
+    }
+
+    
 
     if((pItem != NULL) && (pItem->IsInUse()))
     {
@@ -227,8 +236,17 @@ void PageRaw::ZoomOut(void)
 
 bool PageRaw::OnKeyPress(int ch) 
 {
+    struct StreamItem *pItem;
+
     switch(ch)
     {
+        case 'F':
+        pItem = GetData().Streams.GetSelectedItem();
+        pItem->SetLocked(!pItem->IsLocked());
+        return true;
+
+        break;
+
         case '\t':
         if(m_pktView==PacketViewHex)
         {

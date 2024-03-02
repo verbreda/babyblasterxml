@@ -106,6 +106,7 @@ private:
 public:
 
     struct StreamItem * GetItem(uint32_t idx);
+    struct StreamItem * GetSelectedItem(void);
 
     void Sort(StreamSort sortType);
 };

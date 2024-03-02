@@ -194,7 +194,14 @@ std::string PageL2::GetCellStringData(uint32_t entryIdx, uint32_t line, uint32_t
             switch(col)
             {
                 case COL_IDX_ID:
-                str = std::to_string(entryIdx);
+                if(pItem->IsLocked())
+                {
+                    str = "*" + std::to_string(entryIdx);
+                }
+                else
+                {
+                    str = std::to_string(entryIdx);
+                }
                 break;
                 case COL_IDX_MAC:
                 str = pkt.ethHdr.dstMac.ToString();
@@ -331,6 +338,8 @@ void PageL2::DrawData()
 
 bool PageL2::OnKeyPress(int ch) 
 {
+    struct StreamItem *pItem;
+
     switch(ch)
     {
         case KEY_HOME:
@@ -380,6 +389,12 @@ bool PageL2::OnKeyPress(int ch)
 
         case 'C':
         GetData().Streams.Clear();
+        return true;
+        break;
+
+        case 'F':
+        pItem = GetData().Streams.GetSelectedItem();
+        pItem->SetLocked(!pItem->IsLocked());
         return true;
         break;
 

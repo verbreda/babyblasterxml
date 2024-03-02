@@ -40,6 +40,7 @@ SOFTWARE.
 class PortPCAP;
 
 typedef void(*fPCAPRecvCallback)(PortPCAP *, void *pRef, uint8_t *, uint32_t, struct timeval ts);
+typedef void(*fPCAPTransmitCallback)(PortPCAP *, void *pRef, uint8_t *, uint32_t);
 
 class PortPCAP
 {
@@ -60,14 +61,12 @@ class PortPCAP
     void captureThread();
     void transmitThread();
 
-    
-
-
     public: 
     char ifName[IFNAMSIZ]; 
     MACAddress macAddress;
     IPv4Address ipAddress;
     fPCAPRecvCallback m_rxCallback;
+    fPCAPTransmitCallback m_txCallback;
     void * m_pRef;
 
     bool isActive = false;
@@ -78,7 +77,8 @@ class PortPCAP
 
     PortPCAP(const char * _name, MACAddress _mac, IPv4Address _ip);
 
-    void SetCallback(fPCAPRecvCallback rxCallback, void * pRef);
+    void SetRxCallback(fPCAPRecvCallback rxCallback, void * pRef);
+    void SetTxCallback(fPCAPTransmitCallback txCallback, void * pRef);
 
     PktDef TxPacket() { return m_txPktDef; }
     void SetTxPacket(const PktDef &txPktDef);

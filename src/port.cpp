@@ -46,6 +46,7 @@ PortPCAP::PortPCAP(const char * _name, MACAddress _mac, IPv4Address _ip) :
     macAddress(_mac), ipAddress(_ip)
 {
     m_rxCallback = NULL;
+    m_txCallback = NULL;
     m_pRef = NULL;
     strcpy(ifName, _name);
     m_pcap = NULL;
@@ -54,11 +55,19 @@ PortPCAP::PortPCAP(const char * _name, MACAddress _mac, IPv4Address _ip) :
 }
 
 
-void PortPCAP::SetCallback(fPCAPRecvCallback rxCallback, void * pRef)
+void PortPCAP::SetRxCallback(fPCAPRecvCallback rxCallback, void * pRef)
 {
     m_rxCallback = rxCallback;
     m_pRef = pRef;
 }
+
+
+void PortPCAP::SetTxCallback(fPCAPTransmitCallback txCallback, void * pRef)
+{
+    m_txCallback = txCallback;
+    m_pRef = pRef;
+}
+
 
 Status_t GetMacAddress(const char * ifName, MACAddress &mac)
 {
@@ -229,6 +238,11 @@ void PortPCAP::transmitThread()
         uint32_t pktLen = m_txPktDef.def.Build(pPacket, payload, m_txPktDef.def.payloadLen);
     
         pcap_inject(m_pcap, pPacket, pktLen);
+        if(m_txCallback != NULL)
+        {
+            m_txCallback(this, m_pRef, pPacket, pktLen);
+        }
+        
         usleep(m_txPktDef.periodUS);
         seqNo ++;
     }

@@ -18,8 +18,9 @@ ctrl+pgup         scroll hex packet view up one page
 ctrl+pgdn         scroll hex packet view down one page
 ctrl+home         scroll packet view to first line
 ctrl+end          scroll packet view to last line
+U                 Toggle mouse enable
 C                 clear data
-P                 pause screen update
+P                 pause screen updates
 L                 (re)load config file
 S                 save config file
 ctrl-C, q, Q      quit
@@ -41,6 +42,7 @@ B                 Sort list by bandwidth                 L2, L3
 I                 Sort list by destination IP address    L3
 P                 Sort list by port                      L3
 M                 Sort list by destination MAC address   L2
+F                 Mark stream is favorite to stop ageout L2, L3, Raw
 
 The syntax for setting the PCAP filter on the IF page is described here:
     https://www.tcpdump.org/manpages/pcap-filter.7.html"

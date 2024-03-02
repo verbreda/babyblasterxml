@@ -117,10 +117,18 @@ PortList::~PortList()
     clear();
 }
 
-void PortList::SetCallback(fPCAPRecvCallback rxCallback, void * pRef)
+void PortList::SetRxCallback(fPCAPRecvCallback rxCallback, void * pRef)
 {
     for(auto it = begin(); it != end(); it++)
     {
-        (*it)->SetCallback(rxCallback, pRef);
+        (*it)->SetRxCallback(rxCallback, pRef);
+    }
+}
+
+void PortList::SetTxCallback(fPCAPTransmitCallback txCallback, void * pRef)
+{
+    for(auto it = begin(); it != end(); it++)
+    {
+        (*it)->SetTxCallback(txCallback, pRef);
     }
 }

@@ -230,45 +230,98 @@ void Pages::DrawStatusBar()
     SetThemeColor(THEME_COLOR_STATUS_FG, THEME_COLOR_STATUS_BG);
     mvwprintw(m_pWin, GetStatusRow(), 0, "%-*s", m_pageCols, " ");
 
-    mvwprintw(m_pWin, GetStatusRow(), m_pageCols-48, "Pkts RX: %lu", m_data.Stats.TotalPkts());
     
-    mvwprintw(m_pWin, GetStatusRow(), m_pageCols-28, "RX: ");
+    SetThemeColor(THEME_COLOR_STATUS_FG, THEME_COLOR_STATUS_BG);
+    mvwprintw(m_pWin, GetStatusRow(), 0, "RX: ");
+
     if(m_data.Ports.CapturingCount() > 0 )
     {
         SetThemeColor(THEME_COLOR_STATUS_ENABLE_FG, THEME_COLOR_STATUS_BG);
-        mvwprintw(m_pWin, GetStatusRow(), m_pageCols-25, "on");
+        wprintw(m_pWin, "%-3s", "on");
     }
     else
     {
         SetThemeColor(THEME_COLOR_STATUS_DISABLE_FG, THEME_COLOR_STATUS_BG);
-        mvwprintw(m_pWin, GetStatusRow(), m_pageCols-25, "off");
+        wprintw(m_pWin, "%-3s", "off");
     }
-    SetThemeColor(THEME_COLOR_STATUS_FG, THEME_COLOR_STATUS_BG);
 
-    mvwprintw(m_pWin, GetStatusRow(), m_pageCols-20, "TX: ");
+    SetThemeColor(THEME_COLOR_STATUS_FG, THEME_COLOR_STATUS_BG);
+    wprintw(m_pWin, " cnt: ");
+
+    SetThemeColor(THEME_COLOR_MENU_SELECTED_FG, THEME_COLOR_MENU_SELECTED_BG);
+    wprintw(m_pWin,  "%7lu", m_data.Stats.TotalPkts());
+    
+    SetThemeColor(THEME_COLOR_STATUS_FG, THEME_COLOR_STATUS_BG);
+    wprintw(m_pWin,  " Mbps: ");
+
+    SetThemeColor(THEME_COLOR_MENU_SELECTED_FG, THEME_COLOR_MENU_SELECTED_BG);
+    uint32_t Mbps = (uint32_t)(m_data.Stats.WireBandwidth()/1000000u);
+    wprintw(m_pWin,  "%4u", Mbps);
+
+    
+    SetThemeColor(THEME_COLOR_STATUS_FG, THEME_COLOR_STATUS_BG);
+    wprintw(m_pWin, " TX: ");
+
     if(m_data.Ports.TransmittingCount() > 0)
     {
         SetThemeColor(THEME_COLOR_STATUS_ENABLE_FG, THEME_COLOR_STATUS_BG);
-        mvwprintw(m_pWin, GetStatusRow(), m_pageCols-17, "on");
+        wprintw(m_pWin, "%-3s", "on");
     }
     else
     {
         SetThemeColor(THEME_COLOR_STATUS_DISABLE_FG, THEME_COLOR_STATUS_BG);
-        mvwprintw(m_pWin, GetStatusRow(), m_pageCols-17, "off");
+        wprintw(m_pWin, "%-3s", "off");
     }
-    SetThemeColor(THEME_COLOR_STATUS_FG, THEME_COLOR_STATUS_BG);
 
-    mvwprintw(m_pWin, GetStatusRow(), m_pageCols-12, "Updates: ");
-    if(m_data.IsPaused())
-    {
-        SetThemeColor(THEME_COLOR_STATUS_DISABLE_FG, THEME_COLOR_STATUS_BG);
-        mvwprintw(m_pWin, GetStatusRow(), m_pageCols-3, "off");
-    }
-    else
+    SetThemeColor(THEME_COLOR_STATUS_FG, THEME_COLOR_STATUS_BG);
+    wprintw(m_pWin, " cnt: ");
+    
+    SetThemeColor(THEME_COLOR_MENU_SELECTED_FG, THEME_COLOR_MENU_SELECTED_BG);
+    wprintw(m_pWin, "%7lu", m_data.TxStats.TotalPkts());
+
+    SetThemeColor(THEME_COLOR_STATUS_FG, THEME_COLOR_STATUS_BG);
+    wprintw(m_pWin,  " Mbps: ");
+
+    SetThemeColor(THEME_COLOR_MENU_SELECTED_FG, THEME_COLOR_MENU_SELECTED_BG);
+    Mbps = (uint32_t)(m_data.TxStats.WireBandwidth()/1000000u);
+    wprintw(m_pWin,  "%4u", Mbps);
+
+    SetThemeColor(THEME_COLOR_STATUS_FG, THEME_COLOR_STATUS_BG);
+    wprintw(m_pWin, " Mouse: ");
+    if(m_data.IsMouseEnabled())
     {
         SetThemeColor(THEME_COLOR_STATUS_ENABLE_FG, THEME_COLOR_STATUS_BG);
-        mvwprintw(m_pWin, GetStatusRow(), m_pageCols-3, "on");
+        wprintw(m_pWin, "%-3s", "on");
     }
+    else
+    {
+        SetThemeColor(THEME_COLOR_STATUS_DISABLE_FG, THEME_COLOR_STATUS_BG);
+        wprintw(m_pWin, "%-3s", "off");
+    }
+    
+    if(m_data.IsPaused())
+    {
+        setcolor(m_pWin, 
+            COLOR_BRIGHT_RED, 
+            GetConfig().GetThemeColor(THEME_COLOR_PRIMARY_BG));
+            wattron(m_pWin, A_BLINK);
+        const char str[] = "Screen updates paused";
+        mvwprintw(m_pWin, m_pageRows/2, m_pageCols/2-strlen(str)/2, "%s", str);
+    }
+   
+    
+    // SetThemeColor(THEME_COLOR_STATUS_FG, THEME_COLOR_STATUS_BG);
+    // wprintw(m_pWin, " Updates: ");
+    // if(m_data.IsPaused())
+    // {
+    //     SetThemeColor(THEME_COLOR_STATUS_DISABLE_FG, THEME_COLOR_STATUS_BG);
+    //     wprintw(m_pWin, "%-3s", "off");
+    // }
+    // else
+    // {
+    //     SetThemeColor(THEME_COLOR_STATUS_ENABLE_FG, THEME_COLOR_STATUS_BG);
+    //     wprintw(m_pWin, "%-3s", "on");
+    // }
     SetThemeColor(THEME_COLOR_STATUS_FG, THEME_COLOR_STATUS_BG);
 }
 
@@ -322,22 +375,27 @@ void Pages::DrawModeBar()
 
 bool Pages::OnMouseEvent(MEVENT event)
 {
-    if((event.y == MAIN_MODE_ROW)&&(event.bstate == BUTTON1_CLICKED))
+    if(m_data.IsMouseEnabled())
     {
-        return OnModeBarClicked(event.x);
-    }
-    if(m_pCurrentPage->OnMouseEvent(event))
-    {
-        return true;
+
+        if((event.y == MAIN_MODE_ROW)&&(event.bstate == BUTTON1_CLICKED))
+        {
+            return OnModeBarClicked(event.x);
+        }
+        if(m_pCurrentPage->OnMouseEvent(event))
+        {
+            return true;
+        }
+
+        //m_pCurrentPage->NoticeMsg("Row: %d Col: %d Event: 0x%x", event.y, event.x, event.bstate);
     }
 
-    //m_pCurrentPage->NoticeMsg("Row: %d Col: %d Event: 0x%x", event.y, event.x, event.bstate);
-    return true;
+    return false;
 }
 
 
 bool Pages::OnKeyPress(int ch)
-{
+{ 
     bool retval = false;
     //If consumed by the page, do not do further processing
     if(m_pCurrentPage->OnKeyPress(ch))
@@ -348,6 +406,17 @@ bool Pages::OnKeyPress(int ch)
     {
         switch(ch)
         {
+            case 'U':
+            if(m_data.IsMouseEnabled())
+            {
+                m_data.SetMouseDisabled();
+            }
+            else
+            {
+                m_data.SetMouseEnabled();
+            }
+            break;
+
             case KEY_RESIZE:
             Resize(LINES, COLS);
             m_refreshPage = true;

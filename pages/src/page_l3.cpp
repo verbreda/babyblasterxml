@@ -187,7 +187,14 @@ std::string PageL3::GetCellStringData(uint32_t entryIdx, uint32_t line, uint32_t
 
     if((col == COL_IDX_ID) && (line == 0))
     {
-        str = std::to_string(entryIdx);
+        if(pItem->IsLocked())
+        {
+            str = "*" + std::to_string(entryIdx);
+        }
+        else
+        {
+            str = std::to_string(entryIdx);
+        }
     }
 
     if(pItem == NULL)
@@ -414,6 +421,8 @@ void PageL3::DrawData()
 
 bool PageL3::OnKeyPress(int ch) 
 {
+    struct StreamItem *pItem;
+    
     switch(ch)
     {
         case KEY_HOME:
@@ -448,6 +457,12 @@ bool PageL3::OnKeyPress(int ch)
 
         case 'B':
         GetData().Streams.Sort(SORT_BANDWIDTH);
+        return true;
+        break;
+
+        case 'F':
+        pItem = GetData().Streams.GetSelectedItem();
+        pItem->SetLocked(!pItem->IsLocked());
         return true;
         break;
 
