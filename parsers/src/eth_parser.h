@@ -123,6 +123,8 @@ struct EthParser: public Parser
         uint8_t *pPayload, uint32_t payloadLenBytes);
 
     std::string ToString(void)  override;
+
+    std::string GetTypeStr(void);
 };
 
 

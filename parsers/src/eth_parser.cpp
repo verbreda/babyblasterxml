@@ -180,4 +180,29 @@ std::string EthParser::ToString(void)
     
     return ss.str();
 }
-    
+
+std::string EthParser::GetTypeStr(void)
+{
+    if((dstMac == MACAddress("01:80:c2:00:00:00")) ||
+    (dstMac == MACAddress("01:80:c2:00:00:08")))
+    {
+        return "STP";
+    }
+    else if(dstMac == MACAddress("01:80:c2:00:00:01"))
+    {
+        return "802.3x";
+    }
+    else if(dstMac == MACAddress("01:80:c2:00:00:02"))
+    {
+        return "802.3ah";
+    }
+    else if((dstMac == MACAddress("01:1B:19:00:00:00"))||
+    (dstMac == MACAddress("01:80:C2:00:00:0E")))
+    {
+        return "PTPv2";
+    }
+    else
+    {
+        return EthTypeToStr(ethType);
+    }
+}

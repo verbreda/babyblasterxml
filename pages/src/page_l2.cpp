@@ -207,7 +207,7 @@ std::string PageL2::GetCellStringData(uint32_t entryIdx, uint32_t line, uint32_t
                 str = pkt.ethHdr.dstMac.ToString();
                 break;
                 case COL_IDX_TYPE:
-                str = EthTypeToStr(pkt.ethHdr.ethType);
+                str = pkt.ethHdr.GetTypeStr();
                 break;
                 case COL_IDX_VID:
                 str = std::to_string(pkt.ethHdr.vid);

@@ -154,7 +154,7 @@ std::string PageLog::GetCellStringData(uint32_t entryIdx, uint32_t line, uint32_
             }
             else
             {
-                str = EthTypeToStr(pEntry->pkt.ethHdr.ethType);
+                str = pEntry->pkt.ethHdr.GetTypeStr();
             }
             break;
             case COL_IDX_LEN:
