@@ -28,7 +28,7 @@ SOFTWARE.
 
 #define PAGE_PKTS_COL_LIST_START (COL_S + COL_S_WIDTH + COL_GAP)
 
-#define PAGE_PKTS_COL_LIST_WIDTH 36
+#define PAGE_PKTS_COL_LIST_WIDTH 20
 
 #define PAGE_PKTS_COL_FIELD_START PAGE_PKTS_COL_LIST_START + PAGE_PKTS_COL_LIST_WIDTH + COL_GAP
 #define PAGE_PKTS_COL_FIELD_WIDTH 18
@@ -37,9 +37,15 @@ SOFTWARE.
 
 #define DATA_ROW_START 3
 
+#define PKT_VIEW_START (DATA_ROW_START)
+#define PKT_VIEW_ROWS (GetInputRow()-PKT_VIEW_START-1)
+
 PagePkts::PagePkts(WINDOW *pWin, uint32_t rows, uint32_t cols, Data &data) : 
     PageBase(pWin, rows, cols, data, "Pkts")
 {
+    m_pktView = PacketViewEdit;
+    m_hexViewRowStartOffset = 0;
+    m_pktDataRows = 0;
 }
 
 
@@ -51,60 +57,70 @@ void PagePkts::DrawHeaders()
 
     mvwprintw(m_pWin, row, PAGE_PKTS_COL_LIST_START, "%-*s", PAGE_PKTS_COL_LIST_WIDTH, "Packet List");
     mvwhline(m_pWin, row+1, PAGE_PKTS_COL_LIST_START, 0, PAGE_PKTS_COL_LIST_WIDTH);
-    mvwprintw(m_pWin, row, PAGE_PKTS_COL_FIELD_START, "%-*s", PAGE_PKTS_COL_FIELD_WIDTH, "Fields");
-    mvwhline(m_pWin, row+1, PAGE_PKTS_COL_FIELD_START, 0, PAGE_PKTS_COL_FIELD_WIDTH);
-    mvwprintw(m_pWin, row, PAGE_PKTS_COL_VALUE_START, "%-*s", PAGE_PKTS_COL_VALUE_WIDTH, "Values");
-    mvwhline(m_pWin, row+1, PAGE_PKTS_COL_VALUE_START, 0, PAGE_PKTS_COL_VALUE_WIDTH);
 
-    row = DATA_ROW_START;
+    if(m_pktView == PacketViewEdit)
+    {
+        mvwprintw(m_pWin, row, PAGE_PKTS_COL_FIELD_START, "%-*s", PAGE_PKTS_COL_FIELD_WIDTH, "Fields");
+        mvwhline(m_pWin, row+1, PAGE_PKTS_COL_FIELD_START, 0, PAGE_PKTS_COL_FIELD_WIDTH);
+        mvwprintw(m_pWin, row, PAGE_PKTS_COL_VALUE_START, "%-*s", PAGE_PKTS_COL_VALUE_WIDTH, "Values");
+        mvwhline(m_pWin, row+1, PAGE_PKTS_COL_VALUE_START, 0, PAGE_PKTS_COL_VALUE_WIDTH);
 
-    char itemNo = 'a';
+        row = DATA_ROW_START;
 
-    mvwprintw(m_pWin, row++, PAGE_PKTS_COL_FIELD_START, "%c. %-*s", itemNo++, 
-        PAGE_PKTS_COL_FIELD_WIDTH, 
-        "Dst MAC");
-    mvwprintw(m_pWin, row++, PAGE_PKTS_COL_FIELD_START, "%c. %-*s", itemNo++, 
-        PAGE_PKTS_COL_FIELD_WIDTH, 
-        "Src MAC");
+        char itemNo = 'a';
 
-    mvwprintw(m_pWin, row++, PAGE_PKTS_COL_FIELD_START, "%c. %-*s", itemNo++, 
-        PAGE_PKTS_COL_FIELD_WIDTH, 
-        "VLAN tagged");
-    mvwprintw(m_pWin, row++, PAGE_PKTS_COL_FIELD_START, "%c. %-*s", itemNo++, 
-        PAGE_PKTS_COL_FIELD_WIDTH, 
-        "VID");
-    mvwprintw(m_pWin, row++, PAGE_PKTS_COL_FIELD_START, "%c. %-*s", itemNo++, 
-        PAGE_PKTS_COL_FIELD_WIDTH, 
-        "PCP");
+        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_FIELD_START, "%c. %-*s", itemNo++, 
+            PAGE_PKTS_COL_FIELD_WIDTH, 
+            "Dst MAC");
+        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_FIELD_START, "%c. %-*s", itemNo++, 
+            PAGE_PKTS_COL_FIELD_WIDTH, 
+            "Src MAC");
 
-    mvwprintw(m_pWin, row++, PAGE_PKTS_COL_FIELD_START, "%c. %-*s", itemNo++, 
-        PAGE_PKTS_COL_FIELD_WIDTH, 
-        "Dst IP");
-    mvwprintw(m_pWin, row++, PAGE_PKTS_COL_FIELD_START, "%c. %-*s", itemNo++, 
-        PAGE_PKTS_COL_FIELD_WIDTH, 
-        "Src IP");
+        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_FIELD_START, "%c. %-*s", itemNo++, 
+            PAGE_PKTS_COL_FIELD_WIDTH, 
+            "VLAN tagged");
+        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_FIELD_START, "%c. %-*s", itemNo++, 
+            PAGE_PKTS_COL_FIELD_WIDTH, 
+            "VID");
+        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_FIELD_START, "%c. %-*s", itemNo++, 
+            PAGE_PKTS_COL_FIELD_WIDTH, 
+            "PCP");
 
-    mvwprintw(m_pWin, row++, PAGE_PKTS_COL_FIELD_START, "%c. %-*s", itemNo++, 
-        PAGE_PKTS_COL_FIELD_WIDTH, 
-        "Dst UDP Port");
-    mvwprintw(m_pWin, row++, PAGE_PKTS_COL_FIELD_START, "%c. %-*s", itemNo++, 
-        PAGE_PKTS_COL_FIELD_WIDTH, 
-        "Src UDP Port");
+        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_FIELD_START, "%c. %-*s", itemNo++, 
+            PAGE_PKTS_COL_FIELD_WIDTH, 
+            "Dst IP");
+        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_FIELD_START, "%c. %-*s", itemNo++, 
+            PAGE_PKTS_COL_FIELD_WIDTH, 
+            "Src IP");
 
-    mvwprintw(m_pWin, row++, PAGE_PKTS_COL_FIELD_START, "%c. %-*s", itemNo++, 
-        PAGE_PKTS_COL_FIELD_WIDTH, 
-        "Pkt len (B)");
-    mvwprintw(m_pWin, row++, PAGE_PKTS_COL_FIELD_START, "%c. %-*s", itemNo++, 
-        PAGE_PKTS_COL_FIELD_WIDTH, 
-        "Period (us)");
+        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_FIELD_START, "%c. %-*s", itemNo++, 
+            PAGE_PKTS_COL_FIELD_WIDTH, 
+            "Dst UDP Port");
+        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_FIELD_START, "%c. %-*s", itemNo++, 
+            PAGE_PKTS_COL_FIELD_WIDTH, 
+            "Src UDP Port");
 
-    mvwprintw(m_pWin, row++, PAGE_PKTS_COL_FIELD_START, "%c. %-*s", itemNo++, 
-        PAGE_PKTS_COL_FIELD_WIDTH, 
-        "Name");
+        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_FIELD_START, "%c. %-*s", itemNo++, 
+            PAGE_PKTS_COL_FIELD_WIDTH, 
+            "Pkt len (B)");
+        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_FIELD_START, "%c. %-*s", itemNo++, 
+            PAGE_PKTS_COL_FIELD_WIDTH, 
+            "Period (us)");
 
-    mvwprintw(m_pWin, row++, PAGE_PKTS_COL_FIELD_START, "%c. %-*s", itemNo++, 
-        PAGE_PKTS_COL_FIELD_WIDTH, 
-        "No threads");
+        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_FIELD_START, "%c. %-*s", itemNo++, 
+            PAGE_PKTS_COL_FIELD_WIDTH, 
+            "Name");
+
+        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_FIELD_START, "%c. %-*s", itemNo++, 
+            PAGE_PKTS_COL_FIELD_WIDTH, 
+            "No threads");
+    }
+    else if(m_pktView == PacketViewHex)
+    {
+        
+        mvwprintw(m_pWin, row, PAGE_PKTS_COL_FIELD_START, "%-*s",  m_pageCols-PAGE_PKTS_COL_LIST_WIDTH-COL_GAP, "Hex View");
+        mvwhline(m_pWin, row+1, PAGE_PKTS_COL_FIELD_START, 0, m_pageCols-PAGE_PKTS_COL_LIST_WIDTH-COL_GAP);
+    }
 }
 
 
@@ -135,47 +151,74 @@ void PagePkts::DrawData()
     }
 
     row = DATA_ROW_START;
+
     
     if(selectedIdx < GetConfig().PacketDefs.size())
     {
         PktDef &pkt = GetConfig().PacketDefs.at(selectedIdx);
 
-        SetThemeColor(THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
-    
-        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*s", 
-            PAGE_PKTS_COL_VALUE_WIDTH, pkt.def.ethHdr.dstMac.ToString().c_str());
-        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*s", 
-            PAGE_PKTS_COL_VALUE_WIDTH, pkt.def.ethHdr.srcMac.ToString().c_str());
-
-        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*s", PAGE_PKTS_COL_VALUE_WIDTH, 
-            pkt.def.ethHdr.isTagged ? "true": "false");
-        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*u", PAGE_PKTS_COL_VALUE_WIDTH, 
-            pkt.def.ethHdr.vid);
-        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*u", PAGE_PKTS_COL_VALUE_WIDTH, 
-            pkt.def.ethHdr.pcp);
+        if(m_pktView == PacketViewEdit)
+        {
+            SetThemeColor(THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
         
-        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*s", 
-            PAGE_PKTS_COL_VALUE_WIDTH, pkt.def.ipHdr.dstAddress.ToString().c_str());
-        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*s", 
-            PAGE_PKTS_COL_VALUE_WIDTH, pkt.def.ipHdr.srcAddress.ToString().c_str());
+            mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*s", 
+                PAGE_PKTS_COL_VALUE_WIDTH, pkt.def.ethHdr.dstMac.ToString().c_str());
+            mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*s", 
+                PAGE_PKTS_COL_VALUE_WIDTH, pkt.def.ethHdr.srcMac.ToString().c_str());
 
-        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*s", PAGE_PKTS_COL_VALUE_WIDTH, 
-            UDPPortToStr(pkt.def.udpHdr.dstPort).c_str());
+            mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*s", PAGE_PKTS_COL_VALUE_WIDTH, 
+                pkt.def.ethHdr.isTagged ? "true": "false");
+            mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*u", PAGE_PKTS_COL_VALUE_WIDTH, 
+                pkt.def.ethHdr.vid);
+            mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*u", PAGE_PKTS_COL_VALUE_WIDTH, 
+                pkt.def.ethHdr.pcp);
+            
+            mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*s", 
+                PAGE_PKTS_COL_VALUE_WIDTH, pkt.def.ipHdr.dstAddress.ToString().c_str());
+            mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*s", 
+                PAGE_PKTS_COL_VALUE_WIDTH, pkt.def.ipHdr.srcAddress.ToString().c_str());
+
+            mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*s", PAGE_PKTS_COL_VALUE_WIDTH, 
+                UDPPortToStr(pkt.def.udpHdr.dstPort).c_str());
+            
+            mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*s", PAGE_PKTS_COL_VALUE_WIDTH, 
+                UDPPortToStr(pkt.def.udpHdr.srcPort).c_str());
+
+            mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*u", PAGE_PKTS_COL_VALUE_WIDTH, pkt.def.pktLenB);
+
+            mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*u", PAGE_PKTS_COL_VALUE_WIDTH, pkt.periodUS);
+
+            mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*s", PAGE_PKTS_COL_VALUE_WIDTH, pkt.name.c_str());
+
+            mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*u", PAGE_PKTS_COL_VALUE_WIDTH, pkt.noThreads);
+            SetThemeColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
+            mvwprintw(m_pWin, GetInputRow(), PAGE_INPUT_COL, "[TAB] preview/edit; [N]ew pkt def; [S]ave config");
+        }
+        else if(m_pktView == PacketViewHex)
+        {
+            m_pktDataRows = pkt.def.pktLenB/16;
+            pkt.def.payloadLen = pkt.def.pktLenB - 18 - 20 - 8;
+
+            static uint32_t seqNo = 0;
+            uint8_t payload[ETH_MAX_PKT_LEN_B];
+            UNPACK_U32_ARR(payload, 0, seqNo);
         
-        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*s", PAGE_PKTS_COL_VALUE_WIDTH, 
-            UDPPortToStr(pkt.def.udpHdr.srcPort).c_str());
+            for(uint32_t i=4; i< pkt.def.payloadLen; i++)
+            {
+                payload[i] = (uint8_t)(seqNo+i)%255;
+            }
+            pkt.def.Build(pkt.def.lastPacket, payload,  pkt.def.payloadLen);
 
-        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*u", PAGE_PKTS_COL_VALUE_WIDTH, pkt.def.pktLenB);
-
-        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*u", PAGE_PKTS_COL_VALUE_WIDTH, pkt.periodUS);
-
-        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*s", PAGE_PKTS_COL_VALUE_WIDTH, pkt.name.c_str());
-
-        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*u", PAGE_PKTS_COL_VALUE_WIDTH, pkt.noThreads);
+            DrawPacketHexView(pkt.def, PKT_VIEW_START, PAGE_PKTS_COL_FIELD_START, 
+                PKT_VIEW_ROWS, 
+                m_pageCols - PAGE_PKTS_COL_FIELD_START, 
+                m_hexViewRowStartOffset, false);
+            SetThemeColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
+            mvwprintw(m_pWin, GetInputRow(), PAGE_INPUT_COL, "[TAB] preview/edit; Ctrl+up/down to scroll");
+        }
     }
 
-    SetThemeColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
-    mvwprintw(m_pWin, GetInputRow(), PAGE_INPUT_COL, "[N]ew pkt def; [S]ave config");
+    
 }
 
 bool PagePkts::OnKeyPress(int ch) 
@@ -190,6 +233,22 @@ bool PagePkts::OnKeyPress(int ch)
         EraseRow(m_pWin, GetInputRow());
         switch(ch)
         {
+            case '\t':
+            if(m_pktView==PacketViewHex)
+            {
+                m_pktView = PacketViewEdit;
+            }
+            else if(m_pktView == PacketViewEdit)
+            {
+                m_pktView = PacketViewHex;
+            }
+            else
+            {
+                m_pktView = PacketViewEdit;
+            }
+            return true;
+            break;
+
             case 'D':
             GetConfig().PacketDefs.erase(std::next(GetConfig().PacketDefs.begin(), selectedIdx));
             return true;
@@ -300,6 +359,38 @@ bool PagePkts::OnKeyPress(int ch)
                 }
                 return true;
                 break;
+            
+                case KEY_CTRL_UP:
+                case KEY_CTRL_UP_2:
+                CtrlUp();
+                return true;
+                break;
+                case KEY_CTRL_DN:
+                case KEY_CTRL_DN_2:
+                CtrlDown();
+                return true;
+                break;
+                case KEY_CTRL_HOME:
+                case KEY_CTRL_HOME_2:
+                CtrlHome();
+                return true;
+                break;
+                case KEY_CTRL_END:
+                case KEY_CTRL_END_2:
+                CtrlEnd();
+                return true;
+                break;
+                case KEY_CTRL_PGUP:
+                case KEY_CTRL_PGUP_2:
+                CtrlPageUp();
+                return true;
+                break;
+                case KEY_CTRL_PGDN:
+                case KEY_CTRL_PGDN_2:
+                CtrlPageDown();
+                return true;
+                break;
+
             default:
             break;
         };
@@ -340,4 +431,59 @@ bool PagePkts::OnKeyPress(int ch)
 
     return false;
 
+}
+
+
+
+void PagePkts::CtrlUp()
+{
+    if(m_hexViewRowStartOffset > 0)
+    {
+        m_hexViewRowStartOffset--;
+    }
+}
+
+void PagePkts::CtrlDown()
+{
+    if(m_hexViewRowStartOffset+PKT_VIEW_ROWS < m_pktDataRows)
+    {
+        m_hexViewRowStartOffset++;
+    }
+}
+
+void PagePkts::CtrlPageUp()
+{
+    if(m_hexViewRowStartOffset > PKT_VIEW_ROWS)
+    {
+        m_hexViewRowStartOffset -= PKT_VIEW_ROWS;
+    }
+    else
+    {
+        m_hexViewRowStartOffset = 0;
+    }
+}
+
+void PagePkts::CtrlPageDown()
+{
+    if(m_hexViewRowStartOffset + PKT_VIEW_ROWS < m_pktDataRows)
+    {
+        m_hexViewRowStartOffset += PKT_VIEW_ROWS;
+    }
+}
+
+void PagePkts::CtrlHome()
+{
+    m_hexViewRowStartOffset = 0;
+}
+
+void PagePkts::CtrlEnd()
+{
+    if(m_pktDataRows >= PKT_VIEW_ROWS)
+    {
+        m_hexViewRowStartOffset = m_pktDataRows - PKT_VIEW_ROWS;
+    }
+    else
+    {
+        m_hexViewRowStartOffset = 0;
+    }
 }

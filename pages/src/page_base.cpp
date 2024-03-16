@@ -93,7 +93,10 @@ void PageBase::SetThemeColor(ThemeColor fg, ThemeColor bg)
     }
 }
 
-void PageBase::DrawPacketHexView(PktParser & pkt, uint32_t startRow, uint32_t rowCount, uint32_t dataRowStartOffset)
+void PageBase::DrawPacketHexView(PktParser & pkt, 
+    uint32_t startRow, uint32_t startCol, 
+    uint32_t rowCount, uint32_t colCount, 
+    uint32_t dataRowStartOffset, bool ascii)
 {
     uint8_t hdrColors[128];
     memset(hdrColors, COLOR_BRIGHT_WHITE, 128);
@@ -150,14 +153,14 @@ void PageBase::DrawPacketHexView(PktParser & pkt, uint32_t startRow, uint32_t ro
 
     uint8_t *pPtr = pkt.lastPacket;
     
-    int col = 0;
+    int col = startCol;
     uint32_t copyLen = MIN(pkt.pktLenB, ETH_MAX_PKT_LEN_B);
 
     //for each row
     for(uint32_t b = dataRowStartOffset * 16; b < copyLen; b += 16)
     {
         //Print offset
-        col = 0;
+        col = startCol;
         wmove(m_pWin, row, col);
         SetThemeColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
         mvwprintw(m_pWin, row, col, "%4u ", b);
@@ -198,34 +201,37 @@ void PageBase::DrawPacketHexView(PktParser & pkt, uint32_t startRow, uint32_t ro
             }
         }
 
-        col=56;
+        col=startCol + 56;
         wmove(m_pWin, row, col);
 
 
         setcolor(m_pWin, COLOR_WHITE, 
             GetConfig().GetThemeColor(THEME_COLOR_PRIMARY_BG));
 
-        //Print ascii data
-        for(uint32_t i = 0; i < 16; i++)
+        if(ascii)
         {
-            if(b + i >= copyLen)
+            //Print ascii data
+            for(uint32_t i = 0; i < 16; i++)
             {
-                break;
-            }
+                if(b + i >= copyLen)
+                {
+                    break;
+                }
 
 
-            char ch = (char)pPtr[b+i];
-            if((ch <= 31) || (ch == 127))
-            {
-                ch = '.';
-            }
+                char ch = (char)pPtr[b+i];
+                if((ch <= 31) || (ch == 127))
+                {
+                    ch = '.';
+                }
 
-            waddch(m_pWin, ch);
+                waddch(m_pWin, ch);
 
-            //Add gap
-            if(i == 7)
-            {
-                wprintw(m_pWin, "  ");
+                //Add gap
+                if(i == 7)
+                {
+                    wprintw(m_pWin, "  ");
+                }
             }
         }
 

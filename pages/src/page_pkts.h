@@ -32,11 +32,28 @@ SOFTWARE.
 
 class PagePkts : public PageBase
 {
+    typedef enum PacketView_e
+    {
+        PacketViewEdit,
+        PacketViewHex
+    } PacketView_t;
+
+    uint32_t m_hexViewRowStartOffset;
+    uint32_t m_pktDataRows;
+    PacketView_t m_pktView;
 public:
     PagePkts(WINDOW *pWin, uint32_t rows, uint32_t cols, Data &data);
     void DrawHeaders() override;
     void DrawData() override;
     bool OnKeyPress(int ch) override;
+
+
+    void CtrlUp();
+    void CtrlDown();
+    void CtrlPageUp();
+    void CtrlPageDown();
+    void CtrlHome();
+    void CtrlEnd();
 };
 
 #endif

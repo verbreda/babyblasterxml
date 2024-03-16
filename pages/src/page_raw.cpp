@@ -162,7 +162,8 @@ void PageRaw::DrawData()
         if((GetPacketView()==PacketViewHex))
         {
             m_pktDataRows = pkt.pktLenB/16;
-            DrawPacketHexView(pkt, PKT_VIEW_START, PKT_VIEW_ROWS, m_hexViewRowStartOffset);
+            DrawPacketHexView(pkt, PKT_VIEW_START, 0, PKT_VIEW_ROWS, m_pageCols, 
+                m_hexViewRowStartOffset, true);
         }
         else if((GetPacketView()==PacketViewDecode))
         {

@@ -305,23 +305,11 @@ void Pages::DrawStatusBar()
             COLOR_BRIGHT_RED, 
             GetConfig().GetThemeColor(THEME_COLOR_PRIMARY_BG));
             wattron(m_pWin, A_BLINK);
-        const char str[] = "Screen updates paused";
-        mvwprintw(m_pWin, m_pageRows/2, m_pageCols/2-strlen(str)/2, "%s", str);
+        const char str[] = " Screen updates paused ";
+        mvwprintw(m_pWin, GetInputRow(), m_pageCols/2-strlen(str)/2, "%s", str);
     }
    
     
-    // SetThemeColor(THEME_COLOR_STATUS_FG, THEME_COLOR_STATUS_BG);
-    // wprintw(m_pWin, " Updates: ");
-    // if(m_data.IsPaused())
-    // {
-    //     SetThemeColor(THEME_COLOR_STATUS_DISABLE_FG, THEME_COLOR_STATUS_BG);
-    //     wprintw(m_pWin, "%-3s", "off");
-    // }
-    // else
-    // {
-    //     SetThemeColor(THEME_COLOR_STATUS_ENABLE_FG, THEME_COLOR_STATUS_BG);
-    //     wprintw(m_pWin, "%-3s", "on");
-    // }
     SetThemeColor(THEME_COLOR_STATUS_FG, THEME_COLOR_STATUS_BG);
 }
 
