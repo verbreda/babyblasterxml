@@ -134,6 +134,8 @@ uint32_t PktParser::Build(uint8_t *pPktBuffer, uint8_t * pPayload, uint32_t payl
     else if(ethHdr.isValid)
     {
         uint32_t ethPktLen = ethHdr.Build(pPktBuffer, ETH_MAX_PKT_LEN_B, pPayload, payloadLen);
+        this->pktLenB = ethPktLen;
+        this->payloadLen = payloadLen;
         return ethPktLen;
     }
     else

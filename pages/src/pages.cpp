@@ -50,12 +50,6 @@ static const char * g_shark =
 void Pages::ShowSplash(void)
 {
     wclear(m_pWin);
-
-    setbackground(m_pWin, 
-        GetConfig().GetThemeColor(THEME_COLOR_NORMAL_FG), 
-        GetConfig().GetThemeColor(THEME_COLOR_PRIMARY_BG));
-
-
     wmove(m_pWin, 0, 0);
 
 #ifdef DISABLED
@@ -172,6 +166,10 @@ Pages::Pages(Data &data) : m_data(data)
         start_color ();
         use_default_colors ();
         init_colorpairs();
+
+        setbackground(m_pWin, 
+            GetConfig().GetThemeColor(THEME_COLOR_NORMAL_FG), 
+            GetConfig().GetThemeColor(THEME_COLOR_PRIMARY_BG));
     }
    
     //raw();  //instead of cbreak(); so we can capture ctrl-c and exit gracefully
@@ -546,9 +544,7 @@ void Pages::GuiThread(void)
             m_refreshPage = false;
             wclear(m_pWin);
 
-            setbackground(m_pWin, 
-                GetConfig().GetThemeColor(THEME_COLOR_NORMAL_FG), 
-                GetConfig().GetThemeColor(THEME_COLOR_PRIMARY_BG));
+            
             
             DrawModeBar();
             m_pCurrentPage->DrawHeaders();

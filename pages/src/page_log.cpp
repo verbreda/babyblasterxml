@@ -240,7 +240,7 @@ void PageLog::DrawData()
         if(GetPacketView() == PacketViewHex)
         {
             DrawPacketHexView(pEntry->pkt, m_pktViewStartRow, 0,
-                m_pktViewRowCount, m_hexViewRowStartOffset, m_pageCols, true);
+                m_pktViewRowCount, m_pageCols, m_hexViewRowStartOffset, true);
         }
         else if(GetPacketView() == PacketViewDecode)
         {

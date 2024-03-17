@@ -61,8 +61,23 @@ Status_t ConfigData::LoadFromXmlFile(std::string filePath)
                 pktDef.def.ipHdr.protocol = pPktDef->UnsignedAttribute("protocol");
                 pktDef.def.udpHdr.dstPort = pPktDef->UnsignedAttribute("dstUdpPort");
                 pktDef.def.udpHdr.srcPort = pPktDef->UnsignedAttribute("srcUdpPort");
+                pktDef.def.pktLenB = pPktDef->UnsignedAttribute("pktLenB", 0);
+                pktDef.def.payloadLen = pPktDef->UnsignedAttribute("payloadLenB", 0);
 
-                pktDef.def.pktLenB = pPktDef->UnsignedAttribute("pktLenB", 1472);
+                if((pktDef.def.pktLenB == 0) && (pktDef.def.payloadLen == 0))
+                {
+                    pktDef.def.pktLenB = pktDef.def.GetPktMinLen();
+                    pktDef.def.payloadLen = pktDef.def.GetPayloadMinLen();
+                }
+                else if(pktDef.def.pktLenB == 0)
+                {
+                    pktDef.def.PayloadLenToPktLen();
+                }
+                else
+                {
+                    pktDef.def.PktLenToPayloadLen();
+                }
+                
                 pktDef.periodUS = pPktDef->UnsignedAttribute("periodUS", 1000000);
                 pktDef.noThreads = pPktDef->UnsignedAttribute("noThreads", 1);
 
@@ -130,6 +145,7 @@ Status_t ConfigData::SaveToXmlFile(std::string filePath)
         pPktDef->SetAttribute("srcUdpPort", it->def.udpHdr.srcPort);
 
         pPktDef->SetAttribute("pktLenB", it->def.pktLenB);
+        pPktDef->SetAttribute("payloadLenB", it->def.payloadLen);
         pPktDef->SetAttribute("periodUS", it->periodUS);
 
         pPktDef->SetAttribute("noThreads", it->noThreads);

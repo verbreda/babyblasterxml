@@ -50,13 +50,88 @@ struct PktParser
     IGMPParser igmpHdr;
     PTPParser ptpHdr;
 
-    uint8_t lastPacket[ETH_MAX_PKT_LEN_B];
+    uint8_t lastPacket[ETH_MAX_PKT_LEN_B];  
     const uint8_t * pPayload;
     uint32_t payloadLen;
 
     PktParser()
     {
         Clear();
+    }
+
+    uint32_t GetPktMaxLen(void)
+    {
+        if(ethHdr.isValid)
+        {
+            if(ethHdr.isTagged)
+            {
+                return 1518;
+            }
+            else
+            {
+                return 1514;
+            }
+        }
+        else
+        {
+            return 0;
+        }
+    }
+
+    uint32_t GetPktMinLen(void)
+    {
+        return 60;
+    }
+
+    uint32_t GetPktOverhead(void)
+    {
+        uint32_t overheadB = 0;
+        if(ethHdr.isValid)
+        {
+            if(ethHdr.isTagged)
+            {
+                overheadB += 18;
+            }
+            else
+            {
+                overheadB += 14;
+            }
+
+            if(ipHdr.isValid)
+            {
+                overheadB += 20;
+
+                if(udpHdr.isValid)
+                {
+                    overheadB += 8;
+                }
+                else if(tcpHdr.isValid)
+                {
+                    overheadB += 20;
+                }
+            }
+        }
+        return overheadB;
+    }
+
+    uint32_t GetPayloadMaxLen(void)
+    {
+        return GetPktMaxLen() - GetPktOverhead();
+    }
+
+    uint32_t GetPayloadMinLen(void)
+    {
+        return GetPktMinLen() - GetPktOverhead();
+    }
+
+    void PktLenToPayloadLen(void)
+    {
+        payloadLen = pktLenB - GetPktOverhead();
+    }
+
+    void PayloadLenToPktLen(void)
+    {
+        pktLenB = payloadLen + GetPktOverhead();
     }
 
     void Clear(void)

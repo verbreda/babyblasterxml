@@ -150,7 +150,7 @@ void PageRaw::DrawData()
         mvwprintw(m_pWin, row, COL_START_DST_MAC, "%*s", COL_WIDTH_DST_MAC, 
             pkt.ethHdr.dstMac.ToString().c_str());
         
-        mvwprintw(m_pWin, row, COL_START_SRC_MAC, "%*s", COL_WIDTH_SRC_MAC, 
+        mvwprintw(m_pWin, row, COL_START_SRC_MAC, "%*s", COL_WIDTH_SRC_MAC,  
             pkt.ethHdr.srcMac.ToString().c_str());
 
         mvwprintw(m_pWin, row, COL_START_LEN, "%*u", COL_WIDTH_LEN, pkt.pktLenB);

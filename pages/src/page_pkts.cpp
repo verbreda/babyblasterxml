@@ -71,6 +71,10 @@ void PagePkts::DrawHeaders()
 
         mvwprintw(m_pWin, row++, PAGE_PKTS_COL_FIELD_START, "%c. %-*s", itemNo++, 
             PAGE_PKTS_COL_FIELD_WIDTH, 
+            "Name");
+
+        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_FIELD_START, "%c. %-*s", itemNo++, 
+            PAGE_PKTS_COL_FIELD_WIDTH, 
             "Dst MAC");
         mvwprintw(m_pWin, row++, PAGE_PKTS_COL_FIELD_START, "%c. %-*s", itemNo++, 
             PAGE_PKTS_COL_FIELD_WIDTH, 
@@ -103,13 +107,14 @@ void PagePkts::DrawHeaders()
         mvwprintw(m_pWin, row++, PAGE_PKTS_COL_FIELD_START, "%c. %-*s", itemNo++, 
             PAGE_PKTS_COL_FIELD_WIDTH, 
             "Pkt len (B)");
+        
         mvwprintw(m_pWin, row++, PAGE_PKTS_COL_FIELD_START, "%c. %-*s", itemNo++, 
             PAGE_PKTS_COL_FIELD_WIDTH, 
-            "Period (us)");
+            "Payload len (B)");
 
         mvwprintw(m_pWin, row++, PAGE_PKTS_COL_FIELD_START, "%c. %-*s", itemNo++, 
             PAGE_PKTS_COL_FIELD_WIDTH, 
-            "Name");
+            "Period (us)");
 
         mvwprintw(m_pWin, row++, PAGE_PKTS_COL_FIELD_START, "%c. %-*s", itemNo++, 
             PAGE_PKTS_COL_FIELD_WIDTH, 
@@ -157,10 +162,14 @@ void PagePkts::DrawData()
     {
         PktDef &pkt = GetConfig().PacketDefs.at(selectedIdx);
 
+        
+
         if(m_pktView == PacketViewEdit)
         {
             SetThemeColor(THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
-        
+
+            mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*s", PAGE_PKTS_COL_VALUE_WIDTH, pkt.name.c_str());
+
             mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*s", 
                 PAGE_PKTS_COL_VALUE_WIDTH, pkt.def.ethHdr.dstMac.ToString().c_str());
             mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*s", 
@@ -186,9 +195,9 @@ void PagePkts::DrawData()
 
             mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*u", PAGE_PKTS_COL_VALUE_WIDTH, pkt.def.pktLenB);
 
-            mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*u", PAGE_PKTS_COL_VALUE_WIDTH, pkt.periodUS);
+            mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*u", PAGE_PKTS_COL_VALUE_WIDTH, pkt.def.payloadLen);
 
-            mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*s", PAGE_PKTS_COL_VALUE_WIDTH, pkt.name.c_str());
+            mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*u", PAGE_PKTS_COL_VALUE_WIDTH, pkt.periodUS);
 
             mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*u", PAGE_PKTS_COL_VALUE_WIDTH, pkt.noThreads);
             SetThemeColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
@@ -229,6 +238,8 @@ bool PagePkts::OnKeyPress(int ch)
     uint32_t selectedIdx = GetConfig().PacketDefs.SelectedIdx();
     if(selectedIdx < GetConfig().PacketDefs.size())
     {
+        PktParser *pDef = &GetConfig().PacketDefs.at(selectedIdx).def;
+
         SetThemeColor(THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
         EraseRow(m_pWin, GetInputRow());
         switch(ch)
@@ -255,91 +266,6 @@ bool PagePkts::OnKeyPress(int ch)
             break;
 
             case 'a':
-                wprintw(m_pWin, "Dst MAC address: ");
-                if(STATUS_OK != InputMACAddress(m_pWin, GetConfig().PacketDefs.at(selectedIdx).def.ethHdr.dstMac))
-                {
-                    ErrorMsg("ERROR: invalid MAC address.");
-                }
-                return true;
-                break;
-            case 'b':
-                wprintw(m_pWin, "Src MAC address: ");
-                if(STATUS_OK != InputMACAddress(m_pWin, GetConfig().PacketDefs.at(selectedIdx).def.ethHdr.srcMac))
-                {
-                    ErrorMsg("ERROR: invalid MAC address.");
-                }
-                return true;
-                break;
-            case 'c':
-                GetConfig().PacketDefs.at(selectedIdx).def.ethHdr.isTagged = 
-                ! GetConfig().PacketDefs.at(selectedIdx).def.ethHdr.isTagged;
-                return true;
-                break;
-            case 'd':
-                wprintw(m_pWin, "Enter VID: ");
-                if(STATUS_OK != InputU16(m_pWin, &GetConfig().PacketDefs.at(selectedIdx).def.ethHdr.vid, 0, 4096))
-                {
-                    ErrorMsg("ERROR: invalid VID.");
-                }
-                return true;
-                break;
-            case 'e':
-                wprintw(m_pWin, "Enter PCP: ");
-                if(STATUS_OK != InputU8(m_pWin, &GetConfig().PacketDefs.at(selectedIdx).def.ethHdr.pcp, 0, 7))
-                {
-                    ErrorMsg("ERROR: invalid PCP.");
-                }
-                return true;
-                break;
-            case 'f':
-                wprintw(m_pWin, "Dst IPv4 address: ");
-                if(STATUS_OK != InputIPv4Address(m_pWin, GetConfig().PacketDefs.at(selectedIdx).def.ipHdr.dstAddress))
-                {
-                    ErrorMsg("ERROR: invalid IPv4 address.");
-                }
-                return true;
-                break;
-            case 'g':
-                wprintw(m_pWin, "Src IPv4 address: ");
-                if(STATUS_OK != InputIPv4Address(m_pWin, GetConfig().PacketDefs.at(selectedIdx).def.ipHdr.srcAddress))
-                {
-                    ErrorMsg("ERROR: invalid IPv4 address.");
-                }
-                return true;
-                break;
-            case 'h':
-                wprintw(m_pWin, "Dst UDP port: ");
-                if(STATUS_OK != InputU16(m_pWin, &GetConfig().PacketDefs.at(selectedIdx).def.udpHdr.dstPort, 0, UINT16_MAX))
-                {
-                    ErrorMsg("ERROR: invalid UDP port.");
-                }
-                return true;
-                break;
-            case 'i':
-                wprintw(m_pWin, "Src UDP port: ");
-                if(STATUS_OK != InputU16(m_pWin, &GetConfig().PacketDefs.at(selectedIdx).def.udpHdr.srcPort, 0, UINT16_MAX))
-                {
-                    ErrorMsg("ERROR: invalid UDP port.");
-                }
-                return true;
-                break;
-            case 'j':
-                wprintw(m_pWin, "Pkt len (B) [60-1518]: ");
-                if(STATUS_OK != InputU32(m_pWin, &GetConfig().PacketDefs.at(selectedIdx).def.pktLenB, 60, 1518))
-                {
-                    ErrorMsg("ERROR: invalid pkt len.");
-                }
-                return true;
-                break;
-            case 'k':
-                wprintw(m_pWin, "Period (us): ");
-                if(STATUS_OK != InputU32(m_pWin, &GetConfig().PacketDefs.at(selectedIdx).periodUS, 0, 10000000u))
-                {
-                    ErrorMsg("ERROR: invalid period.");
-                }
-                return true;
-                break;
-            case 'l':
                 wprintw(m_pWin, "Rename pkt def: ");
                 if(STATUS_OK != InputStr(m_pWin, tmpStr, 32))
                 {
@@ -351,7 +277,120 @@ bool PagePkts::OnKeyPress(int ch)
                 }
                 return true;
                 break;
+
+            case 'b':
+                wprintw(m_pWin, "Dst MAC address: ");
+                if(STATUS_OK != InputMACAddress(m_pWin, pDef->ethHdr.dstMac))
+                {
+                    ErrorMsg("ERROR: invalid MAC address.");
+                }
+                return true;
+                break;
+
+            case 'c':
+                wprintw(m_pWin, "Src MAC address: ");
+                if(STATUS_OK != InputMACAddress(m_pWin, pDef->ethHdr.srcMac))
+                {
+                    ErrorMsg("ERROR: invalid MAC address.");
+                }
+                return true;
+                break;
+
+            case 'd':
+                pDef->ethHdr.isTagged = 
+                ! pDef->ethHdr.isTagged;
+                return true;
+                break;
+
+            case 'e':
+                wprintw(m_pWin, "Enter VID: ");
+                if(STATUS_OK != InputU16(m_pWin, &pDef->ethHdr.vid, 0, 4096))
+                {
+                    ErrorMsg("ERROR: invalid VID.");
+                }
+                return true;
+                break;
+
+            case 'f':
+                wprintw(m_pWin, "Enter PCP: ");
+                if(STATUS_OK != InputU8(m_pWin, &pDef->ethHdr.pcp, 0, 7))
+                {
+                    ErrorMsg("ERROR: invalid PCP.");
+                }
+                return true;
+                break;
+            case 'g':
+                wprintw(m_pWin, "Dst IPv4 address: ");
+                if(STATUS_OK != InputIPv4Address(m_pWin, pDef->ipHdr.dstAddress))
+                {
+                    ErrorMsg("ERROR: invalid IPv4 address.");
+                }
+                return true;
+                break;
+
+            case 'h':
+                wprintw(m_pWin, "Src IPv4 address: ");
+                if(STATUS_OK != InputIPv4Address(m_pWin, pDef->ipHdr.srcAddress))
+                {
+                    ErrorMsg("ERROR: invalid IPv4 address.");
+                }
+                return true;
+                break;
+            case 'i':
+                wprintw(m_pWin, "Dst UDP port: ");
+                if(STATUS_OK != InputU16(m_pWin, &pDef->udpHdr.dstPort, 0, UINT16_MAX))
+                {
+                    ErrorMsg("ERROR: invalid UDP port.");
+                }
+                return true;
+                break;
+            case 'j':
+                wprintw(m_pWin, "Src UDP port: ");
+                if(STATUS_OK != InputU16(m_pWin, &pDef->udpHdr.srcPort, 0, UINT16_MAX))
+                {
+                    ErrorMsg("ERROR: invalid UDP port.");
+                }
+                return true;
+                break;
+
+            case 'k':
+                wprintw(m_pWin, "Pkt len (B) [%u-%u]: ", 
+                    pDef->GetPktMinLen(), pDef->GetPktMaxLen());
+                if(STATUS_OK != InputU32(m_pWin, &pDef->pktLenB, pDef->GetPktMinLen(), pDef->GetPktMaxLen()))
+                {
+                    ErrorMsg("ERROR: invalid pkt len.");
+                }
+                else
+                {
+                    pDef->PktLenToPayloadLen();
+                }
+                return true;
+                break;
+
+            case 'l':
+                wprintw(m_pWin, "Payload len (B) [%u-%u]: ", pDef->GetPayloadMinLen(), pDef->GetPayloadMaxLen());
+                if(STATUS_OK != InputU32(m_pWin, &pDef->payloadLen, 
+                    pDef->GetPayloadMinLen(), pDef->GetPayloadMaxLen()))
+                {
+                    ErrorMsg("ERROR: invalid pkt len.");
+                }
+                else
+                {
+                    pDef->PayloadLenToPktLen();
+                }
+                return true;
+                break;
+
             case 'm':
+                wprintw(m_pWin, "Period (us): ");
+                if(STATUS_OK != InputU32(m_pWin, &GetConfig().PacketDefs.at(selectedIdx).periodUS, 0, 10000000u))
+                {
+                    ErrorMsg("ERROR: invalid period.");
+                }
+                return true;
+                break;
+            
+            case 'n':
                 wprintw(m_pWin, "No threads [1-10]: ");
                 if(STATUS_OK != InputU32(m_pWin, &GetConfig().PacketDefs.at(selectedIdx).noThreads, 1, 10))
                 {
@@ -360,33 +399,38 @@ bool PagePkts::OnKeyPress(int ch)
                 return true;
                 break;
             
-                case KEY_CTRL_UP:
-                case KEY_CTRL_UP_2:
+            case KEY_CTRL_UP:
+            case KEY_CTRL_UP_2:
                 CtrlUp();
                 return true;
                 break;
-                case KEY_CTRL_DN:
-                case KEY_CTRL_DN_2:
+
+            case KEY_CTRL_DN:
+            case KEY_CTRL_DN_2:
                 CtrlDown();
                 return true;
                 break;
-                case KEY_CTRL_HOME:
-                case KEY_CTRL_HOME_2:
+
+            case KEY_CTRL_HOME:
+            case KEY_CTRL_HOME_2:
                 CtrlHome();
                 return true;
                 break;
-                case KEY_CTRL_END:
-                case KEY_CTRL_END_2:
+
+            case KEY_CTRL_END:
+            case KEY_CTRL_END_2:
                 CtrlEnd();
                 return true;
                 break;
-                case KEY_CTRL_PGUP:
-                case KEY_CTRL_PGUP_2:
+
+            case KEY_CTRL_PGUP:
+            case KEY_CTRL_PGUP_2:
                 CtrlPageUp();
                 return true;
                 break;
-                case KEY_CTRL_PGDN:
-                case KEY_CTRL_PGDN_2:
+
+            case KEY_CTRL_PGDN:
+            case KEY_CTRL_PGDN_2:
                 CtrlPageDown();
                 return true;
                 break;

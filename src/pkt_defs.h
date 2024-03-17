@@ -57,7 +57,7 @@ struct PktDef
         def.udpHdr.dstPort = 1234;
         def.udpHdr.isValid = true;
         def.pktLenB = 128;
-        def.payloadLen = def.pktLenB - 18 - 20 - 8;
+        def.PktLenToPayloadLen();
     }
 };
 
