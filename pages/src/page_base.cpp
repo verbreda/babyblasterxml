@@ -38,35 +38,43 @@ PageBase::PageBase(WINDOW *pWin, uint32_t rows, uint32_t cols, Data & data, std:
 void PageBase::ErrorMsg(const char *fmt, ...)
 {
     char buf[m_pageCols+1];
-    SetThemeColor(THEME_COLOR_ERROR_FG, THEME_COLOR_PRIMARY_BG);
-    EraseRow(m_pWin, GetInputRow());
-
     va_list args;
     va_start(args, fmt);
     vsnprintf(buf, m_pageCols, fmt, args);
     va_end(args);
 
-    wprintw(m_pWin, "%s", buf);
+    int height = 5;
+    int width = strlen(buf) + 4;
+
+    WINDOW *pTmpWin = newwin(height, width, LINES/2 - height/2, COLS/2 - width/2);
+    setbackground(pTmpWin, COLOR_WHITE, COLOR_RED);
+    box(pTmpWin, 0 , 0);
+    mvwprintw(pTmpWin, 2, 2, "%s", buf);
     
-    wrefresh(m_pWin);
+    wrefresh(pTmpWin);
     sleep(2);
+    delwin(pTmpWin);
 }
 
 void PageBase::NoticeMsg(const char *fmt, ...)
 {
     char buf[m_pageCols+1];
-    SetThemeColor(THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
-    EraseRow(m_pWin, GetInputRow());
-
     va_list args;
     va_start(args, fmt);
     vsnprintf(buf, m_pageCols, fmt, args);
     va_end(args);
 
-    wprintw(m_pWin, "%s", buf);
+    int height = 5;
+    int width = strlen(buf) + 4;
+
+    WINDOW *pTmpWin = newwin(height, width, LINES/2 - height/2, COLS/2 - width/2);
+    setbackground(pTmpWin, COLOR_BLACK, COLOR_WHITE);
+    box(pTmpWin, 0 , 0);
+    mvwprintw(pTmpWin, 2, 2, "%s", buf);
     
-    wrefresh(m_pWin);
+    wrefresh(pTmpWin);
     sleep(2);
+    delwin(pTmpWin);
 }
 
 void PageBase::SetThemeColor(ThemeColor fg, ThemeColor bg)

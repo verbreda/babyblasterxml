@@ -91,14 +91,12 @@ void setcolor(WINDOW *win, int fg, int bg);
 void setbackground(WINDOW *win, int fg, int bg);
 
 
-Status_t InputStr(WINDOW *pWin, char * str, uint32_t maxLen);
-Status_t InputMACAddress(WINDOW *pWin, MACAddress & mac);
-Status_t InputIPv4Address(WINDOW *pWin, IPv4Address & ip);
-Status_t InputS32(WINDOW *pWin, int32_t *pNum, int32_t min, int32_t max);
-Status_t InputU32(WINDOW *pWin, uint32_t *pNum, uint32_t min, uint32_t max);
-Status_t InputU8(WINDOW *pWin, uint8_t *pNum, uint8_t min, uint8_t max);
-Status_t InputU16(WINDOW *pWin, uint16_t *pNum, uint16_t min, uint16_t max);
-
-void EraseRow(WINDOW *pWin, int row);
+Status_t InputStr(const char * promptStr, char * str, uint32_t maxLen);
+Status_t InputMACAddress(const char * promptStr, MACAddress & mac);
+Status_t InputIPv4Address(const char * promptStr, IPv4Address & ip);
+Status_t InputS32(const char * promptStr, int32_t *pNum, int32_t min, int32_t max);
+Status_t InputU32(const char * promptStr, uint32_t *pNum, uint32_t min, uint32_t max);
+Status_t InputU8(const char * promptStr, uint8_t *pNum, uint8_t min, uint8_t max);
+Status_t InputU16(const char * promptStr, uint16_t *pNum, uint16_t min, uint16_t max);
 
 #endif

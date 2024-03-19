@@ -68,11 +68,11 @@ void setcolor(WINDOW *win, int fg, int bg)
     }
 }
 
-Status_t InputMACAddress(WINDOW *pWin, MACAddress & mac)
+Status_t InputMACAddress(const char * promptStr, MACAddress & mac)
 {
     char str[MAC_ADDRESS_STR_LEN]={0};
 
-    if(STATUS_OK == InputStr(pWin, str, MAC_ADDRESS_STR_LEN))
+    if(STATUS_OK == InputStr(promptStr, str, MAC_ADDRESS_STR_LEN))
     {
         if(STATUS_OK == mac.FromString(str))
         {
@@ -99,13 +99,29 @@ static bool IsValidChar(int ch)
     }
 }
 
-Status_t InputStr(WINDOW *pWin, char * str, uint32_t maxLen)
+Status_t InputStr(const char * promptStr, char * str, uint32_t maxLen)
 {
-    int n=0;
+    int n = 0;
+
+    uint32_t height = 5;
+    uint32_t width = MAX(maxLen, strlen(promptStr)) + 4;
+
+
+    WINDOW *pTmpWin = newwin(height, width, 
+        LINES/2 - height/2, COLS/2 - width/2);
+    setbackground(pTmpWin, COLOR_BLACK, COLOR_WHITE);
+    box(pTmpWin, 0 , 0);
+    mvwprintw(pTmpWin, 1, 2, promptStr);
+    setcolor(pTmpWin, COLOR_BRIGHT_WHITE, COLOR_BLACK);
+    mvwprintw(pTmpWin, 3, 2, "%-*s", width-4, " ");
+
+    wmove(pTmpWin, 3, 2);
+
+	wrefresh(pTmpWin);
 
     for(;;)
     {
-        int ch = getch();
+        int ch = wgetch(pTmpWin);
         if((ch == '\n') || (ch == KEY_ENTER))
         {
             return STATUS_OK;
@@ -118,9 +134,9 @@ Status_t InputStr(WINDOW *pWin, char * str, uint32_t maxLen)
                 str[n]=0;
 
                 int x,y;
-                getyx(stdscr,y,x);
-                wmove(pWin, y, x-1);
-                wdelch(pWin);
+                getyx(pTmpWin,y,x);
+                mvwaddch(pTmpWin, y, x-1, ' ');
+                wmove(pTmpWin, y, x-1);
             }
         }
         else if(ch == 0x1b) //escape
@@ -131,20 +147,23 @@ Status_t InputStr(WINDOW *pWin, char * str, uint32_t maxLen)
         {
             if(n < (int)maxLen-1)
             {
-                waddch(pWin, ch);
+                waddch(pTmpWin, ch);
                 str[n++]=(char)ch;
                 str[n]=0;
             }
         }
     }
+
+    delwin(pTmpWin);
+
     return STATUS_ERROR;
 }
 
-Status_t InputIPv4Address(WINDOW *pWin, IPv4Address & ip)
+Status_t InputIPv4Address(const char * promptStr, IPv4Address & ip)
 {
     char str[IPV4_MAX_STR_LEN]={0};
 
-    if(STATUS_OK == InputStr(pWin, str, IPV4_MAX_STR_LEN))
+    if(STATUS_OK == InputStr(promptStr, str, IPV4_MAX_STR_LEN))
     {
         if(STATUS_OK == ip.FromString(str))
         {
@@ -154,10 +173,10 @@ Status_t InputIPv4Address(WINDOW *pWin, IPv4Address & ip)
     return STATUS_ERROR;
 }
 
-Status_t InputS32(WINDOW *pWin, int32_t *pNum, int32_t min, int32_t max)
+Status_t InputS32(const char * promptStr, int32_t *pNum, int32_t min, int32_t max)
 {
     char str[10]={0};
-    if(STATUS_OK == InputStr(pWin, str, 10))
+    if(STATUS_OK == InputStr(promptStr, str, 10))
     {
         long val = strtol(str, NULL, 0);
         if((val >= min) && (val <= max))
@@ -170,10 +189,10 @@ Status_t InputS32(WINDOW *pWin, int32_t *pNum, int32_t min, int32_t max)
     return STATUS_ERROR;
 }
 
-Status_t InputU32(WINDOW *pWin, uint32_t *pNum, uint32_t min, uint32_t max)
+Status_t InputU32(const char * promptStr, uint32_t *pNum, uint32_t min, uint32_t max)
 {
     int32_t val =0;
-    if(STATUS_OK == InputS32(pWin, &val, (int32_t)min, (int32_t)max))
+    if(STATUS_OK == InputS32(promptStr, &val, (int32_t)min, (int32_t)max))
     {
         *pNum = (uint32_t)val;
         return STATUS_OK;
@@ -181,10 +200,10 @@ Status_t InputU32(WINDOW *pWin, uint32_t *pNum, uint32_t min, uint32_t max)
     return STATUS_ERROR;
 }
 
-Status_t InputU8(WINDOW *pWin, uint8_t *pNum, uint8_t min, uint8_t max)
+Status_t InputU8(const char * promptStr, uint8_t *pNum, uint8_t min, uint8_t max)
 {
     int32_t val =0;
-    if(STATUS_OK == InputS32(pWin, &val, (int32_t)min, (int32_t)max))
+    if(STATUS_OK == InputS32(promptStr, &val, (int32_t)min, (int32_t)max))
     {
         *pNum = (uint8_t)val;
         return STATUS_OK;
@@ -192,20 +211,13 @@ Status_t InputU8(WINDOW *pWin, uint8_t *pNum, uint8_t min, uint8_t max)
     return STATUS_ERROR;
 }
 
-Status_t InputU16(WINDOW *pWin, uint16_t *pNum, uint16_t min, uint16_t max)
+Status_t InputU16(const char * promptStr, uint16_t *pNum, uint16_t min, uint16_t max)
 {
     int32_t val =0;
-    if(STATUS_OK == InputS32(pWin, &val, (int32_t)min, (int32_t)max))
+    if(STATUS_OK == InputS32(promptStr, &val, (int32_t)min, (int32_t)max))
     {
         *pNum = (uint16_t)val;
         return STATUS_OK;
     }
     return STATUS_ERROR;
-}
-
-void EraseRow(WINDOW *pWin, int row)
-{
-    wmove(pWin, row, 0);
-    wclrtoeol(pWin);
-    wmove(pWin, row, 0);
 }

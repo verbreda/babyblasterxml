@@ -295,9 +295,7 @@ bool PageIfaces::OnKeyPress(int ch)
         if(selectedPort < GetData().Ports.size())
         {
             SetThemeColor(THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
-            EraseRow(m_pWin, GetInputRow());
-            wprintw(m_pWin, "Set capture filter: ");
-            if(STATUS_OK == InputStr(m_pWin, tmpStr, 128))
+            if(STATUS_OK == InputStr("Set capture filter: ", tmpStr, 64))
             {
             
                 if(GetData().Ports.at(selectedPort)->SetCaptureFilter(tmpStr) == STATUS_ERROR)
@@ -317,7 +315,6 @@ bool PageIfaces::OnKeyPress(int ch)
         }
         else
         {
-            EraseRow(m_pWin, GetInputRow());
             ErrorMsg("ERROR: select inteface first.");
         }
         return true;

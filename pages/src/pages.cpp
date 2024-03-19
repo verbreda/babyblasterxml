@@ -52,7 +52,7 @@ void Pages::ShowSplash(void)
     wclear(m_pWin);
     wmove(m_pWin, 0, 0);
 
-#ifdef DISABLED
+#if 0
     int c = 0;
     int r = 0;
 
@@ -163,8 +163,8 @@ Pages::Pages(Data &data) : m_data(data)
 
     if(has_colors ())
     {
+        use_default_colors();
         start_color ();
-        use_default_colors ();
         init_colorpairs();
 
         setbackground(m_pWin, 
@@ -246,18 +246,18 @@ void Pages::DrawStatusBar()
     SetThemeColor(THEME_COLOR_STATUS_FG, THEME_COLOR_STATUS_BG);
     wprintw(m_pWin, " cnt: ");
 
-    SetThemeColor(THEME_COLOR_MENU_SELECTED_FG, THEME_COLOR_MENU_SELECTED_BG);
+    //SetThemeColor(THEME_COLOR_MENU_SELECTED_FG, THEME_COLOR_MENU_SELECTED_BG);
     wprintw(m_pWin,  "%7lu", m_data.Stats.TotalPkts());
     
-    SetThemeColor(THEME_COLOR_STATUS_FG, THEME_COLOR_STATUS_BG);
+    //SetThemeColor(THEME_COLOR_STATUS_FG, THEME_COLOR_STATUS_BG);
     wprintw(m_pWin,  " Mbps: ");
 
-    SetThemeColor(THEME_COLOR_MENU_SELECTED_FG, THEME_COLOR_MENU_SELECTED_BG);
+    //SetThemeColor(THEME_COLOR_MENU_SELECTED_FG, THEME_COLOR_MENU_SELECTED_BG);
     uint32_t Mbps = (uint32_t)(m_data.Stats.WireBandwidth()/1000000u);
     wprintw(m_pWin,  "%4u", Mbps);
 
     
-    SetThemeColor(THEME_COLOR_STATUS_FG, THEME_COLOR_STATUS_BG);
+    //SetThemeColor(THEME_COLOR_STATUS_FG, THEME_COLOR_STATUS_BG);
     wprintw(m_pWin, " TX: ");
 
     if(m_data.Ports.TransmittingCount() > 0)
@@ -274,17 +274,17 @@ void Pages::DrawStatusBar()
     SetThemeColor(THEME_COLOR_STATUS_FG, THEME_COLOR_STATUS_BG);
     wprintw(m_pWin, " cnt: ");
     
-    SetThemeColor(THEME_COLOR_MENU_SELECTED_FG, THEME_COLOR_MENU_SELECTED_BG);
+    //SetThemeColor(THEME_COLOR_MENU_SELECTED_FG, THEME_COLOR_MENU_SELECTED_BG);
     wprintw(m_pWin, "%7lu", m_data.TxStats.TotalPkts());
 
-    SetThemeColor(THEME_COLOR_STATUS_FG, THEME_COLOR_STATUS_BG);
+    //SetThemeColor(THEME_COLOR_STATUS_FG, THEME_COLOR_STATUS_BG);
     wprintw(m_pWin,  " Mbps: ");
 
-    SetThemeColor(THEME_COLOR_MENU_SELECTED_FG, THEME_COLOR_MENU_SELECTED_BG);
+    //SetThemeColor(THEME_COLOR_MENU_SELECTED_FG, THEME_COLOR_MENU_SELECTED_BG);
     Mbps = (uint32_t)(m_data.TxStats.WireBandwidth()/1000000u);
     wprintw(m_pWin,  "%4u", Mbps);
 
-    SetThemeColor(THEME_COLOR_STATUS_FG, THEME_COLOR_STATUS_BG);
+    //SetThemeColor(THEME_COLOR_STATUS_FG, THEME_COLOR_STATUS_BG);
     wprintw(m_pWin, " Mouse: ");
     if(m_data.IsMouseEnabled())
     {
@@ -543,8 +543,9 @@ void Pages::GuiThread(void)
         {
             m_refreshPage = false;
             wclear(m_pWin);
-
-            
+            setbackground(m_pWin, 
+             GetConfig().GetThemeColor(THEME_COLOR_NORMAL_FG), 
+             GetConfig().GetThemeColor(THEME_COLOR_PRIMARY_BG));
             
             DrawModeBar();
             m_pCurrentPage->DrawHeaders();

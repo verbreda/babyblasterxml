@@ -241,7 +241,7 @@ bool PagePkts::OnKeyPress(int ch)
         PktParser *pDef = &GetConfig().PacketDefs.at(selectedIdx).def;
 
         SetThemeColor(THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
-        EraseRow(m_pWin, GetInputRow());
+
         switch(ch)
         {
             case '\t':
@@ -266,8 +266,7 @@ bool PagePkts::OnKeyPress(int ch)
             break;
 
             case 'a':
-                wprintw(m_pWin, "Rename pkt def: ");
-                if(STATUS_OK != InputStr(m_pWin, tmpStr, 32))
+                if(STATUS_OK != InputStr("Rename pkt def: ", tmpStr, 32))
                 {
                     ErrorMsg("ERROR: invalid name.");
                 }
@@ -279,8 +278,7 @@ bool PagePkts::OnKeyPress(int ch)
                 break;
 
             case 'b':
-                wprintw(m_pWin, "Dst MAC address: ");
-                if(STATUS_OK != InputMACAddress(m_pWin, pDef->ethHdr.dstMac))
+                if(STATUS_OK != InputMACAddress("Dst MAC address: ", pDef->ethHdr.dstMac))
                 {
                     ErrorMsg("ERROR: invalid MAC address.");
                 }
@@ -288,8 +286,7 @@ bool PagePkts::OnKeyPress(int ch)
                 break;
 
             case 'c':
-                wprintw(m_pWin, "Src MAC address: ");
-                if(STATUS_OK != InputMACAddress(m_pWin, pDef->ethHdr.srcMac))
+                if(STATUS_OK != InputMACAddress("Src MAC address: ", pDef->ethHdr.srcMac))
                 {
                     ErrorMsg("ERROR: invalid MAC address.");
                 }
@@ -303,8 +300,7 @@ bool PagePkts::OnKeyPress(int ch)
                 break;
 
             case 'e':
-                wprintw(m_pWin, "Enter VID: ");
-                if(STATUS_OK != InputU16(m_pWin, &pDef->ethHdr.vid, 0, 4096))
+                if(STATUS_OK != InputU16("Enter VID: ", &pDef->ethHdr.vid, 0, 4096))
                 {
                     ErrorMsg("ERROR: invalid VID.");
                 }
@@ -312,16 +308,15 @@ bool PagePkts::OnKeyPress(int ch)
                 break;
 
             case 'f':
-                wprintw(m_pWin, "Enter PCP: ");
-                if(STATUS_OK != InputU8(m_pWin, &pDef->ethHdr.pcp, 0, 7))
+                if(STATUS_OK != InputU8("Enter PCP: ", &pDef->ethHdr.pcp, 0, 7))
                 {
                     ErrorMsg("ERROR: invalid PCP.");
                 }
                 return true;
                 break;
+
             case 'g':
-                wprintw(m_pWin, "Dst IPv4 address: ");
-                if(STATUS_OK != InputIPv4Address(m_pWin, pDef->ipHdr.dstAddress))
+                if(STATUS_OK != InputIPv4Address("Dst IPv4 address: ", pDef->ipHdr.dstAddress))
                 {
                     ErrorMsg("ERROR: invalid IPv4 address.");
                 }
@@ -329,24 +324,21 @@ bool PagePkts::OnKeyPress(int ch)
                 break;
 
             case 'h':
-                wprintw(m_pWin, "Src IPv4 address: ");
-                if(STATUS_OK != InputIPv4Address(m_pWin, pDef->ipHdr.srcAddress))
+                if(STATUS_OK != InputIPv4Address("Src IPv4 address: ", pDef->ipHdr.srcAddress))
                 {
                     ErrorMsg("ERROR: invalid IPv4 address.");
                 }
                 return true;
                 break;
             case 'i':
-                wprintw(m_pWin, "Dst UDP port: ");
-                if(STATUS_OK != InputU16(m_pWin, &pDef->udpHdr.dstPort, 0, UINT16_MAX))
+                if(STATUS_OK != InputU16("Dst UDP port: ", &pDef->udpHdr.dstPort, 0, UINT16_MAX))
                 {
                     ErrorMsg("ERROR: invalid UDP port.");
                 }
                 return true;
                 break;
             case 'j':
-                wprintw(m_pWin, "Src UDP port: ");
-                if(STATUS_OK != InputU16(m_pWin, &pDef->udpHdr.srcPort, 0, UINT16_MAX))
+                if(STATUS_OK != InputU16("Src UDP port: ", &pDef->udpHdr.srcPort, 0, UINT16_MAX))
                 {
                     ErrorMsg("ERROR: invalid UDP port.");
                 }
@@ -354,9 +346,9 @@ bool PagePkts::OnKeyPress(int ch)
                 break;
 
             case 'k':
-                wprintw(m_pWin, "Pkt len (B) [%u-%u]: ", 
+                sprintf(tmpStr, "Pkt len (B) [%u-%u]: ",
                     pDef->GetPktMinLen(), pDef->GetPktMaxLen());
-                if(STATUS_OK != InputU32(m_pWin, &pDef->pktLenB, pDef->GetPktMinLen(), pDef->GetPktMaxLen()))
+                if(STATUS_OK != InputU32(tmpStr, &pDef->pktLenB, pDef->GetPktMinLen(), pDef->GetPktMaxLen()))
                 {
                     ErrorMsg("ERROR: invalid pkt len.");
                 }
@@ -368,8 +360,8 @@ bool PagePkts::OnKeyPress(int ch)
                 break;
 
             case 'l':
-                wprintw(m_pWin, "Payload len (B) [%u-%u]: ", pDef->GetPayloadMinLen(), pDef->GetPayloadMaxLen());
-                if(STATUS_OK != InputU32(m_pWin, &pDef->payloadLen, 
+                sprintf(tmpStr, "Payload len (B) [%u-%u]: ", pDef->GetPayloadMinLen(), pDef->GetPayloadMaxLen());
+                if(STATUS_OK != InputU32(tmpStr, &pDef->payloadLen, 
                     pDef->GetPayloadMinLen(), pDef->GetPayloadMaxLen()))
                 {
                     ErrorMsg("ERROR: invalid pkt len.");
@@ -382,8 +374,7 @@ bool PagePkts::OnKeyPress(int ch)
                 break;
 
             case 'm':
-                wprintw(m_pWin, "Period (us): ");
-                if(STATUS_OK != InputU32(m_pWin, &GetConfig().PacketDefs.at(selectedIdx).periodUS, 0, 10000000u))
+                if(STATUS_OK != InputU32("Period (us): ", &GetConfig().PacketDefs.at(selectedIdx).periodUS, 0, 10000000u))
                 {
                     ErrorMsg("ERROR: invalid period.");
                 }
@@ -391,8 +382,7 @@ bool PagePkts::OnKeyPress(int ch)
                 break;
             
             case 'n':
-                wprintw(m_pWin, "No threads [1-10]: ");
-                if(STATUS_OK != InputU32(m_pWin, &GetConfig().PacketDefs.at(selectedIdx).noThreads, 1, 10))
+                if(STATUS_OK != InputU32("No threads [1-10]: ", &GetConfig().PacketDefs.at(selectedIdx).noThreads, 1, 10))
                 {
                     ErrorMsg("ERROR: invalid no of threaeds.");
                 }
@@ -454,9 +444,7 @@ bool PagePkts::OnKeyPress(int ch)
 
         case 'N':
         SetThemeColor(THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
-        EraseRow(m_pWin, GetInputRow());
-        mvwprintw(m_pWin, GetInputRow(), PAGE_INPUT_COL, "New pkt def description: ");
-        if(STATUS_OK == InputStr(m_pWin, tmpStr, 32))
+        if(STATUS_OK == InputStr("New pkt def description: ", tmpStr, 32))
         {
             d.name = std::string(tmpStr);
             GetConfig().PacketDefs.push_back(d);
