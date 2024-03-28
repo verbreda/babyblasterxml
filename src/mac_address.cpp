@@ -3,22 +3,22 @@ The MIT License (MIT)
 
 Copyright (c) 2023 David Verbree
 
-Permission is hereby granted, free of charge, to any person obtaining a copy of 
-this software and associated documentation files (the "Software"), to deal in 
-the Software without restriction, including without limitation the rights to 
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
 use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
-the Software, and to permit persons to whom the Software is furnished to do so, 
+the Software, and to permit persons to whom the Software is furnished to do so,
 subject to the following conditions:
 
-The above copyright notice and this permission notice shall be included in all 
+The above copyright notice and this permission notice shall be included in all
 copies or substantial portions of the Software.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR 
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, 
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE 
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER 
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, 
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE 
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
@@ -56,26 +56,26 @@ bool MACAddress::IsZero()
 std::string MACAddress::ToString(void)
 {
     char str[MAC_ADDRESS_STR_LEN];
-    sprintf(str, MAC_FORMAT, MAC_VARS(m_macAddr));
+    sprintf(str, MAC_FORMAT1, MAC_VARS(m_macAddr));
     return std::string(str);
 }
 
 Status_t MACAddress::FromString(const char * const str)
 {
-    if(6 == sscanf(str, MAC_FORMAT, 
-        &m_macAddr[0], &m_macAddr[1], &m_macAddr[2], 
+    if(6 == sscanf(str, MAC_FORMAT1,
+        &m_macAddr[0], &m_macAddr[1], &m_macAddr[2],
         &m_macAddr[3], &m_macAddr[4], &m_macAddr[5]))
     {
         return STATUS_OK;
     }
-    else if(6 == sscanf(str, MAC_FORMAT2, 
-        &m_macAddr[0], &m_macAddr[1], &m_macAddr[2], 
+    else if(6 == sscanf(str, MAC_FORMAT2,
+        &m_macAddr[0], &m_macAddr[1], &m_macAddr[2],
         &m_macAddr[3], &m_macAddr[4], &m_macAddr[5]))
     {
         return STATUS_OK;
     }
-    else if(6 == sscanf(str, MAC_FORMAT3, 
-        &m_macAddr[0], &m_macAddr[1], &m_macAddr[2], 
+    else if(6 == sscanf(str, MAC_FORMAT3,
+        &m_macAddr[0], &m_macAddr[1], &m_macAddr[2],
         &m_macAddr[3], &m_macAddr[4], &m_macAddr[5]))
     {
         return STATUS_OK;
@@ -96,17 +96,17 @@ void MACAddress::ToByteArray(uint8_t * const pArray)
     memcpy(pArray, m_macAddr, MAC_ADDRESS_SIZE);
 }
 
-void MACAddress::operator=(const MACAddress& other) 
-{ 
+void MACAddress::operator=(const MACAddress& other)
+{
     memcpy(m_macAddr, other.m_macAddr, MAC_ADDRESS_SIZE);
 }
 
-bool MACAddress::operator==(const MACAddress& other) 
+bool MACAddress::operator==(const MACAddress& other)
 {
     return (memcmp(m_macAddr, other.m_macAddr, MAC_ADDRESS_SIZE)==0);
 }
 
-bool MACAddress::operator!=(const MACAddress& other) 
+bool MACAddress::operator!=(const MACAddress& other)
 {
     return (memcmp(m_macAddr, other.m_macAddr, MAC_ADDRESS_SIZE)!=0);
 }
