@@ -3,22 +3,22 @@ The MIT License (MIT)
 
 Copyright (c) 2023 David Verbree
 
-Permission is hereby granted, free of charge, to any person obtaining a copy of 
-this software and associated documentation files (the "Software"), to deal in 
-the Software without restriction, including without limitation the rights to 
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
 use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
-the Software, and to permit persons to whom the Software is furnished to do so, 
+the Software, and to permit persons to whom the Software is furnished to do so,
 subject to the following conditions:
 
-The above copyright notice and this permission notice shall be included in all 
+The above copyright notice and this permission notice shall be included in all
 copies or substantial portions of the Software.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR 
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, 
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE 
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER 
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, 
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE 
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
@@ -32,9 +32,9 @@ SOFTWARE.
 
 void init_colorpairs(void)
 {
-    for (int bg = 0; bg < 8; bg++) 
+    for (int bg = 0; bg < 8; bg++)
     {
-        for (int fg = 0; fg < 8; fg++) 
+        for (int fg = 0; fg < 8; fg++)
         {
             init_pair(colornum(fg, bg), fg, bg);
         }
@@ -57,7 +57,7 @@ void setcolor(WINDOW *win, int fg, int bg)
     if(has_colors())
     {
         wattron(win, COLOR_PAIR(colornum(fg, bg)));
-        if (fg & COLOR_BRIGHT) 
+        if (fg & COLOR_BRIGHT)
         {
             wattron(win, A_BOLD);
         }
@@ -107,11 +107,11 @@ Status_t InputStr(const char * promptStr, char * str, uint32_t maxLen)
     uint32_t width = MAX(maxLen, strlen(promptStr)) + 4;
 
 
-    WINDOW *pTmpWin = newwin(height, width, 
+    WINDOW *pTmpWin = newwin(height, width,
         LINES/2 - height/2, COLS/2 - width/2);
     setbackground(pTmpWin, COLOR_BLACK, COLOR_WHITE);
     box(pTmpWin, 0 , 0);
-    mvwprintw(pTmpWin, 1, 2, promptStr);
+    mvwprintw(pTmpWin, 1, 2, "%s", promptStr);
     setcolor(pTmpWin, COLOR_BRIGHT_WHITE, COLOR_BLACK);
     mvwprintw(pTmpWin, 3, 2, "%-*s", width-4, " ");
 
@@ -122,11 +122,12 @@ Status_t InputStr(const char * promptStr, char * str, uint32_t maxLen)
     for(;;)
     {
         int ch = wgetch(pTmpWin);
+
         if((ch == '\n') || (ch == KEY_ENTER))
         {
             return STATUS_OK;
         }
-        else if((ch == 0x8)||(ch == KEY_BACKSPACE))
+        else if((ch == 0x8)||(ch == KEY_BACKSPACE)|| (ch ==0x7f))
         {
             if(n > 0)
             {
