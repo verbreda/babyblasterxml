@@ -6,14 +6,12 @@ add_library(parserslib STATIC ${CPP_SOURCES})
 
 FILE(GLOB CPP_TEST_SOURCES tests/*.cpp)
 
-# Build unit tests
-add_executable(parser_tests ${CPP_TEST_SOURCES})
-target_link_libraries(parser_tests commonlib parserslib pcap ncurses pthread gtest_main)
+if (CMAKE_BUILD_TYPE MATCHES "tests")
 
-enable_testing()
-add_test(parser_tests parser_tests)
-
-if (CMAKE_BUILD_TYPE MATCHES "Debug")
+    enable_testing()
+    add_test(parser_tests parser_tests)
+    add_executable(parser_tests ${CPP_TEST_SOURCES})
+    target_link_libraries(parser_tests commonlib parserslib pcap ncurses pthread gtest_main)
     set(CMAKE_MODULE_PATH ${PROJECT_SOURCE_DIR})
     include(CodeCoverage)
     append_coverage_compiler_flags_to_target(parser_tests)
