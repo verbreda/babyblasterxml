@@ -3,22 +3,22 @@ The MIT License (MIT)
 
 Copyright (c) 2023 David Verbree
 
-Permission is hereby granted, free of charge, to any person obtaining a copy of 
-this software and associated documentation files (the "Software"), to deal in 
-the Software without restriction, including without limitation the rights to 
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
 use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
-the Software, and to permit persons to whom the Software is furnished to do so, 
+the Software, and to permit persons to whom the Software is furnished to do so,
 subject to the following conditions:
 
-The above copyright notice and this permission notice shall be included in all 
+The above copyright notice and this permission notice shall be included in all
 copies or substantial portions of the Software.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR 
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, 
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE 
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER 
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, 
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE 
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
@@ -39,7 +39,7 @@ SOFTWARE.
 #include "data.h"
 #include <unistd.h>
 
-static const char * g_shark = 
+static const char * g_shark =
     " ____          ______     __   _____ _    _          _____  _  __\n"
     "|  _ \\   /\\   |  _ \\ \\   / /  / ____| |  | |   /\\   |  __ \\| |/ /\n"
     "| |_) | /  \\  | |_) \\ \\_/ /  | (___ | |__| |  /  \\  | |__) | ' / \n"
@@ -58,8 +58,8 @@ void Pages::ShowSplash(void)
 
     wprintw(m_pWin, "Colors: %d ColorPairs %d", COLORS, COLOR_PAIRS);
     r++;
-    
-    for (int bg = 0; bg < 8; bg++) 
+
+    for (int bg = 0; bg < 8; bg++)
     {
         if(bg % 2 ==0)
         {
@@ -79,9 +79,9 @@ void Pages::ShowSplash(void)
         }
     }
     r++;
-    
+
     wattron(m_pWin, A_BOLD);
-    for (int bg = 0; bg < 8; bg++) 
+    for (int bg = 0; bg < 8; bg++)
     {
         if(bg % 2 ==0)
         {
@@ -112,7 +112,7 @@ void Pages::ShowSplash(void)
 
     char msg[1024];
 
-    sprintf(msg, 
+    sprintf(msg,
         "%s\n"
         "\n"
         "Network Sniffer\n"
@@ -123,12 +123,12 @@ void Pages::ShowSplash(void)
         "Copyright (c) 2023 David Verbree\n"
         "\n"
         "MIT License. See LICENSE file for full license text.\n",
-        g_shark, 
+        g_shark,
         m_data.GetConfigFilePath().c_str(),
         m_pageRows,
         m_pageCols
         );
-    
+
 
     uint32_t row = 0;
     uint32_t col = 0;
@@ -151,7 +151,7 @@ void Pages::ShowSplash(void)
 
     wrefresh(m_pWin);
     sleep(1);
-    
+
 }
 
 #define WIDTH 80
@@ -167,18 +167,23 @@ Pages::Pages(Data &data) : m_data(data)
         start_color ();
         init_colorpairs();
 
-        setbackground(m_pWin, 
-            GetConfig().GetThemeColor(THEME_COLOR_NORMAL_FG), 
+        setbackground(m_pWin,
+            GetConfig().GetThemeColor(THEME_COLOR_NORMAL_FG),
             GetConfig().GetThemeColor(THEME_COLOR_PRIMARY_BG));
     }
-   
+
     //raw();  //instead of cbreak(); so we can capture ctrl-c and exit gracefully
-    cbreak();
+    raw();
+    //cbreak();
     noecho();
-    meta(m_pWin, TRUE); 
-    
+    meta(m_pWin, TRUE);
+
     keypad(m_pWin, TRUE);
     nodelay(m_pWin, TRUE);
+
+    //Restore normal stdout functionality
+    setvbuf(stdout, NULL, _IOLBF, 0);
+    setvbuf(stderr, NULL, _IONBF, 0);
 
     mousemask(ALL_MOUSE_EVENTS, NULL);
 
@@ -228,7 +233,7 @@ void Pages::DrawStatusBar()
     SetThemeColor(THEME_COLOR_STATUS_FG, THEME_COLOR_STATUS_BG);
     mvwprintw(m_pWin, GetStatusRow(), 0, "%-*s", m_pageCols, " ");
 
-    
+
     SetThemeColor(THEME_COLOR_STATUS_FG, THEME_COLOR_STATUS_BG);
     mvwprintw(m_pWin, GetStatusRow(), 0, "RX: ");
 
@@ -248,7 +253,7 @@ void Pages::DrawStatusBar()
 
     //SetThemeColor(THEME_COLOR_MENU_SELECTED_FG, THEME_COLOR_MENU_SELECTED_BG);
     wprintw(m_pWin,  "%7lu", m_data.Stats.TotalPkts());
-    
+
     //SetThemeColor(THEME_COLOR_STATUS_FG, THEME_COLOR_STATUS_BG);
     wprintw(m_pWin,  " Mbps: ");
 
@@ -256,7 +261,7 @@ void Pages::DrawStatusBar()
     uint32_t Mbps = (uint32_t)(m_data.Stats.WireBandwidth()/1000000u);
     wprintw(m_pWin,  "%4u", Mbps);
 
-    
+
     //SetThemeColor(THEME_COLOR_STATUS_FG, THEME_COLOR_STATUS_BG);
     wprintw(m_pWin, " TX: ");
 
@@ -273,7 +278,7 @@ void Pages::DrawStatusBar()
 
     SetThemeColor(THEME_COLOR_STATUS_FG, THEME_COLOR_STATUS_BG);
     wprintw(m_pWin, " cnt: ");
-    
+
     //SetThemeColor(THEME_COLOR_MENU_SELECTED_FG, THEME_COLOR_MENU_SELECTED_BG);
     wprintw(m_pWin, "%7lu", m_data.TxStats.TotalPkts());
 
@@ -296,25 +301,25 @@ void Pages::DrawStatusBar()
         SetThemeColor(THEME_COLOR_STATUS_DISABLE_FG, THEME_COLOR_STATUS_BG);
         wprintw(m_pWin, "%-3s", "off");
     }
-    
+
     if(m_data.IsPaused())
     {
-        setcolor(m_pWin, 
-            COLOR_BRIGHT_RED, 
+        setcolor(m_pWin,
+            COLOR_BRIGHT_RED,
             GetConfig().GetThemeColor(THEME_COLOR_PRIMARY_BG));
             wattron(m_pWin, A_BLINK);
         const char str[] = " Screen updates paused ";
         mvwprintw(m_pWin, GetInputRow(), m_pageCols/2-strlen(str)/2, "%s", str);
     }
-   
-    
+
+
     SetThemeColor(THEME_COLOR_STATUS_FG, THEME_COLOR_STATUS_BG);
 }
 
 bool Pages::OnModeBarClicked(int c)
 {
     int col = 1;
-    
+
     for(Mode_e m = MODE_IFACES; m < MODE_COUNT; ++m)
     {
         if((c >= col) && (c <= (col+6)))
@@ -335,7 +340,7 @@ void Pages::DrawModeBar()
     SetThemeColor(THEME_COLOR_MENU_FG, THEME_COLOR_MENU_BG);
     mvwprintw(m_pWin, row, col, "  %-*s", 1, " ");
     col = 1;
-    
+
     for(Mode_e m = MODE_IFACES; m < MODE_COUNT; ++m)
     {
         if(m_mode == m)
@@ -381,7 +386,7 @@ bool Pages::OnMouseEvent(MEVENT event)
 
 
 bool Pages::OnKeyPress(int ch)
-{ 
+{
     bool retval = false;
     //If consumed by the page, do not do further processing
     if(m_pCurrentPage->OnKeyPress(ch))
@@ -480,31 +485,66 @@ void Pages::GuiThread(void)
         while(ERR != (ch = getch()))
         {
             keySeq[seqCnt++] = ch;
+            //printf("Seq: %u Key: 0x%04x ", seqCnt, ch);
             if(seqCnt>=6)
             {
                 //Check for asci sequence
                 if(
-                    (keySeq[0] == ASCII_KEY_ESC) && 
-                    (keySeq[1] == '[') && 
-                    (keySeq[2] == '1') && 
-                    (keySeq[3] == ';') && 
+                    (keySeq[0] == ASCII_KEY_ESC) &&
+                    (keySeq[1] == '[') &&
+                    (keySeq[2] == '1') &&
+                    (keySeq[3] == ';') &&
                     (keySeq[4] == '5'))
                 {
                     if(keySeq[5] == 'B')
                     {
-                        ch = KEY_CTRL_DN;
+                        keySeq[0] = KEY_CTRL_DN;
+                        seqCnt = 1;
                     }
                     else if(keySeq[5] == 'A')
                     {
-                        ch = KEY_CTRL_UP;
+                        keySeq[0] = KEY_CTRL_UP;
+                        seqCnt = 1;
                     }
                     else if(keySeq[5] == 48)
                     {
-                        ch = KEY_CTRL_HOME;
+                        keySeq[0] = KEY_CTRL_HOME;
+                        seqCnt = 1;
                     }
                     else if(keySeq[5] == 46)
                     {
-                        ch = KEY_CTRL_END;
+                        keySeq[0] = KEY_CTRL_END;
+                        seqCnt = 1;
+                    }
+                }
+
+                break;
+            }
+            else if(seqCnt == 3)
+            {
+                if(
+                    (keySeq[0] == ASCII_KEY_ESC) &&
+                    (keySeq[1] == '['))
+                {
+                    if(keySeq[2] == 'B')
+                    {
+                        keySeq[0] = KEY_CTRL_DN;
+                        seqCnt = 1;
+                    }
+                    else if(keySeq[2] == 'A')
+                    {
+                        keySeq[0] = KEY_CTRL_UP;
+                        seqCnt = 1;
+                    }
+                    else if(keySeq[2] == 48)
+                    {
+                        keySeq[0] = KEY_CTRL_HOME;
+                        seqCnt = 1;
+                    }
+                    else if(keySeq[2] == 46)
+                    {
+                        keySeq[0] = KEY_CTRL_END;
+                        seqCnt = 1;
                     }
                 }
                 break;
@@ -543,19 +583,19 @@ void Pages::GuiThread(void)
         {
             m_refreshPage = false;
             wclear(m_pWin);
-            setbackground(m_pWin, 
-             GetConfig().GetThemeColor(THEME_COLOR_NORMAL_FG), 
+            setbackground(m_pWin,
+             GetConfig().GetThemeColor(THEME_COLOR_NORMAL_FG),
              GetConfig().GetThemeColor(THEME_COLOR_PRIMARY_BG));
-            
+
             DrawModeBar();
             m_pCurrentPage->DrawHeaders();
         }
-        
+
         m_pCurrentPage->DrawData();
         DrawStatusBar();
-        
+
         wrefresh(m_pWin);
-        
+
         usleep(50000);
     }
     endwin();
@@ -576,8 +616,8 @@ void Pages::SetThemeColor(ThemeColor fg, ThemeColor bg)
 {
     if(has_colors())
     {
-        setcolor(m_pWin, 
-            GetConfig().GetThemeColor(fg), 
+        setcolor(m_pWin,
+            GetConfig().GetThemeColor(fg),
             GetConfig().GetThemeColor(bg));
     }
     else
