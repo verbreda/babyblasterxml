@@ -3,22 +3,22 @@ The MIT License (MIT)
 
 Copyright (c) 2023 David Verbree
 
-Permission is hereby granted, free of charge, to any person obtaining a copy of 
-this software and associated documentation files (the "Software"), to deal in 
-the Software without restriction, including without limitation the rights to 
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
 use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
-the Software, and to permit persons to whom the Software is furnished to do so, 
+the Software, and to permit persons to whom the Software is furnished to do so,
 subject to the following conditions:
 
-The above copyright notice and this permission notice shall be included in all 
+The above copyright notice and this permission notice shall be included in all
 copies or substantial portions of the Software.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR 
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, 
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE 
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER 
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, 
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE 
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
@@ -40,7 +40,7 @@ SOFTWARE.
 #define PKT_VIEW_START (DATA_ROW_START)
 #define PKT_VIEW_ROWS (GetInputRow()-PKT_VIEW_START-1)
 
-PagePkts::PagePkts(WINDOW *pWin, uint32_t rows, uint32_t cols, Data &data) : 
+PagePkts::PagePkts(WINDOW *pWin, uint32_t rows, uint32_t cols, Data &data) :
     PageBase(pWin, rows, cols, data, "Pkts")
 {
     m_pktView = PacketViewEdit;
@@ -69,60 +69,64 @@ void PagePkts::DrawHeaders()
 
         char itemNo = 'a';
 
-        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_FIELD_START, "%c. %-*s", itemNo++, 
-            PAGE_PKTS_COL_FIELD_WIDTH, 
+        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_FIELD_START, "%c. %-*s", itemNo++,
+            PAGE_PKTS_COL_FIELD_WIDTH,
             "Name");
 
-        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_FIELD_START, "%c. %-*s", itemNo++, 
-            PAGE_PKTS_COL_FIELD_WIDTH, 
+        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_FIELD_START, "%c. %-*s", itemNo++,
+            PAGE_PKTS_COL_FIELD_WIDTH,
             "Dst MAC");
-        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_FIELD_START, "%c. %-*s", itemNo++, 
-            PAGE_PKTS_COL_FIELD_WIDTH, 
+        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_FIELD_START, "%c. %-*s", itemNo++,
+            PAGE_PKTS_COL_FIELD_WIDTH,
             "Src MAC");
 
-        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_FIELD_START, "%c. %-*s", itemNo++, 
-            PAGE_PKTS_COL_FIELD_WIDTH, 
+        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_FIELD_START, "%c. %-*s", itemNo++,
+            PAGE_PKTS_COL_FIELD_WIDTH,
             "VLAN tagged");
-        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_FIELD_START, "%c. %-*s", itemNo++, 
-            PAGE_PKTS_COL_FIELD_WIDTH, 
+        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_FIELD_START, "%c. %-*s", itemNo++,
+            PAGE_PKTS_COL_FIELD_WIDTH,
             "VID");
-        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_FIELD_START, "%c. %-*s", itemNo++, 
-            PAGE_PKTS_COL_FIELD_WIDTH, 
+        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_FIELD_START, "%c. %-*s", itemNo++,
+            PAGE_PKTS_COL_FIELD_WIDTH,
             "PCP");
 
-        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_FIELD_START, "%c. %-*s", itemNo++, 
-            PAGE_PKTS_COL_FIELD_WIDTH, 
+        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_FIELD_START, "%c. %-*s", itemNo++,
+            PAGE_PKTS_COL_FIELD_WIDTH,
             "Dst IP");
-        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_FIELD_START, "%c. %-*s", itemNo++, 
-            PAGE_PKTS_COL_FIELD_WIDTH, 
+        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_FIELD_START, "%c. %-*s", itemNo++,
+            PAGE_PKTS_COL_FIELD_WIDTH,
             "Src IP");
 
-        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_FIELD_START, "%c. %-*s", itemNo++, 
-            PAGE_PKTS_COL_FIELD_WIDTH, 
+        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_FIELD_START, "%c. %-*s", itemNo++,
+            PAGE_PKTS_COL_FIELD_WIDTH,
             "Dst UDP Port");
-        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_FIELD_START, "%c. %-*s", itemNo++, 
-            PAGE_PKTS_COL_FIELD_WIDTH, 
+        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_FIELD_START, "%c. %-*s", itemNo++,
+            PAGE_PKTS_COL_FIELD_WIDTH,
             "Src UDP Port");
 
-        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_FIELD_START, "%c. %-*s", itemNo++, 
-            PAGE_PKTS_COL_FIELD_WIDTH, 
+        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_FIELD_START, "%c. %-*s", itemNo++,
+            PAGE_PKTS_COL_FIELD_WIDTH,
             "Pkt len (B)");
-        
-        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_FIELD_START, "%c. %-*s", itemNo++, 
-            PAGE_PKTS_COL_FIELD_WIDTH, 
+
+        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_FIELD_START, "%c. %-*s", itemNo++,
+            PAGE_PKTS_COL_FIELD_WIDTH,
             "Payload len (B)");
 
-        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_FIELD_START, "%c. %-*s", itemNo++, 
-            PAGE_PKTS_COL_FIELD_WIDTH, 
+        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_FIELD_START, "%c. %-*s", itemNo++,
+            PAGE_PKTS_COL_FIELD_WIDTH,
             "Period (us)");
 
-        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_FIELD_START, "%c. %-*s", itemNo++, 
-            PAGE_PKTS_COL_FIELD_WIDTH, 
+        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_FIELD_START, "%c. %-*s", itemNo++,
+            PAGE_PKTS_COL_FIELD_WIDTH,
             "No threads");
+
+        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_FIELD_START, "%c. %-*s", itemNo++,
+            PAGE_PKTS_COL_FIELD_WIDTH,
+            "R tagged");
     }
     else if(m_pktView == PacketViewHex)
     {
-        
+
         mvwprintw(m_pWin, row, PAGE_PKTS_COL_FIELD_START, "%-*s",  m_pageCols-PAGE_PKTS_COL_LIST_WIDTH-COL_GAP, "Hex View");
         mvwhline(m_pWin, row+1, PAGE_PKTS_COL_FIELD_START, 0, m_pageCols-PAGE_PKTS_COL_LIST_WIDTH-COL_GAP);
     }
@@ -148,21 +152,21 @@ void PagePkts::DrawData()
         {
             SetThemeColor(THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
         }
-                
+
         mvwprintw(m_pWin, row, PAGE_PKTS_COL_LIST_START, "%-*s", PAGE_PKTS_COL_LIST_WIDTH,
                 GetConfig().PacketDefs.at(i).name.c_str());
-    
+
         row++;
     }
 
     row = DATA_ROW_START;
 
-    
+
     if(selectedIdx < GetConfig().PacketDefs.size())
     {
         PktDef &pkt = GetConfig().PacketDefs.at(selectedIdx);
 
-        
+
 
         if(m_pktView == PacketViewEdit)
         {
@@ -170,27 +174,27 @@ void PagePkts::DrawData()
 
             mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*s", PAGE_PKTS_COL_VALUE_WIDTH, pkt.name.c_str());
 
-            mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*s", 
+            mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*s",
                 PAGE_PKTS_COL_VALUE_WIDTH, pkt.def.ethHdr.dstMac.ToString().c_str());
-            mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*s", 
+            mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*s",
                 PAGE_PKTS_COL_VALUE_WIDTH, pkt.def.ethHdr.srcMac.ToString().c_str());
 
-            mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*s", PAGE_PKTS_COL_VALUE_WIDTH, 
-                pkt.def.ethHdr.isTagged ? "true": "false");
-            mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*u", PAGE_PKTS_COL_VALUE_WIDTH, 
+            mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*s", PAGE_PKTS_COL_VALUE_WIDTH,
+                pkt.def.ethHdr.isCTagged ? "true": "false");
+            mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*u", PAGE_PKTS_COL_VALUE_WIDTH,
                 pkt.def.ethHdr.vid);
-            mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*u", PAGE_PKTS_COL_VALUE_WIDTH, 
+            mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*u", PAGE_PKTS_COL_VALUE_WIDTH,
                 pkt.def.ethHdr.pcp);
-            
-            mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*s", 
+
+            mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*s",
                 PAGE_PKTS_COL_VALUE_WIDTH, pkt.def.ipHdr.dstAddress.ToString().c_str());
-            mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*s", 
+            mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*s",
                 PAGE_PKTS_COL_VALUE_WIDTH, pkt.def.ipHdr.srcAddress.ToString().c_str());
 
-            mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*s", PAGE_PKTS_COL_VALUE_WIDTH, 
+            mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*s", PAGE_PKTS_COL_VALUE_WIDTH,
                 UDPPortToStr(pkt.def.udpHdr.dstPort).c_str());
-            
-            mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*s", PAGE_PKTS_COL_VALUE_WIDTH, 
+
+            mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*s", PAGE_PKTS_COL_VALUE_WIDTH,
                 UDPPortToStr(pkt.def.udpHdr.srcPort).c_str());
 
             mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*u", PAGE_PKTS_COL_VALUE_WIDTH, pkt.def.pktLenB);
@@ -200,6 +204,10 @@ void PagePkts::DrawData()
             mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*u", PAGE_PKTS_COL_VALUE_WIDTH, pkt.periodUS);
 
             mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*u", PAGE_PKTS_COL_VALUE_WIDTH, pkt.noThreads);
+
+            mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*s", PAGE_PKTS_COL_VALUE_WIDTH,
+                pkt.def.ethHdr.isRTagged ? "true": "false");
+
             SetThemeColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
             mvwprintw(m_pWin, GetInputRow(), PAGE_INPUT_COL, "[TAB] preview/edit; [N]ew pkt def; [S]ave config");
         }
@@ -211,26 +219,26 @@ void PagePkts::DrawData()
             static uint32_t seqNo = 0;
             uint8_t payload[ETH_MAX_PKT_LEN_B];
             UNPACK_U32_ARR(payload, 0, seqNo);
-        
+
             for(uint32_t i=4; i< pkt.def.payloadLen; i++)
             {
                 payload[i] = (uint8_t)(seqNo+i)%255;
             }
             pkt.def.Build(pkt.def.lastPacket, payload,  pkt.def.payloadLen);
 
-            DrawPacketHexView(pkt.def, PKT_VIEW_START, PAGE_PKTS_COL_FIELD_START, 
-                PKT_VIEW_ROWS, 
-                m_pageCols - PAGE_PKTS_COL_FIELD_START, 
+            DrawPacketHexView(pkt.def, PKT_VIEW_START, PAGE_PKTS_COL_FIELD_START,
+                PKT_VIEW_ROWS,
+                m_pageCols - PAGE_PKTS_COL_FIELD_START,
                 m_hexViewRowStartOffset, false);
             SetThemeColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
             mvwprintw(m_pWin, GetInputRow(), PAGE_INPUT_COL, "[TAB] preview/edit; Ctrl+up/down to scroll");
         }
     }
 
-    
+
 }
 
-bool PagePkts::OnKeyPress(int ch) 
+bool PagePkts::OnKeyPress(int ch)
 {
     char tmpStr[32];
     PktDef d;
@@ -294,8 +302,8 @@ bool PagePkts::OnKeyPress(int ch)
                 break;
 
             case 'd':
-                pDef->ethHdr.isTagged = 
-                ! pDef->ethHdr.isTagged;
+                pDef->ethHdr.isCTagged =
+                ! pDef->ethHdr.isCTagged;
                 return true;
                 break;
 
@@ -361,7 +369,7 @@ bool PagePkts::OnKeyPress(int ch)
 
             case 'l':
                 sprintf(tmpStr, "Payload len (B) [%u-%u]: ", pDef->GetPayloadMinLen(), pDef->GetPayloadMaxLen());
-                if(STATUS_OK != InputU32(tmpStr, &pDef->payloadLen, 
+                if(STATUS_OK != InputU32(tmpStr, &pDef->payloadLen,
                     pDef->GetPayloadMinLen(), pDef->GetPayloadMaxLen()))
                 {
                     ErrorMsg("ERROR: invalid pkt len.");
@@ -380,7 +388,7 @@ bool PagePkts::OnKeyPress(int ch)
                 }
                 return true;
                 break;
-            
+
             case 'n':
                 if(STATUS_OK != InputU32("No threads [1-10]: ", &GetConfig().PacketDefs.at(selectedIdx).noThreads, 1, 10))
                 {
@@ -388,7 +396,13 @@ bool PagePkts::OnKeyPress(int ch)
                 }
                 return true;
                 break;
-            
+
+            case 'o':
+                pDef->ethHdr.isRTagged =
+                ! pDef->ethHdr.isRTagged;
+                return true;
+                break;
+
             case KEY_CTRL_UP:
             case KEY_CTRL_UP_2:
                 CtrlUp();

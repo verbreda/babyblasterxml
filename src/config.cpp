@@ -3,22 +3,22 @@ The MIT License (MIT)
 
 Copyright (c) 2023 David Verbree
 
-Permission is hereby granted, free of charge, to any person obtaining a copy of 
-this software and associated documentation files (the "Software"), to deal in 
-the Software without restriction, including without limitation the rights to 
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
 use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
-the Software, and to permit persons to whom the Software is furnished to do so, 
+the Software, and to permit persons to whom the Software is furnished to do so,
 subject to the following conditions:
 
-The above copyright notice and this permission notice shall be included in all 
+The above copyright notice and this permission notice shall be included in all
 copies or substantial portions of the Software.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR 
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, 
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE 
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER 
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, 
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE 
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
@@ -53,7 +53,7 @@ Status_t ConfigData::LoadFromXmlFile(std::string filePath)
                 pktDef.def.ethHdr.dstMac.FromString(pPktDef->Attribute("dstMAC"));
                 pktDef.def.ethHdr.srcMac.FromString(pPktDef->Attribute("srcMAC"));
                 pktDef.def.ethHdr.ethType = pPktDef->UnsignedAttribute("ethType");
-                pktDef.def.ethHdr.isTagged = pPktDef->BoolAttribute("isVlanTagged");
+                pktDef.def.ethHdr.isCTagged = pPktDef->BoolAttribute("isVlanTagged");
                 pktDef.def.ethHdr.vid = pPktDef->UnsignedAttribute("vid", 1);
                 pktDef.def.ethHdr.pcp = pPktDef->UnsignedAttribute("pcp", 0);
                 pktDef.def.ipHdr.dstAddress.FromString(pPktDef->Attribute("dstIP"));
@@ -77,7 +77,7 @@ Status_t ConfigData::LoadFromXmlFile(std::string filePath)
                 {
                     pktDef.def.PktLenToPayloadLen();
                 }
-                
+
                 pktDef.periodUS = pPktDef->UnsignedAttribute("periodUS", 1000000);
                 pktDef.noThreads = pPktDef->UnsignedAttribute("noThreads", 1);
 
@@ -122,10 +122,10 @@ Status_t ConfigData::LoadFromXmlFile(std::string filePath)
 Status_t ConfigData::SaveToXmlFile(std::string filePath)
 {
     XMLDocument doc;
-    
+
     XMLElement *pPktDefs = doc.NewElement("packetDefs");
     doc.InsertEndChild(pPktDefs);
-    
+
     for(auto it = PacketDefs.begin(); it != PacketDefs.end(); it++)
     {
         XMLElement *pPktDef = pPktDefs->InsertNewChildElement("pktDef");
@@ -133,7 +133,7 @@ Status_t ConfigData::SaveToXmlFile(std::string filePath)
         pPktDef->SetAttribute("dstMAC", it->def.ethHdr.dstMac.ToString().c_str());
         pPktDef->SetAttribute("srcMAC", it->def.ethHdr.srcMac.ToString().c_str());
         pPktDef->SetAttribute("ethType", it->def.ethHdr.ethType);
-        pPktDef->SetAttribute("isVlanTagged", it->def.ethHdr.isTagged);
+        pPktDef->SetAttribute("isVlanTagged", it->def.ethHdr.isCTagged);
         pPktDef->SetAttribute("vid", it->def.ethHdr.vid);
         pPktDef->SetAttribute("pcp", it->def.ethHdr.pcp);
 
@@ -156,7 +156,7 @@ Status_t ConfigData::SaveToXmlFile(std::string filePath)
 
     XMLElement *pThemes = doc.NewElement("themes");
     doc.InsertEndChild(pThemes);
-    
+
     for(uint32_t t = 0; t < m_themes.GetCount(); t++)
     {
         XMLElement *pTheme = pThemes->InsertNewChildElement("theme");
@@ -175,7 +175,7 @@ Status_t ConfigData::SaveToXmlFile(std::string filePath)
     XMLElement * pAppearance = doc.NewElement("appearance");
     doc.InsertEndChild(pAppearance);
     pAppearance->SetAttribute("selectedTheme", GetSelectedThemeName().c_str());
-       
+
 
     if(doc.SaveFile(filePath.c_str()) == 0)
     {

@@ -3,22 +3,22 @@ The MIT License (MIT)
 
 Copyright (c) 2023 David Verbree
 
-Permission is hereby granted, free of charge, to any person obtaining a copy of 
-this software and associated documentation files (the "Software"), to deal in 
-the Software without restriction, including without limitation the rights to 
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
 use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
-the Software, and to permit persons to whom the Software is furnished to do so, 
+the Software, and to permit persons to whom the Software is furnished to do so,
 subject to the following conditions:
 
-The above copyright notice and this permission notice shall be included in all 
+The above copyright notice and this permission notice shall be included in all
 copies or substantial portions of the Software.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR 
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, 
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE 
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER 
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, 
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE 
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
@@ -39,7 +39,7 @@ struct PktDef
     uint32_t periodUS;
     uint32_t noThreads;
     PktParser def;
-    
+
     PktDef() : name("undefined"), periodUS(1000000), noThreads(1)
     {
         def.Clear();
@@ -48,7 +48,7 @@ struct PktDef
         def.ethHdr.ethType = ETH_TYPE_IPV4;
         def.ethHdr.vid = 1;
         def.ethHdr.pcp = 7;
-        def.ethHdr.isTagged = true;
+        def.ethHdr.isCTagged = true;
         def.ethHdr.isValid = true;
         def.ipHdr.srcAddress.FromString("192.168.1.1");
         def.ipHdr.dstAddress.FromString("239.0.0.1");
@@ -70,16 +70,16 @@ class PktDefs : public std::vector<PktDef>
     ~PktDefs();
     uint32_t SelectedIdx();
 
-    void LineUp() 
-    { 
-        m_selectedIdx = 
+    void LineUp()
+    {
+        m_selectedIdx =
             (m_selectedIdx > 0) ?
             m_selectedIdx - 1 :
             0;
     }
-    void LineDown() 
-    { 
-        m_selectedIdx = 
+    void LineDown()
+    {
+        m_selectedIdx =
             (m_selectedIdx + 1 < size()) ?
             m_selectedIdx + 1 :
             size() - 1;

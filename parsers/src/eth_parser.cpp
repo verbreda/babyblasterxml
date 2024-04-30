@@ -3,22 +3,22 @@ The MIT License (MIT)
 
 Copyright (c) 2023 David Verbree
 
-Permission is hereby granted, free of charge, to any person obtaining a copy of 
-this software and associated documentation files (the "Software"), to deal in 
-the Software without restriction, including without limitation the rights to 
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
 use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
-the Software, and to permit persons to whom the Software is furnished to do so, 
+the Software, and to permit persons to whom the Software is furnished to do so,
 subject to the following conditions:
 
-The above copyright notice and this permission notice shall be included in all 
+The above copyright notice and this permission notice shall be included in all
 copies or substantial portions of the Software.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR 
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, 
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE 
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER 
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, 
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE 
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
@@ -28,36 +28,53 @@ SOFTWARE.
 #include <cstdio>
 #include <sstream>
 
-Status_t EthParser::Parse(const uint8_t * const pRawPacket, 
+Status_t EthParser::Parse(const uint8_t * const pRawPacket,
     uint32_t packetLenBytes, const uint8_t **pPayload, uint32_t *pPayloadLen)
 {
     Clear();
 
     if((pRawPacket != NULL)&&(packetLenBytes>=ETH_MIN_HDR_LEN_B))
-    {  
+    {
         dstMac.FromByteArray(&pRawPacket[ETH_HDR_OFF_DST]);
         srcMac.FromByteArray(&pRawPacket[ETH_HDR_OFF_SRC]);
 
         uint32_t offset = ETH_HDR_OFF_UNTAGGED_ETHTYPE;
 
-        ethType = PACK_U16_ARR(pRawPacket, offset);
-        offset += 2;
-            
-        if(ethType == ETH_TYPE_VLAN)
+        while(offset < packetLenBytes-2)
         {
-            if(offset + ETH_VLAN_TAG_LEN_B <= packetLenBytes)
+            ethType = PACK_U16_ARR(pRawPacket, offset);
+            offset += 2;
+
+            if((ethType == ETH_TYPE_STAG) || (ethType == ETH_TYPE_VLAN_DBL))
             {
-                isTagged = true;
-                pcp = pRawPacket[offset]>>5;
-                dei = (pRawPacket[offset]>>4)&0x1;
-                vid = 
-                    ((uint16_t)(pRawPacket[offset]&0xF)<<8) | 
+                isSTagged = true;
+                spcp = pRawPacket[offset]>>5;
+                sdei = (pRawPacket[offset]>>4)&0x1;
+                svid =
+                    ((uint16_t)(pRawPacket[offset]&0xF)<<8) |
                     (uint16_t)(pRawPacket[offset+1]);
                 offset += 2;
-                
-                ethType = PACK_U16_ARR(pRawPacket, offset);
+            }
+            else if(ethType == ETH_TYPE_VLAN)
+            {
+                isCTagged = true;
+                pcp = pRawPacket[offset]>>5;
+                dei = (pRawPacket[offset]>>4)&0x1;
+                vid =
+                    ((uint16_t)(pRawPacket[offset]&0xF)<<8) |
+                    (uint16_t)(pRawPacket[offset+1]);
                 offset += 2;
-
+            }
+            else if(ethType == ETH_TYPE_RTAG)
+            {
+                isRTagged = true;
+                //Skip the reserved field
+                offset += 2;
+                seqNo = PACK_U16_ARR(pRawPacket, offset);
+                offset += 2;
+            }
+            else
+            {
                 if(pPayload != NULL)
                 {
                     *pPayload = &pRawPacket[offset];
@@ -69,24 +86,6 @@ Status_t EthParser::Parse(const uint8_t * const pRawPacket,
                 isValid = true;
                 return STATUS_OK;
             }
-            else
-            {
-                return STATUS_ERROR;
-            }
-        }
-        else
-        {
-            isTagged = false;
-            if(pPayload != NULL)
-            {
-                *pPayload = &pRawPacket[offset];
-            }
-            if(pPayloadLen != NULL)
-            {
-                *pPayloadLen = packetLenBytes-offset;
-            }
-            isValid = true;
-            return STATUS_OK;
         }
     }
 
@@ -98,28 +97,47 @@ uint32_t EthParser::Build(
     uint8_t *pPacket, uint32_t packetMaxLen, uint8_t *pPayload, uint32_t payloadLenBytes)
 {
     uint32_t pktLen = 0;
-    
+
     dstMac.ToByteArray(&pPacket[pktLen]);
     pktLen += ETH_ADDR_LEN_B;
     srcMac.ToByteArray(&pPacket[pktLen]);
     pktLen += ETH_ADDR_LEN_B;
 
-    if(isTagged)
+    if(isSTagged)
     {
-        uint32_t vlanTag = ETH_PACK_VLAN_TAG(pcp, dei, 
-            vid);
-        pPacket[pktLen++] = UNPACK_U32(vlanTag, 0);
-        pPacket[pktLen++] = UNPACK_U32(vlanTag, 1);
-        pPacket[pktLen++] = UNPACK_U32(vlanTag, 2);
-        pPacket[pktLen++] = UNPACK_U32(vlanTag, 3);
+        uint32_t vlanTag = ETH_PACK_VLAN_TAG(spcp, sdei,
+            svid);
+        UNPACK_U32_ARR(pPacket, pktLen, vlanTag);
+        pktLen += 4;
     }
-    
-    pPacket[pktLen++] = UNPACK_U16(ethType, 0);
-    pPacket[pktLen++] = UNPACK_U16(ethType, 1);
+
+    if(isCTagged)
+    {
+        uint32_t vlanTag = ETH_PACK_VLAN_TAG(pcp, dei,
+            vid);
+        UNPACK_U32_ARR(pPacket, pktLen, vlanTag);
+        pktLen += 4;
+    }
+
+    if(isRTagged)
+    {
+        UNPACK_U16_ARR(pPacket, pktLen, ETH_TYPE_RTAG);
+        pktLen += 2;
+        //Reserved field
+        pPacket[pktLen++] = 0;
+        pPacket[pktLen++] = 0;
+
+        UNPACK_U16_ARR(pPacket, pktLen, seqNo);
+        pktLen += 2;
+    }
+
+    UNPACK_U16_ARR(pPacket, pktLen, ethType);
+    pktLen += 2;
+
     memcpy(&pPacket[pktLen], pPayload, payloadLenBytes);
     pktLen += payloadLenBytes;
-    
-    return pktLen;    
+
+    return pktLen;
 }
 
 std::string EthTypeToStr(uint16_t ethType)
@@ -173,11 +191,21 @@ std::string EthParser::ToString(void)
     ss << "\tDst MAC: " << dstMac.ToString() << std::endl;
     ss << "\tSrc MAC: " << srcMac.ToString() << std::endl;
     ss << "\tEthType: 0x" << std::hex << ethType << std::endl;
-    if(isTagged)
+
+    if(isRTagged)
     {
-        ss << "\tVID: " << std::dec << vid << " PCP: " << (uint32_t)pcp << " DEI: " << dei << std::endl;
+        ss << "\tR-tag seq no: " << std::dec << seqNo << std::endl;
     }
-    
+    if(isSTagged)
+    {
+        ss << "\tS-tag VID: " << std::dec << svid << " PCP: " << (uint32_t)spcp << " DEI: " << sdei << std::endl;
+    }
+    if(isCTagged)
+    {
+        ss << "\tC-tag VID: " << std::dec << vid << " PCP: " << (uint32_t)pcp << " DEI: " << dei << std::endl;
+    }
+
+
     return ss.str();
 }
 

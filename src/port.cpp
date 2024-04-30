@@ -73,17 +73,17 @@ Status_t GetMacAddress(const char * ifName, MACAddress &mac)
 {
     struct ifreq ifr;
     size_t if_name_len=strlen(ifName);
-    if (if_name_len<sizeof(ifr.ifr_name)) 
+    if (if_name_len<sizeof(ifr.ifr_name))
     {
         memcpy(ifr.ifr_name,ifName,if_name_len);
         ifr.ifr_name[if_name_len]=0;
 
         int fd=socket(AF_UNIX,SOCK_DGRAM,0);
-        if (fd==-1) 
+        if (fd==-1)
         {
             return STATUS_ERROR;
         }
-        else if (ioctl(fd,SIOCGIFHWADDR,&ifr)==-1) 
+        else if (ioctl(fd,SIOCGIFHWADDR,&ifr)==-1)
         {
             close(fd);
             return STATUS_ERROR;
@@ -101,7 +101,7 @@ Status_t GetMacAddress(const char * ifName, MACAddress &mac)
             return STATUS_OK;
         }
     }
-    else 
+    else
     {
         return STATUS_ERROR;
     }
@@ -127,7 +127,7 @@ Status_t PortPCAP::PortOpen()
 {
     m_mutex.lock();
 
-    if (pcap_lookupnet(ifName, &m_pcapNet, &m_pcapMask, m_pcap_errbuf) == -1) 
+    if (pcap_lookupnet(ifName, &m_pcapNet, &m_pcapMask, m_pcap_errbuf) == -1)
     {
         fprintf(stderr, "Couldn't get netmask for device %s: %s\n", ifName, m_pcap_errbuf);
         m_pcapNet = 0;
@@ -151,7 +151,7 @@ Status_t PortPCAP::PortOpen()
             m_mutex.unlock();
             return STATUS_ERROR;
         }
-        if (pcap_setfilter(m_pcap, &m_pcapFilter) == -1) 
+        if (pcap_setfilter(m_pcap, &m_pcapFilter) == -1)
         {
             fprintf(stderr, "Couldn't install filter %s: %s\n", m_filterStr, pcap_geterr(m_pcap));
             m_mutex.unlock();
@@ -178,16 +178,16 @@ Status_t PortPCAP::SetCaptureFilter(const char * filter)
     {
         return STATUS_ERROR;
     }
-    
+
     else if( 0 != pcap_compile(pCap, &m_pcapFilter, filter, 0,
         m_pcapNet))
     {
 
         return STATUS_ERROR;
     }
-    
+
     strcpy(m_filterStr, filter);
-    
+
     if(pCap != NULL)
     {
         pcap_close(pCap);
@@ -203,7 +203,7 @@ void PortPCAP::captureThread()
     {
         struct timeval ts;
         uint32_t packetLen = PortRecvRawPacket(pPacket, &ts);
-                
+
         if(packetLen > 0)
         {
             if(m_rxCallback != NULL)
@@ -215,34 +215,40 @@ void PortPCAP::captureThread()
         {
             usleep(5);
         }
-        
+
     }
 }
 
 void PortPCAP::transmitThread()
 {
-    static uint32_t seqNo = 0;
     uint8_t payload[ETH_MAX_PKT_LEN_B];
-    
+
     uint8_t pPacket[ETH_MAX_PKT_LEN_B];
 
     while(isTxActive)
     {
+        m_mutex.lock();
+        uint32_t seqNo = m_txPktDef.def.ethHdr.seqNo;
+        m_txPktDef.def.ethHdr.seqNo++;
+
         UNPACK_U32_ARR(payload, 0, seqNo);
-        
+
         for(uint32_t i=4; i< m_txPktDef.def.payloadLen; i++)
         {
-            payload[i] = (uint8_t)(seqNo+i)%255;
+            seqNo++;
+            payload[i] = (uint8_t)(seqNo%255);
         }
 
         uint32_t pktLen = m_txPktDef.def.Build(pPacket, payload, m_txPktDef.def.payloadLen);
-    
+
         pcap_inject(m_pcap, pPacket, pktLen);
+        m_mutex.unlock();
+
         if(m_txCallback != NULL)
         {
             m_txCallback(this, m_pRef, pPacket, pktLen);
         }
-        
+
         usleep(m_txPktDef.periodUS);
         seqNo ++;
     }
@@ -299,7 +305,7 @@ Status_t PortPCAP::StartTransmit()
         if(m_txPktDef.def.ethHdr.isValid)
         {
             m_txPktDef.def.payloadLen -= 14;
-            if(m_txPktDef.def.ethHdr.isTagged)
+            if(m_txPktDef.def.ethHdr.isCTagged)
             {
                 m_txPktDef.def.payloadLen -= 4;
             }
@@ -346,9 +352,9 @@ void PortPCAP::StopTransmit()
     }
 }
 
-void PortPCAP::SetTxPacket(const PktDef & txPktDef) 
-{ 
-    m_txPktDef = txPktDef; 
+void PortPCAP::SetTxPacket(const PktDef & txPktDef)
+{
+    m_txPktDef = txPktDef;
     if(m_txPktDef.def.ethHdr.srcMac.IsZero())
     {
         m_txPktDef.def.ethHdr.srcMac = macAddress;

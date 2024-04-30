@@ -81,7 +81,8 @@
             "variant": "cpp",
             "fstream": "cpp",
             "strstream": "cpp",
-            "complex": "cpp"
+            "complex": "cpp",
+            "any": "cpp"
         }
 	}
 }

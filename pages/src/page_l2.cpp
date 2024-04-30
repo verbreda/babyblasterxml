@@ -3,22 +3,22 @@ The MIT License (MIT)
 
 Copyright (c) 2023 David Verbree
 
-Permission is hereby granted, free of charge, to any person obtaining a copy of 
-this software and associated documentation files (the "Software"), to deal in 
-the Software without restriction, including without limitation the rights to 
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
 use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
-the Software, and to permit persons to whom the Software is furnished to do so, 
+the Software, and to permit persons to whom the Software is furnished to do so,
 subject to the following conditions:
 
-The above copyright notice and this permission notice shall be included in all 
+The above copyright notice and this permission notice shall be included in all
 copies or substantial portions of the Software.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR 
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, 
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE 
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER 
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, 
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE 
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
@@ -50,7 +50,7 @@ static const std::string g_colWireHeaders1[] =
 {
     "",
     "Dst MAC",
-    "",
+    "Type",
     "VID",
     "Packets",
     "Wire",
@@ -62,7 +62,7 @@ static const std::string g_colDataHeaders1[] =
 {
     "",
     "Dst MAC",
-    "",
+    "Type",
     "VID",
     "Packets",
     "Data",
@@ -75,7 +75,7 @@ static const std::string  g_colHeaders2[] =
 {
     "Id",
     "Src MAC",
-    "Type",
+    "RSeq",
     "PCP",
     "no.",
     "Bytes",
@@ -107,7 +107,7 @@ static const Align g_colAlign[] =
     AlignRight
 };
 
-PageL2::PageL2(WINDOW *pWin, uint32_t rows, uint32_t cols, Data &data) : 
+PageL2::PageL2(WINDOW *pWin, uint32_t rows, uint32_t cols, Data &data) :
     PageBase(pWin, rows, cols, data, "L2"), TableDef(data.Config, HEADER_ROW_START, rows-5, cols)
 {
 }
@@ -178,7 +178,7 @@ std::string PageL2::GetCellStringData(uint32_t entryIdx, uint32_t line, uint32_t
 {
     std::string str = "";
     char tmpStr[32];
-    
+
     struct StreamItem *pItem = GetData().Streams.GetItem(entryIdx);
 
     if(pItem == NULL)
@@ -188,7 +188,7 @@ std::string PageL2::GetCellStringData(uint32_t entryIdx, uint32_t line, uint32_t
     else if(pItem->IsInUse())
     {
         PktParser pkt = pItem->ParsedPkt();
-        
+
         if(line == 0)
         {
             switch(col)
@@ -259,6 +259,16 @@ std::string PageL2::GetCellStringData(uint32_t entryIdx, uint32_t line, uint32_t
         {
             switch(col)
             {
+                case COL_IDX_TYPE:
+                if(pkt.ethHdr.isRTagged)
+                {
+                    str = std::to_string(pkt.ethHdr.seqNo);
+                }
+                else
+                {
+                    str = "";
+                }
+                break;
                 case COL_IDX_MAC:
                 str = pkt.ethHdr.srcMac.ToString();
                 break;
@@ -336,7 +346,7 @@ void PageL2::DrawData()
     mvwprintw(m_pWin, GetInputRow(), PAGE_INPUT_COL, "[C]lear all; Clear [S]tats; Sort [B]W, dst [M]AC; Toggle [W]ire stats");
 }
 
-bool PageL2::OnKeyPress(int ch) 
+bool PageL2::OnKeyPress(int ch)
 {
     struct StreamItem *pItem;
 
@@ -413,7 +423,7 @@ bool PageL2::OnKeyPress(int ch)
         default:
         break;
     }
-    
+
     return false;
 }
 

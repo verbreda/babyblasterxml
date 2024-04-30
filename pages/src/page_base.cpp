@@ -3,22 +3,22 @@ The MIT License (MIT)
 
 Copyright (c) 2023 David Verbree
 
-Permission is hereby granted, free of charge, to any person obtaining a copy of 
-this software and associated documentation files (the "Software"), to deal in 
-the Software without restriction, including without limitation the rights to 
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
 use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
-the Software, and to permit persons to whom the Software is furnished to do so, 
+the Software, and to permit persons to whom the Software is furnished to do so,
 subject to the following conditions:
 
-The above copyright notice and this permission notice shall be included in all 
+The above copyright notice and this permission notice shall be included in all
 copies or substantial portions of the Software.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR 
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, 
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE 
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER 
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, 
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE 
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
@@ -29,7 +29,7 @@ SOFTWARE.
 #include <stdio.h>
 #include <stdarg.h>
 
-PageBase::PageBase(WINDOW *pWin, uint32_t rows, uint32_t cols, Data & data, std::string title) : 
+PageBase::PageBase(WINDOW *pWin, uint32_t rows, uint32_t cols, Data & data, std::string title) :
     m_pWin(pWin), m_pageRows(rows), m_pageCols(cols), m_data(data), m_title(title)
 {
 }
@@ -50,7 +50,7 @@ void PageBase::ErrorMsg(const char *fmt, ...)
     setbackground(pTmpWin, COLOR_WHITE, COLOR_RED);
     box(pTmpWin, 0 , 0);
     mvwprintw(pTmpWin, 2, 2, "%s", buf);
-    
+
     wrefresh(pTmpWin);
     sleep(2);
     delwin(pTmpWin);
@@ -71,7 +71,7 @@ void PageBase::NoticeMsg(const char *fmt, ...)
     setbackground(pTmpWin, COLOR_BLACK, COLOR_WHITE);
     box(pTmpWin, 0 , 0);
     mvwprintw(pTmpWin, 2, 2, "%s", buf);
-    
+
     wrefresh(pTmpWin);
     sleep(2);
     delwin(pTmpWin);
@@ -81,8 +81,8 @@ void PageBase::SetThemeColor(ThemeColor fg, ThemeColor bg)
 {
     if(has_colors())
     {
-        setcolor(m_pWin, 
-            GetConfig().GetThemeColor(fg), 
+        setcolor(m_pWin,
+            GetConfig().GetThemeColor(fg),
             GetConfig().GetThemeColor(bg));
     }
     else
@@ -101,9 +101,9 @@ void PageBase::SetThemeColor(ThemeColor fg, ThemeColor bg)
     }
 }
 
-void PageBase::DrawPacketHexView(PktParser & pkt, 
-    uint32_t startRow, uint32_t startCol, 
-    uint32_t rowCount, uint32_t colCount, 
+void PageBase::DrawPacketHexView(PktParser & pkt,
+    uint32_t startRow, uint32_t startCol,
+    uint32_t rowCount, uint32_t colCount,
     uint32_t dataRowStartOffset, bool ascii)
 {
     uint8_t hdrColors[128];
@@ -118,7 +118,7 @@ void PageBase::DrawPacketHexView(PktParser & pkt,
 
     if(pkt.ethHdr.isValid)
     {
-        if(pkt.ethHdr.isTagged)
+        if(pkt.ethHdr.isCTagged)
         {
             memset(&hdrColors[hdrOffset], COLOR_BRIGHT_CYAN,  ETH_MIN_HDR_LEN_B + ETH_VLAN_TAG_LEN_B);
             hdrOffset += (ETH_MIN_HDR_LEN_B + ETH_VLAN_TAG_LEN_B);
@@ -135,7 +135,7 @@ void PageBase::DrawPacketHexView(PktParser & pkt,
             }
         }
     }
-    
+
     if(pkt.ipHdr.isValid)
     {
         memset(&hdrColors[hdrOffset], COLOR_BRIGHT_YELLOW, pkt.ipHdr.IHL*4);
@@ -146,7 +146,7 @@ void PageBase::DrawPacketHexView(PktParser & pkt,
         memset(&hdrColors[hdrOffset], COLOR_BRIGHT_YELLOW, 40);
         hdrOffset += 40;
     }
-    
+
     if(pkt.udpHdr.isValid)
     {
         memset(&hdrColors[hdrOffset], COLOR_BRIGHT_GREEN, 8);
@@ -160,7 +160,7 @@ void PageBase::DrawPacketHexView(PktParser & pkt,
     }
 
     uint8_t *pPtr = pkt.lastPacket;
-    
+
     int col = startCol;
     uint32_t copyLen = MIN(pkt.pktLenB, ETH_MAX_PKT_LEN_B);
 
@@ -175,7 +175,7 @@ void PageBase::DrawPacketHexView(PktParser & pkt,
 
         if(securePayload)
         {
-            setcolor(m_pWin, COLOR_BRIGHT_RED, 
+            setcolor(m_pWin, COLOR_BRIGHT_RED,
                 GetConfig().GetThemeColor(THEME_COLOR_PRIMARY_BG));
         }
 
@@ -191,7 +191,7 @@ void PageBase::DrawPacketHexView(PktParser & pkt,
             {
                 if(b + i < 128)
                 {
-                    setcolor(m_pWin, hdrColors[b+i], 
+                    setcolor(m_pWin, hdrColors[b+i],
                         GetConfig().GetThemeColor(THEME_COLOR_PRIMARY_BG));
                 }
                 else
@@ -213,7 +213,7 @@ void PageBase::DrawPacketHexView(PktParser & pkt,
         wmove(m_pWin, row, col);
 
 
-        setcolor(m_pWin, COLOR_WHITE, 
+        setcolor(m_pWin, COLOR_WHITE,
             GetConfig().GetThemeColor(THEME_COLOR_PRIMARY_BG));
 
         if(ascii)
@@ -264,7 +264,7 @@ void PageBase::DrawPacketDecodeView(PktParser & pkt, uint32_t startRow, uint32_t
     SetThemeColor(THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
 
     std::string str = pkt.ToString();
-    
+
     uint32_t dataRow = 0;
 
     for(uint32_t i = 0; i < str.size(); i++)
