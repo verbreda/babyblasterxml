@@ -42,8 +42,8 @@ SOFTWARE.
 #include <thread>
 
 
-PortPCAP::PortPCAP(const char * _name, MACAddress _mac, IPv4Address _ip) :
-    macAddress(_mac), ipAddress(_ip)
+PortPCAP::PortPCAP(uint32_t _id, const char * _name, MACAddress _mac, IPv4Address _ip) :
+    id(_id), macAddress(_mac), ipAddress(_ip)
 {
     m_rxCallback = NULL;
     m_txCallback = NULL;

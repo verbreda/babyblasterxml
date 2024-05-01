@@ -3,22 +3,22 @@ The MIT License (MIT)
 
 Copyright (c) 2023 David Verbree
 
-Permission is hereby granted, free of charge, to any person obtaining a copy of 
-this software and associated documentation files (the "Software"), to deal in 
-the Software without restriction, including without limitation the rights to 
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
 use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
-the Software, and to permit persons to whom the Software is furnished to do so, 
+the Software, and to permit persons to whom the Software is furnished to do so,
 subject to the following conditions:
 
-The above copyright notice and this permission notice shall be included in all 
+The above copyright notice and this permission notice shall be included in all
 copies or substantial portions of the Software.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR 
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, 
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE 
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER 
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, 
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE 
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
@@ -66,7 +66,7 @@ void PktStats::updateTime(uint64_t currentTimeUS)
         m_lastUpdateTimeMS = currentTimeUS/1000;
         m_ageUS = currentTimeUS - m_lastRxTimeUS;
     }
-    
+
 }
 
 void PktStats::AddToStats(uint32_t pktLenB)
@@ -91,7 +91,7 @@ void PktStats::AddToStats(uint32_t pktLenB)
 void PktStats::GetWireMbps(double *pArrMbps, uint32_t cnt, uint64_t windowMS)
 {
     m_mutex.lock();
-    
+
     uint32_t msPerCnt = (uint32_t)((double)windowMS / (double)cnt);
     uint32_t binIdx = m_lastBinIdx;
 
@@ -117,7 +117,7 @@ void PktStats::UpdateBandwidth(uint32_t windowMS)
     m_mutex.lock();
     uint64_t nowUS = getTimeUS();
     updateTime(nowUS);
-    
+
     //Get one bin before the current one
     uint32_t binIdx = (m_lastBinIdx == 0) ?  BIN_CNT-1 : m_lastBinIdx -1;
     uint64_t sumData = 0;

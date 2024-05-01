@@ -40,6 +40,7 @@ SOFTWARE.
 
 struct PktParser
 {
+    uint32_t portId;
     uint32_t pktLenB;
     EthParser ethHdr;
     IPV4Parser ipHdr;
@@ -156,6 +157,11 @@ struct PktParser
 
     bool IsEqual(const PktParser &other)
     {
+        if(portId != other.portId)
+        {
+            return false;
+        }
+
         if(ethHdr.isValid)
         {
             if(!ethHdr.IsEqual(other.ethHdr))

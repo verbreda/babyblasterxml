@@ -3,22 +3,22 @@ The MIT License (MIT)
 
 Copyright (c) 2023 David Verbree
 
-Permission is hereby granted, free of charge, to any person obtaining a copy of 
-this software and associated documentation files (the "Software"), to deal in 
-the Software without restriction, including without limitation the rights to 
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
 use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
-the Software, and to permit persons to whom the Software is furnished to do so, 
+the Software, and to permit persons to whom the Software is furnished to do so,
 subject to the following conditions:
 
-The above copyright notice and this permission notice shall be included in all 
+The above copyright notice and this permission notice shall be included in all
 copies or substantial portions of the Software.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR 
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, 
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE 
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER 
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, 
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE 
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
@@ -29,9 +29,12 @@ SOFTWARE.
 #include "chart.h"
 
 #define COL_START_ID 1
-#define COL_WIDTH_ID 3
+#define COL_WIDTH_ID 2
 
-#define COL_START_DST_MAC (COL_START_ID+COL_WIDTH_ID+COL_GAP)
+#define COL_START_IF (COL_START_ID+COL_WIDTH_ID+COL_GAP)
+#define COL_WIDTH_IF 2
+
+#define COL_START_DST_MAC (COL_START_IF+COL_WIDTH_IF+COL_GAP)
 #define COL_WIDTH_DST_MAC (MAC_ADDRESS_STR_LEN-1)
 
 #define COL_START_SRC_MAC (COL_START_DST_MAC+COL_WIDTH_DST_MAC+COL_GAP)
@@ -45,7 +48,7 @@ SOFTWARE.
 #define PKT_VIEW_START (DATA_ROW_START+2)
 #define PKT_VIEW_ROWS (GetInputRow()-PKT_VIEW_START-1)
 
-PageRaw::PageRaw(WINDOW *pWin, uint32_t rows, uint32_t cols, Data &data) : 
+PageRaw::PageRaw(WINDOW *pWin, uint32_t rows, uint32_t cols, Data &data) :
     PageBase(pWin, rows, cols, data, "Raw")
 {
     m_hexViewRowStartOffset = 0;
@@ -62,7 +65,10 @@ void PageRaw::DrawHeaders()
 
     mvwprintw(m_pWin, row, COL_START_ID, "%s", "Id");
     mvwhline(m_pWin, row+1, COL_START_ID, 0, COL_WIDTH_ID);
-    
+
+    mvwprintw(m_pWin, row, COL_START_IF, "%s", "IF");
+    mvwhline(m_pWin, row+1, COL_START_IF, 0, COL_WIDTH_IF);
+
     mvwprintw(m_pWin, row, COL_START_DST_MAC, "%s", "Dst MAC");
     mvwhline(m_pWin, row+1, COL_START_DST_MAC, 0, COL_WIDTH_DST_MAC);
 
@@ -82,30 +88,30 @@ void PageRaw::DrawData()
     wclrtobot(m_pWin);
 
     row = HEADER_ROW_START;
-    uint32_t col = m_pageCols-30;
+    uint32_t col = m_pageCols-21;
 
     wmove(m_pWin, row, col);
 
     if((has_colors()) && (GetPacketView()==PacketViewHex))
     {
-        setcolor(m_pWin, COLOR_BRIGHT_WHITE, 
+        setcolor(m_pWin, COLOR_BRIGHT_WHITE,
             GetConfig().GetThemeColor(THEME_COLOR_PRIMARY_BG));
         wprintw(m_pWin, "Key: ");
 
-        setcolor(m_pWin, COLOR_BRIGHT_CYAN, 
+        setcolor(m_pWin, COLOR_BRIGHT_CYAN,
             GetConfig().GetThemeColor(THEME_COLOR_PRIMARY_BG));
         wprintw(m_pWin, "Ether ");
-        setcolor(m_pWin, COLOR_BRIGHT_YELLOW, 
+        setcolor(m_pWin, COLOR_BRIGHT_YELLOW,
             GetConfig().GetThemeColor(THEME_COLOR_PRIMARY_BG));
         wprintw(m_pWin, "IP ");
-        setcolor(m_pWin, COLOR_BRIGHT_GREEN, 
+        setcolor(m_pWin, COLOR_BRIGHT_GREEN,
             GetConfig().GetThemeColor(THEME_COLOR_PRIMARY_BG));
         wprintw(m_pWin, "UDP ");
-        setcolor(m_pWin, COLOR_BRIGHT_MAGENTA, 
+        setcolor(m_pWin, COLOR_BRIGHT_MAGENTA,
             GetConfig().GetThemeColor(THEME_COLOR_PRIMARY_BG));
         wprintw(m_pWin, "TCP ");
 
-        setcolor(m_pWin, COLOR_BRIGHT_WHITE, 
+        setcolor(m_pWin, COLOR_BRIGHT_WHITE,
             GetConfig().GetThemeColor(THEME_COLOR_PRIMARY_BG));
     }
     else
@@ -131,12 +137,12 @@ void PageRaw::DrawData()
         mvwprintw(m_pWin, row, COL_START_ID, " %u", selectedIdx);
     }
 
-    
+
 
     if((pItem != NULL) && (pItem->IsInUse()))
     {
         PktParser pkt = pItem->ParsedPkt();
-        
+
         //If new entry, make brighter
         if(pItem->AgeMS() <= ENTRY_EXPIRE_MS/2)
         {
@@ -147,10 +153,12 @@ void PageRaw::DrawData()
             SetThemeColor(THEME_COLOR_OLD_FG, THEME_COLOR_PRIMARY_BG);
         }
 
-        mvwprintw(m_pWin, row, COL_START_DST_MAC, "%*s", COL_WIDTH_DST_MAC, 
+        mvwprintw(m_pWin, row, COL_START_IF, "%u", pkt.portId);
+
+        mvwprintw(m_pWin, row, COL_START_DST_MAC, "%*s", COL_WIDTH_DST_MAC,
             pkt.ethHdr.dstMac.ToString().c_str());
-        
-        mvwprintw(m_pWin, row, COL_START_SRC_MAC, "%*s", COL_WIDTH_SRC_MAC,  
+
+        mvwprintw(m_pWin, row, COL_START_SRC_MAC, "%*s", COL_WIDTH_SRC_MAC,
             pkt.ethHdr.srcMac.ToString().c_str());
 
         mvwprintw(m_pWin, row, COL_START_LEN, "%*u", COL_WIDTH_LEN, pkt.pktLenB);
@@ -162,7 +170,7 @@ void PageRaw::DrawData()
         if((GetPacketView()==PacketViewHex))
         {
             m_pktDataRows = pkt.pktLenB/16;
-            DrawPacketHexView(pkt, PKT_VIEW_START, 0, PKT_VIEW_ROWS, m_pageCols, 
+            DrawPacketHexView(pkt, PKT_VIEW_START, 0, PKT_VIEW_ROWS, m_pageCols,
                 m_hexViewRowStartOffset, true);
         }
         else if((GetPacketView()==PacketViewDecode))
@@ -172,13 +180,13 @@ void PageRaw::DrawData()
         }
         else
         {
-            Chart ch("Stream bandwidth over time", "ms", "Mbps", 
+            Chart ch("Stream bandwidth over time", "ms", "Mbps",
                 PKT_VIEW_START, 0,
                 PKT_VIEW_ROWS,
                 m_pageCols
                 );
 
-            
+
             ch.bgColor = GetConfig().GetThemeColor(THEME_COLOR_PRIMARY_BG);
             ch.titleColor = GetConfig().GetThemeColor(THEME_COLOR_NORMAL_FG);
             ch.axisTitleColor = GetConfig().GetThemeColor(THEME_COLOR_NORMAL_FG);
@@ -206,13 +214,13 @@ void PageRaw::DrawData()
     if(GetPacketView()==PacketViewGraph)
     {
         SetThemeColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
-        mvwprintw(m_pWin, GetInputRow(), PAGE_INPUT_COL, 
+        mvwprintw(m_pWin, GetInputRow(), PAGE_INPUT_COL,
             "[TAB] cycle pkt view; +/- to zoom (%u ms window)", m_windowMS);
     }
     else
     {
         SetThemeColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
-        mvwprintw(m_pWin, GetInputRow(), PAGE_INPUT_COL, 
+        mvwprintw(m_pWin, GetInputRow(), PAGE_INPUT_COL,
             "[TAB] cycle pkt view; Ctrl+up/down to scroll");
     }
 }
@@ -235,7 +243,7 @@ void PageRaw::ZoomOut(void)
 }
 
 
-bool PageRaw::OnKeyPress(int ch) 
+bool PageRaw::OnKeyPress(int ch)
 {
     struct StreamItem *pItem;
 
@@ -284,7 +292,7 @@ bool PageRaw::OnKeyPress(int ch)
         return true;
         break;
 
-        
+
         case KEY_CTRL_UP:
         case KEY_CTRL_UP_2:
         CtrlUp();
@@ -331,7 +339,7 @@ bool PageRaw::OnKeyPress(int ch)
         //NoticeMsg("Unknown command: 0x%x", ch);
         break;
     }
-    
+
     return false;
 }
 

@@ -28,26 +28,32 @@ SOFTWARE.
 #include "data.h"
 #include <string>
 
-#define COL_IDX_ID 0
-#define COL_IDX_MAC 1
-#define COL_IDX_TYPE 2
-#define COL_IDX_VID 3
-#define COL_IDX_PKTS 4
-#define COL_IDX_BYTES 5
-#define COL_IDX_BW 6
-#define COL_IDX_PEAK_BW 7
+enum Col
+{
+    COL_IDX_ID = 0,
+    COL_IDX_IF,
+    COL_IDX_MAC,
+    COL_IDX_TYPE,
+    COL_IDX_VID,
+    COL_IDX_PKTS,
+    COL_IDX_BYTES,
+    COL_IDX_BW,
+    COL_IDX_PEAK_BW
+};
 
 #define COL_WIDTH_ID 2
+#define COL_WIDTH_IF 2
 #define COL_WIDTH_MAC (MAC_ADDRESS_STR_LEN - 1)
 #define COL_WIDTH_TYPE 6
 #define COL_WIDTH_VID 5
 #define COL_WIDTH_PKTS 7
-#define COL_WIDTH_BYTES 10
+#define COL_WIDTH_BYTES 8
 #define COL_WIDTH_BW 8
 #define COL_WIDTH_PEAK_BW 8
 
 static const std::string g_colWireHeaders1[] =
 {
+    "",
     "",
     "Dst MAC",
     "Type",
@@ -60,6 +66,7 @@ static const std::string g_colWireHeaders1[] =
 
 static const std::string g_colDataHeaders1[] =
 {
+    "",
     "",
     "Dst MAC",
     "Type",
@@ -74,6 +81,7 @@ static const std::string g_colDataHeaders1[] =
 static const std::string  g_colHeaders2[] =
 {
     "Id",
+    "IF",
     "Src MAC",
     "RSeq",
     "PCP",
@@ -86,6 +94,7 @@ static const std::string  g_colHeaders2[] =
 static const uint32_t g_colWidths[] =
 {
     COL_WIDTH_ID,
+    COL_WIDTH_IF,
     COL_WIDTH_MAC,
     COL_WIDTH_TYPE,
     COL_WIDTH_VID,
@@ -97,6 +106,7 @@ static const uint32_t g_colWidths[] =
 
 static const Align g_colAlign[] =
 {
+    AlignRight,
     AlignRight,
     AlignLeft,
     AlignLeft,
@@ -154,7 +164,7 @@ std::string PageL2::GetColumnHeader2(uint32_t colIdx)
 
 uint32_t PageL2::GetColumnCount(void)
 {
-    return 8;
+    return 9;
 }
 
 uint32_t PageL2::GetRowCount(void)
@@ -202,6 +212,9 @@ std::string PageL2::GetCellStringData(uint32_t entryIdx, uint32_t line, uint32_t
                 {
                     str = std::to_string(entryIdx);
                 }
+                break;
+                case COL_IDX_IF:
+                str = std::to_string(pkt.portId);
                 break;
                 case COL_IDX_MAC:
                 str = pkt.ethHdr.dstMac.ToString();

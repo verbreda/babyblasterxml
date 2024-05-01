@@ -3,22 +3,22 @@ The MIT License (MIT)
 
 Copyright (c) 2023 David Verbree
 
-Permission is hereby granted, free of charge, to any person obtaining a copy of 
-this software and associated documentation files (the "Software"), to deal in 
-the Software without restriction, including without limitation the rights to 
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
 use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
-the Software, and to permit persons to whom the Software is furnished to do so, 
+the Software, and to permit persons to whom the Software is furnished to do so,
 subject to the following conditions:
 
-The above copyright notice and this permission notice shall be included in all 
+The above copyright notice and this permission notice shall be included in all
 copies or substantial portions of the Software.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR 
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, 
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE 
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER 
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, 
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE 
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
@@ -26,16 +26,19 @@ SOFTWARE.
 #include "page_log.h"
 #include "data.h"
 
+enum Cols
+{
+    COL_IDX_NO = 0,
+    COL_IDX_IF,
+    COL_IDX_TIME,
+    COL_IDX_SRC,
+    COL_IDX_DST,
+    COL_IDX_PROTO,
+    COL_IDX_LEN
+};
 
-#define COL_IDX_NO 0
-#define COL_IDX_TIME 1
-#define COL_IDX_SRC 2
-#define COL_IDX_DST 3
-#define COL_IDX_PROTO 4
-#define COL_IDX_LEN 5
-
-PageLog::PageLog(WINDOW *pWin, uint32_t rows, uint32_t cols, Data &data) : 
-    PageBase(pWin, rows, cols, data, "Log"), 
+PageLog::PageLog(WINDOW *pWin, uint32_t rows, uint32_t cols, Data &data) :
+    PageBase(pWin, rows, cols, data, "Log"),
     TableDef(data.Config, HEADER_ROW_START, (rows-5)/2, cols)
 {
     m_selectedIdx = GetData().Log.Count();
@@ -65,6 +68,7 @@ void PageLog::Resize(uint32_t rows, uint32_t cols)
 static const std::string g_colHeaders[] =
 {
     "No",
+    "IF",
     "Time",
     "Source",
     "Destination",
@@ -75,30 +79,27 @@ static const std::string g_colHeaders[] =
 
 static const uint32_t g_colWidths[] =
 {
-    7, 17, MAC_ADDRESS_STR_LEN-1, MAC_ADDRESS_STR_LEN-1, 5, 4
+    6, 2, 17, MAC_ADDRESS_STR_LEN-1, MAC_ADDRESS_STR_LEN-1, 5, 4
 };
 
 static const Align g_colAlign[] =
 {
-    AlignRight, AlignLeft, AlignLeft, AlignLeft, AlignLeft, AlignRight
+    AlignRight, AlignRight, AlignLeft, AlignLeft, AlignLeft, AlignLeft, AlignRight
 };
 
 
 uint32_t PageLog::GetColumnWidth(uint32_t colIdx)
 {
-    assert(colIdx<6);
     return g_colWidths[colIdx];
 }
 
 Align PageLog::GetColumnAlignment(uint32_t colIdx)
 {
-    assert(colIdx<6);
     return g_colAlign[colIdx];
 }
 
 std::string PageLog::GetColumnHeader1(uint32_t colIdx)
 {
-    assert(colIdx<6);
     return g_colHeaders[colIdx];
 }
 
@@ -112,7 +113,7 @@ void PageLog::DrawHeaders()
 
 uint32_t PageLog::GetColumnCount(void)
 {
-    return 6;
+    return 7;
 }
 
 uint32_t PageLog::GetRowCount(void)
@@ -123,9 +124,6 @@ uint32_t PageLog::GetRowCount(void)
 
 std::string PageLog::GetCellStringData(uint32_t entryIdx, uint32_t line, uint32_t col)
 {
-    assert(col<6);
-    assert(line==0);
-
     std::string str = "";
     char tmpStr[32];
 
@@ -136,6 +134,9 @@ std::string PageLog::GetCellStringData(uint32_t entryIdx, uint32_t line, uint32_
         {
             case COL_IDX_NO:
             str = std::to_string(pEntry->pktNo);
+            break;
+            case COL_IDX_IF:
+            str = std::to_string(pEntry->pkt.portId);
             break;
             case COL_IDX_TIME:
             sprintf(tmpStr, "%ld.%06ld", pEntry->ts.tv_sec, pEntry->ts.tv_usec);
@@ -171,9 +172,6 @@ std::string PageLog::GetCellStringData(uint32_t entryIdx, uint32_t line, uint32_
 
 ThemeColor PageLog::GetCellForeColor(uint32_t entryIdx, uint32_t line, uint32_t col)
 {
-    assert(col<6);
-    assert(line==0);
-
     if(col == 0)
     {
         return THEME_COLOR_HEADER_FG;
@@ -192,7 +190,7 @@ ThemeColor PageLog::GetCellForeColor(uint32_t entryIdx, uint32_t line, uint32_t 
             {
                 return THEME_COLOR_HIGHLIGHTED_FG;
             }
-            else if((col == COL_IDX_SRC) && 
+            else if((col == COL_IDX_SRC) &&
                 GetData().IsMACMe(pEntry->pkt.ethHdr.srcMac))
             {
                 return THEME_COLOR_HIGHLIGHTED_FG;
@@ -215,12 +213,12 @@ void PageLog::DrawData()
 {
     GetData().Log.LockList();
     TableDef::DrawData(m_pWin);
-    
+
     SetThemeColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
     mvwhline(m_pWin, m_dividerRow, 0, 0, m_pageCols);
 
     LogEntry *pEntry = GetData().Log.GetItemFromHead(m_selectedIdx);
-    
+
     if(pEntry != NULL)
     {
         if(GetPacketView() == PacketViewHex)
@@ -231,7 +229,7 @@ void PageLog::DrawData()
         {
             m_pktDataRows = StrNewlineCount(pEntry->pkt.ToString());
         }
-        
+
         if(m_hexViewRowStartOffset + m_pktViewRowCount > m_pktDataRows)
         {
             m_hexViewRowStartOffset = 0;
@@ -244,10 +242,10 @@ void PageLog::DrawData()
         }
         else if(GetPacketView() == PacketViewDecode)
         {
-            DrawPacketDecodeView(pEntry->pkt, m_pktViewStartRow, 
+            DrawPacketDecodeView(pEntry->pkt, m_pktViewStartRow,
                 m_pktViewRowCount, m_hexViewRowStartOffset);
         }
-        
+
     }
     else
     {
@@ -257,12 +255,12 @@ void PageLog::DrawData()
     GetData().Log.UnlockList();
 
     SetThemeColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
-    mvwprintw(m_pWin, GetInputRow(), PAGE_INPUT_COL, 
+    mvwprintw(m_pWin, GetInputRow(), PAGE_INPUT_COL,
         "[C]lear; Ctrl+up/down to scroll; [TAB] toggle hex/decode view");
 
 }
 
-bool PageLog::OnKeyPress(int ch) 
+bool PageLog::OnKeyPress(int ch)
 {
     switch(ch)
     {
@@ -341,7 +339,7 @@ bool PageLog::OnKeyPress(int ch)
         default:
         break;
     };
-    
+
     return false;
 }
 
@@ -363,16 +361,16 @@ void PageLog::End()
     }
 }
 
-void PageLog::PageUp() 
-{ 
-    m_selectedIdx = 
+void PageLog::PageUp()
+{
+    m_selectedIdx =
         (m_selectedIdx >= PAGE_SCROLL_DEFAULT_COUNT) ?
         m_selectedIdx - PAGE_SCROLL_DEFAULT_COUNT :
         0;
 }
 
-void PageLog::PageDown() 
-{ 
+void PageLog::PageDown()
+{
     uint32_t cnt = GetData().Log.Count();
     if(cnt == 0)
     {
@@ -380,27 +378,27 @@ void PageLog::PageDown()
     }
     else
     {
-        m_selectedIdx = 
+        m_selectedIdx =
             (m_selectedIdx + PAGE_SCROLL_DEFAULT_COUNT < cnt) ?
             m_selectedIdx + PAGE_SCROLL_DEFAULT_COUNT :
             cnt - 1;
     }
 }
 
-void PageLog::LineUp() 
-{ 
-    m_selectedIdx = 
+void PageLog::LineUp()
+{
+    m_selectedIdx =
         (m_selectedIdx > 0) ?
         m_selectedIdx - 1 :
         0;
 }
 
-void PageLog::LineDown() 
-{ 
+void PageLog::LineDown()
+{
     uint32_t cnt = GetData().Log.Count();
     if(cnt > 0)
     {
-        m_selectedIdx = 
+        m_selectedIdx =
             (m_selectedIdx + 1 < cnt) ?
             m_selectedIdx + 1 :
             cnt - 1;

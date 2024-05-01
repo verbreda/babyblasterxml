@@ -3,22 +3,22 @@ The MIT License (MIT)
 
 Copyright (c) 2023 David Verbree
 
-Permission is hereby granted, free of charge, to any person obtaining a copy of 
-this software and associated documentation files (the "Software"), to deal in 
-the Software without restriction, including without limitation the rights to 
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
 use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
-the Software, and to permit persons to whom the Software is furnished to do so, 
+the Software, and to permit persons to whom the Software is furnished to do so,
 subject to the following conditions:
 
-The above copyright notice and this permission notice shall be included in all 
+The above copyright notice and this permission notice shall be included in all
 copies or substantial portions of the Software.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR 
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, 
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE 
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER 
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, 
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE 
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
@@ -26,29 +26,34 @@ SOFTWARE.
 #include "page_l3.h"
 #include "data.h"
 
-
-#define COL_IDX_ID 0
-#define COL_IDX_IP 1
-#define COL_IDX_PROTO 2
-#define COL_IDX_PORT 3
-#define COL_IDX_PKTS 4
-#define COL_IDX_BYTES 5
-#define COL_IDX_BW 6
-#define COL_IDX_PEAK_BW 7
+enum Col_e
+{
+    COL_IDX_ID = 0,
+    COL_IDX_IF,
+    COL_IDX_IP,
+    COL_IDX_PROTO,
+    COL_IDX_PORT,
+    COL_IDX_PKTS,
+    COL_IDX_BYTES,
+    COL_IDX_BW,
+    COL_IDX_PEAK_BW
+};
 
 
 #define COL_WIDTH_ID 2
+#define COL_WIDTH_IF 2
 #define COL_WIDTH_IP (IPV6_MAX_STR_LEN-1)
 #define COL_WIDTH_PROTO 4
 #define COL_WIDTH_PORT 6
 #define COL_WIDTH_PKTS 7
-#define COL_WIDTH_BYTES 10
+#define COL_WIDTH_BYTES 8
 #define COL_WIDTH_BW 8
 #define COL_WIDTH_PEAK_BW 8
 
 
 static const std::string g_colWireHeaders1[] =
 {
+    "",
     "",
     "Dst IP",
     "",
@@ -61,6 +66,7 @@ static const std::string g_colWireHeaders1[] =
 
 static const std::string g_colDataHeaders1[] =
 {
+    "",
     "",
     "Dst IP",
     "",
@@ -75,6 +81,7 @@ static const std::string g_colDataHeaders1[] =
 static const std::string  g_colHeaders2[] =
 {
     "Id",
+    "IF",
     "Src IP",
     "Proto",
     "SPort",
@@ -87,6 +94,7 @@ static const std::string  g_colHeaders2[] =
 static const uint32_t g_colWidths[] =
 {
     COL_WIDTH_ID,
+    COL_WIDTH_IF,
     COL_WIDTH_IP,
     COL_WIDTH_PROTO,
     COL_WIDTH_PORT,
@@ -99,6 +107,7 @@ static const uint32_t g_colWidths[] =
 static const Align g_colAlign[] =
 {
     AlignRight,
+    AlignRight,
     AlignLeft,
     AlignLeft,
     AlignRight,
@@ -108,8 +117,8 @@ static const Align g_colAlign[] =
     AlignRight
 };
 
-PageL3::PageL3(WINDOW *pWin, uint32_t rows, uint32_t cols, Data &data) : 
-    PageBase(pWin, rows, cols, data, "L3"), 
+PageL3::PageL3(WINDOW *pWin, uint32_t rows, uint32_t cols, Data &data) :
+    PageBase(pWin, rows, cols, data, "L3"),
     TableDef(data.Config, HEADER_ROW_START, rows-5, cols)
 {
 }
@@ -157,7 +166,7 @@ std::string PageL3::GetColumnHeader2(uint32_t colIdx)
 
 uint32_t PageL3::GetColumnCount(void)
 {
-    return 8;
+    return 9;
 }
 
 uint32_t PageL3::GetRowCount(void)
@@ -182,7 +191,7 @@ std::string PageL3::GetCellStringData(uint32_t entryIdx, uint32_t line, uint32_t
 {
     std::string str = "";
     char tmpStr[32];
-    
+
     struct StreamItem *pItem = GetData().Streams.GetItem(entryIdx);
 
     if((col == COL_IDX_ID) && (line == 0))
@@ -222,6 +231,9 @@ std::string PageL3::GetCellStringData(uint32_t entryIdx, uint32_t line, uint32_t
                 {
                     str = "(not layer 3)";
                 }
+                break;
+                case COL_IDX_IF:
+                str = std::to_string(pkt.portId);
                 break;
                 case COL_IDX_PROTO:
                 if(pkt.ipHdr.isValid)
@@ -300,7 +312,7 @@ std::string PageL3::GetCellStringData(uint32_t entryIdx, uint32_t line, uint32_t
                     str = std::string(tmpStr);
                 }
                 break;
-                
+
                 default:
                 break;
             }
@@ -385,12 +397,12 @@ ThemeColor PageL3::GetCellForeColor(uint32_t entryIdx, uint32_t line, uint32_t c
             {
                 return THEME_COLOR_OLD_FG;
             }
-            else if((col == COL_IDX_IP) && (line == 0) && 
+            else if((col == COL_IDX_IP) && (line == 0) &&
                 GetData().IsIPv4Me(pkt.ipHdr.dstAddress))
             {
                 return THEME_COLOR_HIGHLIGHTED_FG;
             }
-            else if((col == COL_IDX_IP) && (line == 1) && 
+            else if((col == COL_IDX_IP) && (line == 1) &&
                 GetData().IsIPv4Me(pkt.ipHdr.srcAddress))
             {
                 return THEME_COLOR_HIGHLIGHTED_FG;
@@ -419,10 +431,10 @@ void PageL3::DrawData()
 }
 
 
-bool PageL3::OnKeyPress(int ch) 
+bool PageL3::OnKeyPress(int ch)
 {
     struct StreamItem *pItem;
-    
+
     switch(ch)
     {
         case KEY_HOME:
@@ -512,7 +524,7 @@ bool PageL3::OnKeyPress(int ch)
         default:
         break;
     }
-    
+
     return false;
 }
 
