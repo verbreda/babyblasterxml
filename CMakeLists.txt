@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.13)
-project(babyshark VERSION 2.4 LANGUAGES CXX)
+project(babyshark VERSION 2.5 LANGUAGES CXX)
 
 find_program(XXD_BIN NAMES xxd)
 
