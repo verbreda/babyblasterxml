@@ -56,6 +56,7 @@ Status_t ConfigData::LoadFromXmlFile(std::string filePath)
                 pktDef.def.ethHdr.isCTagged = pPktDef->BoolAttribute("isVlanTagged");
                 pktDef.def.ethHdr.vid = pPktDef->UnsignedAttribute("vid", 1);
                 pktDef.def.ethHdr.pcp = pPktDef->UnsignedAttribute("pcp", 0);
+                pktDef.def.ethHdr.isRTagged = pPktDef->BoolAttribute("isRTagged");
                 pktDef.def.ipHdr.dstAddress.FromString(pPktDef->Attribute("dstIP"));
                 pktDef.def.ipHdr.srcAddress.FromString(pPktDef->Attribute("srcIP"));
                 pktDef.def.ipHdr.protocol = pPktDef->UnsignedAttribute("protocol");
@@ -63,6 +64,7 @@ Status_t ConfigData::LoadFromXmlFile(std::string filePath)
                 pktDef.def.udpHdr.srcPort = pPktDef->UnsignedAttribute("srcUdpPort");
                 pktDef.def.pktLenB = pPktDef->UnsignedAttribute("pktLenB", 0);
                 pktDef.def.payloadLen = pPktDef->UnsignedAttribute("payloadLenB", 0);
+
 
                 if((pktDef.def.pktLenB == 0) && (pktDef.def.payloadLen == 0))
                 {
@@ -136,6 +138,7 @@ Status_t ConfigData::SaveToXmlFile(std::string filePath)
         pPktDef->SetAttribute("isVlanTagged", it->def.ethHdr.isCTagged);
         pPktDef->SetAttribute("vid", it->def.ethHdr.vid);
         pPktDef->SetAttribute("pcp", it->def.ethHdr.pcp);
+        pPktDef->SetAttribute("isRTagged", it->def.ethHdr.isRTagged);
 
         pPktDef->SetAttribute("dstIP", it->def.ipHdr.dstAddress.ToString().c_str());
         pPktDef->SetAttribute("srcIP", it->def.ipHdr.srcAddress.ToString().c_str());
