@@ -81,7 +81,7 @@ class PortPCAP
     void SetRxCallback(fPCAPRecvCallback rxCallback, void * pRef);
     void SetTxCallback(fPCAPTransmitCallback txCallback, void * pRef);
 
-    PktDef TxPacket() { return m_txPktDef; }
+    PktDef & TxPacket() { return m_txPktDef; }
     void SetTxPacket(const PktDef &txPktDef);
     Status_t PortOpen();
     Status_t PortClose();

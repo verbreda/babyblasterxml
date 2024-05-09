@@ -3,22 +3,22 @@ The MIT License (MIT)
 
 Copyright (c) 2023 David Verbree
 
-Permission is hereby granted, free of charge, to any person obtaining a copy of 
-this software and associated documentation files (the "Software"), to deal in 
-the Software without restriction, including without limitation the rights to 
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
 use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
-the Software, and to permit persons to whom the Software is furnished to do so, 
+the Software, and to permit persons to whom the Software is furnished to do so,
 subject to the following conditions:
 
-The above copyright notice and this permission notice shall be included in all 
+The above copyright notice and this permission notice shall be included in all
 copies or substantial portions of the Software.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR 
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, 
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE 
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER 
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, 
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE 
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
@@ -32,44 +32,49 @@ SOFTWARE.
 #define COL_IDX_NAME 1
 #define COL_IDX_TX_STATUS 2
 #define COL_IDX_TX_PKT 3
+#define COL_IDX_TX_SEQ 4
 
 #define COL_WIDTH_ID 2
 #define COL_WIDTH_NAME IFNAMSIZ
 #define COL_WIDTH_TX_STATUS 9
 #define COL_WIDTH_TX_PKT 20
+#define COL_WIDTH_TX_SEQ 5
 
 
 #define COL_WIDTH_DEFS 20
 #define COL_DEFS_START (m_pageCols-COL_WIDTH_DEFS-1)
 
-static const std::string g_colHeaders[] = 
+static const std::string g_colHeaders[] =
 {
     "Id",
     "Interface",
-    "TX Status", 
-    "TX Pkt"
+    "TX Status",
+    "TX Pkt",
+    "SeqNo"
 };
 
-static const uint32_t g_colWidths[] = 
+static const uint32_t g_colWidths[] =
 {
     COL_WIDTH_ID,
     COL_WIDTH_NAME,
     COL_WIDTH_TX_STATUS,
-    COL_WIDTH_TX_PKT
+    COL_WIDTH_TX_PKT,
+    COL_WIDTH_TX_SEQ
 };
 
 
-static const Align g_colAlign[] = 
+static const Align g_colAlign[] =
 {
     AlignRight,
     AlignLeft,
     AlignLeft,
-    AlignLeft
+    AlignLeft,
+    AlignRight
 };
 
 
-PageGen::PageGen(WINDOW *pWin, uint32_t rows, uint32_t cols, Data &data) : 
-    PageBase(pWin, rows, cols, data, "Gen"), 
+PageGen::PageGen(WINDOW *pWin, uint32_t rows, uint32_t cols, Data &data) :
+    PageBase(pWin, rows, cols, data, "Gen"),
     TableDef(data.Config, HEADER_ROW_START, rows-5, cols)
 {
 }
@@ -99,7 +104,7 @@ std::string PageGen::GetColumnHeader1(uint32_t colIdx)
 
 uint32_t PageGen::GetColumnCount(void)
 {
-    return 4;
+    return 5;
 }
 
 uint32_t PageGen::GetRowCount(void)
@@ -138,6 +143,10 @@ std::string PageGen::GetCellStringData(uint32_t entryIdx, uint32_t line, uint32_
 
             case COL_IDX_TX_PKT:
             str = pEntry->TxPacket().name;
+            break;
+
+            case COL_IDX_TX_SEQ:
+            str = std::to_string(pEntry->TxPacket().def.ethHdr.seqNo);
             break;
 
             default:
@@ -197,7 +206,7 @@ void PageGen::DrawData()
     SetThemeColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
     mvwprintw(m_pWin, row++, COL_DEFS_START, "Definitions");
     mvwhline(m_pWin, row++, COL_DEFS_START, 0, COL_WIDTH_DEFS);
-    
+
     SetThemeColor(THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
 
     char ch = 'a';
@@ -212,7 +221,7 @@ void PageGen::DrawData()
 
 
     SetThemeColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
-    mvwprintw(m_pWin, GetInputRow(), PAGE_INPUT_COL, "[Space] to toggle transmit on interface");
+    mvwprintw(m_pWin, GetInputRow(), PAGE_INPUT_COL, "[Space] to toggle transmit; [R] to reset seq no");
 
 }
 
@@ -222,7 +231,7 @@ void PageGen::DrawHeaders()
     TableDef::DrawHeaders(m_pWin);
 }
 
-bool PageGen::OnKeyPress(int ch) 
+bool PageGen::OnKeyPress(int ch)
 {
     uint32_t selectedPort = GetData().Ports.SelectedIdx();
 
@@ -263,6 +272,10 @@ bool PageGen::OnKeyPress(int ch)
             }
 
             return true;
+            break;
+
+            case 'R':
+            GetData().Ports[selectedPort]->TxPacket().def.ethHdr.seqNo = 0;
             break;
 
             case KEY_UP:
