@@ -20,9 +20,11 @@ SET(CMAKE_COLOR_DIAGNOSTICS ON)
 
 add_compile_definitions(VERSION=\"${CMAKE_PROJECT_VERSION}\")
 
-
-# Build libraries
-add_subdirectory(googletest-src EXCLUDE_FROM_ALL)
+if (CMAKE_BUILD_TYPE MATCHES "tests")
+	add_subdirectory(googletest-src EXCLUDE_FROM_ALL)
+  SET(CMAKE_CXX_FLAGS  "${CMAKE_CXX_FLAGS} -fprofile-arcs -ftest-coverage")
+  SET(CMAKE_EXE_LINKER_FLAGS  "${CMAKE_EXE_LINKER_FLAGS} -lgcov --coverage")
+endif()
 
 include_directories(PRIVATE src pages/src parsers/src)
 add_subdirectory(pages)
