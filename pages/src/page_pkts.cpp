@@ -209,7 +209,7 @@ void PagePkts::DrawData()
                 pkt.def.ethHdr.isRTagged ? "true": "false");
 
             SetThemeColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
-            mvwprintw(m_pWin, GetInputRow(), PAGE_INPUT_COL, "[TAB] preview/edit; [N]ew pkt def; [S]ave config");
+            mvwprintw(m_pWin, GetInputRow(), PAGE_INPUT_COL, "[TAB] preview/edit; [N]ew pkt def; [C]opy pkt def; [S]ave config");
         }
         else if(m_pktView == PacketViewHex)
         {
@@ -264,6 +264,21 @@ bool PagePkts::OnKeyPress(int ch)
             else
             {
                 m_pktView = PacketViewEdit;
+            }
+            return true;
+            break;
+
+            case 'C':
+            SetThemeColor(THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
+            if(STATUS_OK == InputStr("Copied pkt def description: ", tmpStr, 32))
+            {
+                d = GetConfig().PacketDefs.at(selectedIdx);
+                d.name = std::string(tmpStr);
+                GetConfig().PacketDefs.push_back(d);
+            }
+            else
+            {
+                ErrorMsg("ERROR: invalid pkt description");
             }
             return true;
             break;
@@ -392,7 +407,7 @@ bool PagePkts::OnKeyPress(int ch)
             case 'n':
                 if(STATUS_OK != InputU32("No threads [1-10]: ", &GetConfig().PacketDefs.at(selectedIdx).noThreads, 1, 10))
                 {
-                    ErrorMsg("ERROR: invalid no of threaeds.");
+                    ErrorMsg("ERROR: invalid no of threads.");
                 }
                 return true;
                 break;
