@@ -75,10 +75,8 @@ struct PktParser
                 maxLength += 6;
             }
         }
-        else
-        {
-            return 0;
-        }
+        
+        return maxLength;
     }
 
     uint32_t GetPktMinLen(void)
