@@ -62,15 +62,17 @@ struct PktParser
 
     uint32_t GetPktMaxLen(void)
     {
+        uint32_t maxLength = 1514; //untagged max len
+        
         if(ethHdr.isValid)
         {
             if(ethHdr.isCTagged)
             {
-                return 1518;
+                maxLength += 4;
             }
-            else
+            if(ethHdr.isRTagged)
             {
-                return 1514;
+                maxLength += 6;
             }
         }
         else
@@ -89,15 +91,16 @@ struct PktParser
         uint32_t overheadB = 0;
         if(ethHdr.isValid)
         {
+            overheadB += 14;
             if(ethHdr.isCTagged)
             {
-                overheadB += 18;
+                overheadB += 4;
             }
-            else
+            if(ethHdr.isRTagged)
             {
-                overheadB += 14;
+                overheadB += 6;
             }
-
+            
             if(ipHdr.isValid)
             {
                 overheadB += 20;

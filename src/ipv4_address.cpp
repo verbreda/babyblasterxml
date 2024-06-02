@@ -25,6 +25,7 @@ SOFTWARE.
 #include "ipv4_address.h"
 #include <cstring>
 #include <cstdio>
+#include "mac_address.h"
 
 IPv4Address::IPv4Address()
 {
@@ -62,6 +63,18 @@ bool IPv4Address::IsMulticast(void)
     }
 }
 
+MACAddress IPv4Address::ToMulticastMac(void)
+{
+    uint8_t newMac[MAC_ADDRESS_SIZE];
+    newMac[0] = 0x01;
+    newMac[1] = 0x00;
+    newMac[2] = 0x5E;
+    newMac[3] = ipAddr[1] & 0x7F;
+    newMac[4] = ipAddr[2];
+    newMac[5] = ipAddr[3];
+    return MACAddress(newMac);
+}
+
 Status_t IPv4Address::FromString(const char * const str)
 {
     if(4 == sscanf(str, IPV4_FORMAT, 
@@ -79,6 +92,7 @@ uint32_t IPv4Address::ToUint32(void)
 {
     return PACK_U32_ARR(ipAddr, 0);
 }
+
 
 void IPv4Address::FromUint32(uint32_t val)
 {

@@ -33,6 +33,7 @@ SOFTWARE.
 
 #include "common.h"
 #include <string>
+#include "mac_address.h"
 
 
 class IPv4Address
@@ -72,6 +73,8 @@ class IPv4Address
     bool operator<=(const IPv4Address& other);
 
     bool IsMulticast(void);
+
+    MACAddress ToMulticastMac(void);
 };
 
 #endif

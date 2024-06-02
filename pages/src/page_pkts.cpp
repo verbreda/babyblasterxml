@@ -343,6 +343,13 @@ bool PagePkts::OnKeyPress(int ch)
                 {
                     ErrorMsg("ERROR: invalid IPv4 address.");
                 }
+                else
+                {
+                    if(pDef->ipHdr.dstAddress.IsMulticast())
+                    {
+                        pDef->ethHdr.dstMac = pDef->ipHdr.dstAddress.ToMulticastMac();
+                    }
+                }
                 return true;
                 break;
 
