@@ -7,7 +7,7 @@ message("${CMAKE_PROJECT_NAME} version ${CMAKE_PROJECT_VERSION}")
 
 FILE(GLOB CPP_SOURCES_NO_MAIN src/*.cpp)
 LIST(REMOVE_ITEM CPP_SOURCES_NO_MAIN
-  ${CMAKE_CURRENT_SOURCE_DIR}/src/main.cpp)
+  ${CMAKE_SOURCE_DIR}/src/main.cpp)
 
 SET(CMAKE_CXX_STANDARD 17)
 SET(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -37,8 +37,8 @@ target_link_libraries(${CMAKE_PROJECT_NAME} PRIVATE commonlib parserslib pagesli
 
 add_custom_command(
     OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/help.cpp
-    DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/help.txt
-    COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/scripts/gen_help_cpp.sh ${CMAKE_CURRENT_SOURCE_DIR}/help.txt ${CMAKE_CURRENT_BINARY_DIR}/help.cpp)
+    DEPENDS ${CMAKE_SOURCE_DIR}/help.txt
+    COMMAND ${CMAKE_SOURCE_DIR}/scripts/gen_help_cpp.sh ${CMAKE_SOURCE_DIR}/help.txt ${CMAKE_CURRENT_BINARY_DIR}/help.cpp)
 
 #Install instructions for main executable
 install(TARGETS ${CMAKE_PROJECT_NAME}
@@ -46,9 +46,12 @@ COMPONENT linapp
 DESTINATION "/usr/sbin"
 CONFIGURATIONS Release Debug)
 
+install(CODE "execute_process(COMMAND ${CMAKE_SOURCE_DIR}/scripts/postinst)")
+
 # Build debian package
 SET(CPACK_GENERATOR "DEB")
 SET(CPACK_DEBIAN_PACKAGE_MAINTAINER "David Verbree") #required
 SET(CPACK_DEBIAN_PACKAGE_DEPENDS "libpcap-dev (>=1.0), libncurses-dev (>=6.0), libc6-dev (>=2.0)")
-SET(CPACK_DEBIAN_PACKAGE_CONTROL_EXTRA "${CMAKE_CURRENT_SOURCE_DIR}/scripts/postinst;")
+SET(CPACK_DEBIAN_PACKAGE_CONTROL_EXTRA "${CMAKE_SOURCE_DIR}/scripts/postinst;")
 INCLUDE(CPack)
+

@@ -53,7 +53,7 @@ void IPv4Address::Zero()
 
 bool IPv4Address::IsMulticast(void)
 {
-    if(ipAddr[0] & 0xe0)
+    if((ipAddr[0] & 0xe0) == 0xe0)
     {
         return true;
     }
