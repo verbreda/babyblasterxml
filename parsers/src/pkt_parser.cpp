@@ -119,7 +119,7 @@ Status_t PktParser::Parse(uint8_t * pPkt, uint32_t pktLen)
     }
 }
 
-uint32_t PktParser::Build(uint8_t *pPktBuffer, uint8_t * pPayload, uint32_t payloadLen)
+uint32_t PktParser::Build(uint8_t *pPktBuffer, uint8_t * pPayload)
 {
     if((udpHdr.isValid) && (ipHdr.isValid) && ethHdr.isValid)
     {

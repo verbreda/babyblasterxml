@@ -153,7 +153,7 @@ struct PktParser
 
     Status_t Parse(uint8_t * pPkt, uint32_t pktLen);
 
-    uint32_t Build(uint8_t *pPktBuffer, uint8_t * pPayload, uint32_t payloadLen);
+    uint32_t Build(uint8_t *pPktBuffer, uint8_t * pPayload);
 
 
     bool IsEqual(const PktParser &other)

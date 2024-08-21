@@ -214,7 +214,8 @@ void PagePkts::DrawData()
         else if(m_pktView == PacketViewHex)
         {
             m_pktDataRows = pkt.def.pktLenB/16;
-            pkt.def.payloadLen = pkt.def.pktLenB - 18 - 20 - 8;
+
+            pkt.def.payloadLen = pkt.def.pktLenB - pkt.def.GetPktOverhead();
 
             static uint32_t seqNo = 0;
             uint8_t payload[ETH_MAX_PKT_LEN_B];
@@ -224,7 +225,7 @@ void PagePkts::DrawData()
             {
                 payload[i] = (uint8_t)(seqNo+i)%255;
             }
-            pkt.def.Build(pkt.def.lastPacket, payload,  pkt.def.payloadLen);
+            pkt.def.Build(pkt.def.lastPacket, payload);
 
             DrawPacketHexView(pkt.def, PKT_VIEW_START, PAGE_PKTS_COL_FIELD_START,
                 PKT_VIEW_ROWS,

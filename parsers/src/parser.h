@@ -45,7 +45,7 @@ struct Parser
 
     
     virtual uint32_t Build(uint8_t *pPacket, uint32_t packetMaxLen, 
-        uint8_t *pPayload, uint32_t payloadLenBytes)
+        uint8_t *pPayload)
     { 
         return 0; 
     }

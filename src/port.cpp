@@ -239,7 +239,7 @@ void PortPCAP::transmitThread()
             payload[i] = (uint8_t)(seqNo%255);
         }
 
-        uint32_t pktLen = m_txPktDef.def.Build(pPacket, payload, m_txPktDef.def.payloadLen);
+        uint32_t pktLen = m_txPktDef.def.Build(pPacket, payload);
 
         pcap_inject(m_pcap, pPacket, pktLen);
         m_mutex.unlock();
