@@ -300,27 +300,6 @@ Status_t PortPCAP::StartTransmit()
 {
     if(m_txPktDef.name != "undefined")
     {
-        m_txPktDef.def.payloadLen = m_txPktDef.def.pktLenB;
-
-        if(m_txPktDef.def.ethHdr.isValid)
-        {
-            m_txPktDef.def.payloadLen -= 14;
-            if(m_txPktDef.def.ethHdr.isCTagged)
-            {
-                m_txPktDef.def.payloadLen -= 4;
-            }
-
-            if(m_txPktDef.def.ipHdr.isValid)
-            {
-                m_txPktDef.def.payloadLen -= 20;
-
-                if(m_txPktDef.def.udpHdr.isValid)
-                {
-                    m_txPktDef.def.payloadLen -= 8;
-                }
-            }
-        }
-
         isTxActive = true;
 
         for(uint32_t i=0; i< m_txPktDef.noThreads; i++)
