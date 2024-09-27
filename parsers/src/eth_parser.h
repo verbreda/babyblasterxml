@@ -78,7 +78,7 @@ struct EthParser: public Parser
     bool isCTagged;
     bool isRTagged;
     bool isSTagged;
-    uint32_t seqNo;
+    uint16_t seqNo;
     uint8_t pcp;
     uint8_t spcp;
     bool dei;

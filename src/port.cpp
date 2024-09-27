@@ -228,10 +228,10 @@ void PortPCAP::transmitThread()
     while(isTxActive)
     {
         m_mutex.lock();
-        uint32_t seqNo = m_txPktDef.def.ethHdr.seqNo;
+        uint16_t seqNo = m_txPktDef.def.ethHdr.seqNo;
         m_txPktDef.def.ethHdr.seqNo++;
 
-        UNPACK_U32_ARR(payload, 0, seqNo);
+        UNPACK_U32_ARR(payload, 0, (uint32_t)seqNo);
 
         for(uint32_t i=4; i< m_txPktDef.def.payloadLen; i++)
         {
@@ -300,6 +300,27 @@ Status_t PortPCAP::StartTransmit()
 {
     if(m_txPktDef.name != "undefined")
     {
+        m_txPktDef.def.payloadLen = m_txPktDef.def.pktLenB;
+
+        if(m_txPktDef.def.ethHdr.isValid)
+        {
+            m_txPktDef.def.payloadLen -= 14;
+            if(m_txPktDef.def.ethHdr.isCTagged)
+            {
+                m_txPktDef.def.payloadLen -= 4;
+            }
+
+            if(m_txPktDef.def.ipHdr.isValid)
+            {
+                m_txPktDef.def.payloadLen -= 20;
+
+                if(m_txPktDef.def.udpHdr.isValid)
+                {
+                    m_txPktDef.def.payloadLen -= 8;
+                }
+            }
+        }
+
         isTxActive = true;
 
         for(uint32_t i=0; i< m_txPktDef.noThreads; i++)

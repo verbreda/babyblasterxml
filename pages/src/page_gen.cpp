@@ -221,7 +221,7 @@ void PageGen::DrawData()
 
 
     SetThemeColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
-    mvwprintw(m_pWin, GetInputRow(), PAGE_INPUT_COL, "[Space] to toggle transmit; [R] to reset seq no");
+    mvwprintw(m_pWin, GetInputRow(), PAGE_INPUT_COL, "[Space] transmit; [R]eset seq no; Reset [A]ll seq nos; [+/-] seq");
 
 }
 
@@ -277,6 +277,24 @@ bool PageGen::OnKeyPress(int ch)
             case 'R':
             GetData().Ports[selectedPort]->TxPacket().def.ethHdr.seqNo = 0;
             break;
+
+            case '+':
+                GetData().Ports[selectedPort]->TxPacket().def.ethHdr.seqNo++;
+                break;
+
+            case '-':
+                GetData().Ports[selectedPort]->TxPacket().def.ethHdr.seqNo--;
+                break;
+
+            case 'A':
+                for (size_t i = 0; i < GetData().Ports.size(); i++)
+                {
+                    if (GetData().Ports[i]->TxPacket().def.ethHdr.isRTagged)
+                    {
+                        GetData().Ports[i]->TxPacket().def.ethHdr.seqNo = 0;
+                    }
+                }
+                break;
 
             case KEY_UP:
             GetData().Ports.LineUp();
