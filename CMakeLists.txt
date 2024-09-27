@@ -46,7 +46,9 @@ COMPONENT linapp
 DESTINATION "/usr/sbin"
 CONFIGURATIONS Release Debug)
 
-install(CODE "execute_process(COMMAND ${CMAKE_SOURCE_DIR}/scripts/postinst)")
+install(CODE 
+COMPONENT linapp 
+"execute_process(COMMAND ${CMAKE_SOURCE_DIR}/scripts/postinst)")
 
 # Build debian package
 SET(CPACK_GENERATOR "DEB")
