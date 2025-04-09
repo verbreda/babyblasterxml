@@ -63,7 +63,7 @@ class PortPCAP
 
     public:
     uint32_t id;
-    char ifName[IFNAMSIZ];
+    char ifName[256];
     MACAddress macAddress;
     IPv4Address ipAddress;
     fPCAPRecvCallback m_rxCallback;
