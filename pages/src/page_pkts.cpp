@@ -28,17 +28,197 @@ SOFTWARE.
 
 #define PAGE_PKTS_COL_LIST_START (COL_S + COL_S_WIDTH + COL_GAP)
 
-#define PAGE_PKTS_COL_LIST_WIDTH 20
+#define PAGE_PKTS_COL_LIST_WIDTH 24
 
 #define PAGE_PKTS_COL_FIELD_START PAGE_PKTS_COL_LIST_START + PAGE_PKTS_COL_LIST_WIDTH + COL_GAP
-#define PAGE_PKTS_COL_FIELD_WIDTH 18
+#define PAGE_PKTS_COL_FIELD_WIDTH 24
 #define PAGE_PKTS_COL_VALUE_START PAGE_PKTS_COL_FIELD_START + PAGE_PKTS_COL_FIELD_WIDTH + COL_GAP
 #define PAGE_PKTS_COL_VALUE_WIDTH 18
+
 
 #define DATA_ROW_START 3
 
 #define PKT_VIEW_START (DATA_ROW_START)
 #define PKT_VIEW_ROWS (GetInputRow()-PKT_VIEW_START-1)
+
+
+
+
+
+static Status_t inputName(PktDef &def)
+{
+    char tmpStr[32];
+    Status_t retval = InputStr("Rename pkt def: ", tmpStr, 32);
+    if(retval == STATUS_OK)
+    {
+        def.name = std::string(tmpStr);
+    }
+    return retval;
+}
+static Status_t inputDstMac(PktDef &def)
+{
+    return InputMACAddress("Dst MAC address: ", def.def.ethHdr.dstMac);
+}
+static Status_t inputSrcMac(PktDef &def)
+{
+    return InputMACAddress("Src MAC address: ", def.def.ethHdr.srcMac);
+}
+static Status_t inputVlanTagged(PktDef &def)
+{
+    def.def.ethHdr.isCTagged = !def.def.ethHdr.isCTagged;
+    return STATUS_OK;
+}
+static Status_t inputVID(PktDef &def)
+{
+    return InputU16("Enter VID [0-4096]: ", &def.def.ethHdr.vid, 0, 4096);
+}
+static Status_t inputDSCP(PktDef &def)
+{
+    return InputU8("Enter DSCP (ToS) [0-63]: ", &def.def.ipHdr.DSCP, 0, 64);
+}
+static Status_t inputECN(PktDef &def)
+{
+    return InputU8("Enter ECN [0-3]: ", &def.def.ipHdr.ECN, 0, 4);
+}
+
+static Status_t inputPCP(PktDef &def)
+{
+    return InputU8("Enter PCP [0-7]: ", &def.def.ethHdr.pcp, 0, 7);
+}
+static Status_t inputDstIp(PktDef &def)
+{
+    Status_t retval = InputIPv4Address("Dst IPv4 address: ", def.def.ipHdr.dstAddress);
+    if(retval == STATUS_OK)
+    {
+        if(def.def.ipHdr.dstAddress.IsMulticast())
+        {
+            def.def.ethHdr.dstMac = def.def.ipHdr.dstAddress.ToMulticastMac();
+        }
+    }
+    return retval;
+}
+static Status_t inputSrcIp(PktDef &def)
+{
+    return InputIPv4Address("Src IPv4 address: ", def.def.ipHdr.srcAddress);
+}
+static Status_t inputDstUdpPort(PktDef &def)
+{
+    return InputU16("Dst UDP port: ", &def.def.udpHdr.dstPort, 0, UINT16_MAX);
+}
+static Status_t inputSrcUdpPort(PktDef &def)
+{
+    return InputU16("Src UDP port: ", &def.def.udpHdr.srcPort, 0, UINT16_MAX);
+}
+static Status_t inputPktLenB(PktDef &def)
+{
+    char tmpStr[32];
+    sprintf(tmpStr, "Pkt len (B) [%u-%u]: ",
+        def.def.GetPktMinLen(), def.def.GetPktMaxLen());
+
+    Status_t retval = InputU32(tmpStr, &def.def.pktLenB, 
+        def.def.GetPktMinLen(), def.def.GetPktMaxLen());
+    if(retval == STATUS_OK)
+    {
+        def.def.PktLenToPayloadLen();
+    }
+    return retval;
+}
+static Status_t inputPayLenB(PktDef &def)
+{
+    char tmpStr[32];
+    sprintf(tmpStr, "Payload len (B) [%u-%u]: ", def.def.GetPayloadMinLen(), 
+        def.def.GetPayloadMaxLen());
+    Status_t retval = InputU32(tmpStr, &def.def.payloadLen,
+        def.def.GetPayloadMinLen(), def.def.GetPayloadMaxLen());
+    if(retval == STATUS_OK)
+    {
+        def.def.PayloadLenToPktLen();
+    }
+    return retval;
+}
+static Status_t inputPeriodUs(PktDef &def)
+{
+    return InputU32("Period (us): ", &def.periodUS, 0, 10000000u);
+}
+static Status_t inputNoThreads(PktDef &def)
+{
+    return InputU32("No threads [1-32]: ", &def.noThreads, 1, 32);
+}
+static Status_t inputRTagged(PktDef &def)
+{
+    def.def.ethHdr.isRTagged = ! def.def.ethHdr.isRTagged;
+    return STATUS_OK;
+}
+
+static std::string displayName(PktDef &def)
+{
+    return def.name;
+}
+static std::string displayDstMac(PktDef &def)
+{
+    return def.def.ethHdr.dstMac.ToString();
+}
+static std::string displaySrcMac(PktDef &def)
+{
+    return def.def.ethHdr.srcMac.ToString();
+}
+static std::string displayRTagged(PktDef &def)
+{
+    return (def.def.ethHdr.isRTagged)? "true" : "false";
+}
+static std::string displayVlanTagged(PktDef &def)
+{
+    return (def.def.ethHdr.isCTagged)? "true" : "false";
+}
+static std::string displayVID(PktDef &def)
+{
+    return std::to_string(def.def.ethHdr.vid);
+}
+static std::string displayPCP(PktDef &def)
+{
+    return std::to_string(def.def.ethHdr.pcp);
+}
+static std::string displaySrcIp(PktDef &def)
+{
+    return def.def.ipHdr.srcAddress.ToString();
+}
+static std::string displayDstIp(PktDef &def)
+{
+    return def.def.ipHdr.dstAddress.ToString();
+}
+static std::string displayDSCP(PktDef &def)
+{
+    return std::to_string(def.def.ipHdr.DSCP);
+}
+static std::string displayECN(PktDef &def)
+{
+    return std::to_string(def.def.ipHdr.ECN);
+}
+static std::string displaySrcUdpPort(PktDef &def)
+{
+    return std::to_string(def.def.udpHdr.srcPort);
+}
+static std::string displayDstUdpPort(PktDef &def)
+{
+    return std::to_string(def.def.udpHdr.dstPort);
+}
+static std::string displayPktLenB(PktDef &def)
+{
+    return std::to_string(def.def.pktLenB);
+}
+static std::string displayPayLenB(PktDef &def)
+{
+    return std::to_string(def.def.payloadLen);
+}
+static std::string displayPeriodUS(PktDef &def)
+{
+    return std::to_string(def.periodUS);
+}
+static std::string displayNoThreads(PktDef &def)
+{
+    return std::to_string(def.noThreads);
+}
+
 
 PagePkts::PagePkts(WINDOW *pWin, uint32_t rows, uint32_t cols, Data &data) :
     PageBase(pWin, rows, cols, data, "Pkts")
@@ -46,6 +226,24 @@ PagePkts::PagePkts(WINDOW *pWin, uint32_t rows, uint32_t cols, Data &data) :
     m_pktView = PacketViewEdit;
     m_hexViewRowStartOffset = 0;
     m_pktDataRows = 0;
+    m_fields.push_back({"Name", &inputName, &displayName});
+    m_fields.push_back({"Dst MAC address", &inputDstMac, &displayDstMac});
+    m_fields.push_back({"Src MAC address", &inputSrcMac, &displaySrcMac});
+    m_fields.push_back({"R-tagged", &inputRTagged, &displayRTagged});
+    m_fields.push_back({"VLAN-tagged", &inputVlanTagged, &displayVlanTagged});
+    m_fields.push_back({"VLAN ID", &inputVID, &displayVID});
+    m_fields.push_back({"PCP [0-7]", &inputPCP, &displayPCP});
+    m_fields.push_back({"Src IPv4 address", &inputSrcIp, &displaySrcIp});
+    m_fields.push_back({"Dst IPv4 address", &inputDstIp, &displayDstIp});
+    m_fields.push_back({"Src UDP port", &inputSrcUdpPort, &displaySrcUdpPort});
+    m_fields.push_back({"Dst UDP port", &inputDstUdpPort, &displayDstUdpPort});
+    m_fields.push_back({"DSCP (ToS) [0-63]", &inputDSCP, &displayDSCP});
+    m_fields.push_back({"ECN [0-3]", &inputECN, &displayECN});
+    m_fields.push_back({"Packet len (B)", &inputPktLenB, &displayPktLenB});
+    m_fields.push_back({"Payload len (B)", &inputPayLenB, &displayPayLenB});
+    m_fields.push_back({"Period (us)", &inputPeriodUs, &displayPeriodUS});
+    m_fields.push_back({"No. threads [1-64]", &inputNoThreads, &displayNoThreads});
+    
 }
 
 
@@ -64,66 +262,8 @@ void PagePkts::DrawHeaders()
         mvwhline(m_pWin, row+1, PAGE_PKTS_COL_FIELD_START, 0, PAGE_PKTS_COL_FIELD_WIDTH);
         mvwprintw(m_pWin, row, PAGE_PKTS_COL_VALUE_START, "%-*s", PAGE_PKTS_COL_VALUE_WIDTH, "Values");
         mvwhline(m_pWin, row+1, PAGE_PKTS_COL_VALUE_START, 0, PAGE_PKTS_COL_VALUE_WIDTH);
-
-        row = DATA_ROW_START;
-
-        char itemNo = 'a';
-
-        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_FIELD_START, "%c. %-*s", itemNo++,
-            PAGE_PKTS_COL_FIELD_WIDTH,
-            "Name");
-
-        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_FIELD_START, "%c. %-*s", itemNo++,
-            PAGE_PKTS_COL_FIELD_WIDTH,
-            "Dst MAC");
-        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_FIELD_START, "%c. %-*s", itemNo++,
-            PAGE_PKTS_COL_FIELD_WIDTH,
-            "Src MAC");
-
-        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_FIELD_START, "%c. %-*s", itemNo++,
-            PAGE_PKTS_COL_FIELD_WIDTH,
-            "VLAN tagged");
-        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_FIELD_START, "%c. %-*s", itemNo++,
-            PAGE_PKTS_COL_FIELD_WIDTH,
-            "VID");
-        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_FIELD_START, "%c. %-*s", itemNo++,
-            PAGE_PKTS_COL_FIELD_WIDTH,
-            "PCP");
-
-        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_FIELD_START, "%c. %-*s", itemNo++,
-            PAGE_PKTS_COL_FIELD_WIDTH,
-            "Dst IP");
-        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_FIELD_START, "%c. %-*s", itemNo++,
-            PAGE_PKTS_COL_FIELD_WIDTH,
-            "Src IP");
-
-        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_FIELD_START, "%c. %-*s", itemNo++,
-            PAGE_PKTS_COL_FIELD_WIDTH,
-            "Dst UDP Port");
-        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_FIELD_START, "%c. %-*s", itemNo++,
-            PAGE_PKTS_COL_FIELD_WIDTH,
-            "Src UDP Port");
-
-        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_FIELD_START, "%c. %-*s", itemNo++,
-            PAGE_PKTS_COL_FIELD_WIDTH,
-            "Pkt len (B)");
-
-        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_FIELD_START, "%c. %-*s", itemNo++,
-            PAGE_PKTS_COL_FIELD_WIDTH,
-            "Payload len (B)");
-
-        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_FIELD_START, "%c. %-*s", itemNo++,
-            PAGE_PKTS_COL_FIELD_WIDTH,
-            "Period (us)");
-
-        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_FIELD_START, "%c. %-*s", itemNo++,
-            PAGE_PKTS_COL_FIELD_WIDTH,
-            "No threads");
-
-        mvwprintw(m_pWin, row++, PAGE_PKTS_COL_FIELD_START, "%c. %-*s", itemNo++,
-            PAGE_PKTS_COL_FIELD_WIDTH,
-            "R tagged");
     }
+
     else if(m_pktView == PacketViewHex)
     {
 
@@ -161,58 +301,37 @@ void PagePkts::DrawData()
 
     row = DATA_ROW_START;
 
-
-    if(selectedIdx < GetConfig().PacketDefs.size())
+    if(m_pktView == PacketViewEdit)
     {
-        PktDef &pkt = GetConfig().PacketDefs.at(selectedIdx);
-
-
-
-        if(m_pktView == PacketViewEdit)
+        if(selectedIdx < GetConfig().PacketDefs.size())
         {
-            SetThemeColor(THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
+            PktDef &pkt = GetConfig().PacketDefs.at(selectedIdx);
 
-            mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*s", PAGE_PKTS_COL_VALUE_WIDTH, pkt.name.c_str());
+            for(size_t i = 0; i < m_fields.size(); i++)
+            {
+                char ch = 'a' + i;
 
-            mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*s",
-                PAGE_PKTS_COL_VALUE_WIDTH, pkt.def.ethHdr.dstMac.ToString().c_str());
-            mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*s",
-                PAGE_PKTS_COL_VALUE_WIDTH, pkt.def.ethHdr.srcMac.ToString().c_str());
+                SetThemeColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
+                mvwprintw(m_pWin, row, PAGE_PKTS_COL_FIELD_START, "%c. %-*s", ch,
+                    PAGE_PKTS_COL_FIELD_WIDTH, m_fields[i].fieldName.c_str());
+                
+                SetThemeColor(THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
+                mvwprintw(m_pWin, row, PAGE_PKTS_COL_VALUE_START, "%-*s", PAGE_PKTS_COL_VALUE_WIDTH, 
+                    m_fields[i].displayFunc(pkt).c_str());
 
-            mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*s", PAGE_PKTS_COL_VALUE_WIDTH,
-                pkt.def.ethHdr.isCTagged ? "true": "false");
-            mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*u", PAGE_PKTS_COL_VALUE_WIDTH,
-                pkt.def.ethHdr.vid);
-            mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*u", PAGE_PKTS_COL_VALUE_WIDTH,
-                pkt.def.ethHdr.pcp);
-
-            mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*s",
-                PAGE_PKTS_COL_VALUE_WIDTH, pkt.def.ipHdr.dstAddress.ToString().c_str());
-            mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*s",
-                PAGE_PKTS_COL_VALUE_WIDTH, pkt.def.ipHdr.srcAddress.ToString().c_str());
-
-            mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*s", PAGE_PKTS_COL_VALUE_WIDTH,
-                UDPPortToStr(pkt.def.udpHdr.dstPort).c_str());
-
-            mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*s", PAGE_PKTS_COL_VALUE_WIDTH,
-                UDPPortToStr(pkt.def.udpHdr.srcPort).c_str());
-
-            mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*u", PAGE_PKTS_COL_VALUE_WIDTH, pkt.def.pktLenB);
-
-            mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*u", PAGE_PKTS_COL_VALUE_WIDTH, pkt.def.payloadLen);
-
-            mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*u", PAGE_PKTS_COL_VALUE_WIDTH, pkt.periodUS);
-
-            mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*u", PAGE_PKTS_COL_VALUE_WIDTH, pkt.noThreads);
-
-            mvwprintw(m_pWin, row++, PAGE_PKTS_COL_VALUE_START, "%-*s", PAGE_PKTS_COL_VALUE_WIDTH,
-                pkt.def.ethHdr.isRTagged ? "true": "false");
-
-            SetThemeColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
-            mvwprintw(m_pWin, GetInputRow(), PAGE_INPUT_COL, "[TAB] preview/edit; [N]ew pkt def; [C]opy pkt def; [S]ave config");
+                row++;
+            }
         }
-        else if(m_pktView == PacketViewHex)
+
+        SetThemeColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
+        mvwprintw(m_pWin, GetInputRow(), PAGE_INPUT_COL, "[TAB] preview/edit; [N]ew pkt def; [C]opy pkt def; [S]ave config");
+    }
+    else if(m_pktView == PacketViewHex)
+    {
+        if(selectedIdx < GetConfig().PacketDefs.size())
         {
+            PktDef &pkt = GetConfig().PacketDefs.at(selectedIdx);
+       
             m_pktDataRows = pkt.def.pktLenB/16;
 
             pkt.def.payloadLen = pkt.def.pktLenB - pkt.def.GetPktOverhead();
@@ -231,10 +350,12 @@ void PagePkts::DrawData()
                 PKT_VIEW_ROWS,
                 m_pageCols - PAGE_PKTS_COL_FIELD_START,
                 m_hexViewRowStartOffset, false);
-            SetThemeColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
-            mvwprintw(m_pWin, GetInputRow(), PAGE_INPUT_COL, "[TAB] preview/edit; Ctrl+up/down to scroll");
         }
+        SetThemeColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
+        mvwprintw(m_pWin, GetInputRow(), PAGE_INPUT_COL, "[TAB] preview/edit; Ctrl+up/down to scroll");
     }
+
+    
 
 
 }
@@ -242,14 +363,28 @@ void PagePkts::DrawData()
 bool PagePkts::OnKeyPress(int ch)
 {
     char tmpStr[32];
-    PktDef d;
 
-    uint32_t selectedIdx = GetConfig().PacketDefs.SelectedIdx();
-    if(selectedIdx < GetConfig().PacketDefs.size())
+    ConfigData &cfg = GetConfig();
+    PktDef newDef;
+
+    uint32_t selectedIdx = cfg.PacketDefs.SelectedIdx();
+    if(selectedIdx < cfg.PacketDefs.size())
     {
-        PktParser *pDef = &GetConfig().PacketDefs.at(selectedIdx).def;
+        PktDef *pDef = &cfg.PacketDefs.at(selectedIdx);
 
         SetThemeColor(THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
+
+        for(size_t i = 0; i < m_fields.size(); i++)
+        {
+            if(ch == (int)('a' + i))
+            {
+                if(STATUS_OK != m_fields[i].inputFunc(*pDef))
+                {
+                    ErrorMsg("ERROR: invalid parameter.");
+                }
+                return true;
+            }
+        }
 
         switch(ch)
         {
@@ -271,11 +406,11 @@ bool PagePkts::OnKeyPress(int ch)
 
             case 'C':
             SetThemeColor(THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
+            newDef = *pDef;
             if(STATUS_OK == InputStr("Copied pkt def description: ", tmpStr, 32))
             {
-                d = GetConfig().PacketDefs.at(selectedIdx);
-                d.name = std::string(tmpStr);
-                GetConfig().PacketDefs.push_back(d);
+                newDef.name = std::string(tmpStr);
+                cfg.PacketDefs.push_back(newDef);
             }
             else
             {
@@ -285,146 +420,9 @@ bool PagePkts::OnKeyPress(int ch)
             break;
 
             case 'D':
-            GetConfig().PacketDefs.erase(std::next(GetConfig().PacketDefs.begin(), selectedIdx));
+            cfg.PacketDefs.erase(std::next(cfg.PacketDefs.begin(), selectedIdx));
             return true;
             break;
-
-            case 'a':
-                if(STATUS_OK != InputStr("Rename pkt def: ", tmpStr, 32))
-                {
-                    ErrorMsg("ERROR: invalid name.");
-                }
-                else
-                {
-                    GetConfig().PacketDefs.at(selectedIdx).name = std::string(tmpStr);
-                }
-                return true;
-                break;
-
-            case 'b':
-                if(STATUS_OK != InputMACAddress("Dst MAC address: ", pDef->ethHdr.dstMac))
-                {
-                    ErrorMsg("ERROR: invalid MAC address.");
-                }
-                return true;
-                break;
-
-            case 'c':
-                if(STATUS_OK != InputMACAddress("Src MAC address: ", pDef->ethHdr.srcMac))
-                {
-                    ErrorMsg("ERROR: invalid MAC address.");
-                }
-                return true;
-                break;
-
-            case 'd':
-                pDef->ethHdr.isCTagged =
-                ! pDef->ethHdr.isCTagged;
-                return true;
-                break;
-
-            case 'e':
-                if(STATUS_OK != InputU16("Enter VID: ", &pDef->ethHdr.vid, 0, 4096))
-                {
-                    ErrorMsg("ERROR: invalid VID.");
-                }
-                return true;
-                break;
-
-            case 'f':
-                if(STATUS_OK != InputU8("Enter PCP: ", &pDef->ethHdr.pcp, 0, 7))
-                {
-                    ErrorMsg("ERROR: invalid PCP.");
-                }
-                return true;
-                break;
-
-            case 'g':
-                if(STATUS_OK != InputIPv4Address("Dst IPv4 address: ", pDef->ipHdr.dstAddress))
-                {
-                    ErrorMsg("ERROR: invalid IPv4 address.");
-                }
-                else
-                {
-                    if(pDef->ipHdr.dstAddress.IsMulticast())
-                    {
-                        pDef->ethHdr.dstMac = pDef->ipHdr.dstAddress.ToMulticastMac();
-                    }
-                }
-                return true;
-                break;
-
-            case 'h':
-                if(STATUS_OK != InputIPv4Address("Src IPv4 address: ", pDef->ipHdr.srcAddress))
-                {
-                    ErrorMsg("ERROR: invalid IPv4 address.");
-                }
-                return true;
-                break;
-            case 'i':
-                if(STATUS_OK != InputU16("Dst UDP port: ", &pDef->udpHdr.dstPort, 0, UINT16_MAX))
-                {
-                    ErrorMsg("ERROR: invalid UDP port.");
-                }
-                return true;
-                break;
-            case 'j':
-                if(STATUS_OK != InputU16("Src UDP port: ", &pDef->udpHdr.srcPort, 0, UINT16_MAX))
-                {
-                    ErrorMsg("ERROR: invalid UDP port.");
-                }
-                return true;
-                break;
-
-            case 'k':
-                sprintf(tmpStr, "Pkt len (B) [%u-%u]: ",
-                    pDef->GetPktMinLen(), pDef->GetPktMaxLen());
-                if(STATUS_OK != InputU32(tmpStr, &pDef->pktLenB, pDef->GetPktMinLen(), pDef->GetPktMaxLen()))
-                {
-                    ErrorMsg("ERROR: invalid pkt len.");
-                }
-                else
-                {
-                    pDef->PktLenToPayloadLen();
-                }
-                return true;
-                break;
-
-            case 'l':
-                sprintf(tmpStr, "Payload len (B) [%u-%u]: ", pDef->GetPayloadMinLen(), pDef->GetPayloadMaxLen());
-                if(STATUS_OK != InputU32(tmpStr, &pDef->payloadLen,
-                    pDef->GetPayloadMinLen(), pDef->GetPayloadMaxLen()))
-                {
-                    ErrorMsg("ERROR: invalid pkt len.");
-                }
-                else
-                {
-                    pDef->PayloadLenToPktLen();
-                }
-                return true;
-                break;
-
-            case 'm':
-                if(STATUS_OK != InputU32("Period (us): ", &GetConfig().PacketDefs.at(selectedIdx).periodUS, 0, 10000000u))
-                {
-                    ErrorMsg("ERROR: invalid period.");
-                }
-                return true;
-                break;
-
-            case 'n':
-                if(STATUS_OK != InputU32("No threads [1-10]: ", &GetConfig().PacketDefs.at(selectedIdx).noThreads, 1, 10))
-                {
-                    ErrorMsg("ERROR: invalid no of threads.");
-                }
-                return true;
-                break;
-
-            case 'o':
-                pDef->ethHdr.isRTagged =
-                ! pDef->ethHdr.isRTagged;
-                return true;
-                break;
 
             case KEY_CTRL_UP:
             case KEY_CTRL_UP_2:
@@ -470,12 +468,12 @@ bool PagePkts::OnKeyPress(int ch)
     switch(ch)
     {
         case KEY_UP:
-        GetConfig().PacketDefs.LineUp();
+        cfg.PacketDefs.LineUp();
         return true;
         break;
 
         case KEY_DOWN:
-        GetConfig().PacketDefs.LineDown();
+        cfg.PacketDefs.LineDown();
         return true;
         break;
 
@@ -483,8 +481,8 @@ bool PagePkts::OnKeyPress(int ch)
         SetThemeColor(THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
         if(STATUS_OK == InputStr("New pkt def description: ", tmpStr, 32))
         {
-            d.name = std::string(tmpStr);
-            GetConfig().PacketDefs.push_back(d);
+            newDef.name = std::string(tmpStr);
+            cfg.PacketDefs.push_back(newDef);
         }
         else
         {

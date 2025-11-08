@@ -82,7 +82,11 @@
             "fstream": "cpp",
             "strstream": "cpp",
             "complex": "cpp",
-            "any": "cpp"
+            "any": "cpp",
+            "text_encoding": "cpp",
+            "charconv": "cpp",
+            "format": "cpp",
+            "span": "cpp"
         }
 	}
 }

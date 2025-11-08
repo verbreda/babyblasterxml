@@ -31,6 +31,7 @@ The following prerequites must be installed:
 * libc6-dev
 * libpcap-dev (>=1.0)
 * libncurses-dev (>=6.0)
+* xxd
 
 Run the `build_all.sh` script to build both the debug and release versions as well as the .deb installer.
 
@@ -62,4 +63,16 @@ The unit test executable is located here:
 
 ```bash
 ./parsers/parser_tests
+```
+
+
+Since this program requires root (sudo) access to open raw sockets, gdb needs to 
+be run as root when debugging. One way to enable this without entering a password
+every time is to enable it with visudo. Run `sudo visudo` and add the following
+line:
+
+```bash
+
+<username> ALL=(root) NOPASSWD:/usr/bin/gdb
+
 ```

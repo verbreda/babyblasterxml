@@ -30,6 +30,24 @@ SOFTWARE.
 #include "page_base.h"
 #include "data.h"
 
+#include <vector>
+#include <string>
+
+
+class PagePkts;
+struct PktDef;
+
+typedef Status_t (*InputFunc_t)(PktDef &def);
+typedef std::string (*DisplayFunc_t)(PktDef &def);
+
+struct FieldConfig_s
+{
+    std::string fieldName;
+    InputFunc_t inputFunc;
+    DisplayFunc_t displayFunc;
+};
+
+
 class PagePkts : public PageBase
 {
     typedef enum PacketView_e
@@ -54,6 +72,12 @@ public:
     void CtrlPageDown();
     void CtrlHome();
     void CtrlEnd();
+
+
+
+    std::vector<FieldConfig_s> m_fields;    
+
+
 };
 
 #endif
