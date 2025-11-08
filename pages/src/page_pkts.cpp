@@ -28,13 +28,14 @@ SOFTWARE.
 
 #define PAGE_PKTS_COL_LIST_START (COL_S + COL_S_WIDTH + COL_GAP)
 
-#define PAGE_PKTS_COL_LIST_WIDTH 24
+#define PAGE_PKTS_COL_LIST_WIDTH 20
 
 #define PAGE_PKTS_COL_FIELD_START PAGE_PKTS_COL_LIST_START + PAGE_PKTS_COL_LIST_WIDTH + COL_GAP
 #define PAGE_PKTS_COL_FIELD_WIDTH 24
 #define PAGE_PKTS_COL_VALUE_START PAGE_PKTS_COL_FIELD_START + PAGE_PKTS_COL_FIELD_WIDTH + COL_GAP
 #define PAGE_PKTS_COL_VALUE_WIDTH 18
 
+#define PAGE_PKTS_COL_HEX_START 22
 
 #define DATA_ROW_START 3
 
@@ -267,8 +268,8 @@ void PagePkts::DrawHeaders()
     else if(m_pktView == PacketViewHex)
     {
 
-        mvwprintw(m_pWin, row, PAGE_PKTS_COL_FIELD_START, "%-*s",  m_pageCols-PAGE_PKTS_COL_LIST_WIDTH-COL_GAP, "Hex View");
-        mvwhline(m_pWin, row+1, PAGE_PKTS_COL_FIELD_START, 0, m_pageCols-PAGE_PKTS_COL_LIST_WIDTH-COL_GAP);
+        mvwprintw(m_pWin, row, PAGE_PKTS_COL_HEX_START, "%-*s",  m_pageCols-PAGE_PKTS_COL_LIST_WIDTH-COL_GAP, "Hex View");
+        mvwhline(m_pWin, row+1, PAGE_PKTS_COL_HEX_START, 0, m_pageCols-PAGE_PKTS_COL_LIST_WIDTH-COL_GAP);
     }
 }
 
@@ -346,9 +347,9 @@ void PagePkts::DrawData()
             }
             pkt.def.Build(pkt.def.lastPacket, payload);
 
-            DrawPacketHexView(pkt.def, PKT_VIEW_START, PAGE_PKTS_COL_FIELD_START,
+            DrawPacketHexView(pkt.def, PKT_VIEW_START, PAGE_PKTS_COL_HEX_START,
                 PKT_VIEW_ROWS,
-                m_pageCols - PAGE_PKTS_COL_FIELD_START,
+                m_pageCols - PAGE_PKTS_COL_HEX_START,
                 m_hexViewRowStartOffset, false);
         }
         SetThemeColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
