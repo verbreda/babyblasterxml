@@ -35,7 +35,7 @@ SOFTWARE.
 #include "pkt_parser.h"
 #include "pkt_defs.h"
 
-#define TX_MAX_THREADS 10
+#define TX_MAX_THREADS 32
 
 class PortPCAP;
 
