@@ -34,7 +34,9 @@ SOFTWARE.
 #include "pktstats.h"
 #include "arpdata.h"
 #include "igmpdata.h"
+#include "ptpdata.h"
 #include "config.h"
+#include "netcat.h"
 
 #include <string>
 
@@ -81,6 +83,8 @@ class Data
     LogList Log;
     PktStats Stats;
     PktStats TxStats;
+    PTPData PTP;
+    NCat NCAT;
     
     ARPData ARP;
     IGMPData IGMP;

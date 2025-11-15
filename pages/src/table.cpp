@@ -249,3 +249,104 @@ void TableDef::DrawData(WINDOW *pWin)
     }
 }
 
+
+
+
+void TableRowDef::AddCol(std::string hdr1, std::string hdr2, uint32_t width, Align align)
+{
+    ColumnDef def;
+    def.hdr1 = hdr1;
+    def.hdr2 = hdr2;
+
+    if(def.hdr2 != "")
+    {
+        m_hdrCnt = 2;
+    }
+
+    def.align = align;
+    def.width = width;
+
+    m_cols.push_back(def);
+    m_data.push_back("");
+}
+
+void TableRowDef::SetData(uint32_t colIdx, std::string str)
+{
+    m_data[colIdx] = str;
+}
+
+void TableRowDef::ClrData(void)
+{
+    for(uint32_t colIdx = 0; colIdx < m_cols.size(); colIdx++)
+    {
+        m_data[colIdx] = "";
+    }
+}
+
+
+void TableRowDef::DrawHeaderRow(WINDOW *pWin, uint32_t row)
+{
+    wmove(pWin, row, COL_S);
+    wclrtoeol(pWin);
+
+    uint32_t startColPos = 0;
+    for(uint32_t colIdx = 0; colIdx < m_cols.size(); colIdx++)
+    {
+        uint32_t indent = (m_cols[colIdx].width - m_cols[colIdx].hdr1.length())/2;
+
+        mvwprintw(pWin, row, 
+            startColPos+indent, 
+            "%s", 
+            m_cols[colIdx].hdr1.c_str());
+        
+        if(m_hdrCnt == 2)
+        {
+            uint32_t indent = (m_cols[colIdx].width - m_cols[colIdx].hdr2.length())/2;
+
+            mvwprintw(pWin, row+1, 
+            startColPos+indent, 
+            "%s", 
+            m_cols[colIdx].hdr2.c_str());
+            
+            mvwhline(pWin, row+2, 
+                startColPos, 0, 
+                m_cols[colIdx].width);
+        }
+        else
+        {
+            mvwhline(pWin, row+1, 
+                startColPos, 0, 
+                m_cols[colIdx].width);
+        }
+
+        startColPos += (m_cols[colIdx].width + COL_GAP);
+    }
+    
+}
+
+void TableRowDef::DrawDataRow(WINDOW *pWin, uint32_t row)
+{
+    uint32_t startColPos = 0;
+
+    for(uint32_t colIdx = 0; colIdx < m_cols.size(); colIdx++)
+    {
+        if(m_cols[colIdx].align == AlignLeft)
+        {
+            mvwprintw(pWin, row, startColPos, "%-*s", 
+                m_cols[colIdx].width, m_data[colIdx].c_str());
+        }
+        else if(m_cols[colIdx].align == AlignRight)
+        {
+            mvwprintw(pWin, row, startColPos, "%*s", 
+                m_cols[colIdx].width, m_data[colIdx].c_str());
+        }
+        else
+        {
+            uint32_t leftPad = (m_cols[colIdx].width - m_data[colIdx].size())/2;
+            mvwprintw(pWin, row, startColPos + leftPad, "%-s", 
+                m_data[colIdx].c_str());
+        }
+
+        startColPos += (m_cols[colIdx].width + COL_GAP);
+    }
+}

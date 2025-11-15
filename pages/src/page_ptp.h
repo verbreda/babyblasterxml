@@ -29,31 +29,18 @@ SOFTWARE.
 #include "draw_common.h"
 #include "page_base.h"
 #include "streamlist.h"
-//#include "data.h"
+#include "table.h"
 
-
-class PagePTP : public PageBase, TableDef
+class PagePTP : public PageBase
 {
+    TableRowDef m_annTableDef;
+    TableRowDef m_pdelayTableDef;
+    TableRowDef m_syncTableDef;
 public:
     PagePTP(WINDOW *pWin, uint32_t rows, uint32_t cols, Data &data);
     void DrawHeaders() override;
     void DrawData() override;
     bool OnKeyPress(int ch) override;
-
-
-    uint32_t GetColumnCount(void) override;
-    uint32_t GetRowCount(void) override;
-    std::string GetCellStringData(uint32_t entryIdx, uint32_t line, uint32_t col) override;
-    uint32_t GetHeaderCount(void) override;
-    uint32_t GetRowsPerEntry(void) override;
-    ThemeColor GetCellForeColor(uint32_t entryIdx, uint32_t line, uint32_t col) override;
-    uint32_t GetColumnWidth(uint32_t colIdx) override;
-    Align GetColumnAlignment(uint32_t colIdx) override;
-    std::string GetColumnHeader1(uint32_t colIdx) override;
-    std::string GetColumnHeader2(uint32_t colIdx) override;
-    int32_t GetSelectedIdx(void) override;
-
-
     void Resize(uint32_t rows, uint32_t cols) override;
 };
 

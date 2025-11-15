@@ -48,6 +48,29 @@ struct ColumnDef
     Align align;
 };
 
+class TableRowDef
+{
+    uint32_t m_hdrCnt;
+    std::vector<ColumnDef> m_cols;
+    std::vector<std::string> m_data;
+
+    public:
+
+    TableRowDef()
+    {
+        m_hdrCnt = 1;
+    }
+
+    void SetHeaderRowCount(uint32_t hdrCnt) { m_hdrCnt = hdrCnt; };
+    void AddCol(std::string hdr1, std::string hdr2, uint32_t width, Align align);
+    void SetData(uint32_t colIdx, std::string str);
+    void ClrData(void);
+
+    void DrawHeaderRow(WINDOW *pWin, uint32_t row);
+    void DrawDataRow(WINDOW *pWin, uint32_t row);
+};
+
+
 class TableDef
 {
     uint32_t m_startRow;

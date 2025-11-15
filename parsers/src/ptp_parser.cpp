@@ -360,7 +360,7 @@ Status_t PTPParser::ParseV2(const uint8_t * const pPacket,
     v2.hdr.msgTypeSpecific = PACK_U32_ARR(pPacket, offset);
     offset += 4;
 
-    memcpy(v2.hdr.clockId, &pPacket[offset], PTP_V2_CLOCK_ID_LEN);
+    v2.hdr.clockId.FromByteArray(&pPacket[offset]);
     offset += PTP_V2_CLOCK_ID_LEN;
 
     v2.hdr.srcPortId = PACK_U16_ARR(pPacket, offset);
@@ -398,7 +398,7 @@ Status_t PTPParser::ParseV2(const uint8_t * const pPacket,
         offset += 2;
         v2.announce.priority2 = pPacket[offset++];
 
-        memcpy(v2.announce.gmClockIdentity, &pPacket[offset], PTP_V2_CLOCK_ID_LEN);
+        v2.announce.gmClockIdentity.FromByteArray(&pPacket[offset]);
         offset += PTP_V2_CLOCK_ID_LEN;
 
         v2.announce.locStepsRemoved = PACK_U16_ARR(pPacket, offset);
@@ -415,7 +415,7 @@ Status_t PTPParser::ParseV2(const uint8_t * const pPacket,
             offset += 2;
             for(uint32_t i = 0; i < v2.announce.tlvLength/8; i++)
             {
-                memcpy(v2.announce.pathTrace[i], &pPacket[offset], PTP_V2_CLOCK_ID_LEN);
+                v2.announce.pathTrace[i].FromByteArray(&pPacket[offset]);
                 offset += PTP_V2_CLOCK_ID_LEN;
             }
         }
@@ -461,7 +461,7 @@ Status_t PTPParser::ParseV2(const uint8_t * const pPacket,
         uint32_t ns32 = PACK_U32_ARR(pPacket, offset);
         offset += 4;
         v2.pDlyRsp.requestRcptTimestampS = (double)sec + ((double)ns32 / 1000000000.0);
-        memcpy(v2.pDlyRsp.requestingPortId, &pPacket[offset], 10);
+        v2.pDlyRsp.requestingPortId.FromByteArray(&pPacket[offset]);
         offset += 10;
 
         isValid = true;
@@ -490,7 +490,7 @@ Status_t PTPParser::ParseV2(const uint8_t * const pPacket,
         uint32_t ns32 = PACK_U32_ARR(pPacket, offset);
         offset += 4;
         v2.pDlyRspFup.responseOriginTimestampS = (double)sec + ((double)ns32 / 1000000000.0);
-        memcpy(v2.pDlyRspFup.requestingPortId, &pPacket[offset], 10);
+        v2.pDlyRspFup.requestingPortId.FromByteArray(&pPacket[offset]);
         offset += 10;
         isValid = true;
         return STATUS_OK;
@@ -556,7 +556,7 @@ std::string PTPParser::ToString(void)
         ss << "\tflags:             0x" << std::hex << v2.hdr.flags << std::endl;
         ss << "\tcorrectionFieldNS: " << std::dec << v2.hdr.correctionFieldNS << std::endl;
         ss << "\tmsgTypeSpecific:   " << std::dec << v2.hdr.msgTypeSpecific << std::endl;
-        ss << "\tclockId:           " << BufferToHexStr(v2.hdr.clockId,8) << std::endl;
+        ss << "\tclockId:           " << v2.hdr.clockId.ToString() << std::endl;
         ss << "\tsrcPortId:         " << std::dec << v2.hdr.srcPortId << std::endl;
         ss << "\tseqId:             " << std::dec << v2.hdr.seqId << std::endl;
         ss << "\tctrlField:         0x" << std::hex << (unsigned)v2.hdr.ctrlField << std::endl;
@@ -573,11 +573,11 @@ std::string PTPParser::ToString(void)
             break;
             case PTP_V2_MSG_TYPE_PDLY_RSP:
             ss << "\trequestRcptTimestampS: " << std::dec << v2.pDlyRsp.requestRcptTimestampS << std::endl;
-            ss << "\trequestingPortId:      " << BufferToHexStr(v2.pDlyRsp.requestingPortId,10) << std::endl;
+            ss << "\trequestingPortId:      " << v2.pDlyRsp.requestingPortId.ToString() << std::endl;
             break;
             case PTP_V2_MSG_TYPE_PDLY_RSP_FUP:
             ss << "\trequestRcptTimestampS: " << std::dec << v2.pDlyRspFup.responseOriginTimestampS << std::endl;
-            ss << "\trequestingPortId:      " << BufferToHexStr(v2.pDlyRspFup.requestingPortId,10) << std::endl;
+            ss << "\trequestingPortId:      " << v2.pDlyRspFup.requestingPortId.ToString() << std::endl;
             break;
 
             case PTP_V2_MSG_TYPE_ANNOUNCE:
@@ -587,7 +587,7 @@ std::string PTPParser::ToString(void)
             ss << "\tgmClockAccuracy:        " << std::dec << (unsigned)v2.announce.gmClockAccuracy << std::endl;
             ss << "\tgmClockVariance:        " << std::dec << v2.announce.gmClockVariance << std::endl;
             ss << "\tpriority2:              " << std::dec << (unsigned)v2.announce.priority2 << std::endl;
-            ss << "\tgmClockIdentity:        " << BufferToHexStr(v2.announce.gmClockIdentity,8) << std::endl;
+            ss << "\tgmClockIdentity:        " << v2.announce.gmClockIdentity.ToString() << std::endl;
             ss << "\tlocStepsRemoved:        " << std::dec << v2.announce.locStepsRemoved << std::endl;
             ss << "\ttimeSource:             " << std::dec << v2.announce.timeSource << std::endl;
             ss << "\ttlvType:                " << std::dec << v2.announce.tlvType << std::endl;
@@ -604,3 +604,148 @@ std::string PTPParser::ToString(void)
     return ss.str();
 }
 
+
+void PTPv2ClockId::Zero()
+{
+    memset(m_clockId, 0, PTP_V2_CLOCK_ID_LEN);
+}
+
+PTPv2ClockId::PTPv2ClockId()
+{
+    Zero();
+}
+
+PTPv2ClockId::PTPv2ClockId(uint8_t *pByteArray)
+{
+    Zero();
+    FromByteArray(pByteArray);
+}
+
+PTPv2ClockId::PTPv2ClockId(const char * const str)
+{
+    Zero();
+    FromString(str);
+}
+
+std::string PTPv2ClockId::ToString()
+{
+    char str[CLOCK_ID_STR_LEN];
+    sprintf(str, CLOCK_ID_FORMAT, CLOCK_ID_VARS(m_clockId));
+    return std::string(str);
+}
+
+Status_t PTPv2ClockId::FromString(const char *const str)
+{
+    if(8 == sscanf(str, CLOCK_ID_FORMAT,
+        &m_clockId[0], &m_clockId[1], &m_clockId[2],
+        &m_clockId[3], &m_clockId[4], &m_clockId[5],
+        &m_clockId[6], &m_clockId[7]))
+    {
+        return STATUS_OK;
+    }
+    else
+    {
+        return STATUS_ERROR;
+    }
+}
+
+void PTPv2ClockId::ToByteArray(uint8_t * const pArray)
+{
+    memcpy(pArray, m_clockId, PTP_V2_CLOCK_ID_LEN);
+}
+
+void PTPv2ClockId::FromByteArray(const uint8_t * const pArray)
+{
+    memcpy(m_clockId, pArray, PTP_V2_CLOCK_ID_LEN);
+}
+
+
+bool PTPv2ClockId::operator==(const PTPv2ClockId& other)
+{
+    return (memcmp(m_clockId, other.m_clockId, PTP_V2_CLOCK_ID_LEN)==0);
+}
+
+bool PTPv2ClockId::operator!=(const PTPv2ClockId& other)
+{
+    return (memcmp(m_clockId, other.m_clockId, PTP_V2_CLOCK_ID_LEN)!=0);
+}
+
+PTPv2PortId::PTPv2PortId()
+{
+    clockId.Zero();
+    portNo = 0;
+}
+
+PTPv2PortId::PTPv2PortId(uint8_t *pByteArray)
+{
+    clockId.FromByteArray(pByteArray);
+    portNo = PACK_U16_ARR(pByteArray, PTP_V2_CLOCK_ID_LEN);
+}
+
+PTPv2PortId::PTPv2PortId(const char * const str)
+{
+    FromString(str);
+}
+
+std::string PTPv2PortId::ToString()
+{
+    char portIdStr[5];
+    sprintf(portIdStr, "%04x", portNo);
+    return clockId.ToString() + std::string(portIdStr);
+}
+
+Status_t PTPv2PortId::FromString(const char *const str)
+{
+    char clockIdStr[CLOCK_ID_STR_LEN];
+    strncpy(clockIdStr, str, CLOCK_ID_STR_LEN-1);
+    clockIdStr[CLOCK_ID_STR_LEN-1]=0;
+
+    if((STATUS_OK == clockId.FromString(clockIdStr)) &&
+        (1==sscanf(&str[CLOCK_ID_STR_LEN-1], "%4hx", &portNo)))
+        {
+            return STATUS_OK;
+        }
+        else
+        {
+            return STATUS_ERROR;
+        }
+}
+
+void PTPv2PortId::ToByteArray(uint8_t * const pArray)
+{
+    clockId.ToByteArray(pArray);
+    pArray[PTP_V2_CLOCK_ID_LEN] = UNPACK_U16(portNo, 0);
+    pArray[PTP_V2_CLOCK_ID_LEN+1] = UNPACK_U16(portNo, 1);
+}
+
+void PTPv2PortId::FromByteArray(const uint8_t * const pArray)
+{
+    clockId.FromByteArray(pArray);
+    portNo = PACK_U16_ARR(pArray, PTP_V2_CLOCK_ID_LEN);
+}
+
+bool PTPv2PortId::operator==(const PTPv2PortId& other)
+{
+    if((clockId == other.clockId) &&
+    (portNo == other.portNo))
+    {
+        return true;
+    }
+    else
+    {
+        return false;
+    }
+}
+
+bool PTPv2PortId::operator!=(const PTPv2PortId& other)
+{
+    if((clockId == other.clockId) &&
+    (portNo == other.portNo))
+    {
+        return false;
+    }
+    else
+    {
+        return true;
+    }
+}

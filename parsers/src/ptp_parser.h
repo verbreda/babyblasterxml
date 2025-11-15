@@ -28,7 +28,54 @@ SOFTWARE.
 #include "common.h"
 
 #define PTP_V2_CLOCK_ID_LEN 8
-typedef uint8_t PTPv2ClockId[PTP_V2_CLOCK_ID_LEN];
+//typedef uint8_t PTPv2ClockId[PTP_V2_CLOCK_ID_LEN];
+
+#define CLOCK_ID_STR_LEN (8*2+1) //includes null
+
+#define CLOCK_ID_FORMAT "%02hhx%02hhx%02hhx%02hhx%02hhx%02hhx%02hhx%02hhx"
+
+#define CLOCK_ID_VARS(var) (var)[0],(var)[1],(var)[2],(var)[3],(var)[4],(var)[5],(var)[6],(var)[7]
+
+struct PTPv2ClockId
+{
+    uint8_t m_clockId[PTP_V2_CLOCK_ID_LEN];
+
+    PTPv2ClockId();
+    PTPv2ClockId(uint8_t *pByteArray);
+    PTPv2ClockId(const char * const str);
+
+
+    void Zero();
+
+    std::string ToString();
+
+    Status_t FromString(const char *const str);
+    void ToByteArray(uint8_t * const pArray);
+    void FromByteArray(const uint8_t * const pArray);
+    //void operator=(const PTPv2ClockId& other);
+    bool operator==(const PTPv2ClockId& other);
+    bool operator!=(const PTPv2ClockId& other);
+};
+
+struct PTPv2PortId
+{
+    PTPv2ClockId clockId;
+    uint16_t portNo;
+
+    PTPv2PortId();
+    PTPv2PortId(uint8_t *pByteArray);
+    PTPv2PortId(const char * const str);
+
+    std::string ToString();
+
+    Status_t FromString(const char *const str);
+    void ToByteArray(uint8_t * const pArray);
+    void FromByteArray(const uint8_t * const pArray);
+    //void operator=(const PTPv2ClockId& other);
+    bool operator==(const PTPv2PortId& other);
+    bool operator!=(const PTPv2PortId& other);
+};
+
 
 enum PTPv2TimeSource
 {
@@ -159,48 +206,48 @@ struct PTPParser
         }hdr;
 
         //double originTimestampS;
-    
-        union
+        
+        struct
         {
-            struct 
-            {
-                //For announce only
-                uint16_t originCurrentUTCOffset;
-                uint8_t priority1;
-                uint8_t gmClockClass;
-                uint8_t gmClockAccuracy;
-                int16_t gmClockVariance;
-                uint8_t priority2;
-                PTPv2ClockId gmClockIdentity;
-                uint16_t locStepsRemoved;
-                PTPv2TimeSource timeSource;
+            //For announce only
+            uint16_t originCurrentUTCOffset;
+            uint8_t priority1;
+            uint8_t gmClockClass;
+            uint8_t gmClockAccuracy;
+            int16_t gmClockVariance;
+            uint8_t priority2;
+            PTPv2ClockId gmClockIdentity;
+            uint16_t locStepsRemoved;
+            PTPv2TimeSource timeSource;
 
-                uint16_t tlvType;
-                uint16_t tlvLength;
-                PTPv2ClockId pathTrace[7];
-            }announce;
+            uint16_t tlvType;
+            uint16_t tlvLength;
+            PTPv2ClockId pathTrace[7];
 
-            struct
-            {
-                double originTimestampS;
-            } sync;
+        }announce;
 
-            struct
-            {
-                double preciseOriginTimestampS;
-            } fup;
-            struct
-            {
-                double requestRcptTimestampS;
-                uint8_t requestingPortId[10];
-            } pDlyRsp;
-            struct
-            {
-                double responseOriginTimestampS;
-                uint8_t requestingPortId[10];
-                
-            } pDlyRspFup;
-        };
+        struct
+        {
+            double originTimestampS;
+        } sync;
+
+        struct
+        {
+            double preciseOriginTimestampS;
+        } fup;
+        struct
+        {
+            double requestRcptTimestampS;
+
+            PTPv2PortId requestingPortId;
+        } pDlyRsp;
+        struct
+        {
+            double responseOriginTimestampS;
+            PTPv2PortId requestingPortId;
+            
+        } pDlyRspFup;
+    
         
     }v2;
 
