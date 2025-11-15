@@ -1,3 +1,4 @@
 .qmake.stash
 build
 screenshots
+.vscode/settings.json

@@ -33,6 +33,7 @@ SOFTWARE.
 #include "loglist.h"
 #include "pktstats.h"
 #include "arpdata.h"
+#include "icmpdata.h"
 #include "igmpdata.h"
 #include "ptpdata.h"
 #include "config.h"
@@ -85,6 +86,7 @@ class Data
     PktStats TxStats;
     PTPData PTP;
     NCat NCAT;
+    ICMPData ICMP;
     
     ARPData ARP;
     IGMPData IGMP;
