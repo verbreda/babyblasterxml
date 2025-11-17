@@ -36,6 +36,7 @@ SOFTWARE.
 #include "arp_parser.h"
 #include "igmp_parser.h"
 #include "ptp_parser.h"
+#include "mpls_parser.h"
 #include <algorithm>
 
 struct PktParser
@@ -50,6 +51,7 @@ struct PktParser
     ARPParser arpHdr;
     IGMPParser igmpHdr;
     PTPParser ptpHdr;
+    MPLSParser mplsHdr;
 
     uint8_t lastPacket[ETH_MAX_PKT_LEN_B];
     const uint8_t * pPayload;
@@ -152,6 +154,10 @@ struct PktParser
 
 
     Status_t Parse(uint8_t * pPkt, uint32_t pktLen);
+
+    Status_t ParseIPv4(
+        const uint8_t * const pIPPkt, uint32_t ipPktLen);
+
 
     uint32_t Build(uint8_t *pPktBuffer, uint8_t * pPayload);
 

@@ -25,6 +25,52 @@ SOFTWARE.
 #include "pkt_parser.h"
 #include <cstdio>
 
+Status_t PktParser::ParseIPv4(const uint8_t * const pIPPkt, uint32_t ipPktLen)
+
+{
+    if(STATUS_OK == ipHdr.Parse(pIPPkt, ipPktLen, 
+        &this->pPayload, &this->payloadLen))
+    {
+        if(this->ipHdr.protocol == IP_PROTOCOL_UDP)
+        {
+            if(STATUS_OK == udpHdr.Parse(pPayload, payloadLen, 
+                &this->pPayload, &this->payloadLen))
+            {
+                if((udpHdr.dstPort == 319)||(udpHdr.dstPort == 320))
+                {
+                    return ptpHdr.Parse(pPayload, payloadLen);
+                }
+                else
+                {
+                    return STATUS_OK;
+                }
+            }
+            else
+            {
+                return STATUS_ERROR;
+            }
+        }
+        else if(this->ipHdr.protocol == IP_PROTOCOL_TCP)
+        {
+            return tcpHdr.Parse(pPayload, payloadLen, 
+                &this->pPayload, &this->payloadLen);
+        }
+        else if(this->ipHdr.protocol == IP_PROTOCOL_IGMP)
+        {
+            return igmpHdr.Parse(pPayload, payloadLen);
+        }
+        else
+        {
+            return STATUS_OK;
+        }
+    }
+    else
+    {
+        return STATUS_ERROR;
+    }
+}
+
+
 Status_t PktParser::Parse(uint8_t * pPkt, uint32_t pktLen)
 {
     Clear();
@@ -39,44 +85,7 @@ Status_t PktParser::Parse(uint8_t * pPkt, uint32_t pktLen)
     {
         if(this->ethHdr.ethType == ETH_TYPE_IPV4)
         {
-            if(STATUS_OK == ipHdr.Parse(this->pPayload, this->payloadLen, &this->pPayload, &this->payloadLen))
-            {
-                if(this->ipHdr.protocol == IP_PROTOCOL_UDP)
-                {
-                    if(STATUS_OK == udpHdr.Parse(this->pPayload, this->payloadLen, &this->pPayload, &this->payloadLen))
-                    {
-                        if((udpHdr.dstPort == 319)||(udpHdr.dstPort == 320))
-                        {
-                            return ptpHdr.Parse(this->pPayload, this->payloadLen);
-                        }
-                        else
-                        {
-                            return STATUS_OK;
-                        }
-                    }
-                    else
-                    {
-                        return STATUS_ERROR;
-                    }
-                }
-                else if(this->ipHdr.protocol == IP_PROTOCOL_TCP)
-                {
-                    return tcpHdr.Parse(this->pPayload, this->payloadLen, 
-                        &this->pPayload, &this->payloadLen);
-                }
-                else if(this->ipHdr.protocol == IP_PROTOCOL_IGMP)
-                {
-                    return igmpHdr.Parse(this->pPayload, this->payloadLen);
-                }
-                else
-                {
-                    return STATUS_OK;
-                }
-            }
-            else
-            {
-                return STATUS_ERROR;
-            }
+            return ParseIPv4(this->pPayload, this->payloadLen);
         }
         else if(this->ethHdr.ethType == ETH_TYPE_IPV6)
         {
@@ -111,6 +120,20 @@ Status_t PktParser::Parse(uint8_t * pPkt, uint32_t pktLen)
         {
             return ptpHdr.Parse(this->pPayload, this->payloadLen);
         }
+        else if((this->ethHdr.ethType == ETH_TYPE_MPLS_UCAST) ||
+            (this->ethHdr.ethType == ETH_TYPE_MPLS_UCAST))
+        {
+            if(STATUS_OK == mplsHdr.Parse(this->pPayload, this->payloadLen, 
+                &this->pPayload, &this->payloadLen))
+            {
+                return ParseIPv4(this->pPayload, this->payloadLen);
+            }
+            else
+            {
+                return STATUS_ERROR;
+            }
+        }
+
         return STATUS_OK;
     }
     else

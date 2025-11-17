@@ -154,6 +154,12 @@ std::string EthTypeToStr(uint16_t ethType)
         case ETH_TYPE_VLAN:
         ss << "VLAN";
         break;
+        case ETH_TYPE_MPLS_UCAST:
+        ss << "MPLS UNI";
+        break;
+        case ETH_TYPE_MPLS_MCAST:
+        ss << "MPLS MC";
+        break;
         case ETH_TYPE_IPV6:
         ss << "IPv6";
         break;
