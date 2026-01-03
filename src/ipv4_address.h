@@ -44,37 +44,40 @@ class IPv4Address
 
     IPv4Address();
     IPv4Address(uint8_t b0, uint8_t b1, uint8_t b2, uint8_t b3);
+    IPv4Address(const IPv4Address &) = default;
 
     void Zero();
 
-    std::string ToString();
+    std::string ToString() const;
 
     Status_t FromString(const char *const str);
 
-    uint32_t ToUint32(void);
+    uint32_t ToUint32(void) const;
 
     void FromUint32(uint32_t val);
 
     void FromByteArray(const uint8_t * const pArray);
 
-    void ToByteArray(uint8_t * const pArray);
+    void ToByteArray(uint8_t * const pArray)  const;
 
     void operator=(const IPv4Address& other);
 
-    void operator=(uint32_t val) ;
+    IPv4Address & operator=(uint32_t val) ;
 
-    bool operator==(const IPv4Address& other);
+    bool operator==(const IPv4Address& other) const;
 
-    bool operator!=(const IPv4Address& other);
+    bool operator!=(const IPv4Address& other) const;
 
-    bool operator<(const IPv4Address& other);
-    bool operator>(const IPv4Address& other);
-    bool operator>=(const IPv4Address& other);
-    bool operator<=(const IPv4Address& other);
+    bool operator<(const IPv4Address& other) const;
+    bool operator>(const IPv4Address& other) const;
+    bool operator>=(const IPv4Address& other) const;
+    bool operator<=(const IPv4Address& other) const;
 
     bool IsMulticast(void);
 
-    MACAddress ToMulticastMac(void);
+    MACAddress ToMulticastMac(void) const;
+
+    friend std::ostream& operator<<(std::ostream& os, const IPv4Address& ipv4Address);
 };
 
 #endif

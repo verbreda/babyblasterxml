@@ -32,6 +32,8 @@ SOFTWARE.
 #include <stdexcept>
 #include <cassert>
 
+#define ETH_MAX_PKT_LEN_B 2000
+
 typedef enum Status_e
 {
     STATUS_ERROR = -1,
@@ -90,21 +92,22 @@ typedef enum Status_e
         (b7<<7) \
     )
 
-#define MAX(a,b)             \
-({                           \
-    __typeof__ (a) _a = (a); \
-    __typeof__ (b) _b = (b); \
-    _a > _b ? _a : _b;       \
-})
+#define MAX(a,b)   ((a) > (b) ? (a) : (b))
 
-#define MIN(a,b)             \
-({                           \
-    __typeof__ (a) _a = (a); \
-    __typeof__ (b) _b = (b); \
-    _a < _b ? _a : _b;       \
-})
+#define MIN(a,b)   ((a) < (b) ? (a) : (b))
 
 
 uint64_t getTimeUS();
+
+
+namespace std {
+    template <class T>
+    inline void hash_combine(std::size_t& seed, const T& v) {
+        std::hash<T> hasher;
+        seed ^= hasher(v) + 0x9e3779b9 + (seed << 6) + (seed >> 2);
+    }
+}
+
+bool stringToBool(std::string const& s);
 
 #endif

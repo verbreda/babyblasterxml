@@ -32,13 +32,8 @@ SOFTWARE.
 #include "streamlist.h"
 #include "loglist.h"
 #include "pktstats.h"
-#include "arpdata.h"
-#include "icmpdata.h"
-#include "igmpdata.h"
-#include "ptpdata.h"
 #include "config.h"
-#include "netcat.h"
-
+#include "pkt_parser_cfg.h"
 #include <string>
 
 class Data
@@ -50,6 +45,8 @@ class Data
     bool m_enableMouse;
 
     std::string m_configFilePath;
+    std::string m_parserConfigFilePath;
+    
     
     public:
 
@@ -57,6 +54,7 @@ class Data
     ~Data();
 
     std::string GetConfigFilePath() { return m_configFilePath; }
+    std::string GetParserConfigFilePath() { return m_parserConfigFilePath; }
 
     void LoadInterfaces();
 
@@ -84,13 +82,11 @@ class Data
     LogList Log;
     PktStats Stats;
     PktStats TxStats;
-    PTPData PTP;
-    NCat NCAT;
-    ICMPData ICMP;
     
-    ARPData ARP;
-    IGMPData IGMP;
+    PktParserCfg ParserCfg;
+
     ConfigData Config;
+    
 
     Status_t LoadConfig(void);
     Status_t SaveConfig(void);

@@ -136,30 +136,30 @@ std::string PageLog::GetCellStringData(uint32_t entryIdx, uint32_t line, uint32_
             str = std::to_string(pEntry->pktNo);
             break;
             case COL_IDX_IF:
-            str = std::to_string(pEntry->pkt.portId);
+            // str = std::to_string(pEntry->pkt.portId);
             break;
             case COL_IDX_TIME:
             sprintf(tmpStr, "%ld.%06ld", pEntry->ts.tv_sec, pEntry->ts.tv_usec);
             str = std::string(tmpStr);
             break;
             case COL_IDX_SRC:
-            str = pEntry->pkt.ethHdr.srcMac.ToString();
+            // str = pEntry->pkt.ethHdr.srcMac.ToString();
             break;
             case COL_IDX_DST:
-            str = pEntry->pkt.ethHdr.dstMac.ToString();
+            // str = pEntry->pkt.ethHdr.dstMac.ToString();
             break;
             case COL_IDX_PROTO:
-            if(pEntry->pkt.ethHdr.ethType == ETH_TYPE_IPV4)
-            {
-                str = IPProtoToStr(pEntry->pkt.ipHdr.protocol);
-            }
-            else
-            {
-                str = pEntry->pkt.ethHdr.GetTypeStr();
-            }
+            // if(pEntry->pkt.ethHdr.ethType == ETH_TYPE_IPV4)
+            // {
+            //     str = IPProtoToStr(pEntry->pkt.ipHdr.protocol);
+            // }
+            // else
+            // {
+            //     str = pEntry->pkt.ethHdr.GetTypeStr();
+            // }
             break;
             case COL_IDX_LEN:
-            str = std::to_string(pEntry->pkt.pktLenB);
+            str = std::to_string(pEntry->pkt.RawPktLengthB());
             break;
             default:
             break;
@@ -185,20 +185,20 @@ ThemeColor PageLog::GetCellForeColor(uint32_t entryIdx, uint32_t line, uint32_t 
         }
         else
         {
-            if((col == COL_IDX_DST) &&
-                GetData().IsMACMe(pEntry->pkt.ethHdr.dstMac))
-            {
-                return THEME_COLOR_HIGHLIGHTED_FG;
-            }
-            else if((col == COL_IDX_SRC) &&
-                GetData().IsMACMe(pEntry->pkt.ethHdr.srcMac))
-            {
-                return THEME_COLOR_HIGHLIGHTED_FG;
-            }
-            else
-            {
+            // if((col == COL_IDX_DST) &&
+            //     GetData().IsMACMe(pEntry->pkt.ethHdr.dstMac))
+            // {
+            //     return THEME_COLOR_HIGHLIGHTED_FG;
+            // }
+            // else if((col == COL_IDX_SRC) &&
+            //     GetData().IsMACMe(pEntry->pkt.ethHdr.srcMac))
+            // {
+            //     return THEME_COLOR_HIGHLIGHTED_FG;
+            // }
+            // else
+            // {
                 return THEME_COLOR_NORMAL_FG;
-            }
+            // }
         }
     }
 }
@@ -223,11 +223,11 @@ void PageLog::DrawData()
     {
         if(GetPacketView() == PacketViewHex)
         {
-            m_pktDataRows = pEntry->pkt.pktLenB/16;
+            m_pktDataRows = pEntry->pkt.RawPktLengthB()/16;
         }
         else if(GetPacketView() == PacketViewDecode)
         {
-            m_pktDataRows = StrNewlineCount(pEntry->pkt.ToString());
+            // m_pktDataRows = StrNewlineCount(pEntry->pkt.ToString());
         }
 
         if(m_hexViewRowStartOffset + m_pktViewRowCount > m_pktDataRows)

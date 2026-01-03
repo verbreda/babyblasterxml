@@ -39,7 +39,7 @@ IPv4Address::IPv4Address(uint8_t b0, uint8_t b1, uint8_t b2, uint8_t b3)
     ipAddr[3] = b3;
 }
 
-std::string IPv4Address::ToString()
+std::string IPv4Address::ToString() const
 {
     char str[IPV4_MAX_STR_LEN];
     sprintf(str, IPV4_FORMAT, IPV4_VARS(ipAddr));
@@ -63,7 +63,7 @@ bool IPv4Address::IsMulticast(void)
     }
 }
 
-MACAddress IPv4Address::ToMulticastMac(void)
+MACAddress IPv4Address::ToMulticastMac(void) const
 {
     uint8_t newMac[MAC_ADDRESS_SIZE];
     newMac[0] = 0x01;
@@ -88,7 +88,7 @@ Status_t IPv4Address::FromString(const char * const str)
     }
 }
 
-uint32_t IPv4Address::ToUint32(void)
+uint32_t IPv4Address::ToUint32(void) const
 {
     return PACK_U32_ARR(ipAddr, 0);
 }
@@ -104,7 +104,7 @@ void IPv4Address::FromByteArray(const uint8_t * const pArray)
     memcpy(ipAddr, pArray, IPV4_ADDRESS_SIZE);
 }
 
-void IPv4Address::ToByteArray(uint8_t * const pArray)
+void IPv4Address::ToByteArray(uint8_t * const pArray) const
 {
     memcpy(pArray, ipAddr, IPV4_ADDRESS_SIZE);
 }
@@ -114,37 +114,45 @@ void IPv4Address::operator=(const IPv4Address& other)
     memcpy(ipAddr, other.ipAddr, IPV4_ADDRESS_SIZE);
 }
 
-void IPv4Address::operator=(uint32_t val) 
+IPv4Address & IPv4Address::operator=(uint32_t val) 
 { 
     FromUint32(val);
+    return *this;
 }
 
-bool IPv4Address::operator==(const IPv4Address& other) 
+bool IPv4Address::operator==(const IPv4Address& other) const
 {
     return (memcmp(ipAddr, other.ipAddr, IPV4_ADDRESS_SIZE)==0);
 }
 
-bool IPv4Address::operator!=(const IPv4Address& other) 
+bool IPv4Address::operator!=(const IPv4Address& other)  const
 {
     return (memcmp(ipAddr, other.ipAddr, IPV4_ADDRESS_SIZE)!=0);
 }
 
-bool IPv4Address::operator<(const IPv4Address& other)
+bool IPv4Address::operator<(const IPv4Address& other) const
 {
     return (memcmp(ipAddr, other.ipAddr, IPV4_ADDRESS_SIZE) < 0);
 }
 
-bool IPv4Address::operator>(const IPv4Address& other)
+bool IPv4Address::operator>(const IPv4Address& other) const
 {
     return (memcmp(ipAddr, other.ipAddr, IPV4_ADDRESS_SIZE) > 0);
 }
 
-bool IPv4Address::operator>=(const IPv4Address& other)
+bool IPv4Address::operator>=(const IPv4Address& other) const
 {
     return (memcmp(ipAddr, other.ipAddr, IPV4_ADDRESS_SIZE) >= 0);
 }
 
-bool IPv4Address::operator<=(const IPv4Address& other)
+bool IPv4Address::operator<=(const IPv4Address& other) const
 {
     return (memcmp(ipAddr, other.ipAddr, IPV4_ADDRESS_SIZE) <= 0);
+}
+
+
+std::ostream& operator<<(std::ostream& os, const IPv4Address& ipv4Address)
+{
+    os << ipv4Address.ToString();
+    return os;
 }

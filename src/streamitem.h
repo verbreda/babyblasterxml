@@ -26,7 +26,7 @@ SOFTWARE.
 #define STREAM_ITEM_H
 
 #include "common.h"
-#include "pkt_parser.h"
+#include "pkt_data.h"
 #include <mutex>
 #include "pktstats.h"
 
@@ -41,7 +41,7 @@ enum StreamSort
 
 class StreamItem : public PktStats
 {
-    PktParser m_parsedPkt;
+    PktData *m_pLastPktData;
     bool m_isInUse;
     bool m_isLocked;
     std::mutex m_mutex;    
@@ -50,21 +50,28 @@ class StreamItem : public PktStats
 
     StreamItem()
     {
+        m_pLastPktData = NULL;
         m_isLocked = false;
         Clear();
     }
     ~StreamItem()
     {
-
+        Clear();
     }
 
     void Clear()
     {
-        if(!m_isLocked)
+        while(m_isLocked)
         {
-            m_parsedPkt.Clear();
-            m_isInUse = false;
+
         }
+        
+        if(m_pLastPktData)
+        {
+            delete m_pLastPktData;
+            m_pLastPktData = NULL;
+        }
+        m_isInUse = false;
     }
 
     bool IsInUse()
@@ -90,16 +97,16 @@ class StreamItem : public PktStats
         }
     }
 
-    void SetParsedPkt(const PktParser & parsedPkt);
+    void SetLastParsedPkt(PktData *pPktData);
 
-    PktParser ParsedPkt()
+    PktData * LastPktData() const
     {
-        return m_parsedPkt;
+        return m_pLastPktData;
     }
 
-    int Compare(StreamSort sortType, StreamItem &other);
+    //int Compare(StreamSort sortType, StreamItem &other);
 
-    StreamItem(const StreamItem& other): m_parsedPkt(other.m_parsedPkt), m_isInUse(other.m_isInUse), m_isLocked(other.m_isLocked)
+    StreamItem(const StreamItem& other): m_pLastPktData(other.LastPktData()), m_isInUse(other.m_isInUse), m_isLocked(other.m_isLocked)
     {
         
     }

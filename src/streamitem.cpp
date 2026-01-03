@@ -28,113 +28,13 @@ SOFTWARE.
 
 
 
-void StreamItem::SetParsedPkt(const PktParser & parsedPkt)
+void StreamItem::SetLastParsedPkt(PktData *pLastPktData)
 {
     m_mutex.lock();
-    m_parsedPkt = parsedPkt;
-    m_mutex.unlock();
-}
-
-int StreamItem::Compare(StreamSort sortType, StreamItem &other)
-{
-    int retval = 0;
-    uint16_t thisport = 0xffff;
-    uint16_t otherport = 0xffff;
-
-    switch(sortType)
+    if(m_pLastPktData)
     {
-        case SORT_BANDWIDTH:
-        if(WireBandwidth() > other.WireBandwidth())
-        {
-            retval = -1;
-        }
-        else if(WireBandwidth() < other.WireBandwidth())
-        {
-            retval = 1;
-        }
-        break;
-
-        case SORT_DST_IP:
-        if((m_parsedPkt.ipHdr.isValid) && 
-            (!other.m_parsedPkt.ipHdr.isValid))
-        {
-            retval = -1;
-        }
-        else if((!m_parsedPkt.ipHdr.isValid) && 
-            (other.m_parsedPkt.ipHdr.isValid))
-        {
-            retval = 1;
-        }
-        else if((m_parsedPkt.ipHdr.isValid) && 
-            (other.m_parsedPkt.ipHdr.isValid) && 
-            (m_parsedPkt.ipHdr.dstAddress < other.m_parsedPkt.ipHdr.dstAddress))
-        {
-            retval = -1;
-        }
-        else if((m_parsedPkt.ipHdr.isValid) && 
-            (other.m_parsedPkt.ipHdr.isValid) && 
-            (m_parsedPkt.ipHdr.dstAddress > other.m_parsedPkt.ipHdr.dstAddress))
-        {
-            retval = 1;
-        }
-        break;
-
-        case SORT_DST_MAC:
-        if(m_parsedPkt.ethHdr.dstMac < other.m_parsedPkt.ethHdr.dstMac)
-        {
-            retval = -1;
-        }
-        else if(m_parsedPkt.ethHdr.dstMac > other.m_parsedPkt.ethHdr.dstMac)
-        {
-            retval = 1;
-        }
-        break;
-
-        case SORT_DST_PORT:
-        
-        if(m_parsedPkt.udpHdr.isValid)
-        {
-            thisport = m_parsedPkt.udpHdr.dstPort;
-        }
-        else if(m_parsedPkt.tcpHdr.isValid)
-        {
-            thisport = m_parsedPkt.tcpHdr.dstPort;
-        }
-        
-        if(other.m_parsedPkt.udpHdr.isValid)
-        {
-            otherport = other.m_parsedPkt.udpHdr.dstPort;
-        }
-        else if(other.m_parsedPkt.tcpHdr.isValid)
-        {
-            otherport = other.m_parsedPkt.tcpHdr.dstPort;
-        }
-
-        if((thisport != 0xffff) && (otherport == 0xffff))
-        {
-            retval = -1;
-        }
-        else if((thisport == 0xffff) && (otherport != 0xffff))
-        {
-            retval = 1;
-        }
-        else if((thisport != 0xffff) && (otherport != 0xffff))
-        {
-            if(thisport < otherport)
-            {
-                retval = -1;
-            }
-            else if(thisport > otherport)
-            {
-                retval = 1;
-            }
-        }
-
-        break;
-
-        default:
-        break;
-    };
-
-    return retval;
+        delete m_pLastPktData;
+    }
+    m_pLastPktData = pLastPktData;
+    m_mutex.unlock();
 }

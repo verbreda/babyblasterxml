@@ -47,10 +47,10 @@ void LogList::Clear()
     m_nextPktNo = 0;
 }
 
-void LogList::AddEntry(const PktParser pktParser, struct timeval ts)
+void LogList::AddEntry(const PktData pktData, struct timeval ts)
 {
     LockList();
-    m_list[m_nextIdx].pkt = pktParser;
+    m_list[m_nextIdx].pkt = pktData;
     m_list[m_nextIdx].pktNo = m_nextPktNo;
     m_list[m_nextIdx].ts = ts;
     m_nextIdx = (m_nextIdx + 1) % LOG_MAX_COUNT;

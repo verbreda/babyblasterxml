@@ -38,7 +38,7 @@ SOFTWARE.
 #include <fcntl.h>
 #include <unistd.h>
 #include <pcap.h>
-#include "eth_parser.h"
+//#include "eth_parser.h"
 #include <thread>
 
 
@@ -111,7 +111,7 @@ Status_t GetMacAddress(const char * ifName, MACAddress &mac)
 Status_t PortPCAP::PortClose()
 {
     StopCapture();
-    StopTransmit();
+    //StopTransmit();
     m_mutex.lock();
     if(m_pcap != NULL)
     {
@@ -219,40 +219,40 @@ void PortPCAP::captureThread()
     }
 }
 
-void PortPCAP::transmitThread()
-{
-    uint8_t payload[ETH_MAX_PKT_LEN_B];
+// void PortPCAP::transmitThread()
+// {
+//     uint8_t payload[ETH_MAX_PKT_LEN_B];
 
-    uint8_t pPacket[ETH_MAX_PKT_LEN_B];
+//     uint8_t pPacket[ETH_MAX_PKT_LEN_B];
 
-    while(isTxActive)
-    {
-        m_mutex.lock();
-        uint16_t seqNo = m_txPktDef.def.ethHdr.seqNo;
-        m_txPktDef.def.ethHdr.seqNo++;
+//     while(isTxActive)
+//     {
+//         m_mutex.lock();
+//         uint16_t seqNo = m_txPktDef.def.ethHdr.seqNo;
+//         m_txPktDef.def.ethHdr.seqNo++;
 
-        UNPACK_U32_ARR(payload, 0, (uint32_t)seqNo);
+//         UNPACK_U32_ARR(payload, 0, (uint32_t)seqNo);
 
-        for(uint32_t i=4; i< m_txPktDef.def.payloadLen; i++)
-        {
-            seqNo++;
-            payload[i] = (uint8_t)(seqNo%255);
-        }
+//         for(uint32_t i=4; i< m_txPktDef.def.payloadLen; i++)
+//         {
+//             seqNo++;
+//             payload[i] = (uint8_t)(seqNo%255);
+//         }
 
-        uint32_t pktLen = m_txPktDef.def.Build(pPacket, payload);
+//         uint32_t pktLen = m_txPktDef.def.Build(pPacket, payload);
 
-        pcap_inject(m_pcap, pPacket, pktLen);
-        m_mutex.unlock();
+//         pcap_inject(m_pcap, pPacket, pktLen);
+//         m_mutex.unlock();
 
-        if(m_txCallback != NULL)
-        {
-            m_txCallback(this, m_pRef, pPacket, pktLen);
-        }
+//         if(m_txCallback != NULL)
+//         {
+//             m_txCallback(this, m_pRef, pPacket, pktLen);
+//         }
 
-        usleep(m_txPktDef.periodUS);
-        seqNo ++;
-    }
-}
+//         usleep(m_txPktDef.periodUS);
+//         seqNo ++;
+//     }
+// }
 
 void PortPCAP::StartCapture()
 {
@@ -296,71 +296,71 @@ uint32_t PortPCAP::PortRecvRawPacket(uint8_t *pBuffer, struct timeval *pTS)
 }
 
 
-Status_t PortPCAP::StartTransmit()
-{
-    if(m_txPktDef.name != "undefined")
-    {
-        m_txPktDef.def.payloadLen = m_txPktDef.def.pktLenB;
+// Status_t PortPCAP::StartTransmit()
+// {
+//     if(m_txPktDef.name != "undefined")
+//     {
+//         m_txPktDef.def.payloadLen = m_txPktDef.def.pktLenB;
 
-        if(m_txPktDef.def.ethHdr.isValid)
-        {
-            m_txPktDef.def.payloadLen -= 14;
-            if(m_txPktDef.def.ethHdr.isCTagged)
-            {
-                m_txPktDef.def.payloadLen -= 4;
-            }
+//         if(m_txPktDef.def.ethHdr.isValid)
+//         {
+//             m_txPktDef.def.payloadLen -= 14;
+//             if(m_txPktDef.def.ethHdr.isCTagged)
+//             {
+//                 m_txPktDef.def.payloadLen -= 4;
+//             }
 
-            if(m_txPktDef.def.ipHdr.isValid)
-            {
-                m_txPktDef.def.payloadLen -= 20;
+//             if(m_txPktDef.def.ipHdr.isValid)
+//             {
+//                 m_txPktDef.def.payloadLen -= 20;
 
-                if(m_txPktDef.def.udpHdr.isValid)
-                {
-                    m_txPktDef.def.payloadLen -= 8;
-                }
-            }
-        }
+//                 if(m_txPktDef.def.udpHdr.isValid)
+//                 {
+//                     m_txPktDef.def.payloadLen -= 8;
+//                 }
+//             }
+//         }
 
-        isTxActive = true;
+//         isTxActive = true;
 
-        for(uint32_t i=0; i< m_txPktDef.noThreads; i++)
-        {
-            m_transmitThreadRef[i] = std::thread (&PortPCAP::transmitThread, this);
-        }
+//         for(uint32_t i=0; i< m_txPktDef.noThreads; i++)
+//         {
+//             m_transmitThreadRef[i] = std::thread (&PortPCAP::transmitThread, this);
+//         }
 
-        for(uint32_t i=0; i< m_txPktDef.noThreads; i++)
-        {
-            if(!m_transmitThreadRef[i].joinable())
-            {
-                return STATUS_ERROR;
-            }
-        }
-    }
+//         for(uint32_t i=0; i< m_txPktDef.noThreads; i++)
+//         {
+//             if(!m_transmitThreadRef[i].joinable())
+//             {
+//                 return STATUS_ERROR;
+//             }
+//         }
+//     }
 
-    return STATUS_OK;
-}
+//     return STATUS_OK;
+// }
 
-void PortPCAP::StopTransmit()
-{
-    isTxActive = false;
-    for(uint32_t i=0; i< m_txPktDef.noThreads; i++)
-    {
-        if (m_transmitThreadRef[i].joinable())
-        {
-            m_transmitThreadRef[i].join();
-        }
-    }
-}
+// void PortPCAP::StopTransmit()
+// {
+//     isTxActive = false;
+//     for(uint32_t i=0; i< m_txPktDef.noThreads; i++)
+//     {
+//         if (m_transmitThreadRef[i].joinable())
+//         {
+//             m_transmitThreadRef[i].join();
+//         }
+//     }
+// }
 
-void PortPCAP::SetTxPacket(const PktDef & txPktDef)
-{
-    m_txPktDef = txPktDef;
-    if(m_txPktDef.def.ethHdr.srcMac.IsZero())
-    {
-        m_txPktDef.def.ethHdr.srcMac = macAddress;
-    }
-    if(m_txPktDef.def.ipHdr.srcAddress.ToUint32() == 0)
-    {
-        m_txPktDef.def.ipHdr.srcAddress = ipAddress;
-    }
-}
+// void PortPCAP::SetTxPacket(const PktDef & txPktDef)
+// {
+//     m_txPktDef = txPktDef;
+//     if(m_txPktDef.def.ethHdr.srcMac.IsZero())
+//     {
+//         m_txPktDef.def.ethHdr.srcMac = macAddress;
+//     }
+//     if(m_txPktDef.def.ipHdr.srcAddress.ToUint32() == 0)
+//     {
+//         m_txPktDef.def.ipHdr.srcAddress = ipAddress;
+//     }
+// }

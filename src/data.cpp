@@ -27,11 +27,9 @@ SOFTWARE.
 #include "common.h"
 #include "streamlist.h"
 #include "loglist.h"
-#include "arpdata.h"
-#include "ptpdata.h"
 #include "pkt_parser.h"
 #include "port_list.h"
-#include "pkt_defs.h"
+// #include "pkt_defs.h"
 #include "config.h"
 #include <iostream>
 #include <fstream>
@@ -61,6 +59,7 @@ Data::Data()
 
     std::string homedir = getenv("HOME");
     m_configFilePath = homedir + "/babyshark.xml";
+    m_parserConfigFilePath = homedir + "/babyshark_parsers.xml";
     LoadConfig();
 }
 
@@ -110,35 +109,20 @@ void transmitCallback(PortPCAP *pPort, void * pRef, uint8_t *pPacket, uint32_t p
     pData->TxStats.AddToStats(packetLen);
 }
 
-void captureCallback(PortPCAP *pPort, void * pRef, uint8_t *pPacket, uint32_t packetLen, struct timeval ts)
+void captureCallback([[maybe_unused]]PortPCAP *pPort, [[maybe_unused]]void * pRef, uint8_t *pPacket, uint32_t packetLen, [[maybe_unused]]struct timeval ts)
 {
     Data *pData = (Data*)pRef;
+    
 
     if((packetLen > 0 ) && (!pData->IsPaused()))
     {
-        PktParser parser;
-        parser.portId = pPort->id;
-        if(parser.Parse(pPacket, packetLen) == STATUS_OK)
+        //cout << "Got packet " << dec << packetLen << " bytes" << endl;
+        PktData *pPktData = PktParser::ParsePkt(&pData->ParserCfg, pPacket, packetLen);
+        if(pPktData)
         {
-            pData->Log.AddEntry(parser, ts);
-            pData->Streams.AddOrUpdate(parser);
-            pData->Stats.AddToStats(packetLen);
-            if(parser.arpHdr.isValid)
-            {
-                pData->ARP.AddMessage(parser.arpHdr);
-            }
-            else if(parser.igmpHdr.isValid)
-            {
-                pData->IGMP.AddMessage(
-                    parser.ipHdr.srcAddress,
-                    parser.ipHdr.dstAddress,
-                    parser.igmpHdr);
-            }
-            else if(parser.ptpHdr.isValid)
-            {
-                pData->PTP.AddMessage(parser.ptpHdr);
-            }
+            pData->Streams.AddOrUpdate(pPktData);
         }
+        //cout << pktData;
     }
 }
 
@@ -187,6 +171,7 @@ void Data::Pause()
 
 Status_t Data::LoadConfig(void)
 {
+    ParserCfg.LoadFile(m_parserConfigFilePath);
     return Config.LoadFromXmlFile(m_configFilePath);
 }
 

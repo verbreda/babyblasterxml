@@ -49,20 +49,23 @@ class MACAddress
     explicit MACAddress(uint8_t *pByteArray);
     explicit MACAddress(const char * const str);
 
+
+    MACAddress(const MACAddress &) = default;
+
     void Zero();
     bool IsZero();
 
-    std::string ToString(void);
+    std::string ToString(void) const;
 
     Status_t FromString(const char *const str);
 
-    void ToByteArray(uint8_t * const pArray);
+    void ToByteArray(uint8_t * const pArray) const;
 
     void FromByteArray(const uint8_t * const pArray);
 
-    void operator=(const MACAddress& other);
+    MACAddress & operator=(const MACAddress& other);
 
-    bool operator==(const MACAddress& other);
+    bool operator==(const MACAddress& other) const;
 
     bool operator!=(const MACAddress& other);
 
@@ -70,6 +73,8 @@ class MACAddress
     bool operator>(const MACAddress& other);
     bool operator>=(const MACAddress& other);
     bool operator<=(const MACAddress& other);
+
+    friend std::ostream& operator<<(std::ostream& os, const MACAddress& macAddress);
 };
 
 #endif

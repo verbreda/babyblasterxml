@@ -24,7 +24,6 @@ SOFTWARE.
 
 #include "config.h"
 #include "tinyxml2.h"
-#include "pkt_defs.h"
 #include "theme.h"
 #include <string>
 
@@ -40,52 +39,52 @@ Status_t ConfigData::LoadFromXmlFile(std::string filePath)
     XMLDocument doc;
     if(doc.LoadFile(filePath.c_str()) == 0)
     {
-        PacketDefs.clear();
+        // PacketDefs.clear();
 
-        XMLElement * pPktDefs = doc.FirstChildElement("packetDefs");
+        // XMLElement * pPktDefs = doc.FirstChildElement("packetDefs");
 
-        if(pPktDefs != NULL)
-        {
-            for(XMLElement *pPktDef = pPktDefs->FirstChildElement(); pPktDef != NULL; pPktDef = pPktDef->NextSiblingElement())
-            {
-                PktDef pktDef;
-                pktDef.name = std::string(pPktDef->Attribute("name"));
-                pktDef.def.ethHdr.dstMac.FromString(pPktDef->Attribute("dstMAC"));
-                pktDef.def.ethHdr.srcMac.FromString(pPktDef->Attribute("srcMAC"));
-                pktDef.def.ethHdr.ethType = pPktDef->UnsignedAttribute("ethType");
-                pktDef.def.ethHdr.isCTagged = pPktDef->BoolAttribute("isVlanTagged");
-                pktDef.def.ethHdr.vid = pPktDef->UnsignedAttribute("vid", 1);
-                pktDef.def.ethHdr.pcp = pPktDef->UnsignedAttribute("pcp", 0);
-                pktDef.def.ethHdr.isRTagged = pPktDef->BoolAttribute("isRTagged");
-                pktDef.def.ipHdr.dstAddress.FromString(pPktDef->Attribute("dstIP"));
-                pktDef.def.ipHdr.srcAddress.FromString(pPktDef->Attribute("srcIP"));
-                pktDef.def.ipHdr.protocol = pPktDef->UnsignedAttribute("protocol");
-                pktDef.def.udpHdr.dstPort = pPktDef->UnsignedAttribute("dstUdpPort");
-                pktDef.def.udpHdr.srcPort = pPktDef->UnsignedAttribute("srcUdpPort");
-                pktDef.def.pktLenB = pPktDef->UnsignedAttribute("pktLenB", 0);
-                pktDef.def.payloadLen = pPktDef->UnsignedAttribute("payloadLenB", 0);
+        // if(pPktDefs != NULL)
+        // {
+        //     for(XMLElement *pPktDef = pPktDefs->FirstChildElement(); pPktDef != NULL; pPktDef = pPktDef->NextSiblingElement())
+        //     {
+        //         PktDef pktDef;
+        //         pktDef.name = std::string(pPktDef->Attribute("name"));
+        //         pktDef.def.ethHdr.dstMac.FromString(pPktDef->Attribute("dstMAC"));
+        //         pktDef.def.ethHdr.srcMac.FromString(pPktDef->Attribute("srcMAC"));
+        //         pktDef.def.ethHdr.ethType = pPktDef->UnsignedAttribute("ethType");
+        //         pktDef.def.ethHdr.isCTagged = pPktDef->BoolAttribute("isVlanTagged");
+        //         pktDef.def.ethHdr.vid = pPktDef->UnsignedAttribute("vid", 1);
+        //         pktDef.def.ethHdr.pcp = pPktDef->UnsignedAttribute("pcp", 0);
+        //         pktDef.def.ethHdr.isRTagged = pPktDef->BoolAttribute("isRTagged");
+        //         pktDef.def.ipHdr.dstAddress.FromString(pPktDef->Attribute("dstIP"));
+        //         pktDef.def.ipHdr.srcAddress.FromString(pPktDef->Attribute("srcIP"));
+        //         pktDef.def.ipHdr.protocol = pPktDef->UnsignedAttribute("protocol");
+        //         pktDef.def.udpHdr.dstPort = pPktDef->UnsignedAttribute("dstUdpPort");
+        //         pktDef.def.udpHdr.srcPort = pPktDef->UnsignedAttribute("srcUdpPort");
+        //         pktDef.def.pktLenB = pPktDef->UnsignedAttribute("pktLenB", 0);
+        //         pktDef.def.payloadLen = pPktDef->UnsignedAttribute("payloadLenB", 0);
 
 
-                if((pktDef.def.pktLenB == 0) && (pktDef.def.payloadLen == 0))
-                {
-                    pktDef.def.pktLenB = pktDef.def.GetPktMinLen();
-                    pktDef.def.payloadLen = pktDef.def.GetPayloadMinLen();
-                }
-                else if(pktDef.def.pktLenB == 0)
-                {
-                    pktDef.def.PayloadLenToPktLen();
-                }
-                else
-                {
-                    pktDef.def.PktLenToPayloadLen();
-                }
+        //         if((pktDef.def.pktLenB == 0) && (pktDef.def.payloadLen == 0))
+        //         {
+        //             pktDef.def.pktLenB = pktDef.def.GetPktMinLen();
+        //             pktDef.def.payloadLen = pktDef.def.GetPayloadMinLen();
+        //         }
+        //         else if(pktDef.def.pktLenB == 0)
+        //         {
+        //             pktDef.def.PayloadLenToPktLen();
+        //         }
+        //         else
+        //         {
+        //             pktDef.def.PktLenToPayloadLen();
+        //         }
 
-                pktDef.periodUS = pPktDef->UnsignedAttribute("periodUS", 1000000);
-                pktDef.noThreads = pPktDef->UnsignedAttribute("noThreads", 1);
+        //         pktDef.periodUS = pPktDef->UnsignedAttribute("periodUS", 1000000);
+        //         pktDef.noThreads = pPktDef->UnsignedAttribute("noThreads", 1);
 
-                PacketDefs.push_back(pktDef);
-            }
-        }
+        //         PacketDefs.push_back(pktDef);
+        //     }
+        // }
 
         XMLElement * pThemes = doc.FirstChildElement("themes");
 
@@ -125,36 +124,36 @@ Status_t ConfigData::SaveToXmlFile(std::string filePath)
 {
     XMLDocument doc;
 
-    XMLElement *pPktDefs = doc.NewElement("packetDefs");
-    doc.InsertEndChild(pPktDefs);
+    // XMLElement *pPktDefs = doc.NewElement("packetDefs");
+    // doc.InsertEndChild(pPktDefs);
 
-    for(auto it = PacketDefs.begin(); it != PacketDefs.end(); it++)
-    {
-        XMLElement *pPktDef = pPktDefs->InsertNewChildElement("pktDef");
-        pPktDef->SetAttribute("name", it->name.c_str());
-        pPktDef->SetAttribute("dstMAC", it->def.ethHdr.dstMac.ToString().c_str());
-        pPktDef->SetAttribute("srcMAC", it->def.ethHdr.srcMac.ToString().c_str());
-        pPktDef->SetAttribute("ethType", it->def.ethHdr.ethType);
-        pPktDef->SetAttribute("isVlanTagged", it->def.ethHdr.isCTagged);
-        pPktDef->SetAttribute("vid", it->def.ethHdr.vid);
-        pPktDef->SetAttribute("pcp", it->def.ethHdr.pcp);
-        pPktDef->SetAttribute("isRTagged", it->def.ethHdr.isRTagged);
+    // for(auto it = PacketDefs.begin(); it != PacketDefs.end(); it++)
+    // {
+    //     XMLElement *pPktDef = pPktDefs->InsertNewChildElement("pktDef");
+    //     pPktDef->SetAttribute("name", it->name.c_str());
+    //     pPktDef->SetAttribute("dstMAC", it->def.ethHdr.dstMac.ToString().c_str());
+    //     pPktDef->SetAttribute("srcMAC", it->def.ethHdr.srcMac.ToString().c_str());
+    //     pPktDef->SetAttribute("ethType", it->def.ethHdr.ethType);
+    //     pPktDef->SetAttribute("isVlanTagged", it->def.ethHdr.isCTagged);
+    //     pPktDef->SetAttribute("vid", it->def.ethHdr.vid);
+    //     pPktDef->SetAttribute("pcp", it->def.ethHdr.pcp);
+    //     pPktDef->SetAttribute("isRTagged", it->def.ethHdr.isRTagged);
 
-        pPktDef->SetAttribute("dstIP", it->def.ipHdr.dstAddress.ToString().c_str());
-        pPktDef->SetAttribute("srcIP", it->def.ipHdr.srcAddress.ToString().c_str());
-        pPktDef->SetAttribute("protocol", it->def.ipHdr.protocol);
+    //     pPktDef->SetAttribute("dstIP", it->def.ipHdr.dstAddress.ToString().c_str());
+    //     pPktDef->SetAttribute("srcIP", it->def.ipHdr.srcAddress.ToString().c_str());
+    //     pPktDef->SetAttribute("protocol", it->def.ipHdr.protocol);
 
-        pPktDef->SetAttribute("dstUdpPort", it->def.udpHdr.dstPort);
-        pPktDef->SetAttribute("srcUdpPort", it->def.udpHdr.srcPort);
+    //     pPktDef->SetAttribute("dstUdpPort", it->def.udpHdr.dstPort);
+    //     pPktDef->SetAttribute("srcUdpPort", it->def.udpHdr.srcPort);
 
-        pPktDef->SetAttribute("pktLenB", it->def.pktLenB);
-        pPktDef->SetAttribute("payloadLenB", it->def.payloadLen);
-        pPktDef->SetAttribute("periodUS", it->periodUS);
+    //     pPktDef->SetAttribute("pktLenB", it->def.pktLenB);
+    //     pPktDef->SetAttribute("payloadLenB", it->def.payloadLen);
+    //     pPktDef->SetAttribute("periodUS", it->periodUS);
 
-        pPktDef->SetAttribute("noThreads", it->noThreads);
+    //     pPktDef->SetAttribute("noThreads", it->noThreads);
 
-        pPktDefs->InsertEndChild(pPktDef);
-    }
+    //     pPktDefs->InsertEndChild(pPktDef);
+    // }
 
 
     XMLElement *pThemes = doc.NewElement("themes");

@@ -101,7 +101,7 @@ void PageBase::SetThemeColor(ThemeColor fg, ThemeColor bg)
     }
 }
 
-void PageBase::DrawPacketHexView(PktParser & pkt,
+void PageBase::DrawPacketHexView(PktData & pkt,
     uint32_t startRow, uint32_t startCol,
     uint32_t rowCount, uint32_t colCount,
     uint32_t dataRowStartOffset, bool ascii)
@@ -112,10 +112,11 @@ void PageBase::DrawPacketHexView(PktParser & pkt,
     uint32_t row = startRow;
     uint32_t lastRow = startRow + rowCount;
 
-    uint32_t hdrOffset = 0;
-
+    
     bool securePayload = false;
 
+#ifdef COLOR_CODING_DISABLED
+    uint32_t hdrOffset = 0;
     if(pkt.ethHdr.isValid)
     {
         if(pkt.ethHdr.isCTagged)
@@ -158,11 +159,11 @@ void PageBase::DrawPacketHexView(PktParser & pkt,
         memset(&hdrColors[hdrOffset], COLOR_BRIGHT_MAGENTA, pkt.tcpHdr.dataOffset*4);
         hdrOffset += pkt.tcpHdr.dataOffset*4;
     }
-
-    uint8_t *pPtr = pkt.lastPacket;
+#endif
+    const uint8_t *pPtr = pkt.RawPkt();
 
     int col = startCol;
-    uint32_t copyLen = MIN(pkt.pktLenB, ETH_MAX_PKT_LEN_B);
+    uint32_t copyLen = MIN(pkt.RawPktLengthB(), ETH_MAX_PKT_LEN_B);
 
     //for each row
     for(uint32_t b = dataRowStartOffset * 16; b < copyLen; b += 16)
@@ -252,7 +253,7 @@ void PageBase::DrawPacketHexView(PktParser & pkt,
     }
 }
 
-void PageBase::DrawPacketDecodeView(PktParser & pkt, uint32_t startRow, uint32_t rowCount,
+void PageBase::DrawPacketDecodeView(PktData & pkt, uint32_t startRow, uint32_t rowCount,
     uint32_t dataRowStartOffset)
 {
     uint32_t col = 2;

@@ -7,11 +7,12 @@ message("${CMAKE_PROJECT_NAME} version ${CMAKE_PROJECT_VERSION}")
 
 FILE(GLOB CPP_SOURCES_NO_MAIN src/*.cpp)
 LIST(REMOVE_ITEM CPP_SOURCES_NO_MAIN
-  ${CMAKE_SOURCE_DIR}/src/main.cpp)
+  ${CMAKE_SOURCE_DIR}/src/main.cpp
+  )
 
 SET(CMAKE_CXX_STANDARD 17)
 SET(CMAKE_CXX_STANDARD_REQUIRED ON)
-SET(CMAKE_CXX_FLAGS "-Wall -std=c++17")
+SET(CMAKE_CXX_FLAGS "-Wall -std=c++20")
 SET(CMAKE_CXX_FLAGS "-Wall")
 SET(CMAKE_CXX_FLAGS_DEBUG "-g -O0 -DDEBUG" )
 SET(CMAKE_CXX_FLAGS_RELEASE "-Werror -DNDEBUG" )
@@ -26,14 +27,13 @@ if (CMAKE_BUILD_TYPE MATCHES "tests")
   SET(CMAKE_EXE_LINKER_FLAGS  "${CMAKE_EXE_LINKER_FLAGS} -lgcov --coverage")
 endif()
 
-include_directories(PRIVATE src pages/src parsers/src)
+include_directories(PRIVATE src pages/src)
 add_subdirectory(pages)
-add_subdirectory(parsers)
 add_library(commonlib STATIC ${CPP_SOURCES_NO_MAIN})
 
 # Build main executable
 add_executable(${CMAKE_PROJECT_NAME} src/main.cpp help.cpp)
-target_link_libraries(${CMAKE_PROJECT_NAME} PRIVATE commonlib parserslib pageslib pcap ncurses pthread)
+target_link_libraries(${CMAKE_PROJECT_NAME} PRIVATE commonlib pageslib pcap ncurses pthread)
 
 add_custom_command(
     OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/help.cpp

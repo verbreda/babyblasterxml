@@ -141,7 +141,7 @@ void PageRaw::DrawData()
 
     if((pItem != NULL) && (pItem->IsInUse()))
     {
-        PktParser pkt = pItem->ParsedPkt();
+        PktData *pPkt = pItem->LastPktData();
 
         //If new entry, make brighter
         if(pItem->AgeMS() <= ENTRY_EXPIRE_MS/2)
@@ -153,15 +153,15 @@ void PageRaw::DrawData()
             SetThemeColor(THEME_COLOR_OLD_FG, THEME_COLOR_PRIMARY_BG);
         }
 
-        mvwprintw(m_pWin, row, COL_START_IF, "%u", pkt.portId);
+        // mvwprintw(m_pWin, row, COL_START_IF, "%u", pPkt->portId);
 
-        mvwprintw(m_pWin, row, COL_START_DST_MAC, "%*s", COL_WIDTH_DST_MAC,
-            pkt.ethHdr.dstMac.ToString().c_str());
+        // mvwprintw(m_pWin, row, COL_START_DST_MAC, "%*s", COL_WIDTH_DST_MAC,
+        //     pPkt->ethHdr.dstMac.ToString().c_str());
 
-        mvwprintw(m_pWin, row, COL_START_SRC_MAC, "%*s", COL_WIDTH_SRC_MAC,
-            pkt.ethHdr.srcMac.ToString().c_str());
+        // mvwprintw(m_pWin, row, COL_START_SRC_MAC, "%*s", COL_WIDTH_SRC_MAC,
+        //     pPkt->ethHdr.srcMac.ToString().c_str());
 
-        mvwprintw(m_pWin, row, COL_START_LEN, "%*u", COL_WIDTH_LEN, pkt.pktLenB);
+        // mvwprintw(m_pWin, row, COL_START_LEN, "%*u", COL_WIDTH_LEN, pPkt->pktLenB);
 
         row++;
 
@@ -169,14 +169,14 @@ void PageRaw::DrawData()
 
         if((GetPacketView()==PacketViewHex))
         {
-            m_pktDataRows = pkt.pktLenB/16;
-            DrawPacketHexView(pkt, PKT_VIEW_START, 0, PKT_VIEW_ROWS, m_pageCols,
+            m_pktDataRows = pPkt->RawPktLengthB()/16;
+            DrawPacketHexView(*pPkt, PKT_VIEW_START, 0, PKT_VIEW_ROWS, m_pageCols,
                 m_hexViewRowStartOffset, true);
         }
         else if((GetPacketView()==PacketViewDecode))
         {
-            m_pktDataRows = StrNewlineCount(pkt.ToString());
-            DrawPacketDecodeView(pkt, PKT_VIEW_START, PKT_VIEW_ROWS, m_hexViewRowStartOffset);
+            //m_pktDataRows = StrNewlineCount(pPkt->ToString());
+            DrawPacketDecodeView(*pPkt, PKT_VIEW_START, PKT_VIEW_ROWS, m_hexViewRowStartOffset);
         }
         else
         {

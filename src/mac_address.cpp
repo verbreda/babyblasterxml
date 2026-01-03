@@ -25,6 +25,7 @@ SOFTWARE.
 #include "mac_address.h"
 #include <cstring>
 #include <cstdio>
+#include <ostream>
 
 MACAddress::MACAddress()
 {
@@ -53,7 +54,7 @@ bool MACAddress::IsZero()
     return (zero == *this);
 }
 
-std::string MACAddress::ToString(void)
+std::string MACAddress::ToString(void) const
 {
     char str[MAC_ADDRESS_STR_LEN];
     sprintf(str, MAC_FORMAT1, MAC_VARS(m_macAddr));
@@ -91,17 +92,18 @@ void MACAddress::FromByteArray(const uint8_t * const pArray)
     memcpy(m_macAddr, pArray, MAC_ADDRESS_SIZE);
 }
 
-void MACAddress::ToByteArray(uint8_t * const pArray)
+void MACAddress::ToByteArray(uint8_t * const pArray) const
 {
     memcpy(pArray, m_macAddr, MAC_ADDRESS_SIZE);
 }
 
-void MACAddress::operator=(const MACAddress& other)
+MACAddress & MACAddress::operator=(const MACAddress& other)
 {
     memcpy(m_macAddr, other.m_macAddr, MAC_ADDRESS_SIZE);
+    return *this;
 }
 
-bool MACAddress::operator==(const MACAddress& other)
+bool MACAddress::operator==(const MACAddress& other) const
 {
     return (memcmp(m_macAddr, other.m_macAddr, MAC_ADDRESS_SIZE)==0);
 }
@@ -130,4 +132,10 @@ bool MACAddress::operator>=(const MACAddress& other)
 bool MACAddress::operator<=(const MACAddress& other)
 {
     return (memcmp(m_macAddr, other.m_macAddr, MAC_ADDRESS_SIZE) <= 0);
+}
+
+std::ostream& operator<<(std::ostream& os, const MACAddress& macAddress)
+{
+    os << macAddress.ToString();
+    return os;
 }

@@ -23,6 +23,10 @@
 #include "common.h"
 #include <time.h>
 
+#include <string>
+#include <algorithm>
+using namespace std;
+
 uint64_t getTimeUS()
 {
   struct timespec ts;
@@ -32,4 +36,20 @@ uint64_t getTimeUS()
     (uint64_t)ts.tv_sec * 1000000ull + 
     ((uint64_t)ts.tv_nsec/1000ull);
   return timeInUS;
+}
+
+
+bool stringToBool(std::string const& s) {
+    // Convert to lowercase for case-insensitive comparison
+    std::string lower_s = s;
+    std::transform(lower_s.begin(), lower_s.end(), lower_s.begin(), ::tolower);
+
+    if (lower_s == "true" || lower_s == "1") {
+        return true;
+    } else if (lower_s == "false" || lower_s == "0") {
+        return false;
+    }
+    // Handle invalid input (throw exception, return default, etc.)
+    // For this example, we return false for any other input.
+    return false;
 }

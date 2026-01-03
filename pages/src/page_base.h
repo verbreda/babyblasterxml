@@ -78,11 +78,11 @@ public:
 
     void SetThemeColor(ThemeColor fg, ThemeColor bg);
 
-    void DrawPacketHexView(PktParser & pkt, 
+    void DrawPacketHexView(PktData & pkt, 
         uint32_t startRow, uint32_t startCol, 
         uint32_t rowCount, uint32_t colCount, 
         uint32_t dataRowStartOffset, bool ascii);
-    void DrawPacketDecodeView(PktParser & pkt, uint32_t startRow, uint32_t rowCount,
+    void DrawPacketDecodeView(PktData & pkt, uint32_t startRow, uint32_t rowCount,
         uint32_t dataRowStartOffset);
 };
 

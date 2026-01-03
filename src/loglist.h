@@ -27,13 +27,13 @@ SOFTWARE.
 
 #include <list>
 #include <mutex>
-#include "pkt_parser.h"
+#include "pkt_data.h"
 #include "constants.h"
 
 struct LogEntry
 {
     uint32_t pktNo;
-    PktParser pkt;
+    PktData pkt;
     struct timeval ts;
 };
 
@@ -55,7 +55,7 @@ public:
     void LockList(){m_mutex.lock();}
     void UnlockList(){m_mutex.unlock();}
 
-    void AddEntry(const PktParser pktParser, struct timeval ts);
+    void AddEntry(const PktData pktData, struct timeval ts);
     void Clear();
 
     uint32_t Count()

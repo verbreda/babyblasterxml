@@ -28,7 +28,6 @@ SOFTWARE.
 
 
 #include "common.h"
-#include "pkt_defs.h"
 #include "themes.h"
 #include <string>
 
@@ -42,7 +41,7 @@ class ConfigData
 
     ConfigData();
 
-    PktDefs PacketDefs;
+    //PktDefs PacketDefs;
     
 
     Status_t LoadFromXmlFile(std::string filePath);

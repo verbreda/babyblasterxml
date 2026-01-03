@@ -33,7 +33,6 @@ SOFTWARE.
 #include <mutex>
 #include <thread>
 #include "pkt_parser.h"
-#include "pkt_defs.h"
 
 #define TX_MAX_THREADS 32
 
@@ -53,7 +52,7 @@ class PortPCAP
     char m_filterStr[256];
 
     char m_pcap_errbuf[PCAP_ERRBUF_SIZE];
-    PktDef m_txPktDef;
+    // PktDef m_txPktDef;
 
     std::thread m_captureThreadRef;
     std::thread m_transmitThreadRef[TX_MAX_THREADS];
@@ -81,8 +80,8 @@ class PortPCAP
     void SetRxCallback(fPCAPRecvCallback rxCallback, void * pRef);
     void SetTxCallback(fPCAPTransmitCallback txCallback, void * pRef);
 
-    PktDef & TxPacket() { return m_txPktDef; }
-    void SetTxPacket(const PktDef &txPktDef);
+    // PktDef & TxPacket() { return m_txPktDef; }
+    // void SetTxPacket(const PktDef &txPktDef);
     Status_t PortOpen();
     Status_t PortClose();
     uint32_t PortRecvRawPacket(uint8_t *pBuffer, struct timeval *pTS);

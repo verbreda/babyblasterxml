@@ -197,7 +197,8 @@ std::string PageL2::GetCellStringData(uint32_t entryIdx, uint32_t line, uint32_t
     }
     else if(pItem->IsInUse())
     {
-        PktParser pkt = pItem->ParsedPkt();
+        PktData *pPkt = pItem->LastPktData();
+        // PktParser pkt = pItem->ParsedPkt();
 
         if(line == 0)
         {
@@ -214,16 +215,17 @@ std::string PageL2::GetCellStringData(uint32_t entryIdx, uint32_t line, uint32_t
                 }
                 break;
                 case COL_IDX_IF:
-                str = std::to_string(pkt.portId);
+                // str = std::to_string(pkt.portId);
+                
                 break;
                 case COL_IDX_MAC:
-                str = pkt.ethHdr.dstMac.ToString();
+                str = pPkt->at("eth.dst-mac")->valMacAddress.ToString();
                 break;
                 case COL_IDX_TYPE:
-                str = pkt.ethHdr.GetTypeStr();
+                // str = pkt.ethHdr.GetTypeStr();
                 break;
                 case COL_IDX_VID:
-                str = std::to_string(pkt.ethHdr.vid);
+                // str = std::to_string(pkt.ethHdr.vid);
                 break;
                 case COL_IDX_PKTS:
                 str = std::to_string(pItem->TotalPkts());
@@ -273,20 +275,21 @@ std::string PageL2::GetCellStringData(uint32_t entryIdx, uint32_t line, uint32_t
             switch(col)
             {
                 case COL_IDX_TYPE:
-                if(pkt.ethHdr.isRTagged)
-                {
-                    str = std::to_string(pkt.ethHdr.seqNo);
-                }
-                else
-                {
-                    str = "";
-                }
+                // if(pkt.ethHdr.isRTagged)
+                // {
+                //     str = std::to_string(pkt.ethHdr.seqNo);
+                // }
+                // else
+                // {
+                //     str = "";
+                // }
                 break;
                 case COL_IDX_MAC:
-                str = pkt.ethHdr.srcMac.ToString();
+                // str = pkt.ethHdr.srcMac.ToString();
+                str = pPkt->at("eth.src-mac")->valMacAddress.ToString();
                 break;
                 case COL_IDX_VID:
-                str = std::to_string(pkt.ethHdr.pcp);
+                // str = std::to_string(pkt.ethHdr.pcp);
                 break;
                 default:
                 break;
@@ -324,26 +327,26 @@ ThemeColor PageL2::GetCellForeColor(uint32_t entryIdx, uint32_t line, uint32_t c
 
         if(pItem && pItem->IsInUse())
         {
-            PktParser pkt = pItem->ParsedPkt();
+            // PktParser pkt = pItem->ParsedPkt();
 
-            bool old = (pItem->AgeMS() > ENTRY_EXPIRE_MS/2);
+            // bool old = (pItem->AgeMS() > ENTRY_EXPIRE_MS/2);
 
-            if(old)
-            {
-                return THEME_COLOR_OLD_FG;
-            }
-            else if((col == COL_IDX_MAC) && (line == 0) && GetData().IsMACMe(pkt.ethHdr.dstMac))
-            {
-                return THEME_COLOR_HIGHLIGHTED_FG;
-            }
-            else if((col == COL_IDX_MAC) && (line == 1) && GetData().IsMACMe(pkt.ethHdr.srcMac))
-            {
-                return THEME_COLOR_HIGHLIGHTED_FG;
-            }
-            else
-            {
+            // if(old)
+            // {
+            //     return THEME_COLOR_OLD_FG;
+            // }
+            // else if((col == COL_IDX_MAC) && (line == 0) && GetData().IsMACMe(pkt.ethHdr.dstMac))
+            // {
+            //     return THEME_COLOR_HIGHLIGHTED_FG;
+            // }
+            // else if((col == COL_IDX_MAC) && (line == 1) && GetData().IsMACMe(pkt.ethHdr.srcMac))
+            // {
+            //     return THEME_COLOR_HIGHLIGHTED_FG;
+            // }
+            // else
+            // {
                 return THEME_COLOR_NORMAL_FG;
-            }
+            // }
         }
         return THEME_COLOR_HEADER_FG;
     }

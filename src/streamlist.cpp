@@ -55,13 +55,13 @@ void StreamList::Clear()
     }
 }
 
-void StreamList::updateEntry(struct StreamItem *pItem, const PktParser &pktParser)
+void StreamList::updateEntry(struct StreamItem *pItem, PktData *pPktData)
 {
-    pItem->SetParsedPkt(pktParser);
-    pItem->AddToStats(pktParser.pktLenB);
+    pItem->SetLastParsedPkt(pPktData);
+    pItem->AddToStats(pPktData->RawPktLengthB());
 }
 
-void StreamList::addEntry(const PktParser &pktParser)
+void StreamList::addEntry(PktData *pPktData)
 {
     for(uint32_t i = 0; i < STREAM_MAX_COUNT; i++)
     {
@@ -70,27 +70,27 @@ void StreamList::addEntry(const PktParser &pktParser)
             m_list[i]->ClearStats();
             m_list[i]->SetInUse(true);
             
-            updateEntry(m_list[i], pktParser);
+            updateEntry(m_list[i], pPktData);
             return;
         }
     }
 }
 
 
-void StreamList::AddOrUpdate(const PktParser &pktParser)
+void StreamList::AddOrUpdate(PktData *pPktData)
 {
     LockList();
     for(uint32_t i = 0; i < STREAM_MAX_COUNT; i++)
     {
-        if( (m_list[i]->IsInUse()) && m_list[i]->ParsedPkt().IsEqual(pktParser))
+        if( (m_list[i]->IsInUse()) && (m_list[i]->LastPktData()->hash() == pPktData->hash()))
         {
-            updateEntry(m_list[i], pktParser);
+            updateEntry(m_list[i], pPktData);
             UnlockList();
             return;
         }
     }
 
-    addEntry(pktParser);
+    addEntry(pPktData);
     UnlockList();
 }
 
@@ -121,35 +121,35 @@ struct StreamItem * StreamList::GetSelectedItem(void)
 
 void StreamList::Sort(StreamSort sortType)
 {
-    LockList();
-    bool swap = false;
-    do
-    {
-        swap = false;
+    //LockList();
+    // bool swap = false;
+    // do
+    // {
+    //     swap = false;
 
-        for(uint32_t i = 0; i < STREAM_MAX_COUNT-1; i++)
-        {
-            if((!m_list[i]->IsInUse()) && (m_list[i+1]->IsInUse()))
-            {
-                StreamItem *pTmp = m_list[i];
-                m_list[i] = m_list[i+1];
-                m_list[i+1] = pTmp;
-                swap = true;
-            }
-            else if((m_list[i]->IsInUse()) && (m_list[i+1]->IsInUse()))
-            {
-                if(m_list[i]->Compare(sortType, *(m_list[i+1])) > 0)
-                {
-                    StreamItem *pTmp = m_list[i];
-                    m_list[i] = m_list[i+1];
-                    m_list[i+1] = pTmp;
-                    swap = true;
-                }
-            }
-        }
+    //     for(uint32_t i = 0; i < STREAM_MAX_COUNT-1; i++)
+    //     {
+    //         if((!m_list[i]->IsInUse()) && (m_list[i+1]->IsInUse()))
+    //         {
+    //             StreamItem *pTmp = m_list[i];
+    //             m_list[i] = m_list[i+1];
+    //             m_list[i+1] = pTmp;
+    //             swap = true;
+    //         }
+    //         else if((m_list[i]->IsInUse()) && (m_list[i+1]->IsInUse()))
+    //         {
+    //             if(m_list[i]->Compare(sortType, *(m_list[i+1])) > 0)
+    //             {
+    //                 StreamItem *pTmp = m_list[i];
+    //                 m_list[i] = m_list[i+1];
+    //                 m_list[i+1] = pTmp;
+    //                 swap = true;
+    //             }
+    //         }
+    //     }
 
-    } while(swap == true);
-    UnlockList();
+    // } while(swap == true);
+    //UnlockList();
 }
 
 void StreamList::ClearStats()
