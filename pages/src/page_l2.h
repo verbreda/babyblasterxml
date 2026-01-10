@@ -31,7 +31,7 @@ SOFTWARE.
 #include "data.h"
 
 
-class PageL2 : public PageBase, TableDef
+class PageL2 : public PageBase, TableData
 {
 public:
     PageL2(WINDOW *pWin, uint32_t rows, uint32_t cols, Data &data);
@@ -41,18 +41,6 @@ public:
     
     bool OnKeyPress(int ch) override;
     bool OnMouseEvent(MEVENT event) override;
-
-    uint32_t GetColumnCount(void) override;
-    uint32_t GetRowCount(void) override;
-    std::string GetCellStringData(uint32_t entryIdx, uint32_t line, uint32_t col) override;
-    uint32_t GetHeaderCount(void) override;
-    uint32_t GetRowsPerEntry(void) override;
-    ThemeColor GetCellForeColor(uint32_t entryIdx, uint32_t line, uint32_t col) override;
-    uint32_t GetColumnWidth(uint32_t colIdx) override;
-    Align GetColumnAlignment(uint32_t colIdx) override;
-    std::string GetColumnHeader1(uint32_t colIdx) override;
-    std::string GetColumnHeader2(uint32_t colIdx) override;
-    int32_t GetSelectedIdx(void) override;
 
     void Resize(uint32_t rows, uint32_t cols) override;
 };

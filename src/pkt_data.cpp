@@ -94,7 +94,18 @@ void PktData::clear(void)
     m_rawPktLenB = 0;
 }
 
-
+string PktData::StringAt(string key)
+{
+    PktDataValue * pPktDataVal = this->at(key);
+    if(pPktDataVal)
+    {
+        return pPktDataVal->ToString();
+    }
+    else
+    {
+        return "";
+    }
+}
 
 void PktData::insert(KeyValuePair p, bool isHashed)
 {

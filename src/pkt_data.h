@@ -62,16 +62,22 @@ class PktData
 
     void insert(KeyValuePair p, bool isHashed);
 
+    string StringAt(string key);
+
     std::size_t hash() const {
         return m_hash;
     }
 
-    PktDataValue* operator[](size_t index) {
+    std::size_t size(void) {
+        return m_orderedValues.size();
+    }
+
+    KeyValuePair operator[](size_t index) {
         // Add bounds checking and error handling as needed
         if (index >= m_orderedValues.size()) {
             throw std::out_of_range("Index out of bounds");
         }
-        return m_orderedValues[index].second;
+        return m_orderedValues[index];
     }
     PktDataValue* operator[](string key) {
         return m_indexedValues[key];

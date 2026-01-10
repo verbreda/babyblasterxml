@@ -175,7 +175,7 @@ void PageRaw::DrawData()
         }
         else if((GetPacketView()==PacketViewDecode))
         {
-            //m_pktDataRows = StrNewlineCount(pPkt->ToString());
+            m_pktDataRows = 50; //StrNewlineCount(pPkt->ToString());
             DrawPacketDecodeView(*pPkt, PKT_VIEW_START, PKT_VIEW_ROWS, m_hexViewRowStartOffset);
         }
         else

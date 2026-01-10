@@ -33,6 +33,7 @@ SOFTWARE.
 #include "config.h"
 #include <iostream>
 #include <fstream>
+#include <filesystem>
 
 
 static void captureCallback(PortPCAP *pPort, void * pRef, uint8_t *pPacket, uint32_t packetLen, struct timeval ts);
@@ -57,9 +58,19 @@ Data::Data()
 
     LoadInterfaces();
 
-    std::string homedir = getenv("HOME");
-    m_configFilePath = homedir + "/babyshark.xml";
-    m_parserConfigFilePath = homedir + "/babyshark_parsers.xml";
+    std::string homeDir = getenv("HOME");
+    std::string sysDir = homeDir + "/babyshark_cfgs";
+
+    std::filesystem::create_directory(sysDir);
+    ConfigDirs.push_back(sysDir);
+
+    std::string usrDir = std::filesystem::current_path().string() + "/babyshark_cfgs";
+
+    std::filesystem::create_directory(usrDir);
+    ConfigDirs.push_back(usrDir);
+
+    m_configFilePath = homeDir + "/babyshark.xml";
+
     LoadConfig();
 }
 
@@ -116,13 +127,11 @@ void captureCallback([[maybe_unused]]PortPCAP *pPort, [[maybe_unused]]void * pRe
 
     if((packetLen > 0 ) && (!pData->IsPaused()))
     {
-        //cout << "Got packet " << dec << packetLen << " bytes" << endl;
-        PktData *pPktData = PktParser::ParsePkt(&pData->ParserCfg, pPacket, packetLen);
+        PktData *pPktData = PktParser::ParsePkt(&pData->ParserCfg, pPort->id, pPacket, packetLen);
         if(pPktData)
         {
             pData->Streams.AddOrUpdate(pPktData);
         }
-        //cout << pktData;
     }
 }
 
@@ -169,9 +178,40 @@ void Data::Pause()
     m_isPaused = !m_isPaused;
 }
 
+namespace fs = std::filesystem;
+
 Status_t Data::LoadConfig(void)
 {
-    ParserCfg.LoadFile(m_parserConfigFilePath);
+    for(std::string dir: ConfigDirs)
+    {
+        std::cout << "Searching directory " + dir + "..." << std::endl;
+
+        for (const auto& entry : fs::directory_iterator(dir)) 
+        {
+            if(entry.is_regular_file())
+            {
+                fs::path filePath = entry.path();
+                if(filePath.extension() == ".xml")
+                {
+                    std::cout << "\tFound file " + filePath.string() << std::endl;
+                    ConfigFiles.push_back(filePath.string());
+                }
+            }
+            
+        }
+    }
+
+    for(std::string filePath: ConfigFiles)
+    {
+        ParserCfg.LoadFile(filePath);
+    }
+    ParserCfg.ProcessConfig();
+
+    for(std::string filePath: ConfigFiles)
+    {
+        Config.LoadTablesFromXmlFile(filePath);
+    }
+
     return Config.LoadFromXmlFile(m_configFilePath);
 }
 

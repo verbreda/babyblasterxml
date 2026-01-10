@@ -34,11 +34,69 @@ ConfigData::ConfigData()
     m_selectedThemeIndex = 0;
 }
 
+Status_t ConfigData::LoadTablesFromXmlFile(std::string filePath)
+{
+    XMLDocument doc;
+    if(doc.LoadFile(filePath.c_str()) == 0)
+    {
+        XMLElement * pTables = doc.FirstChildElement("tables");
+
+        if(pTables != NULL)
+        {
+            for(XMLElement *pTable = pTables->FirstChildElement("table"); 
+                pTable != NULL; 
+                pTable = pTable->NextSiblingElement("table"))
+            {
+                TableConfig *pTableCfg = new TableConfig();
+                Tables.push_back(pTableCfg);
+
+                for(XMLElement *pColumn = pTable->FirstChildElement("column"); 
+                    pColumn != NULL; 
+                    pColumn = pColumn->NextSiblingElement("column"))
+                {
+                    uint32_t fieldWidth = pColumn->UnsignedAttribute("width"); 
+
+                    XMLElement *pField1 = pColumn->FirstChildElement("field");
+
+                    const char *label1 = pField1->Attribute("label");
+                    const char *label1Align = pField1->Attribute("label-align");
+                    const char *data1 = pField1->Attribute("data");
+                    const char *data1Align = pField1->Attribute("data-align");
+
+                    XMLElement *pField2 = pField1->NextSiblingElement("field");
+                    if(!pField2)
+                    {
+                        pTableCfg->AddField(fieldWidth, 
+                            label1, StrToAlign(std::string(label1Align)),
+                            data1, StrToAlign(std::string(data1Align)));
+                    }
+                    else
+                    {
+                        const char *label2 = pField2->Attribute("label");
+                        const char *label2Align = pField2->Attribute("label-align");
+                        const char *data2 = pField2->Attribute("data");
+                        const char *data2Align = pField2->Attribute("data-align");
+
+                        pTableCfg->AddField(fieldWidth, 
+                            label1, StrToAlign(std::string(label1Align)),
+                            data1, StrToAlign(std::string(data1Align)),
+                            label2, StrToAlign(std::string(label2Align)),
+                            data2, StrToAlign(std::string(data2Align)));
+                    }
+                }
+            }
+        }
+        return STATUS_OK;
+    }
+    return STATUS_ERROR;
+}
+
 Status_t ConfigData::LoadFromXmlFile(std::string filePath)
 {
     XMLDocument doc;
     if(doc.LoadFile(filePath.c_str()) == 0)
     {
+
         // PacketDefs.clear();
 
         // XMLElement * pPktDefs = doc.FirstChildElement("packetDefs");

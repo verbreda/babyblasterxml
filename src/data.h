@@ -45,17 +45,12 @@ class Data
     bool m_enableMouse;
 
     std::string m_configFilePath;
-    std::string m_parserConfigFilePath;
-    
     
     public:
 
     Data();
     ~Data();
-
     std::string GetConfigFilePath() { return m_configFilePath; }
-    std::string GetParserConfigFilePath() { return m_parserConfigFilePath; }
-
     void LoadInterfaces();
 
     void SetPortNames(bool enabled) { m_showPortNames = enabled; }
@@ -76,6 +71,9 @@ class Data
     bool IsIPv4Me(IPv4Address ipv4);
 
     void StopThreads(void);
+
+    std::vector<std::string> ConfigDirs;
+    std::vector<std::string> ConfigFiles;
 
     PortList Ports;
     StreamList Streams;

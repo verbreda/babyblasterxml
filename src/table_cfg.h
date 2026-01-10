@@ -1,0 +1,118 @@
+/*
+The MIT License (MIT)
+
+Copyright (c) 2023 David Verbree
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of 
+this software and associated documentation files (the "Software"), to deal in 
+the Software without restriction, including without limitation the rights to 
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software is furnished to do so, 
+subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all 
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR 
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, 
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE 
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER 
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, 
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE 
+SOFTWARE.
+*/
+
+
+#ifndef TABLE_CFG_H
+#define TABLE_CFG_H
+
+#include "common.h"
+
+#include <vector>
+#include <string>
+
+#define TABLE_MAX_FIELDS 10
+
+
+struct TableFieldHeader
+{
+    std::string label;
+    Align align;
+};
+
+struct TableRecordRow
+{
+    std::string dataField;
+    Align align;
+};
+
+
+struct TableFieldDef
+{
+    TableFieldHeader header1;
+    TableFieldHeader header2;
+    
+    TableRecordRow recordRow1;
+    TableRecordRow recordRow2;
+
+    uint32_t fieldWidth;
+};
+
+struct TableRecordData
+{
+    std::string dataRow1;
+    std::string dataRow2;
+};
+
+struct TableConfig
+{
+    uint32_t fieldCnt;
+    uint32_t rowsPerRecord;
+    TableFieldDef fields[TABLE_MAX_FIELDS];
+
+    TableConfig()
+    {
+        rowsPerRecord = 1;
+        fieldCnt = 0;
+    }
+
+    int AddField(uint32_t fieldWidth, std::string label, Align labelAlign, 
+        std::string dataField, Align dataAlign);
+        
+    int AddField(uint32_t fieldWidth, 
+        std::string label1, Align label1Align, 
+        std::string data1Field, Align data1Align,
+        std::string label2, Align label2Align, 
+        std::string data2Field, Align data2Align);
+
+        
+    uint32_t CalcTableWidth(void);
+    uint32_t CalcFieldStartPos(uint32_t fieldIdx);
+};
+
+class TableData
+{
+    uint32_t recordCnt;
+
+    TableConfig     *m_pConfig;
+    TableRecordData m_records[TABLE_MAX_FIELDS];
+
+    public:
+
+    TableData()
+    {
+        m_pConfig = NULL;
+        recordCnt = 0;
+    }
+
+    void SetConfig(TableConfig *pConfig)
+    {
+        recordCnt = 0;
+        m_pConfig = pConfig;
+    }
+
+};
+
+Align StrToAlign(std::string str);
+
+#endif

@@ -45,6 +45,7 @@ class PktParserCfg
     PktParserCfg();
     ~PktParserCfg();
     int LoadFile(string filePath);
+    int ProcessConfig(void);
     void Clear(void);
 
 
@@ -56,7 +57,7 @@ class PktParserCfg
     PktParserCfgFormat* ParseFormat(XMLElement *pFormatNode);
     PktParserCfgField* ParseField(PktParserCfgFormat *pFormat, XMLElement *pFieldNode);
     PktParserCfgDecision* ParseDecision(PktParserCfgFormat *pFormat, XMLElement *pDecisionNode);
-    int ProcessConfig(void);
+    
     PktParserCfgNode * FindNodeByName(string name);
 
     public:

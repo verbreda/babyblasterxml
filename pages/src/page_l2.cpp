@@ -28,162 +28,90 @@ SOFTWARE.
 #include "data.h"
 #include <string>
 
-enum Col
-{
-    COL_IDX_ID = 0,
-    COL_IDX_IF,
-    COL_IDX_MAC,
-    COL_IDX_TYPE,
-    COL_IDX_VID,
-    COL_IDX_PKTS,
-    COL_IDX_BYTES,
-    COL_IDX_BW,
-    COL_IDX_PEAK_BW
-};
+#include "table_cfg.h"
+#include <ncurses.h>
 
-#define COL_WIDTH_ID 2
-#define COL_WIDTH_IF 2
-#define COL_WIDTH_MAC (MAC_ADDRESS_STR_LEN - 1)
-#define COL_WIDTH_TYPE 6
-#define COL_WIDTH_VID 5
-#define COL_WIDTH_PKTS 7
-#define COL_WIDTH_BYTES 8
-#define COL_WIDTH_BW 8
-#define COL_WIDTH_PEAK_BW 8
-
-static const std::string g_colWireHeaders1[] =
-{
-    "",
-    "",
-    "Dst MAC",
-    "Type",
-    "VID",
-    "Packets",
-    "Wire",
-    "BW",
-    "Peak BW"
-};
-
-static const std::string g_colDataHeaders1[] =
-{
-    "",
-    "",
-    "Dst MAC",
-    "Type",
-    "VID",
-    "Packets",
-    "Data",
-    "BW",
-    "Peak BW"
-};
-
-
-static const std::string  g_colHeaders2[] =
-{
-    "Id",
-    "IF",
-    "Src MAC",
-    "RSeq",
-    "PCP",
-    "no.",
-    "Bytes",
-    "bps",
-    "bps"
-};
-
-static const uint32_t g_colWidths[] =
-{
-    COL_WIDTH_ID,
-    COL_WIDTH_IF,
-    COL_WIDTH_MAC,
-    COL_WIDTH_TYPE,
-    COL_WIDTH_VID,
-    COL_WIDTH_PKTS,
-    COL_WIDTH_BYTES,
-    COL_WIDTH_BW,
-    COL_WIDTH_PEAK_BW
-};
-
-static const Align g_colAlign[] =
-{
-    AlignRight,
-    AlignRight,
-    AlignLeft,
-    AlignLeft,
-    AlignRight,
-    AlignRight,
-    AlignRight,
-    AlignRight,
-    AlignRight
-};
 
 PageL2::PageL2(WINDOW *pWin, uint32_t rows, uint32_t cols, Data &data) :
-    PageBase(pWin, rows, cols, data, "L2"), TableDef(data.Config, HEADER_ROW_START, rows-5, cols)
+    PageBase(pWin, rows, cols, data, "L2")
 {
+    //, TableDef(data.Config, HEADER_ROW_START, rows-5, cols)
+
+
 }
 
-uint32_t PageL2::GetColumnWidth(uint32_t colIdx)
-{
-    return g_colWidths[colIdx];
-}
-
-Align PageL2::GetColumnAlignment(uint32_t colIdx)
-{
-    return g_colAlign[colIdx];
-}
-
-std::string PageL2::GetColumnHeader1(uint32_t colIdx)
-{
-    if(GetData().IsWireStats())
-    {
-        return g_colWireHeaders1[colIdx];
-    }
-    else
-    {
-        return g_colDataHeaders1[colIdx];
-    }
-}
 
 void PageL2::Resize(uint32_t rows, uint32_t cols)
 {
     PageBase::Resize(rows, cols);
-    TableDef::SetSize(rows-5, cols);
+    // TableDef::SetSize(rows-5, cols);
 }
+
+
 
 void PageL2::DrawHeaders()
 {
+    ConfigData cfg = GetConfig();
+
+    if(cfg.Tables.size()==0) return;
+
     GetData().Streams.LockList();
-    TableDef::DrawHeaders(m_pWin);
+    
+    TableConfig *pTableCfg = cfg.Tables[0];
+
+    uint32_t row = HEADER_ROW_START;
+
+    wmove(m_pWin, row, COL_S);
+    wclrtobot(m_pWin);
+
+    setcolor(m_pWin, 
+        cfg.GetSelectedTheme().colors[THEME_COLOR_HEADER_FG], 
+        cfg.GetSelectedTheme().colors[THEME_COLOR_PRIMARY_BG]); 
+    
+    if(COLS <  (int)pTableCfg->CalcTableWidth())
+    {
+        mvwprintw(m_pWin, 2, 0, "Terminal too small to show table");
+        return;
+    }
+
+    for(uint32_t colIdx = 0; colIdx < pTableCfg->fieldCnt; colIdx++)
+    {
+        uint32_t indent = (pTableCfg->fields[colIdx].fieldWidth - 
+            pTableCfg->fields[colIdx].header1.label.length())/2;
+
+        mvwprintw(m_pWin, row, 
+            pTableCfg->CalcFieldStartPos(colIdx)+indent, 
+            "%s", 
+            pTableCfg->fields[colIdx].header1.label.c_str());
+        
+        if(pTableCfg->rowsPerRecord == 2)
+        {
+            uint32_t indent = (pTableCfg->fields[colIdx].fieldWidth - 
+                pTableCfg->fields[colIdx].header2.label.length())/2;
+
+            mvwprintw(m_pWin, row+1, 
+            pTableCfg->CalcFieldStartPos(colIdx)+indent, 
+            "%s", 
+            pTableCfg->fields[colIdx].header2.label.c_str());
+            
+            mvwhline(m_pWin, row+2, 
+                pTableCfg->CalcFieldStartPos(colIdx), 0, 
+                pTableCfg->fields[colIdx].fieldWidth);
+        }
+        else
+        {
+            mvwhline(m_pWin, row+1, 
+                pTableCfg->CalcFieldStartPos(colIdx), 0, 
+                pTableCfg->fields[colIdx].fieldWidth);
+        }
+    }
+
+
     GetData().Streams.UnlockList();
 }
 
-std::string PageL2::GetColumnHeader2(uint32_t colIdx)
-{
-    return g_colHeaders2[colIdx];
-}
 
-uint32_t PageL2::GetColumnCount(void)
-{
-    return 9;
-}
-
-uint32_t PageL2::GetRowCount(void)
-{
-    return STREAM_MAX_COUNT;
-}
-
-uint32_t PageL2::GetHeaderCount(void)
-{
-    return 2;
-}
-
-
-uint32_t PageL2::GetRowsPerEntry(void)
-{
-    return 2;
-}
-
-
+#ifdef DISABLED
 std::string PageL2::GetCellStringData(uint32_t entryIdx, uint32_t line, uint32_t col)
 {
     std::string str = "";
@@ -215,17 +143,16 @@ std::string PageL2::GetCellStringData(uint32_t entryIdx, uint32_t line, uint32_t
                 }
                 break;
                 case COL_IDX_IF:
-                // str = std::to_string(pkt.portId);
-                
+                str = pPkt->StringAt("src-port-idx");
                 break;
                 case COL_IDX_MAC:
-                str = pPkt->at("eth.dst-mac")->valMacAddress.ToString();
+                str = pPkt->StringAt("eth.dst-mac");
                 break;
                 case COL_IDX_TYPE:
-                // str = pkt.ethHdr.GetTypeStr();
+                str = pPkt->StringAt("eth.typelen");
                 break;
                 case COL_IDX_VID:
-                // str = std::to_string(pkt.ethHdr.vid);
+                str = pPkt->StringAt("eth.ctag-vid");
                 break;
                 case COL_IDX_PKTS:
                 str = std::to_string(pItem->TotalPkts());
@@ -275,21 +202,13 @@ std::string PageL2::GetCellStringData(uint32_t entryIdx, uint32_t line, uint32_t
             switch(col)
             {
                 case COL_IDX_TYPE:
-                // if(pkt.ethHdr.isRTagged)
-                // {
-                //     str = std::to_string(pkt.ethHdr.seqNo);
-                // }
-                // else
-                // {
-                //     str = "";
-                // }
+                str = pPkt->StringAt("eth.rtag-seqno");
                 break;
                 case COL_IDX_MAC:
-                // str = pkt.ethHdr.srcMac.ToString();
-                str = pPkt->at("eth.src-mac")->valMacAddress.ToString();
+                str = pPkt->StringAt("eth.src-mac");
                 break;
                 case COL_IDX_VID:
-                // str = std::to_string(pkt.ethHdr.pcp);
+                str = pPkt->StringAt("eth.ctag-pcp");
                 break;
                 default:
                 break;
@@ -351,11 +270,12 @@ ThemeColor PageL2::GetCellForeColor(uint32_t entryIdx, uint32_t line, uint32_t c
         return THEME_COLOR_HEADER_FG;
     }
 }
+#endif
 
 void PageL2::DrawData()
 {
     GetData().Streams.LockList();
-    TableDef::DrawData(m_pWin);
+    // TableDef::DrawData(m_pWin);
     GetData().Streams.UnlockList();
 
     SetThemeColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
@@ -443,24 +363,25 @@ bool PageL2::OnKeyPress(int ch)
     return false;
 }
 
-
+#ifdef DISABLED
 
 int32_t PageL2::GetSelectedIdx(void)
 {
     return (int32_t)GetData().Streams.SelectedIdx();
 }
 
+#endif
 
 bool PageL2::OnMouseEvent(MEVENT event)
 {
     if(event.bstate == BUTTON1_CLICKED)
     {
-        int32_t idx = GetEntryByRow((uint32_t)event.y);
-        if(idx >= 0)
-        {
-            GetData().Streams.SetSelectedIdx((uint32_t)idx);
-            return true;
-        }
+        // int32_t idx = GetEntryByRow((uint32_t)event.y);
+        // if(idx >= 0)
+        // {
+        //     GetData().Streams.SetSelectedIdx((uint32_t)idx);
+        //     return true;
+        // }
     }
     else if(event.bstate == MOUSE_SCROLL_UP)
     {

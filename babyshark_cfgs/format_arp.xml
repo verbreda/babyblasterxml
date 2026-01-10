@@ -1,0 +1,12 @@
+
+<format name="arp">
+    <field name="hw-type" type="unsigned" format="dec" lengthBytes="2" />
+    <field name="prot-type" type="unsigned" format="hex" lengthBytes="2" />
+    <field name="hw-size" type="unsigned" format="dec" lengthBytes="1" />
+    <field name="prot-size" type="unsigned" format="dec" lengthBytes="1" />
+    <field name="opcode" type="unsigned" format="dec" lengthBytes="2" />
+    <field name="src-mac" type="mac-address" lengthBytes="6" />
+    <field name="src-ip" type="ipv4-address" lengthBytes="4" />
+    <field name="dst-mac" type="mac-address" lengthBytes="6" />
+    <field name="dst-ip" type="ipv4-address" lengthBytes="4" />
+</format>

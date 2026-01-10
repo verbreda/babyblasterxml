@@ -34,12 +34,6 @@ SOFTWARE.
 #include "draw_common.h"
 #include "config.h"
 
-enum Align
-{
-    AlignLeft,
-    AlignCenter,
-    AlignRight
-};
 struct ColumnDef
 {
     std::string hdr1;

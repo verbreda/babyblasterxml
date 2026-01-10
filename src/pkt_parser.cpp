@@ -87,10 +87,16 @@ int32_t PktParser::ExtractBitsAsS32(const uint8_t *pRawPkt,
 }
 
 PktData * PktParser::ParsePkt(PktParserCfg *pParserCfg,
+    uint32_t srcPortIdx,
     uint8_t *pPacket,
     uint32_t packetLen)
 {
     PktData *pPktData = new PktData(pPacket, packetLen);
+
+    pPktData->insert(
+        pair<string, PktDataValue *>("src-port-idx",
+            new PktDataValue(srcPortIdx)),
+            true);
 
     const uint8_t *pRawPkt = pPktData->RawPkt();
 

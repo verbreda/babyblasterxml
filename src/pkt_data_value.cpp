@@ -311,8 +311,17 @@ std::ostream& HexDump(const uint8_t* pPtr, uint32_t lenBytes, std::ostream& os)
     return os;
 }
 
+string PktDataValue::ToString(void)
+{
+    std::stringstream ss;
+    ss << *this;
+    return ss.str();
+}
+
 std::ostream& operator<<(std::ostream& os, const PktDataValue& val)
 {
+
+    
     switch(val.dataType)
     {
         case DataTypeInteger:

@@ -1,0 +1,28 @@
+<format name="ipv4">
+    <field name="version" type="unsigned" format="dec" lengthBits="4" color="cyan" />
+    <field name="ihl" type="unsigned" format="dec" lengthBits="4" color="cyan" />
+    <field name="dscp" type="unsigned" format="dec" lengthBits="6" hash="true" color="cyan" />
+    <field name="ecn" type="unsigned" format="dec" lengthBits="2" color="cyan" />
+    <field name="total-length" type="unsigned" format="dec" lengthBits="16" color="cyan" />
+    <field name="identification" type="unsigned" format="dec" lengthBits="16" color="cyan" />
+    <field name="flags" type="unsigned" format="hex" lengthBits="3" color="cyan" />
+    <field name="fragment-offset" type="unsigned" format="dec" lengthBits="13" color="cyan" />
+    <field name="ttl" type="unsigned" format="dec" lengthBits="8" color="cyan" />
+    <field name="protocol" type="unsigned" format="dec" lengthBits="8" hash="true" color="cyan" />
+    <field name="header-checksum" type="unsigned" format="hex" lengthBits="16" color="cyan" />
+    <field name="src-address" type="ipv4-address" lengthBytes="4" hash="true" color="cyan" />
+    <field name="dst-address" type="ipv4-address" lengthBytes="4" hash="true" color="bold-cyan" />
+    <field name="options" type="unsigned" format="hex" lengthField="ipv4.ihl" color="cyan" />
+
+    <decision name="IsUdp" compareField="ipv4.protocol"
+        compareValue="17" trueNext="udp" />
+    <decision name="IsTcp" compareField="ipv4.protocol"
+        compareValue="6" trueNext="tcp" />
+    <decision name="IsIcmp" compareField="ipv4.protocol"
+        compareValue="1" trueNext="icmp" />
+    <decision name="IsIgmp" compareField="ipv4.protocol"
+        compareValue="2" trueNext="igmp" />
+
+    <field name="payload" type="bytearray" format="hex" next="DONE"  color="red" />
+
+</format>

@@ -382,9 +382,6 @@ PktParserCfgDecision* PktParserCfg::ParseDecision(PktParserCfgFormat *pFormat, X
 
 int PktParserCfg::LoadFile(string filePath)
 {
-    Clear();
-
-
     cout << "Loading config from " << filePath << endl;
 
     XMLDocument doc;
@@ -395,14 +392,7 @@ int PktParserCfg::LoadFile(string filePath)
         return -1;
     }
 
-    XMLElement *pRoot = doc.FirstChildElement( "root" );
-    if(pRoot == 0)
-    {
-        cerr << "Could not find root node" << endl;
-        return -1;
-    }
-
-    XMLElement *pFormatNode = pRoot->FirstChildElement( "format" );
+    XMLElement *pFormatNode = doc.FirstChildElement( "format" );
 
     //For each format
     while(pFormatNode)
@@ -416,7 +406,7 @@ int PktParserCfg::LoadFile(string filePath)
         pFormatNode = pFormatNode->NextSiblingElement("format");
     }
 
-    return ProcessConfig();
+    return 0;
 }
 
 int PktParserCfg::ProcessConfig(void)

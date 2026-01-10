@@ -110,4 +110,12 @@ namespace std {
 
 bool stringToBool(std::string const& s);
 
+
+enum Align
+{
+    AlignLeft,
+    AlignCenter,
+    AlignRight
+};
+
 #endif

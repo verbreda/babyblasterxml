@@ -258,39 +258,29 @@ void PageBase::DrawPacketDecodeView(PktData & pkt, uint32_t startRow, uint32_t r
 {
     uint32_t col = 2;
 
-    uint32_t row = startRow;
-
-    wmove(m_pWin, row, col);
-
     SetThemeColor(THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
 
-    std::string str = pkt.ToString();
+    uint32_t i = dataRowStartOffset;
 
-    uint32_t dataRow = 0;
-
-    for(uint32_t i = 0; i < str.size(); i++)
+    for(uint32_t row = startRow; row < startRow + rowCount; row++)
     {
-        if(dataRow >= dataRowStartOffset)
+        if(i<pkt.size())
         {
-            waddch(m_pWin, str[i]);
+            KeyValuePair pair = pkt[i];
 
-            if(str[i] == '\n')
-            {
-                row++;
-                wmove(m_pWin, row, col);
-            }
+            mvwprintw(m_pWin, row, col, pair.first.c_str());
+
+            mvwprintw(m_pWin, row, col+24, pair.second->ToString().c_str());
+
+            i++;
+
         }
-
-        if(str[i] == '\n')
+        else
         {
-            dataRow++;
-
-            if(dataRow >= dataRowStartOffset + rowCount)
-            {
-                break;
-            }
-        }
+            break;
+        };
     }
+
 }
 
 void PageBase::Resize(uint32_t rows, uint32_t cols)

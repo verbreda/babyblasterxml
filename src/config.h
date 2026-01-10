@@ -30,6 +30,8 @@ SOFTWARE.
 #include "common.h"
 #include "themes.h"
 #include <string>
+#include <vector>
+#include <table_cfg.h>
 
 
 class ConfigData
@@ -42,10 +44,13 @@ class ConfigData
     ConfigData();
 
     //PktDefs PacketDefs;
-    
+
+    std::vector<TableConfig*> Tables;
 
     Status_t LoadFromXmlFile(std::string filePath);
     Status_t SaveToXmlFile(std::string filePath);
+    
+    Status_t LoadTablesFromXmlFile(std::string filePath);
 
     uint8_t GetThemeColor(ThemeColor c) 
     {

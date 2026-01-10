@@ -35,6 +35,7 @@ class PktParser
 
   public:
     static PktData * ParsePkt(PktParserCfg *pParser,
+        uint32_t srcPortIdx,
         uint8_t *pRawPkt,
         uint32_t packetLen);
 

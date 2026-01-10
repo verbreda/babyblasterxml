@@ -1,0 +1,40 @@
+<tables>
+    <table name="L2">
+        <column width ="2">
+            <field label="" label-align="center" data="" data-align="right" />
+            <field label="Id" label-align="center" data="" data-align="right" />
+        </column>
+        <column width ="2">
+            <field label="" label-align="center" data="" data-align="right" />
+            <field label="IF" label-align="center" data="" data-align="right" />
+        </column>
+        <column width ="17">
+            <field label="Dst MAC" label-align="center" data="" data-align="left" />
+            <field label="Src MAC" label-align="center" data="" data-align="left" />
+        </column>
+        <column width ="6">
+            <field label="Type" label-align="center" data="" data-align="left" />
+            <field label="RSeq" label-align="center" data="" data-align="left" />
+        </column>
+        <column width ="5">
+            <field label="VID" label-align="center" data="" data-align="right" />
+            <field label="PCP" label-align="center" data="" data-align="right" />
+        </column>
+        <column width ="7">
+            <field label="Packets" label-align="center" data="" data-align="right" />
+            <field label="no." label-align="center" data="" data-align="right" />
+        </column>
+        <column width ="8">
+            <field label="Data" label-align="center" data="" data-align="right" />
+            <field label="bytes" label-align="center" data="" data-align="right" />
+        </column>
+        <column width ="8">
+            <field label="BW" label-align="center" data="" data-align="right" />
+            <field label="bps" label-align="center" data="" data-align="right" />
+        </column>
+        <column width ="8">
+            <field label="Peak BW" label-align="center" data="" data-align="right" />
+            <field label="bps" label-align="center" data="" data-align="right" />
+        </column>
+    </table>
+</tables>

@@ -1,0 +1,25 @@
+<format name="tcp">
+    <field name="src-port" type="unsigned" format="dec" lengthBytes="2" color="magenta" />
+    <field name="dst-port" type="unsigned" format="dec" lengthBytes="2" hash="true" color="bold-magenta" />
+    <field name="seq-no" type="unsigned" format="dec" lengthBytes="4" color="magenta" />
+    <field name="ack-no" type="unsigned" format="dec" lengthBytes="4" color="magenta" />
+
+    <field name="data-offset" type="unsigned" format="dec" lengthBits="4" color="magenta" />
+    <field name="reserved" type="unsigned" format="hidden" lengthBits="4" color="magenta" />
+    
+    <field name="cwr" type="unsigned" format="dec" lengthBits="1" color="magenta" />
+    <field name="ece" type="unsigned" format="dec" lengthBits="1" color="magenta" />
+    <field name="urg" type="unsigned" format="dec" lengthBits="1" color="magenta" />
+    <field name="ack" type="unsigned" format="dec" lengthBits="1" color="magenta" />
+
+    <field name="psh" type="unsigned" format="dec" lengthBits="1" color="magenta" />
+    <field name="rst" type="unsigned" format="dec" lengthBits="1" color="magenta" />
+    <field name="syn" type="unsigned" format="dec" lengthBits="1" color="magenta" />
+    <field name="fin" type="unsigned" format="dec" lengthBits="1" color="magenta" />
+
+    <field name="window" type="unsigned" format="dec" lengthBits="16" color="magenta" />
+    <field name="checksum" type="unsigned" format="hex" lengthBits="16" color="magenta" />
+    <field name="urg-pointer" type="unsigned" format="hex" lengthBits="16" color="magenta" />
+
+    <field name="payload" type="bytearray" format="hex" next="DONE" color="red" />
+</format>
