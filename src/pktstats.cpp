@@ -175,3 +175,51 @@ void Base10ToSIStr(uint64_t cnt, char * siStr)
         sprintf(siStr, "%" PRIu64, cnt);
     }
 }
+
+std::string PktStats::GetStatsByName(std::string str)
+{
+    std::string result = "";
+    char tmpStr[32];
+    
+    if(str == "stats.packet-count")
+    {
+        result = std::to_string(TotalPkts());
+    }
+    else if(str == "stats.age-ms")
+    {
+        result = std::to_string(AgeMS());
+    }
+    else if(str == "stats.data-bw-bps")
+    {
+        Base10ToSIStr(DataBandwidth(), tmpStr);
+        result = std::string(tmpStr);
+    }
+    else if(str == "stats.wire-bw-bps")
+    {
+        Base10ToSIStr(WireBandwidth(), tmpStr);
+        result = std::string(tmpStr);
+    }
+    else if(str == "stats.peak-data-bw-bps")
+    {
+        Base10ToSIStr(PeakDataBandwidth(), tmpStr);
+        result = std::string(tmpStr);
+    }
+    else if(str == "stats.peak-wire-bw-bps")
+    {
+        Base10ToSIStr(PeakWireBandwidth(), tmpStr);
+        result = std::string(tmpStr);
+    }
+    else if(str == "stats.data-bytes")
+    {
+        Base10ToSIStr(TotalDataBytes(), tmpStr);
+        result = std::string(tmpStr);
+    }
+    else if(str == "stats.wire-bytes")
+    {
+        Base10ToSIStr(TotalWireBytes(), tmpStr);
+        result = std::string(tmpStr);
+    }
+        
+
+    return result;
+}

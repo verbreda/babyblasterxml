@@ -33,6 +33,10 @@ SOFTWARE.
 
 class PageL2 : public PageBase, TableData
 {
+    uint32_t m_viewRowCount;
+    uint32_t m_viewColCount;
+    uint32_t m_scrollStartIdx;
+
 public:
     PageL2(WINDOW *pWin, uint32_t rows, uint32_t cols, Data &data);
     
@@ -43,6 +47,12 @@ public:
     bool OnMouseEvent(MEVENT event) override;
 
     void Resize(uint32_t rows, uint32_t cols) override;
+
+    int32_t GetSelectedIdx(void);
+
+    private:
+    void DrawEntry(uint32_t entryIdx, uint32_t row);
+    std::string GetEntryAsString(uint32_t entryIdx, std::string fieldName);
 };
 
 #endif

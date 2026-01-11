@@ -443,6 +443,7 @@ int PktParserCfg::ProcessConfig(void)
             }
             else
             {
+                pFieldPtr->SetNext(NULL);
                 cout << "WARNING: field " << pFieldPtr->FullName() << 
                 " has no implicit or explicit next node defined. Processing will stop here" << endl;
             }
@@ -570,6 +571,11 @@ int PktParserCfg::ProcessConfig(void)
             }
         }
     }
+
+    m_pStartNode = FindNodeByName("eth.dst-mac");
+
+
+    
     return 0;
 }
 

@@ -96,6 +96,8 @@ class PktStats
     {
         return m_bpsWireLast;
     }
+
+    std::string GetStatsByName(std::string);
 };
 
 
