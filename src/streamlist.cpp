@@ -119,37 +119,50 @@ struct StreamItem * StreamList::GetSelectedItem(void)
     return m_list[SelectedIdx()];
 }
 
-void StreamList::Sort(StreamSort sortType)
+void StreamList::Sort(std::string fieldName, bool desc)
 {
-    //LockList();
-    // bool swap = false;
-    // do
-    // {
-    //     swap = false;
+    LockList();
+    bool swap = false;
+    do
+    {
+        swap = false;
 
-    //     for(uint32_t i = 0; i < STREAM_MAX_COUNT-1; i++)
-    //     {
-    //         if((!m_list[i]->IsInUse()) && (m_list[i+1]->IsInUse()))
-    //         {
-    //             StreamItem *pTmp = m_list[i];
-    //             m_list[i] = m_list[i+1];
-    //             m_list[i+1] = pTmp;
-    //             swap = true;
-    //         }
-    //         else if((m_list[i]->IsInUse()) && (m_list[i+1]->IsInUse()))
-    //         {
-    //             if(m_list[i]->Compare(sortType, *(m_list[i+1])) > 0)
-    //             {
-    //                 StreamItem *pTmp = m_list[i];
-    //                 m_list[i] = m_list[i+1];
-    //                 m_list[i+1] = pTmp;
-    //                 swap = true;
-    //             }
-    //         }
-    //     }
+        for(uint32_t i = 0; i < STREAM_MAX_COUNT-1; i++)
+        {
+            if((!m_list[i]->IsInUse()) && (m_list[i+1]->IsInUse()))
+            {
+                StreamItem *pTmp = m_list[i];
+                m_list[i] = m_list[i+1];
+                m_list[i+1] = pTmp;
+                swap = true;
+            }
+            else if((m_list[i]->IsInUse()) && (m_list[i+1]->IsInUse()))
+            {
+                if(desc)
+                {
+                    if(m_list[i]->Compare(fieldName, *(m_list[i+1])) < 0)
+                    {
+                        StreamItem *pTmp = m_list[i];
+                        m_list[i] = m_list[i+1];
+                        m_list[i+1] = pTmp;
+                        swap = true;
+                    }
+                }
+                else
+                {
+                    if(m_list[i]->Compare(fieldName, *(m_list[i+1])) > 0)
+                    {
+                        StreamItem *pTmp = m_list[i];
+                        m_list[i] = m_list[i+1];
+                        m_list[i+1] = pTmp;
+                        swap = true;
+                    }
+                }
+            }
+        }
 
-    // } while(swap == true);
-    //UnlockList();
+    } while(swap == true);
+    UnlockList();
 }
 
 void StreamList::ClearStats()
@@ -168,5 +181,52 @@ void StreamList::UpdateStats()
         {
             m_list[i]->UpdateBandwidth(3000);
         }
+    }
+}
+
+int StreamItem::Compare(std::string fieldName, StreamItem &other)
+{
+    if(fieldName == "stats.data-bw-bps")
+    {
+        if(DataBandwidth() > other.DataBandwidth())
+        {
+            return 1;
+        }
+        else if(DataBandwidth() < other.DataBandwidth())
+        {
+            return -1;
+        }
+        else
+        {
+            return 0;
+        }
+    }
+
+
+    PktData *pData1 = LastPktData();
+    PktDataValue *pVal1 = pData1->at(fieldName);
+
+    PktData *pData2 = other.LastPktData();
+    PktDataValue *pVal2 = pData2->at(fieldName);
+
+    if((pVal1)&&(!pVal2))
+    {
+        return 1;
+    }
+    else if((!pVal1)&&(pVal2))
+    {
+        return -1;
+    }
+    else if(*pVal1 > *pVal2)
+    {
+        return 1;
+    }
+    else if(*pVal1 < *pVal2)
+    {
+        return -1;
+    }
+    else
+    {
+        return 0;
     }
 }

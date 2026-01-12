@@ -114,7 +114,7 @@ void PktData::insert(KeyValuePair p, bool isHashed)
     
     if(!isHashed)
         return;
-    std::hash_combine(m_hash, std::hash<std::string>{}(p.first));
+    // std::hash_combine(m_hash, std::hash<std::string>{}(p.first));
     std::hash_combine(m_hash, std::hash<PktDataValue>{}(*p.second));
 }
 

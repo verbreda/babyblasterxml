@@ -47,30 +47,32 @@ class IPv6Address
 
     void Zero();
 
-    std::string ToString(void);
+    std::string ToString(void) const;
 
     Status_t FromString(const char *const str);
 
-    uint32_t ToUint32(void);
+    uint32_t ToUint32(void) const;
 
     void FromUint32(uint32_t val);
 
     void FromByteArray(const uint8_t * const pArray);
 
-    void ToByteArray(uint8_t * const pArray);
+    void ToByteArray(uint8_t * const pArray) const;
 
     void operator=(const IPv6Address& other);
 
-    void operator=(uint32_t val) ;
+    IPv6Address & operator=(uint32_t val);
 
-    bool operator==(const IPv6Address& other);
+    bool operator==(const IPv6Address& other) const;
 
-    bool operator!=(const IPv6Address& other);
+    bool operator!=(const IPv6Address& other) const;
 
-    bool operator<(const IPv6Address& other);
-    bool operator>(const IPv6Address& other);
-    bool operator>=(const IPv6Address& other);
-    bool operator<=(const IPv6Address& other);
+    bool operator<(const IPv6Address& other) const;
+    bool operator>(const IPv6Address& other) const;
+    bool operator>=(const IPv6Address& other) const;
+    bool operator<=(const IPv6Address& other) const;
+
+    friend std::ostream& operator<<(std::ostream& os, const IPv6Address& ipv6Address);
 };
 
 #endif

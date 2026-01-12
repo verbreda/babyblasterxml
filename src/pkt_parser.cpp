@@ -105,6 +105,7 @@ PktData * PktParser::ParsePkt(PktParserCfg *pParserCfg,
 
     MACAddress macAddress;
     IPv4Address ipv4Address;
+    IPv6Address ipv6Address;
 
     while (pNode != NULL)
     {
@@ -257,6 +258,34 @@ PktData * PktParser::ParsePkt(PktParserCfg *pParserCfg,
                 pNewPktDataValue->SetColor(pFieldPtr->Color());
 
                 ipv4Address.FromByteArray(&pRawPkt[byteOffset]);
+                pPktData->insert(
+                    pair<string, PktDataValue *>(pFieldPtr->FullName(),
+                        pNewPktDataValue),
+                    pFieldPtr->IsHashed());
+            }
+            break;
+
+            case DataTypeIpv6Addr:
+            {
+                if (bitInByteOffset != 0)
+                {
+                    cerr << "Cannot extract IPv6 address from non-byte-aligned "
+                            "offset"
+                         << endl;
+                    return NULL;
+                }
+                else if (lengthBits != IPV6_ADDR_LEN_BITS)
+                {
+                    cerr << "IPv6 address length bits must be "
+                         << IPV6_ADDR_LEN_BITS << endl;
+                    return NULL;
+                }
+
+                PktDataValue *pNewPktDataValue = new PktDataValue(ipv6Address);
+
+                pNewPktDataValue->SetColor(pFieldPtr->Color());
+
+                ipv6Address.FromByteArray(&pRawPkt[byteOffset]);
                 pPktData->insert(
                     pair<string, PktDataValue *>(pFieldPtr->FullName(),
                         pNewPktDataValue),

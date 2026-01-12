@@ -47,7 +47,6 @@ void PageL2::Resize(uint32_t rows, uint32_t cols)
     PageBase::Resize(rows, cols);
     m_viewColCount = cols;
     m_viewRowCount = rows-5;
-    // TableDef::SetSize(rows-5, cols);
 }
 
 
@@ -57,8 +56,6 @@ void PageL2::DrawHeaders()
     ConfigData cfg = GetConfig();
 
     if(cfg.Tables.size()==0) return;
-
-    //GetData().Streams.LockList();
     
     TableConfig *pTableCfg = cfg.Tables[0];
 
@@ -110,131 +107,10 @@ void PageL2::DrawHeaders()
     }
 
 
-    //GetData().Streams.UnlockList();
 }
 
 
 #ifdef DISABLED
-std::string PageL2::GetCellStringData(uint32_t entryIdx, uint32_t line, uint32_t col)
-{
-    std::string str = "";
-    char tmpStr[32];
-
-    struct StreamItem *pItem = GetData().Streams.GetItem(entryIdx);
-
-    if(pItem == NULL)
-    {
-        str = "";
-    }
-    else if(pItem->IsInUse())
-    {
-        PktData *pPkt = pItem->LastPktData();
-        // PktParser pkt = pItem->ParsedPkt();
-
-        if(line == 0)
-        {
-            switch(col)
-            {
-                case COL_IDX_ID:
-                if(pItem->IsLocked())
-                {
-                    str = "*" + std::to_string(entryIdx);
-                }
-                else
-                {
-                    str = std::to_string(entryIdx);
-                }
-                break;
-                case COL_IDX_IF:
-                str = pPkt->StringAt("src-port-idx");
-                break;
-                case COL_IDX_MAC:
-                str = pPkt->StringAt("eth.dst-mac");
-                break;
-                case COL_IDX_TYPE:
-                str = pPkt->StringAt("eth.typelen");
-                break;
-                case COL_IDX_VID:
-                str = pPkt->StringAt("eth.ctag-vid");
-                break;
-                case COL_IDX_PKTS:
-                str = std::to_string(pItem->TotalPkts());
-                break;
-                case COL_IDX_BYTES:
-                if(GetData().IsWireStats())
-                {
-                    Base10ToSIStr(pItem->TotalWireBytes(), tmpStr);
-                    str = std::string(tmpStr);
-                }
-                else
-                {
-                    Base10ToSIStr(pItem->TotalDataBytes(), tmpStr);
-                    str = std::string(tmpStr);
-                }
-                break;
-                case COL_IDX_BW:
-                if(GetData().IsWireStats())
-                {
-                    Base10ToSIStr(pItem->WireBandwidth(), tmpStr);
-                    str = std::string(tmpStr);
-                }
-                else
-                {
-                    Base10ToSIStr(pItem->DataBandwidth(), tmpStr);
-                    str = std::string(tmpStr);
-                }
-                break;
-                case COL_IDX_PEAK_BW:
-                if(GetData().IsWireStats())
-                {
-                    Base10ToSIStr(pItem->PeakWireBandwidth(), tmpStr);
-                    str = std::string(tmpStr);
-                }
-                else
-                {
-                    Base10ToSIStr(pItem->PeakDataBandwidth(), tmpStr);
-                    str = std::string(tmpStr);
-                }
-                break;
-                default:
-                break;
-            }
-        }
-        else
-        {
-            switch(col)
-            {
-                case COL_IDX_TYPE:
-                str = pPkt->StringAt("eth.rtag-seqno");
-                break;
-                case COL_IDX_MAC:
-                str = pPkt->StringAt("eth.src-mac");
-                break;
-                case COL_IDX_VID:
-                str = pPkt->StringAt("eth.ctag-pcp");
-                break;
-                default:
-                break;
-            };
-        }
-    }
-    else if(line == 0)
-    {
-        switch(col)
-        {
-            case COL_IDX_MAC:
-            str = "(slot empty)";
-            break;
-            case COL_IDX_ID:
-            str = std::to_string(entryIdx);
-            break;
-            default:
-            break;
-        };
-    }
-
-    return str;
-}
 
 
 ThemeColor PageL2::GetCellForeColor(uint32_t entryIdx, uint32_t line, uint32_t col)
@@ -279,6 +155,11 @@ std::string PageL2::GetEntryAsString(uint32_t entryIdx, std::string fieldName)
     StreamItem *pStreamItem = GetData().Streams.GetItem(entryIdx);
     if(pStreamItem != NULL)
     {
+        if(!pStreamItem->IsInUse())
+        {
+            return "";
+        }
+
         std::string statsStr = pStreamItem->GetStatsByName(fieldName);
         if(statsStr != "")
         {
@@ -338,6 +219,23 @@ void PageL2::DrawEntry(uint32_t entryIdx, uint32_t row)
 
         for(uint32_t colIdx = 0; colIdx < pTableCfg->fieldCnt; colIdx++)
         {
+            std::string dataField = "";
+            Align align = AlignLeft;
+
+            if(line == 0)
+            {
+                dataField = pTableCfg->fields[colIdx].recordRow1.dataField;
+                align = pTableCfg->fields[colIdx].recordRow1.align;
+            }
+            else
+            {
+                dataField = pTableCfg->fields[colIdx].recordRow2.dataField;
+                align = pTableCfg->fields[colIdx].recordRow2.align;
+            }
+
+            std::string str = GetEntryAsString(entryIdx, dataField);
+
+
             wattroff(m_pWin, A_STANDOUT);
             
             if(GetSelectedIdx() == (int32_t)entryIdx)
@@ -358,26 +256,11 @@ void PageL2::DrawEntry(uint32_t entryIdx, uint32_t row)
                 setcolor(m_pWin, 
                     cfg.GetSelectedTheme().colors[THEME_COLOR_NORMAL_FG], 
                     cfg.GetSelectedTheme().colors[THEME_COLOR_PRIMARY_BG]);
-
+                
                 //setcolor(m_pWin, 
                   //  cfg.GetSelectedTheme().colors[GetCellForeColor(entryIdx, line, colIdx)], 
                     //cfg.GetSelectedTheme().colors[GetCellBackColor(entryIdx, line, colIdx)]); 
             }
-
-            std::string str = "";
-            Align align = AlignLeft;
-
-            if(line == 0)
-            {
-                str = GetEntryAsString(entryIdx, pTableCfg->fields[colIdx].recordRow1.dataField);
-                align = pTableCfg->fields[colIdx].recordRow1.align;
-            }
-            else
-            {
-                str = GetEntryAsString(entryIdx, pTableCfg->fields[colIdx].recordRow2.dataField);
-                align = pTableCfg->fields[colIdx].recordRow2.align;
-            }
-
 
             if(align == AlignLeft)
             {
@@ -412,6 +295,14 @@ void PageL2::DrawData()
 
     TableConfig *pTableCfg = cfg.Tables[0];
 
+
+    if(COLS <  (int)pTableCfg->CalcTableWidth())
+    {
+        mvwprintw(m_pWin, 2, 0, "Terminal too small to show table");
+        return;
+    }
+
+
     GetData().Streams.LockList();
 
 
@@ -433,12 +324,6 @@ void PageL2::DrawData()
         m_scrollStartIdx = 1+selectedIdx-entriesPerView;
     }
 
-    if(COLS <  (int)pTableCfg->CalcTableWidth())
-    {
-        mvwprintw(m_pWin, 2, 0, "Terminal too small to show table");
-        return;
-    }
-
     for(uint32_t entryIdx = m_scrollStartIdx; entryIdx < m_scrollStartIdx + entriesPerView; entryIdx ++)
     {
         if(entryIdx < m_viewRowCount)
@@ -451,8 +336,6 @@ void PageL2::DrawData()
             break;
         }
     }
-
-
 
     GetData().Streams.UnlockList();
 
@@ -497,12 +380,12 @@ bool PageL2::OnKeyPress(int ch)
         break;
 
         case 'B':
-        GetData().Streams.Sort(SORT_BANDWIDTH);
+        GetData().Streams.Sort("stats.data-bw-bps", true);
         return true;
         break;
 
         case 'M':
-        GetData().Streams.Sort(SORT_DST_MAC);
+        GetData().Streams.Sort("eth.dst-mac", false);
         return true;
         break;
 

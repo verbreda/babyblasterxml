@@ -30,14 +30,6 @@ SOFTWARE.
 #include <mutex>
 #include "pktstats.h"
 
-enum StreamSort
-{
-    SORT_BANDWIDTH,
-    SORT_DST_PORT,
-    SORT_DST_IP,
-    SORT_DST_MAC
-};
-
 
 class StreamItem : public PktStats
 {
@@ -104,7 +96,7 @@ class StreamItem : public PktStats
         return m_pLastPktData;
     }
 
-    //int Compare(StreamSort sortType, StreamItem &other);
+    int Compare(std::string fieldName, StreamItem &other);
 
     StreamItem(const StreamItem& other): m_pLastPktData(other.LastPktData()), m_isInUse(other.m_isInUse), m_isLocked(other.m_isLocked)
     {

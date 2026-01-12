@@ -34,6 +34,7 @@ using namespace std;
 #include "common.h"
 #include "mac_address.h"
 #include "ipv4_address.h"
+#include "ipv6_address.h"
 
 
 enum DataType_t
@@ -43,6 +44,7 @@ enum DataType_t
     DataTypeUnsigned,
     DataTypeMacAddr,
     DataTypeIpv4Addr,
+    DataTypeIpv6Addr,
     DataTypeByteArray
 };
 
@@ -53,6 +55,7 @@ enum DataFormat_t
     DataFormatDec,
     DataFormatMacAddr,
     DataFormatIpv4Addr,
+    DataFormatIpv6Addr,
     DataFormatHex
 };
 
@@ -103,6 +106,7 @@ struct PktDataValue
         int32_t valSigned;
         MACAddress valMacAddress;
         IPv4Address valIpv4Address;
+        IPv6Address valIpv6Address;
     };
 
     PktDataValue();
@@ -111,6 +115,7 @@ struct PktDataValue
     PktDataValue(int32_t val, DataFormat_t format = DataFormatDec);
     PktDataValue(MACAddress val);
     PktDataValue(IPv4Address val);
+    PktDataValue(IPv6Address val);
     PktDataValue(const uint8_t* val, uint32_t lenBits);
     ~PktDataValue();
 
@@ -158,6 +163,9 @@ namespace std {
                 case DataTypeIpv4Addr:
                     hash_combine(h, v.valIpv4Address);
                     break;
+                case DataTypeIpv6Addr:
+                    hash_combine(h, v.valIpv6Address);
+                    break;
                 default:
                     //do nothing
                     break;
@@ -191,6 +199,22 @@ namespace std {
             size_t h = std::hash<uint8_t>{}(byteArray[0]);
 
             for(uint32_t i = 1; i < IPV4_ADDRESS_SIZE; i++)
+            {
+                hash_combine(h, byteArray[i]);
+            }   
+            
+            return h;
+        }
+    };
+    template <>
+    struct hash<IPv6Address> {
+        std::size_t operator()(const IPv6Address& v) const noexcept {
+            
+            uint8_t byteArray[IPV6_ADDRESS_SIZE];
+            v.ToByteArray(byteArray);
+            size_t h = std::hash<uint8_t>{}(byteArray[0]);
+
+            for(uint32_t i = 1; i < IPV6_ADDRESS_SIZE; i++)
             {
                 hash_combine(h, byteArray[i]);
             }   

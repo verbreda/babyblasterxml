@@ -32,7 +32,7 @@ IPv6Address::IPv6Address()
     Zero();
 }
 
-std::string IPv6Address::ToString(void)
+std::string IPv6Address::ToString(void) const
 {
     std::stringstream ss;
 
@@ -130,7 +130,7 @@ Status_t IPv6Address::FromString(const char * const str)
     }
 }
 
-uint32_t IPv6Address::ToUint32(void)
+uint32_t IPv6Address::ToUint32(void) const
 {
     return PACK_U32_ARR(ipAddr, 0);
 }
@@ -145,7 +145,7 @@ void IPv6Address::FromByteArray(const uint8_t * const pArray)
     memcpy(ipAddr, pArray, IPV6_ADDRESS_SIZE);
 }
 
-void IPv6Address::ToByteArray(uint8_t * const pArray)
+void IPv6Address::ToByteArray(uint8_t * const pArray) const
 {
     memcpy(pArray, ipAddr, IPV6_ADDRESS_SIZE);
 }
@@ -155,37 +155,44 @@ void IPv6Address::operator=(const IPv6Address& other)
     memcpy(ipAddr, other.ipAddr, IPV6_ADDRESS_SIZE);
 }
 
-void IPv6Address::operator=(uint32_t val) 
+IPv6Address & IPv6Address::operator=(uint32_t val) 
 { 
     FromUint32(val);
+    return *this;
 }
 
-bool IPv6Address::operator==(const IPv6Address& other) 
+bool IPv6Address::operator==(const IPv6Address& other) const
 {
     return (memcmp(ipAddr, other.ipAddr, IPV6_ADDRESS_SIZE)==0);
 }
 
-bool IPv6Address::operator!=(const IPv6Address& other) 
+bool IPv6Address::operator!=(const IPv6Address& other) const
 {
     return (memcmp(ipAddr, other.ipAddr, IPV6_ADDRESS_SIZE)!=0);
 }
 
-bool IPv6Address::operator<(const IPv6Address& other)
+bool IPv6Address::operator<(const IPv6Address& other) const
 {
     return (memcmp(ipAddr, other.ipAddr, IPV6_ADDRESS_SIZE) < 0);
 }
 
-bool IPv6Address::operator>(const IPv6Address& other)
+bool IPv6Address::operator>(const IPv6Address& other) const
 {
     return (memcmp(ipAddr, other.ipAddr, IPV6_ADDRESS_SIZE) > 0);
 }
 
-bool IPv6Address::operator>=(const IPv6Address& other)
+bool IPv6Address::operator>=(const IPv6Address& other) const
 {
     return (memcmp(ipAddr, other.ipAddr, IPV6_ADDRESS_SIZE) >= 0);
 }
 
-bool IPv6Address::operator<=(const IPv6Address& other)
+bool IPv6Address::operator<=(const IPv6Address& other) const
 {
     return (memcmp(ipAddr, other.ipAddr, IPV6_ADDRESS_SIZE) <= 0);
+}
+
+std::ostream& operator<<(std::ostream& os, const IPv6Address& ipv6Address)
+{
+    os << ipv6Address.ToString();
+    return os;
 }

@@ -88,6 +88,15 @@ PktDataValue::PktDataValue(IPv4Address val)
     color=ColorDefault;
 }
 
+PktDataValue::PktDataValue(IPv6Address val)
+{
+    dataType = DataTypeIpv6Addr;
+    dataFormat = DataFormatIpv6Addr;
+    lengthBits = 128;
+    valIpv6Address = val;
+    color=ColorDefault;
+}
+
 PktDataValue::PktDataValue(const uint8_t* val, uint32_t lenBits)
 {
     dataType = DataTypeByteArray;
@@ -124,6 +133,9 @@ PktDataValue & PktDataValue::operator=(const PktDataValue& other)
         case DataTypeIpv4Addr:
             valIpv4Address = other.valIpv4Address;
             break;
+        case DataTypeIpv6Addr:
+            valIpv6Address = other.valIpv6Address;
+            break;
         default:
             //do nothing
             break;
@@ -155,6 +167,9 @@ bool PktDataValue::operator==(const PktDataValue& other) const
         case DataTypeIpv4Addr:
             return (valIpv4Address == other.valIpv4Address);
             break;
+        case DataTypeIpv6Addr:
+            return (valIpv6Address == other.valIpv6Address);
+            break;
         default:
             return false;
     }
@@ -181,6 +196,9 @@ bool PktDataValue::operator<(const PktDataValue& other)
         case DataTypeIpv4Addr:
             return (valIpv4Address < other.valIpv4Address);
             break;
+        case DataTypeIpv6Addr:
+            return (valIpv6Address < other.valIpv6Address);
+            break;
         default:
             //other data types not supported for comparison
             return false;
@@ -202,6 +220,9 @@ bool PktDataValue::operator>(const PktDataValue& other)
             break;
         case DataTypeIpv4Addr:
             return (valIpv4Address > other.valIpv4Address);
+            break;
+        case DataTypeIpv6Addr:
+            return (valIpv6Address > other.valIpv6Address);
             break;
         default:
             //other data types not supported for comparison
@@ -225,6 +246,9 @@ bool PktDataValue::operator>=(const PktDataValue& other)
         case DataTypeIpv4Addr:
             return (valIpv4Address >= other.valIpv4Address);
             break;
+        case DataTypeIpv6Addr:
+            return (valIpv6Address >= other.valIpv6Address);
+            break;
         default:
             //other data types not supported for comparison
             return false;
@@ -246,6 +270,9 @@ bool PktDataValue::operator<=(const PktDataValue& other)
             break;
         case DataTypeIpv4Addr:
             return (valIpv4Address <= other.valIpv4Address);
+            break;
+        case DataTypeIpv6Addr:
+            return (valIpv6Address <= other.valIpv6Address);
             break;
         default:
             //other data types not supported for comparison
@@ -387,6 +414,9 @@ constexpr string_view DataTypeToString(DataType_t dataType)
     case DataTypeIpv4Addr:
         return "ipv4-address";
         break;
+    case DataTypeIpv6Addr:
+        return "ipv6-address";
+        break;
     case DataTypeByteArray:
         return "bytearray";
         break;
@@ -412,6 +442,10 @@ DataType_t DataTypeFromString(string str)
     else if (str == "ipv4-address")
     {
         return DataTypeIpv4Addr;
+    }
+    else if (str == "ipv6-address")
+    {
+        return DataTypeIpv6Addr;
     }
     else if (str == "bytearray")
     {
@@ -439,6 +473,9 @@ constexpr string_view DataFormatToString(DataFormat_t dataFormat)
         break;
     case DataFormatIpv4Addr:
         return "ipv4-address";
+        break;
+    case DataFormatIpv6Addr:
+        return "ipv6-address";
         break;
     case DataFormatHex:
         return "hex";

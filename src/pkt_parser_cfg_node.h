@@ -34,6 +34,7 @@ using namespace std;
 
 #define MAC_ADDR_LEN_BITS (6*8)
 #define IPV4_ADDR_LEN_BITS (4*8)
+#define IPV6_ADDR_LEN_BITS (128)
 
 
 class PktParserCfgNode
