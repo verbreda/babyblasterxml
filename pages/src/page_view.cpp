@@ -35,8 +35,6 @@ SOFTWARE.
 PageView::PageView(WINDOW *pWin, uint32_t rows, uint32_t cols, Data &data, std::string viewName) :
     PageBase(pWin, rows, cols, data, viewName)
 {
-    //, TableDef(data.Config, HEADER_ROW_START, rows-5, cols)
-
     m_viewColCount = cols;
     m_viewRowCount = rows-5;
 }
@@ -152,41 +150,49 @@ ThemeColor PageL2::GetCellForeColor(uint32_t entryIdx, uint32_t line, uint32_t c
 #endif
 std::string PageView::GetEntryAsString(uint32_t entryIdx, std::string fieldName)
 {
-    StreamItem *pStreamItem = GetData().Streams.GetItem(entryIdx);
-    if(pStreamItem != NULL)
+    if(fieldName == "index")
     {
-        if(!pStreamItem->IsInUse())
-        {
-            return "";
-        }
-
-        std::string statsStr = pStreamItem->GetStatsByName(fieldName);
-        if(statsStr != "")
-        {
-            return statsStr;
-        }
-        else if(fieldName == "index")
-        {
-            return std::to_string(entryIdx);
-        }
-        else
-        {
-            PktData *pData = pStreamItem->LastPktData();
-            if(pData)
-            {
-                return pData->StringAt(fieldName);
-            }
-            else
-            {
-                return "";
-            }
-            
-        }
+        return std::to_string(entryIdx);
     }
-    else
+    else if(fieldName == "")
     {
         return "";
     }
+
+    StreamItem *pStreamItem = GetData().Streams.GetItem(entryIdx);
+
+    if(pStreamItem == NULL)
+    {
+        return "";
+    }
+
+    if(!pStreamItem->IsInUse())
+    {
+        if(fieldName == "src-port-idx")
+        {
+            return "ND";
+        }
+        else
+        {
+            return "";
+        }
+    }
+
+    std::string statsStr = pStreamItem->GetStatsByName(fieldName);
+    if(statsStr != "")
+    {
+        return statsStr;
+    }
+    
+    PktData *pData = pStreamItem->LastPktData();
+    if(pData)
+    {
+        return pData->StringAt(fieldName);
+    }
+    else
+    {
+        return "ND";
+    }   
 }
 
 void PageView::DrawEntry(uint32_t entryIdx, uint32_t row)

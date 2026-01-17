@@ -102,7 +102,7 @@ string PktData::StringAt(string key)
     {
         return pPktDataVal->ToString();
     }
-    else
+    else if(key.find_first_of(".*+?^$[](){}|\\") != string::npos)
     {
         //try regex
         std::regex pattern(key, std::regex::ECMAScript);
@@ -112,9 +112,9 @@ string PktData::StringAt(string key)
                 return pair.second->ToString();
             }
         }
-
-        return "";
     }
+    
+    return "";
 }
 
 void PktData::insert(KeyValuePair p, bool isHashed)

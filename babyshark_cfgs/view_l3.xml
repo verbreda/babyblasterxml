@@ -17,8 +17,8 @@
             <field label="" label-align="center" data="" data-align="right" />
         </column>
         <column width ="6">
-            <field label="DPort" label-align="center" data="dst-port" data-align="left" />
-            <field label="SPort" label-align="center" data="src-port" data-align="left" />
+            <field label="DPort" label-align="center" data=".*\.dst-port" data-align="left" />
+            <field label="SPort" label-align="center" data=".*\.src-port" data-align="left" />
         </column>
         <column width ="7">
             <field label="Packets" label-align="center" data="stats.packet-count" data-align="right" />
