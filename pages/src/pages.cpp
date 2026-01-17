@@ -188,25 +188,29 @@ Pages::Pages(Data &data) : m_data(data)
 
     ShowSplash();
 
-    m_pages[MODE_IFACES] = new PageIfaces(m_pWin, m_pageRows, m_pageCols, m_data);
-    m_pages[MODE_L2] = new PageView(m_pWin, m_pageRows, m_pageCols, m_data, "L2");
-    m_pages[MODE_L3] = new PageView(m_pWin, m_pageRows, m_pageCols, m_data, "L3");
-    m_pages[MODE_RAW] = new PageRaw(m_pWin, m_pageRows, m_pageCols, m_data);
-    m_pages[MODE_LOG] = new PageLog(m_pWin, m_pageRows, m_pageCols, m_data);
-    m_pages[MODE_STATS] = new PageStats(m_pWin, m_pageRows, m_pageCols, m_data);
-    m_pages[MODE_OPTIONS] = new PageOptions(m_pWin, m_pageRows, m_pageCols, m_data);
-    m_pages[MODE_HELP] = new PageHelp(m_pWin, m_pageRows, m_pageCols, m_data);
+    m_pages.push_back(new PageIfaces(m_pWin, m_pageRows, m_pageCols, m_data));
 
-    m_mode = MODE_IFACES;
-    m_pCurrentPage = m_pages[MODE_IFACES];
+    for(uint32_t i = 0; i < m_data.Config.Tables.size(); i++)
+    {
+        m_pages.push_back(new PageView(m_pWin, m_pageRows, m_pageCols, m_data, m_data.Config.Tables[i]));
+    }
+    
+    m_pages.push_back(new PageRaw(m_pWin, m_pageRows, m_pageCols, m_data));
+    m_pages.push_back(new PageLog(m_pWin, m_pageRows, m_pageCols, m_data));
+    m_pages.push_back(new PageStats(m_pWin, m_pageRows, m_pageCols, m_data));
+    m_pages.push_back(new PageOptions(m_pWin, m_pageRows, m_pageCols, m_data));
+    m_pages.push_back(new PageHelp(m_pWin, m_pageRows, m_pageCols, m_data));
+
+    m_pageIdx = 0;
+    m_pCurrentPage = m_pages[m_pageIdx];
     m_refreshPage = true;
 }
 
 Pages::~Pages()
 {
-    for(Mode_e m = MODE_IFACES; m < MODE_COUNT; ++m)
+    for(uint32_t idx = 0; idx < m_pages.size(); ++idx)
     {
-        delete m_pages[m];
+        delete m_pages[idx];
     }
 }
 
@@ -215,9 +219,9 @@ void Pages::Resize(uint32_t rows, uint32_t cols)
     m_pageRows = rows;
     m_pageCols = cols;
 
-    for(Mode_e m = MODE_IFACES; m < MODE_COUNT; ++m)
+    for(uint32_t idx = 0; idx < m_pages.size(); ++idx)
     {
-        m_pages[m]->Resize(rows, cols);
+        m_pages[idx]->Resize(rows, cols);
     }
 }
 
@@ -313,11 +317,11 @@ bool Pages::OnModeBarClicked(int c)
 {
     int col = 1;
 
-    for(Mode_e m = MODE_IFACES; m < MODE_COUNT; ++m)
+    for(uint32_t idx = 0; idx < m_pages.size(); ++idx)
     {
         if((c >= col) && (c <= (col+6)))
         {
-            ChangeMode(m);
+            ChangePage(idx);
             return true;
         }
         col+=6;
@@ -334,9 +338,9 @@ void Pages::DrawModeBar()
     mvwprintw(m_pWin, row, col, "  %-*s", 1, " ");
     col = 1;
 
-    for(Mode_e m = MODE_IFACES; m < MODE_COUNT; ++m)
+    for(uint32_t idx = 0; idx < m_pages.size(); ++idx)
     {
-        if(m_mode == m)
+        if(m_pageIdx == idx)
         {
             SetThemeColor(THEME_COLOR_MENU_SELECTED_FG, THEME_COLOR_MENU_SELECTED_BG);
         }
@@ -345,8 +349,8 @@ void Pages::DrawModeBar()
             SetThemeColor(THEME_COLOR_MENU_FG, THEME_COLOR_MENU_BG);
         }
 
-        uint32_t pad = (8 - m_pages[m]->Title().size())/2;
-        mvwprintw(m_pWin, row, col, " %*s%*s", pad, m_pages[m]->Title().c_str(), pad, " ");
+        uint32_t pad = (8 - m_pages[idx]->Title().size())/2;
+        mvwprintw(m_pWin, row, col, " %*s%*s", pad, m_pages[idx]->Title().c_str(), pad, " ");
 
         col+=6;
     }
@@ -413,17 +417,17 @@ bool Pages::OnKeyPress(int ch)
             break;
 
             case '?':
-            ChangeMode(MODE_HELP);
+            ChangePage(PAGE_NAME_HELP);
             m_refreshPage = true;
             break;
 
             case KEY_LEFT:
-            ChangeMode(m_mode-1);
+            ChangePage(m_pageIdx-1);
             m_refreshPage = true;
             break;
 
             case KEY_RIGHT:
-            ChangeMode(m_mode+1);
+            ChangePage(m_pageIdx+1);
             m_refreshPage = true;
             break;
 
@@ -467,7 +471,7 @@ void Pages::GuiThread(void)
 {
     m_refreshPage = true;
 
-    ChangeMode(MODE_IFACES);
+    ChangePage(PAGE_NAME_IFACES);
 
     while(m_data.IsRunning())
     {
@@ -595,12 +599,26 @@ void Pages::GuiThread(void)
 }
 
 
-void Pages::ChangeMode(Mode_e newmode)
+void Pages::ChangePage(uint32_t newpage)
 {
-    if((newmode >= MODE_IFACES) && (newmode <= MODE_HELP))
+    if((newpage >= 0) && (newpage < m_pages.size()))
     {
-        m_pCurrentPage = m_pages[newmode];
-        m_mode = newmode;
+        m_pCurrentPage = m_pages[newpage];
+        m_pageIdx = newpage;
+    }
+}
+
+
+void Pages::ChangePage(std::string name)
+{
+    for(uint32_t idx = 0; idx < m_pages.size(); ++idx)
+    {
+        if(m_pages[idx]->Title() == name)
+        {
+            m_pCurrentPage = m_pages[idx];
+            m_pageIdx = idx;
+            break;
+        }
     }
 }
 

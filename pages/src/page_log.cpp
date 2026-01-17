@@ -38,7 +38,7 @@ enum Cols
 };
 
 PageLog::PageLog(WINDOW *pWin, uint32_t rows, uint32_t cols, Data &data) :
-    PageBase(pWin, rows, cols, data, "Log"),
+    PageBase(pWin, rows, cols, data, PAGE_NAME_LOG),
     TableDef(data.Config, HEADER_ROW_START, (rows-5)/2, cols)
 {
     m_selectedIdx = GetData().Log.Count();

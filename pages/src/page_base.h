@@ -31,6 +31,13 @@ SOFTWARE.
 #include "config.h"
 #include <string>
 
+#define PAGE_NAME_IFACES "IF"
+#define PAGE_NAME_LOG "Log"
+#define PAGE_NAME_RAW "Raw"
+#define PAGE_NAME_STATS "Stat"
+#define PAGE_NAME_OPTIONS "Opts"
+#define PAGE_NAME_HELP "Help"
+
 
 enum PacketView
 {

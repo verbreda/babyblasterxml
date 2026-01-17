@@ -115,7 +115,7 @@ PktData * PktParser::ParsePkt(PktParserCfg *pParserCfg,
         // cout << "Parser at offset " << totalBitOffset << " bits -- node " <<
         // pNode->FullName() << endl;
 
-        if (byteOffset >= packetLen)
+        if (byteOffset > packetLen)
         {
             cerr << "ParsePkt bit offset " << totalBitOffset
                  << " exceeded packet length " << packetLen << endl;

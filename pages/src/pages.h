@@ -31,50 +31,10 @@ SOFTWARE.
 #include <ncurses.h>
 #include "data.h"
 
+#include <vector>
+using std::vector;
+
 class PageBase;
-
-enum Mode_e
-{
-    MODE_IFACES = 0,
-    MODE_L2,
-    MODE_L3,
-    MODE_RAW,
-    MODE_LOG,
-    MODE_STATS,
-    MODE_OPTIONS,
-    MODE_HELP,
-    MODE_COUNT
-};
-
-inline Mode_e operator+(Mode_e eDOW, int add)
-{
-   const int i = static_cast<int>(eDOW);
-   if(i < MODE_COUNT)
-   {
-        eDOW = static_cast<Mode_e>(i+add);
-   }
-   return eDOW;
-}
-
-inline Mode_e operator-(Mode_e eDOW, int sub)
-{
-   const int i = static_cast<int>(eDOW);
-   if(i > 0)
-   {
-        eDOW = static_cast<Mode_e>(i-sub);
-   }
-   return eDOW;
-}
-
-inline Mode_e& operator++(Mode_e& eDOW)
-{
-   const int i = static_cast<int>(eDOW);
-   if(i < MODE_COUNT)
-   {
-        eDOW = static_cast<Mode_e>(i+1);
-   }
-   return eDOW;
-}
 
 
 class Pages
@@ -83,8 +43,9 @@ class Pages
     uint32_t m_pageRows;
     uint32_t m_pageCols;
     Data & m_data;
-    Mode_e m_mode;
-    PageBase * m_pages[MODE_COUNT];
+    uint32_t m_pageIdx;
+
+    vector<PageBase *> m_pages;
     PageBase *m_pCurrentPage;
 
     bool m_refreshPage;
@@ -99,7 +60,8 @@ public:
     void ShowSplash(void);
     void DrawModeBar(void);
     void DrawStatusBar(void);
-    void ChangeMode(Mode_e newmode);
+    void ChangePage(uint32_t newpage);
+    void ChangePage(std::string name);
     bool OnModeBarClicked(int c);
     void GuiThread(void);
 

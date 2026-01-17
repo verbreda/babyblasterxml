@@ -124,7 +124,18 @@ void PktData::insert(KeyValuePair p, bool isHashed)
     
     if(!isHashed)
         return;
-    // std::hash_combine(m_hash, std::hash<std::string>{}(p.first));
+
+    if(p.first == "udp.src-port" || p.first == "udp.dst-port" ||
+       p.first == "tcp.src-port" || p.first == "tcp.dst-port" )
+    {
+        if(p.second->valUnsigned >= 49152)
+        {
+            // ephemeral port, do not include in hash
+            return;
+        }        
+    }
+
+    std::hash_combine(m_hash, p.first);
     std::hash_combine(m_hash, std::hash<PktDataValue>{}(*p.second));
 }
 

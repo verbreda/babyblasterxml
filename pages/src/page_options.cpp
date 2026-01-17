@@ -27,7 +27,7 @@ SOFTWARE.
 
 
 PageOptions::PageOptions(WINDOW *pWin, uint32_t rows, uint32_t cols, Data &data) : 
-    PageBase(pWin, rows, cols, data, "Opts")
+    PageBase(pWin, rows, cols, data, PAGE_NAME_OPTIONS)
 {
 }
 

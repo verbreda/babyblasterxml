@@ -49,9 +49,9 @@ Status_t ConfigData::LoadTablesFromXmlFile(std::string filePath)
             {
                 std::string tableName = std::string(pTable->Attribute("name"));
 
-                TableConfig *pTableCfg = new TableConfig();
-                Tables[tableName] = pTableCfg;
-
+                TableConfig *pTableCfg = new TableConfig(tableName);
+                Tables.push_back(pTableCfg);
+                
                 for(XMLElement *pColumn = pTable->FirstChildElement("column"); 
                     pColumn != NULL; 
                     pColumn = pColumn->NextSiblingElement("column"))

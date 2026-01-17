@@ -38,7 +38,7 @@ extern unsigned char help[];
 
 
 PageHelp::PageHelp(WINDOW *pWin, uint32_t rows, uint32_t cols, Data &data) : 
-    PageBase(pWin, rows, cols, data, "Help")
+    PageBase(pWin, rows, cols, data, PAGE_NAME_HELP)
 {
     m_scrollHelpStartRow = 0;
 

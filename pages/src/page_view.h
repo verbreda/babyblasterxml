@@ -29,16 +29,17 @@ SOFTWARE.
 #include "draw_common.h"
 #include "page_base.h"
 #include "data.h"
-
+#include "table_cfg.h"
 
 class PageView : public PageBase, TableData
 {
     uint32_t m_viewRowCount;
+    TableConfig *m_pTableCfg;
     uint32_t m_viewColCount;
     uint32_t m_scrollStartIdx;
 
 public:
-    PageView(WINDOW *pWin, uint32_t rows, uint32_t cols, Data &data, std::string viewName);
+    PageView(WINDOW *pWin, uint32_t rows, uint32_t cols, Data &data, TableConfig *pTableCfg);
     
     void DrawHeaders() override;
     void DrawData() override;

@@ -35,7 +35,7 @@ SOFTWARE.
 #define DATA_ROW_START 3
 
 PageStats::PageStats(WINDOW *pWin, uint32_t rows, uint32_t cols, Data &data): 
-    PageBase(pWin, rows, cols, data, "Stat")
+    PageBase(pWin, rows, cols, data, PAGE_NAME_STATS)
 {
 }
 

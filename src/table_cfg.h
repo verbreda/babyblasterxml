@@ -69,8 +69,9 @@ struct TableConfig
     uint32_t fieldCnt;
     uint32_t rowsPerRecord;
     TableFieldDef fields[TABLE_MAX_FIELDS];
+    std::string name;
 
-    TableConfig()
+    TableConfig(std::string name) : name(name)
     {
         rowsPerRecord = 1;
         fieldCnt = 0;
