@@ -24,7 +24,7 @@ SOFTWARE.
 
 
 #include "pages.h"
-#include "page_l2.h"
+#include "page_view.h"
 
 #include "page_raw.h"
 #include "page_stats.h"
@@ -189,7 +189,8 @@ Pages::Pages(Data &data) : m_data(data)
     ShowSplash();
 
     m_pages[MODE_IFACES] = new PageIfaces(m_pWin, m_pageRows, m_pageCols, m_data);
-    m_pages[MODE_L2] = new PageL2(m_pWin, m_pageRows, m_pageCols, m_data);
+    m_pages[MODE_L2] = new PageView(m_pWin, m_pageRows, m_pageCols, m_data, "L2");
+    m_pages[MODE_L3] = new PageView(m_pWin, m_pageRows, m_pageCols, m_data, "L3");
     m_pages[MODE_RAW] = new PageRaw(m_pWin, m_pageRows, m_pageCols, m_data);
     m_pages[MODE_LOG] = new PageLog(m_pWin, m_pageRows, m_pageCols, m_data);
     m_pages[MODE_STATS] = new PageStats(m_pWin, m_pageRows, m_pageCols, m_data);

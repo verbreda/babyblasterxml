@@ -1,0 +1,40 @@
+<tables>
+    <table name="L3">
+        <column width ="2">
+            <field label="Id" label-align="center" data="index" data-align="right" />
+            <field label="" label-align="center" data="" data-align="right" />
+        </column>
+        <column width ="2">
+            <field label="IF" label-align="center" data="src-port-idx" data-align="right" />
+            <field label="" label-align="center" data="" data-align="right" />
+        </column>
+        <column width ="19">
+            <field label="Dst IP" label-align="center" data="ipv4.dst-address" data-align="left" />
+            <field label="Src IP" label-align="center" data="ipv4.src-address" data-align="left" />
+        </column>
+        <column width ="4">
+            <field label="Proto" label-align="center" data="ipv4.protocol" data-align="right" />
+            <field label="" label-align="center" data="" data-align="right" />
+        </column>
+        <column width ="6">
+            <field label="DPort" label-align="center" data="dst-port" data-align="left" />
+            <field label="SPort" label-align="center" data="src-port" data-align="left" />
+        </column>
+        <column width ="7">
+            <field label="Packets" label-align="center" data="stats.packet-count" data-align="right" />
+            <field label="no." label-align="center" data="" data-align="right" />
+        </column>
+        <column width ="8">
+            <field label="Data" label-align="center" data="stats.data-bytes" data-align="right" />
+            <field label="bytes" label-align="center" data="" data-align="right" />
+        </column>
+        <column width ="8">
+            <field label="BW" label-align="center" data="stats.data-bw-bps" data-align="right" />
+            <field label="bps" label-align="center" data="" data-align="right" />
+        </column>
+        <column width ="8">
+            <field label="Peak BW" label-align="center" data="stats.peak-data-bw-bps" data-align="right" />
+            <field label="bps" label-align="center" data="" data-align="right" />
+        </column>
+    </table>
+</tables>

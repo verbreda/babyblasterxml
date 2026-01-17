@@ -37,6 +37,7 @@ enum Mode_e
 {
     MODE_IFACES = 0,
     MODE_L2,
+    MODE_L3,
     MODE_RAW,
     MODE_LOG,
     MODE_STATS,

@@ -253,11 +253,11 @@ PktData * PktParser::ParsePkt(PktParserCfg *pParserCfg,
                     return NULL;
                 }
 
+                ipv4Address.FromByteArray(&pRawPkt[byteOffset]);
                 PktDataValue *pNewPktDataValue = new PktDataValue(ipv4Address);
 
                 pNewPktDataValue->SetColor(pFieldPtr->Color());
-
-                ipv4Address.FromByteArray(&pRawPkt[byteOffset]);
+                
                 pPktData->insert(
                     pair<string, PktDataValue *>(pFieldPtr->FullName(),
                         pNewPktDataValue),

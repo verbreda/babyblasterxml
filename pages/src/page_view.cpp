@@ -23,7 +23,7 @@ SOFTWARE.
 */
 
 #include "draw_common.h"
-#include "page_l2.h"
+#include "page_view.h"
 #include "streamlist.h"
 #include "data.h"
 #include <string>
@@ -32,8 +32,8 @@ SOFTWARE.
 #include <ncurses.h>
 
 
-PageL2::PageL2(WINDOW *pWin, uint32_t rows, uint32_t cols, Data &data) :
-    PageBase(pWin, rows, cols, data, "L2")
+PageView::PageView(WINDOW *pWin, uint32_t rows, uint32_t cols, Data &data, std::string viewName) :
+    PageBase(pWin, rows, cols, data, viewName)
 {
     //, TableDef(data.Config, HEADER_ROW_START, rows-5, cols)
 
@@ -42,7 +42,7 @@ PageL2::PageL2(WINDOW *pWin, uint32_t rows, uint32_t cols, Data &data) :
 }
 
 
-void PageL2::Resize(uint32_t rows, uint32_t cols)
+void PageView::Resize(uint32_t rows, uint32_t cols)
 {
     PageBase::Resize(rows, cols);
     m_viewColCount = cols;
@@ -51,13 +51,13 @@ void PageL2::Resize(uint32_t rows, uint32_t cols)
 
 
 
-void PageL2::DrawHeaders()
+void PageView::DrawHeaders()
 {
     ConfigData cfg = GetConfig();
 
     if(cfg.Tables.size()==0) return;
     
-    TableConfig *pTableCfg = cfg.Tables[0];
+    TableConfig *pTableCfg = cfg.Tables[Title()];
 
     uint32_t row = HEADER_ROW_START;
 
@@ -150,7 +150,7 @@ ThemeColor PageL2::GetCellForeColor(uint32_t entryIdx, uint32_t line, uint32_t c
     }
 }
 #endif
-std::string PageL2::GetEntryAsString(uint32_t entryIdx, std::string fieldName)
+std::string PageView::GetEntryAsString(uint32_t entryIdx, std::string fieldName)
 {
     StreamItem *pStreamItem = GetData().Streams.GetItem(entryIdx);
     if(pStreamItem != NULL)
@@ -189,13 +189,13 @@ std::string PageL2::GetEntryAsString(uint32_t entryIdx, std::string fieldName)
     }
 }
 
-void PageL2::DrawEntry(uint32_t entryIdx, uint32_t row)
+void PageView::DrawEntry(uint32_t entryIdx, uint32_t row)
 {
     ConfigData cfg = GetConfig();
 
     if(cfg.Tables.size()==0) return;
 
-    TableConfig *pTableCfg = cfg.Tables[0];
+    TableConfig *pTableCfg = cfg.Tables[Title()];
 
     
     for(uint32_t line = 0; line < pTableCfg->rowsPerRecord; line++)
@@ -286,14 +286,14 @@ void PageL2::DrawEntry(uint32_t entryIdx, uint32_t row)
 
 
 
-void PageL2::DrawData()
+void PageView::DrawData()
 {
 
     ConfigData cfg = GetConfig();
 
     if(cfg.Tables.size()==0) return;
 
-    TableConfig *pTableCfg = cfg.Tables[0];
+    TableConfig *pTableCfg = cfg.Tables[Title()];
 
 
     if(COLS <  (int)pTableCfg->CalcTableWidth())
@@ -343,7 +343,7 @@ void PageL2::DrawData()
     mvwprintw(m_pWin, GetInputRow(), PAGE_INPUT_COL, "[C]lear all; Clear [S]tats; Sort [B]W, dst [M]AC; Toggle [W]ire stats");
 }
 
-bool PageL2::OnKeyPress(int ch)
+bool PageView::OnKeyPress(int ch)
 {
     struct StreamItem *pItem;
 
@@ -424,12 +424,12 @@ bool PageL2::OnKeyPress(int ch)
     return false;
 }
 
-int32_t PageL2::GetSelectedIdx(void)
+int32_t PageView::GetSelectedIdx(void)
 {
     return (int32_t)GetData().Streams.SelectedIdx();
 }
 
-bool PageL2::OnMouseEvent(MEVENT event)
+bool PageView::OnMouseEvent(MEVENT event)
 {
     if(event.bstate == BUTTON1_CLICKED)
     {

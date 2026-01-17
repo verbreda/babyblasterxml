@@ -22,8 +22,8 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
-#ifndef PAGE_L2_H
-#define PAGE_L2_H
+#ifndef PAGE_VIEW_H
+#define PAGE_VIEW_H
 
 #include "common.h"
 #include "draw_common.h"
@@ -31,14 +31,14 @@ SOFTWARE.
 #include "data.h"
 
 
-class PageL2 : public PageBase, TableData
+class PageView : public PageBase, TableData
 {
     uint32_t m_viewRowCount;
     uint32_t m_viewColCount;
     uint32_t m_scrollStartIdx;
 
 public:
-    PageL2(WINDOW *pWin, uint32_t rows, uint32_t cols, Data &data);
+    PageView(WINDOW *pWin, uint32_t rows, uint32_t cols, Data &data, std::string viewName);
     
     void DrawHeaders() override;
     void DrawData() override;

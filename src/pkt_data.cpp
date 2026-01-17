@@ -26,6 +26,7 @@
 #include <cstring>
 #include <iostream>
 #include <iomanip>
+#include <regex>
 
 
 using namespace std;
@@ -103,6 +104,15 @@ string PktData::StringAt(string key)
     }
     else
     {
+        //try regex
+        std::regex pattern(key, std::regex::ECMAScript);
+
+        for (const auto& pair : *this) {
+            if (std::regex_match(pair.first, pattern)) {
+                return pair.second->ToString();
+            }
+        }
+
         return "";
     }
 }

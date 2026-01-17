@@ -30,7 +30,7 @@ SOFTWARE.
 #include "common.h"
 #include "themes.h"
 #include <string>
-#include <vector>
+#include <map>
 #include <table_cfg.h>
 
 
@@ -45,7 +45,7 @@ class ConfigData
 
     //PktDefs PacketDefs;
 
-    std::vector<TableConfig*> Tables;
+    std::map<std::string, TableConfig*> Tables;
 
     Status_t LoadFromXmlFile(std::string filePath);
     Status_t SaveToXmlFile(std::string filePath);
