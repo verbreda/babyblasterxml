@@ -74,6 +74,18 @@ void PageView::DrawHeaders()
         uint32_t indent = (m_pTableCfg->fields[colIdx].fieldWidth - 
             m_pTableCfg->fields[colIdx].header1.label.length())/2;
 
+        uint8_t fg = m_pTableCfg->fields[colIdx].header1.fgColor;
+        uint8_t bg = m_pTableCfg->fields[colIdx].header1.bgColor;
+        if(fg == ColorDefault)
+        {
+            fg = cfg.GetSelectedTheme().colors[THEME_COLOR_HEADER_FG];
+        }
+        if(bg == ColorDefault)
+        {
+            bg = cfg.GetSelectedTheme().colors[THEME_COLOR_PRIMARY_BG];
+        }
+        setcolor(m_pWin, fg, bg); 
+
         mvwprintw(m_pWin, row, 
             m_pTableCfg->CalcFieldStartPos(colIdx)+indent, 
             "%s", 
@@ -81,6 +93,18 @@ void PageView::DrawHeaders()
         
         if(m_pTableCfg->rowsPerRecord == 2)
         {
+            fg = m_pTableCfg->fields[colIdx].header2.fgColor;
+            bg = m_pTableCfg->fields[colIdx].header2.bgColor;
+            if(fg == ColorDefault)
+            {
+                fg = cfg.GetSelectedTheme().colors[THEME_COLOR_HEADER_FG];
+            }
+            if(bg == ColorDefault)
+            {
+                bg = cfg.GetSelectedTheme().colors[THEME_COLOR_PRIMARY_BG];
+            }
+            setcolor(m_pWin, fg, bg); 
+
             uint32_t indent = (m_pTableCfg->fields[colIdx].fieldWidth - 
                 m_pTableCfg->fields[colIdx].header2.label.length())/2;
 
@@ -104,47 +128,6 @@ void PageView::DrawHeaders()
 
 }
 
-
-#ifdef DISABLED
-
-
-ThemeColor PageL2::GetCellForeColor(uint32_t entryIdx, uint32_t line, uint32_t col)
-{
-    if(col == 0)
-    {
-        return THEME_COLOR_HEADER_FG;
-    }
-    else
-    {
-        struct StreamItem *pItem = GetData().Streams.GetItem(entryIdx);
-
-        if(pItem && pItem->IsInUse())
-        {
-            // PktParser pkt = pItem->ParsedPkt();
-
-            // bool old = (pItem->AgeMS() > ENTRY_EXPIRE_MS/2);
-
-            // if(old)
-            // {
-            //     return THEME_COLOR_OLD_FG;
-            // }
-            // else if((col == COL_IDX_MAC) && (line == 0) && GetData().IsMACMe(pkt.ethHdr.dstMac))
-            // {
-            //     return THEME_COLOR_HIGHLIGHTED_FG;
-            // }
-            // else if((col == COL_IDX_MAC) && (line == 1) && GetData().IsMACMe(pkt.ethHdr.srcMac))
-            // {
-            //     return THEME_COLOR_HIGHLIGHTED_FG;
-            // }
-            // else
-            // {
-                return THEME_COLOR_NORMAL_FG;
-            // }
-        }
-        return THEME_COLOR_HEADER_FG;
-    }
-}
-#endif
 std::string PageView::GetEntryAsString(uint32_t entryIdx, std::string fieldName)
 {
     if(fieldName == "index")
@@ -206,17 +189,10 @@ void PageView::DrawEntry(uint32_t entryIdx, uint32_t row)
         wattroff(m_pWin, A_STANDOUT);
 
         if(GetSelectedIdx() == (int32_t)entryIdx)
-        {
-            if(has_colors())
-            {
-                setcolor(m_pWin, 
-                    cfg.GetSelectedTheme().colors[THEME_COLOR_SELECTED_FG], 
-                    cfg.GetSelectedTheme().colors[THEME_COLOR_SELECTED_BG]); 
-            }
-            else
-            {
-                wattron(m_pWin, A_STANDOUT);
-            }
+        {    
+            setcolor(m_pWin, 
+                cfg.GetSelectedTheme().colors[THEME_COLOR_SELECTED_FG], 
+                cfg.GetSelectedTheme().colors[THEME_COLOR_SELECTED_BG]); 
             mvwprintw(m_pWin, row, 0, "%*s", m_pTableCfg->CalcTableWidth(), " ");
         }
 
@@ -243,26 +219,33 @@ void PageView::DrawEntry(uint32_t entryIdx, uint32_t row)
             
             if(GetSelectedIdx() == (int32_t)entryIdx)
             {
-                if(has_colors())
-                {
-                    setcolor(m_pWin, 
-                        cfg.GetSelectedTheme().colors[THEME_COLOR_SELECTED_FG], 
-                        cfg.GetSelectedTheme().colors[THEME_COLOR_SELECTED_BG]); 
-                }
-                else
-                {
-                    wattron(m_pWin, A_STANDOUT);
-                }
+                setcolor(m_pWin, 
+                    cfg.GetSelectedTheme().colors[THEME_COLOR_SELECTED_FG], 
+                    cfg.GetSelectedTheme().colors[THEME_COLOR_SELECTED_BG]); 
             }
             else
             {
-                setcolor(m_pWin, 
-                    cfg.GetSelectedTheme().colors[THEME_COLOR_NORMAL_FG], 
-                    cfg.GetSelectedTheme().colors[THEME_COLOR_PRIMARY_BG]);
-                
-                //setcolor(m_pWin, 
-                  //  cfg.GetSelectedTheme().colors[GetCellForeColor(entryIdx, line, colIdx)], 
-                    //cfg.GetSelectedTheme().colors[GetCellBackColor(entryIdx, line, colIdx)]); 
+                uint8_t fg;
+                uint8_t bg;
+                if(line == 0)
+                {
+                    fg = m_pTableCfg->fields[colIdx].recordRow1.fgColor;
+                    bg = m_pTableCfg->fields[colIdx].recordRow1.bgColor;
+                }
+                else
+                {
+                    fg = m_pTableCfg->fields[colIdx].recordRow2.fgColor;
+                    bg = m_pTableCfg->fields[colIdx].recordRow2.bgColor;
+                }
+                if(fg == ColorDefault)
+                {
+                    fg = cfg.GetSelectedTheme().colors[THEME_COLOR_NORMAL_FG];
+                }
+                if(bg == ColorDefault)
+                {
+                    bg = cfg.GetSelectedTheme().colors[THEME_COLOR_PRIMARY_BG];
+                }
+                setcolor(m_pWin, fg, bg); 
             }
 
             if(align == AlignLeft)

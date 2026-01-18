@@ -119,6 +119,21 @@ string PktData::StringAt(string key)
 
 void PktData::insert(KeyValuePair p, bool isHashed)
 {
+    uint32_t keyMatchCount = 0;
+    for(auto& pair : m_indexedValues)
+    {
+        if(pair.first.find(p.first) == 0)
+        {
+            keyMatchCount++;
+        }
+    }
+
+    if(keyMatchCount > 0)
+    {
+        //Found duplicate key, modify key to make unique by appending .<n>
+        p.first += to_string(keyMatchCount);
+    }
+
     m_indexedValues.insert(p);
     m_orderedValues.push_back(p);
     
@@ -148,8 +163,6 @@ string PktData::ToString(void)
 
 std::ostream& operator<<(std::ostream& os, const PktData& pktData)
 {
-    os << ColorToAnsiString(ColorDefault) << endl;
-
     os << std::setfill('-') << std::setw(24) << "" << std::setfill(' ') << "  ";
     os << std::setfill('-') << std::setw(32) << "" << endl;
 
@@ -164,13 +177,10 @@ std::ostream& operator<<(std::ostream& os, const PktData& pktData)
 
     for (const auto& pair : pktData) 
     {
-        os << ColorToAnsiString(pair.second->color);
         os << std::setfill(' ');
         os << std::left << std::setw(24) << pair.first << "  ";
         os << std::setw(32) << *pair.second << endl;
     }
-
-    os << ColorToAnsiString(ColorDefault);
 
     os << std::setfill(' ');
         os << std::left << std::setw(24) << "Stream/flow hash" << "  ";
@@ -179,88 +189,3 @@ std::ostream& operator<<(std::ostream& os, const PktData& pktData)
     return os;
 }
 
-
-constexpr string_view ColorToAnsiString(Color_t c)
-{
-    switch(c)
-    {
-        case ColorDefault:
-            return "\033[0m";
-            break;
-        case ColorBlack:
-            return "\033[30m";
-            break;
-        case ColorRed:
-            return "\033[31m";
-            break;
-        case ColorGreen:
-            return "\033[32m";
-            break;
-        case ColorYellow:
-            return "\033[33m";
-            break;
-        case ColorBlue:
-            return "\033[34m";
-            break;
-        case ColorMagenta:
-            return "\033[35m";
-            break;
-        case ColorCyan:
-            return "\033[36m";
-            break;
-        case ColorWhite:
-            return "\033[37m";
-            break;
-        case ColorBoldBlack:
-            return "\033[1;30m";
-            break;
-        case ColorBoldRed:
-            return "\033[1;31m";
-            break;
-        case ColorBoldGreen:
-            return "\033[1;32m";
-            break;
-        case ColorBoldYellow:
-            return "\033[1;33m";
-            break;
-        case ColorBoldBlue:
-            return "\033[1;34m";
-            break;
-        case ColorBoldMagenta:
-            return "\033[1;35m";
-            break;
-        case ColorBoldCyan:
-            return "\033[1;36m";
-            break;
-        case ColorBoldWhite:
-            return "\033[1;37m";
-            break;
-        case ColorBrightBlack:
-            return "\033[90m";
-            break;
-        case ColorBrightRed:
-            return "\033[91m";
-            break;
-        case ColorBrightGreen:
-            return "\033[92m";
-            break;
-        case ColorBrightYellow:
-            return "\033[93m";
-            break;
-        case ColorBrightBlue:
-            return "\033[94m";
-            break;
-        case ColorBrightMagenta:
-            return "\033[95m";
-            break;
-        case ColorBrightCyan:
-            return "\033[96m";
-            break;
-        case ColorBrightWhite:
-            return "\033[97m";
-            break;            
-        default:
-            return "\033[0m";
-            break;
-    }
-}

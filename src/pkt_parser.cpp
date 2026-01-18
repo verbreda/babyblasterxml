@@ -182,8 +182,6 @@ PktData * PktParser::ParsePkt(PktParserCfg *pParserCfg,
                         ExtractBitsAsS32(pRawPkt, totalBitOffset, lengthBits),
                         pFieldPtr->DataFormat());
 
-                    pNewPktDataValue->SetColor(pFieldPtr->Color());
-
                     pPktData->insert(
                         pair<string, PktDataValue *>(pFieldPtr->FullName(),
                             pNewPktDataValue),
@@ -199,8 +197,6 @@ PktData * PktParser::ParsePkt(PktParserCfg *pParserCfg,
                     PktDataValue *pNewPktDataValue = new PktDataValue(
                         ExtractBitsAsU32(pRawPkt, totalBitOffset, lengthBits),
                         pFieldPtr->DataFormat());
-
-                    pNewPktDataValue->SetColor(pFieldPtr->Color());
 
                     pPktData->insert(
                         pair<string, PktDataValue *>(pFieldPtr->FullName(),
@@ -228,8 +224,6 @@ PktData * PktParser::ParsePkt(PktParserCfg *pParserCfg,
                 macAddress.FromByteArray(&pRawPkt[byteOffset]);
                 PktDataValue *pNewPktDataValue = new PktDataValue(macAddress);
 
-                pNewPktDataValue->SetColor(pFieldPtr->Color());
-
                 pPktData->insert(
                     pair<string, PktDataValue *>(pFieldPtr->FullName(),
                         pNewPktDataValue),
@@ -255,8 +249,6 @@ PktData * PktParser::ParsePkt(PktParserCfg *pParserCfg,
 
                 ipv4Address.FromByteArray(&pRawPkt[byteOffset]);
                 PktDataValue *pNewPktDataValue = new PktDataValue(ipv4Address);
-
-                pNewPktDataValue->SetColor(pFieldPtr->Color());
                 
                 pPktData->insert(
                     pair<string, PktDataValue *>(pFieldPtr->FullName(),
@@ -282,8 +274,6 @@ PktData * PktParser::ParsePkt(PktParserCfg *pParserCfg,
                 }
 
                 PktDataValue *pNewPktDataValue = new PktDataValue(ipv6Address);
-
-                pNewPktDataValue->SetColor(pFieldPtr->Color());
 
                 ipv6Address.FromByteArray(&pRawPkt[byteOffset]);
                 pPktData->insert(
@@ -311,8 +301,6 @@ PktData * PktParser::ParsePkt(PktParserCfg *pParserCfg,
 
                 PktDataValue *pNewPktDataValue =
                     new PktDataValue(&pRawPkt[byteOffset], lengthBits);
-
-                pNewPktDataValue->SetColor(pFieldPtr->Color());
 
                 pPktData->insert(
                     pair<string, PktDataValue *>(pFieldPtr->FullName(),

@@ -30,18 +30,23 @@ SOFTWARE.
 
 #include <vector>
 #include <string>
+#include <colors.h>
 
 #define TABLE_MAX_FIELDS 10
 
 
 struct TableFieldHeader
 {
+    Color_t fgColor;
+    Color_t bgColor;
     std::string label;
     Align align;
 };
 
 struct TableRecordRow
 {
+    Color_t fgColor;
+    Color_t bgColor;
     std::string dataField;
     Align align;
 };
@@ -77,10 +82,10 @@ struct TableConfig
         fieldCnt = 0;
     }
 
-    int AddField(uint32_t fieldWidth, std::string label, Align labelAlign, 
+    TableFieldDef* AddField(uint32_t fieldWidth, std::string label, Align labelAlign, 
         std::string dataField, Align dataAlign);
         
-    int AddField(uint32_t fieldWidth, 
+    TableFieldDef* AddField(uint32_t fieldWidth, 
         std::string label1, Align label1Align, 
         std::string data1Field, Align data1Align,
         std::string label2, Align label2Align, 

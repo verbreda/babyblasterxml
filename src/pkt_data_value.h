@@ -35,7 +35,7 @@ using namespace std;
 #include "mac_address.h"
 #include "ipv4_address.h"
 #include "ipv6_address.h"
-
+#include "colors.h"
 
 enum DataType_t
 {
@@ -56,39 +56,8 @@ enum DataFormat_t
     DataFormatMacAddr,
     DataFormatIpv4Addr,
     DataFormatIpv6Addr,
-    DataFormatHex
-};
-
-enum Color_t
-{
-    ColorDefault,
-
-    ColorBlack,
-    ColorRed,
-    ColorGreen,
-    ColorYellow,
-    ColorBlue,
-    ColorMagenta,
-    ColorCyan,
-    ColorWhite,
-
-    ColorBoldBlack,
-    ColorBoldRed,
-    ColorBoldGreen,
-    ColorBoldYellow,
-    ColorBoldBlue,
-    ColorBoldMagenta,
-    ColorBoldCyan,
-    ColorBoldWhite,
-
-    ColorBrightBlack,
-    ColorBrightRed,
-    ColorBrightGreen,
-    ColorBrightYellow,
-    ColorBrightBlue,
-    ColorBrightMagenta,
-    ColorBrightCyan,
-    ColorBrightWhite,    
+    DataFormatHex,
+    DataFormatMplsLabel
 };
 
 
@@ -97,7 +66,6 @@ struct PktDataValue
     DataType_t dataType;
     DataFormat_t dataFormat;
     uint32_t lengthBits;
-    Color_t color;
 
     union
     {
@@ -120,7 +88,6 @@ struct PktDataValue
     ~PktDataValue();
 
     void SetFormat(DataFormat_t format);
-    void SetColor(Color_t color);
           
     PktDataValue & operator=(const PktDataValue& other);
     bool operator==(const PktDataValue& other) const;

@@ -223,7 +223,7 @@ PktParserCfgField* PktParserCfg::ParseField(PktParserCfgFormat *pFormat, XMLElem
     nodeColor = pNode->Attribute("color");
     if(nodeColor)
     {
-        Color_t color = ColorFromConfigString(string(nodeColor));
+        Color_t color = StringToColor(string(nodeColor));
         pNewField->SetColor(color);
     }
 
@@ -231,118 +231,6 @@ PktParserCfgField* PktParserCfg::ParseField(PktParserCfgFormat *pFormat, XMLElem
     cout << "\tAdded field " << string(nodeName) << endl;
 
     return pNewField;
-}
-
-Color_t PktParserCfg::ColorFromConfigString(string colorStr)
-{
-    std::transform(colorStr.begin(), colorStr.end(), colorStr.begin(),
-        [](unsigned char c){ return std::tolower(c); });
-
-    if(colorStr == "black")
-    {
-        return ColorBlack;
-    }
-    else if(colorStr == "red")
-    {
-        return ColorRed;
-    }
-    else if(colorStr == "green")
-    {
-        return ColorGreen;
-    }
-    else if(colorStr == "blue")
-    {
-        return ColorBlue;
-    }
-    else if(colorStr == "yellow")
-    {
-        return ColorYellow;
-    }
-    else if(colorStr == "magenta")
-    {
-        return ColorMagenta;
-    }
-    else if(colorStr == "cyan")
-    {
-        return ColorCyan;
-    }
-    else if(colorStr == "white")
-    {
-        return ColorWhite;
-    }
-    else if(colorStr == "default")
-    {
-        return ColorDefault;
-    }
-    else if(colorStr == "bright-black")
-    {
-        return ColorBrightBlack;
-    }
-    else if(colorStr == "bright-red")
-    {
-        return ColorBrightRed;
-    }
-    else if(colorStr == "bright-green")
-    {
-        return ColorBrightGreen;
-    }
-    else if(colorStr == "bright-blue")
-    {
-        return ColorBrightBlue;
-    }
-    else if(colorStr == "bright-yellow")
-    {
-        return ColorBrightYellow;
-    }
-    else if(colorStr == "bright-magenta")
-    {
-        return ColorBrightMagenta;
-    }
-    else if(colorStr == "bright-cyan")
-    {
-        return ColorBrightCyan;
-    }
-    else if(colorStr == "bright-white")
-    {
-        return ColorBrightWhite;
-    }
-    else if(colorStr == "bold-black")
-    {
-        return ColorBoldBlack;
-    }
-    else if(colorStr == "bold-red")
-    {
-        return ColorBoldRed;
-    }
-    else if(colorStr == "bold-green")
-    {
-        return ColorBoldGreen;
-    }
-    else if(colorStr == "bold-blue")
-    {
-        return ColorBoldBlue;
-    }
-    else if(colorStr == "bold-yellow")
-    {
-        return ColorBoldYellow;
-    }
-    else if(colorStr == "bold-magenta")
-    {
-        return ColorBoldMagenta;
-    }
-    else if(colorStr == "bold-cyan")
-    {
-        return ColorBoldCyan;
-    }
-    else if(colorStr == "bold-white")
-    {
-        return ColorBoldWhite;
-    }
-    else
-    {
-        cerr << "WARNING: unknown color string " << colorStr << ", defaulting to no color" << endl;
-        return ColorDefault;
-    }
 }
 
 

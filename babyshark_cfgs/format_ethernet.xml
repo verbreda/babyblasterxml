@@ -1,7 +1,7 @@
 <format name="eth">
-    <field name="dst-mac" type="mac-address" lengthBytes="6" hash="true" color="bold-yellow" />
-    <field name="src-mac" type="mac-address" lengthBytes="6" hash="true" color="yellow" />
-    <field name="typelen" type="unsigned" format="hex" lengthBytes="2" next="eth.IsCtag" hash="true" color="yellow" />
+    <field name="dst-mac" type="mac-address" lengthBytes="6" hash="true" />
+    <field name="src-mac" type="mac-address" lengthBytes="6" hash="true" />
+    <field name="typelen" type="unsigned" format="hex" lengthBytes="2" next="eth.IsCtag" hash="true" />
     
     <decision name="IsCtag" compareField="eth.typelen" 
         compareValue="0x8100" trueNext="eth.ctag-pcp" />
@@ -33,15 +33,15 @@
     
     <field name="payload" type="bytearray" format="hex" next="DONE" />
 
-    <field name="ctag-pcp" type="unsigned" format="dec" lengthBits="3" hash="true" color="yellow" />
-    <field name="ctag-dei" type="unsigned" format="dec" lengthBits="1" hash="true" color="yellow" />
-    <field name="ctag-vid" type="unsigned" format="dec" lengthBits="12" next="eth.typelen" hash="true" color="yellow" />
+    <field name="ctag-pcp" type="unsigned" format="dec" lengthBits="3" hash="true" />
+    <field name="ctag-dei" type="unsigned" format="dec" lengthBits="1" hash="true" />
+    <field name="ctag-vid" type="unsigned" format="dec" lengthBits="12" next="eth.typelen" hash="true" />
 
-    <field name="stag-pcp" type="unsigned" format="dec" lengthBits="3" hash="true" color="yellow" />
-    <field name="stag-dei" type="unsigned" format="dec" lengthBits="1" hash="true" color="yellow" />
-    <field name="stag-vid" type="unsigned" format="dec" lengthBits="12" next="eth.typelen" hash="true" color="yellow" />
+    <field name="stag-pcp" type="unsigned" format="dec" lengthBits="3" hash="true" />
+    <field name="stag-dei" type="unsigned" format="dec" lengthBits="1" hash="true" />
+    <field name="stag-vid" type="unsigned" format="dec" lengthBits="12" next="eth.typelen" hash="true" />
 
-    <field name="rtag-reserved" type="unsigned" format="hidden" lengthBytes="2" color="yellow" />
-    <field name="rtag-seqno" type="unsigned" format="dec" lengthBytes="2" next="eth.typelen" color="yellow" />
+    <field name="rtag-reserved" type="unsigned" format="hidden" lengthBytes="2" />
+    <field name="rtag-seqno" type="unsigned" format="dec" lengthBytes="2" next="eth.typelen" />
 
 </format>

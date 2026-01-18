@@ -65,10 +65,12 @@ Status_t ConfigData::LoadTablesFromXmlFile(std::string filePath)
                     const char *data1 = pField1->Attribute("data");
                     const char *data1Align = pField1->Attribute("data-align");
 
+                    TableFieldDef * pNewTableField = NULL;
+
                     XMLElement *pField2 = pField1->NextSiblingElement("field");
                     if(!pField2)
                     {
-                        pTableCfg->AddField(fieldWidth, 
+                        pNewTableField = pTableCfg->AddField(fieldWidth, 
                             label1, StrToAlign(std::string(label1Align)),
                             data1, StrToAlign(std::string(data1Align)));
                     }
@@ -79,11 +81,60 @@ Status_t ConfigData::LoadTablesFromXmlFile(std::string filePath)
                         const char *data2 = pField2->Attribute("data");
                         const char *data2Align = pField2->Attribute("data-align");
 
-                        pTableCfg->AddField(fieldWidth, 
+                        pNewTableField = pTableCfg->AddField(fieldWidth, 
                             label1, StrToAlign(std::string(label1Align)),
                             data1, StrToAlign(std::string(data1Align)),
                             label2, StrToAlign(std::string(label2Align)),
                             data2, StrToAlign(std::string(data2Align)));
+                    }
+
+                    if(pNewTableField != NULL)
+                    {
+                        const char *label1ColorFg = pField1->Attribute("label-color-fg");
+                        const char *label1ColorBg = pField1->Attribute("label-color-bg");
+                        const char *data1ColorFg = pField1->Attribute("data-color-fg");
+                        const char *data1ColorBg = pField1->Attribute("data-color-bg");
+                        const char *label2ColorFg = pField2->Attribute("label-color-fg");
+                        const char *label2ColorBg = pField2->Attribute("label-color-bg");
+                        const char *data2ColorFg = pField2->Attribute("data-color-fg");
+                        const char *data2ColorBg = pField2->Attribute("data-color-bg");
+
+                        if(label1ColorFg != NULL)
+                        {
+                            pNewTableField->header1.fgColor = StringToColor(std::string(label1ColorFg));
+                        }
+                        if(label1ColorBg != NULL)
+                        {
+                            pNewTableField->header1.bgColor = StringToColor(std::string(label1ColorBg));
+                        }
+                        if(data1ColorFg != NULL)
+                        {
+                            pNewTableField->recordRow1.fgColor = StringToColor(std::string(data1ColorFg));
+                        }
+                        if(data1ColorBg != NULL)
+                        {
+                            pNewTableField->recordRow1.bgColor = StringToColor(std::string(data1ColorBg));
+                        }
+                        if(label2ColorFg != NULL)
+                        {
+                            pNewTableField->header2.fgColor = StringToColor(std::string(label2ColorFg));
+                        }
+                        if(label2ColorBg != NULL)
+                        {
+                            pNewTableField->header2.bgColor = StringToColor(std::string(label2ColorBg));
+                        }
+                        if(data2ColorFg != NULL)
+                        {
+                            pNewTableField->recordRow2.fgColor = StringToColor(std::string(data2ColorFg));
+                        }
+                        if(data2ColorBg != NULL)
+                        {
+                            pNewTableField->recordRow2.bgColor = StringToColor(std::string(data2ColorBg));
+                        }
+                    }
+                    else
+                    {
+                        return STATUS_ERROR;
                     }
                 }
             }

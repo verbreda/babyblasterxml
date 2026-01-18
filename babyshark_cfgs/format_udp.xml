@@ -1,7 +1,7 @@
 <format name="udp">
-    <field name="src-port" type="unsigned" format="dec" lengthBytes="2" color="green" />
-    <field name="dst-port" type="unsigned" format="dec" lengthBytes="2" hash="true" color="bold-green" />
-    <field name="length" type="unsigned" format="dec" lengthBytes="2" color="green" />
-    <field name="checksum" type="unsigned" format="hex" lengthBytes="2" color="green" />
-    <field name="payload" type="bytearray" format="hex" lengthField="udp.length" next="DONE" color="red" />
+    <field name="src-port" type="unsigned" format="dec" lengthBytes="2" />
+    <field name="dst-port" type="unsigned" format="dec" lengthBytes="2" hash="true" />
+    <field name="length" type="unsigned" format="dec" lengthBytes="2" />
+    <field name="checksum" type="unsigned" format="hex" lengthBytes="2" />
+    <field name="payload" type="bytearray" format="hex" lengthField="udp.length" next="DONE" />
 </format>

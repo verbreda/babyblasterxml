@@ -221,7 +221,7 @@ void PageRaw::DrawData()
     {
         SetThemeColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
         mvwprintw(m_pWin, GetInputRow(), PAGE_INPUT_COL,
-            "[TAB] cycle pkt view; Ctrl+up/down to scroll");
+            "[TAB] cycle pkt view; Page+up/down to scroll");
     }
 }
 
@@ -272,15 +272,6 @@ bool PageRaw::OnKeyPress(int ch)
         return true;
         break;
 
-        case KEY_PPAGE:
-        GetData().Streams.PageUp();
-        return true;
-        break;
-
-        case KEY_NPAGE:
-        GetData().Streams.PageDown();
-        return true;
-        break;
 
         case KEY_UP:
         GetData().Streams.LineUp();
@@ -292,15 +283,12 @@ bool PageRaw::OnKeyPress(int ch)
         return true;
         break;
 
-
-        case KEY_CTRL_UP:
-        case KEY_CTRL_UP_2:
-        CtrlUp();
+        case KEY_PPAGE:
+        PageUp();
         return true;
         break;
-        case KEY_CTRL_DN:
-        case KEY_CTRL_DN_2:
-        CtrlDown();
+        case KEY_NPAGE:
+        PageDown();
         return true;
         break;
         case KEY_CTRL_HOME:
@@ -311,16 +299,6 @@ bool PageRaw::OnKeyPress(int ch)
         case KEY_CTRL_END:
         case KEY_CTRL_END_2:
         CtrlEnd();
-        return true;
-        break;
-        case KEY_CTRL_PGUP:
-        case KEY_CTRL_PGUP_2:
-        CtrlPageUp();
-        return true;
-        break;
-        case KEY_CTRL_PGDN:
-        case KEY_CTRL_PGDN_2:
-        CtrlPageDown();
         return true;
         break;
 
@@ -344,7 +322,7 @@ bool PageRaw::OnKeyPress(int ch)
 }
 
 
-void PageRaw::CtrlUp()
+void PageRaw::PageUp()
 {
     if(m_hexViewRowStartOffset > 0)
     {
@@ -352,7 +330,7 @@ void PageRaw::CtrlUp()
     }
 }
 
-void PageRaw::CtrlDown()
+void PageRaw::PageDown()
 {
     if(m_hexViewRowStartOffset+PKT_VIEW_ROWS < m_pktDataRows)
     {
@@ -360,25 +338,6 @@ void PageRaw::CtrlDown()
     }
 }
 
-void PageRaw::CtrlPageUp()
-{
-    if(m_hexViewRowStartOffset > PKT_VIEW_ROWS)
-    {
-        m_hexViewRowStartOffset -= PKT_VIEW_ROWS;
-    }
-    else
-    {
-        m_hexViewRowStartOffset = 0;
-    }
-}
-
-void PageRaw::CtrlPageDown()
-{
-    if(m_hexViewRowStartOffset + PKT_VIEW_ROWS < m_pktDataRows)
-    {
-        m_hexViewRowStartOffset += PKT_VIEW_ROWS;
-    }
-}
 
 void PageRaw::CtrlHome()
 {

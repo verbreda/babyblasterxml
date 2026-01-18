@@ -3,5 +3,7 @@
     <field name="exp" type="unsigned" format="dec" lengthBits="3" hash="true" />
     <field name="s" type="unsigned" format="dec" lengthBits="1" />
     <field name="ttl" type="unsigned" format="dec" lengthBits="8" />
-    <field name="payload" type="bytearray" format="hex" next="DONE" />
+    
+    <decision name="IsBottomOfStack" compareField="mpls.s"
+        compareValue="1" trueNext="ipv4" falseNext="mpls" />
 </format>

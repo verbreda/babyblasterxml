@@ -44,10 +44,8 @@ public:
     bool OnKeyPress(int ch) override;
     bool OnMouseEvent(MEVENT event) override;
 
-    void CtrlUp();
-    void CtrlDown();
-    void CtrlPageUp();
-    void CtrlPageDown();
+    void PageUp();
+    void PageDown();
     void CtrlHome();
     void CtrlEnd();
     void ZoomIn(void);

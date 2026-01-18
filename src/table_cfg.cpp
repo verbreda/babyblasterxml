@@ -28,62 +28,65 @@ SOFTWARE.
 
 #define COL_GAP 2
 
-int TableConfig::AddField(uint32_t fieldWidth, std::string label, Align labelAlign, 
+TableFieldDef * TableConfig::AddField(uint32_t fieldWidth, std::string label, Align labelAlign, 
     std::string dataField, Align dataAlign)
 {
-    int retval = 0;
+    TableFieldDef * pTableFieldDef = NULL;
     if(fieldCnt < TABLE_MAX_FIELDS)
     {
-        fields[fieldCnt].fieldWidth = fieldWidth;
-        fields[fieldCnt].header1.label = label;
-        fields[fieldCnt].header1.align = labelAlign;
-        fields[fieldCnt].header2.label = "";
-        fields[fieldCnt].header2.align = labelAlign;
+        pTableFieldDef = &fields[fieldCnt];
 
-        fields[fieldCnt].recordRow1.dataField = dataField;
-        fields[fieldCnt].recordRow1.align = dataAlign;
-        fields[fieldCnt].recordRow2.dataField = "";
-        fields[fieldCnt].recordRow2.align = dataAlign;
+        pTableFieldDef->fieldWidth = fieldWidth;
+        pTableFieldDef->header1.label = label;
+        pTableFieldDef->header1.align = labelAlign;
+        pTableFieldDef->header2.label = "";
+        pTableFieldDef->header2.align = labelAlign;
+
+        pTableFieldDef->recordRow1.dataField = dataField;
+        pTableFieldDef->recordRow1.align = dataAlign;
+        pTableFieldDef->recordRow2.dataField = "";
+        pTableFieldDef->recordRow2.align = dataAlign;
 
         fieldCnt++;
     }
-    else
-    {
-        retval = -1;
-    }
-
-    return retval;
+    
+    return pTableFieldDef;
 }
 
-int TableConfig::AddField(uint32_t fieldWidth, 
+TableFieldDef * TableConfig::AddField(uint32_t fieldWidth, 
     std::string label1, Align label1Align, 
     std::string data1Field, Align data1Align,
     std::string label2, Align label2Align, 
     std::string data2Field, Align data2Align)
 {
-    int retval = 0;
+    TableFieldDef * pTableFieldDef = NULL;
     if(fieldCnt < TABLE_MAX_FIELDS)
     {
         rowsPerRecord = 2;
-        fields[fieldCnt].fieldWidth = fieldWidth;
-        fields[fieldCnt].header1.label = label1;
-        fields[fieldCnt].header1.align = label1Align;
-        fields[fieldCnt].header2.label = label2;
-        fields[fieldCnt].header2.align = label2Align;
+        pTableFieldDef = &fields[fieldCnt];
+        pTableFieldDef->fieldWidth = fieldWidth;
+        pTableFieldDef->header1.label = label1;
+        pTableFieldDef->header1.align = label1Align;
+        pTableFieldDef->header1.fgColor = ColorDefault;
+        pTableFieldDef->header1.bgColor = ColorDefault;
+        pTableFieldDef->header2.label = label2;
+        pTableFieldDef->header2.align = label2Align;
+        pTableFieldDef->header2.fgColor = ColorDefault;
+        pTableFieldDef->header2.bgColor = ColorDefault;
 
-        fields[fieldCnt].recordRow1.dataField = data1Field;
-        fields[fieldCnt].recordRow1.align = data1Align;
-        fields[fieldCnt].recordRow2.dataField = data2Field;
-        fields[fieldCnt].recordRow2.align = data2Align;
+        pTableFieldDef->recordRow1.dataField = data1Field;
+        pTableFieldDef->recordRow1.fgColor = ColorDefault;
+        pTableFieldDef->recordRow1.bgColor = ColorDefault;
+        pTableFieldDef->recordRow1.align = data1Align;
+        pTableFieldDef->recordRow2.dataField = data2Field;
+        pTableFieldDef->recordRow2.fgColor = ColorDefault;
+        pTableFieldDef->recordRow2.bgColor = ColorDefault;
+        pTableFieldDef->recordRow2.align = data2Align;
 
         fieldCnt++;
     }
-    else
-    {
-        retval = -1;
-    }
-
-    return retval;
+    
+    return pTableFieldDef;
 }
 
 

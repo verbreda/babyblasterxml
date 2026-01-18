@@ -29,6 +29,8 @@
 #include <iomanip>
 using namespace std;
 
+#include "mpls_label.h"
+
 
 PktDataValue::PktDataValue(void): valByteArray(nullptr)
 {
@@ -36,7 +38,6 @@ PktDataValue::PktDataValue(void): valByteArray(nullptr)
     dataFormat = DataFormatUnknown;
     lengthBits = 0;
     // valByteArray = nullptr;
-    color=ColorDefault;
 }
 
 PktDataValue::PktDataValue(uint32_t val, DataFormat_t format)
@@ -45,7 +46,6 @@ PktDataValue::PktDataValue(uint32_t val, DataFormat_t format)
     dataFormat = format;
     lengthBits = 32;
     valUnsigned = val;
-    color = ColorDefault;
 }
 
 void PktDataValue::SetFormat(DataFormat_t format)
@@ -53,21 +53,13 @@ void PktDataValue::SetFormat(DataFormat_t format)
     dataFormat = format;
 }
 
-void PktDataValue::SetColor(Color_t color)
-{
-    this->color = color;
-}
-
-
 PktDataValue::PktDataValue(int32_t val, DataFormat_t format)
 {
     dataType = DataTypeInteger;
     dataFormat = format;
     lengthBits = 32;
     valSigned = val;
-    color=ColorDefault;
 }
-
 
 PktDataValue::PktDataValue(MACAddress val)
 {
@@ -75,7 +67,6 @@ PktDataValue::PktDataValue(MACAddress val)
     dataFormat = DataFormatMacAddr;
     lengthBits = 48;
     valMacAddress = val;
-    color=ColorDefault;
 }
 
 
@@ -85,7 +76,6 @@ PktDataValue::PktDataValue(IPv4Address val)
     dataFormat = DataFormatIpv4Addr;
     lengthBits = 32;
     valIpv4Address = val;
-    color=ColorDefault;
 }
 
 PktDataValue::PktDataValue(IPv6Address val)
@@ -94,7 +84,6 @@ PktDataValue::PktDataValue(IPv6Address val)
     dataFormat = DataFormatIpv6Addr;
     lengthBits = 128;
     valIpv6Address = val;
-    color=ColorDefault;
 }
 
 PktDataValue::PktDataValue(const uint8_t* val, uint32_t lenBits)
@@ -103,7 +92,6 @@ PktDataValue::PktDataValue(const uint8_t* val, uint32_t lenBits)
     dataFormat = DataFormatHex;
     lengthBits = lenBits;
     valByteArray = val;
-    color=ColorDefault;
 }
 
 PktDataValue::~PktDataValue()
@@ -347,8 +335,6 @@ string PktDataValue::ToString(void)
 
 std::ostream& operator<<(std::ostream& os, const PktDataValue& val)
 {
-
-    
     switch(val.dataType)
     {
         case DataTypeInteger:
@@ -365,6 +351,11 @@ std::ostream& operator<<(std::ostream& os, const PktDataValue& val)
             if(val.dataFormat == DataFormatHex)
             {
                 os << std::hex << std::showbase << val.valUnsigned;
+            }
+            else if(val.dataFormat == DataFormatMplsLabel)
+            {
+                MplsLabel mplsLabel(val.valUnsigned);
+                os << mplsLabel;
             }
             else
             {
@@ -387,6 +378,9 @@ std::ostream& operator<<(std::ostream& os, const PktDataValue& val)
                 os << endl;
                 HexDump(val.valByteArray, (val.lengthBits + 7) / 8, os);
             }
+            break;
+        case DataTypeIpv6Addr:
+            os << val.valIpv6Address;
             break;
         default:
             os << "<unknown>";
@@ -480,6 +474,9 @@ constexpr string_view DataFormatToString(DataFormat_t dataFormat)
     case DataFormatHex:
         return "hex";
         break;
+    case DataFormatMplsLabel:
+        return "mpls-label";
+        break;
     default:
         return "unknown";
     }
@@ -507,6 +504,10 @@ DataFormat_t DataFormatFromString(string str)
     {
         return DataFormatHex;
     }
+    else if (str == "mpls-label")
+    {
+        return DataFormatMplsLabel;
+    }    
     else
     {
         return DataFormatUnknown;

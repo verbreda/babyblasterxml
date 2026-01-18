@@ -25,7 +25,7 @@ SOFTWARE.
 #include "themes.h"
 #include "theme.h"
 #include "draw_common.h"
-
+#include "colors.h"
 
 #define THEME_PRESET_COUNT 3
 

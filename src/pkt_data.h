@@ -108,6 +108,4 @@ class PktData
 
 };
 
-constexpr string_view ColorToAnsiString(Color_t c);
-
 #endif

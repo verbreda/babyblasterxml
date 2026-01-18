@@ -1,12 +1,12 @@
 <tables>
     <table name="L3">
         <column width ="2">
-            <field label="Id" label-align="center" data="index" data-align="right" />
-            <field label="" label-align="center" data="" data-align="right" />
+            <field label="Id" label-align="center" data="index" data-align="right" data-color-fg="white" data-color-bg="black" />
+            <field label="" label-align="center" data="" data-align="right" data-color-fg="white" data-color-bg="black" />
         </column>
         <column width ="2">
-            <field label="IF" label-align="center" data="src-port-idx" data-align="right" />
-            <field label="" label-align="center" data="" data-align="right" />
+            <field label="IF" label-align="center" data="src-port-idx" data-align="right" data-color-fg="white" data-color-bg="black" />
+            <field label="" label-align="center" data="" data-align="right" data-color-fg="white" data-color-bg="black" />
         </column>
         <column width ="19">
             <field label="Dst IP" label-align="center" data="ipv4.dst-address" data-align="left" />
