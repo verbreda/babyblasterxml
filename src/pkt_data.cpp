@@ -27,7 +27,7 @@
 #include <iostream>
 #include <iomanip>
 #include <regex>
-
+#include <variant>
 
 using namespace std;
 
@@ -143,11 +143,18 @@ void PktData::insert(KeyValuePair p, bool isHashed)
     if(p.first == "udp.src-port" || p.first == "udp.dst-port" ||
        p.first == "tcp.src-port" || p.first == "tcp.dst-port" )
     {
-        if(p.second->valUnsigned >= 49152)
+        try
         {
-            // ephemeral port, do not include in hash
-            return;
-        }        
+            uint32_t port = std::get<uint32_t>(p.second->value);
+            if(port >= 49152)
+            {
+                // ephemeral port, do not include in hash
+                return;
+            }        
+        } 
+        catch (const std::bad_variant_access& ex)
+        {
+        }      
     }
 
     std::hash_combine(m_hash, p.first);

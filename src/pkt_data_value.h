@@ -29,6 +29,7 @@
 
 #include <iostream>
 #include <ostream>
+#include <variant>
 using namespace std;
 
 #include "common.h"
@@ -61,21 +62,23 @@ enum DataFormat_t
 };
 
 
+
 struct PktDataValue
 {
     DataType_t dataType;
     DataFormat_t dataFormat;
     uint32_t lengthBits;
+    
 
-    union
-    {
-        const uint8_t *valByteArray;
-        uint32_t valUnsigned;
-        int32_t valSigned;
-        MACAddress valMacAddress;
-        IPv4Address valIpv4Address;
-        IPv6Address valIpv6Address;
-    };
+    using PktDataValueType = std::variant<
+        const uint8_t*,
+        uint32_t,
+        int32_t,
+        MACAddress,
+        IPv4Address,
+        IPv6Address>;
+
+    PktDataValueType value;
 
     PktDataValue();
     PktDataValue(const PktDataValue & val) = default;
@@ -88,15 +91,15 @@ struct PktDataValue
     ~PktDataValue();
 
     void SetFormat(DataFormat_t format);
-          
+
     PktDataValue & operator=(const PktDataValue& other);
-    bool operator==(const PktDataValue& other) const;
-    bool operator!=(const PktDataValue& other);
-    bool operator<(const PktDataValue& other);
-    bool operator>(const PktDataValue& other);
-    bool operator>=(const PktDataValue& other);
-    bool operator<=(const PktDataValue& other);
-    
+    bool operator==(const PktDataValue&) const;
+    bool operator!=(const PktDataValue& other) const;
+    bool operator<(const PktDataValue& other) const;
+    bool operator>(const PktDataValue& other) const;
+    bool operator>=(const PktDataValue& other) const;
+    bool operator<=(const PktDataValue& other) const;
+        
     string ToString(void);
 
     friend std::ostream& operator<<(std::ostream& os, const PktDataValue& val);
@@ -107,36 +110,60 @@ namespace std {
     template <>
     struct hash<PktDataValue> {
         std::size_t operator()(const PktDataValue& v) const noexcept {
-            size_t h = std::hash<int>{}(v.dataType);
-            hash_combine(h, v.lengthBits);
+            size_t h = std::hash<uint32_t>{}(v.lengthBits);
 
-            switch(v.dataType)
+            try 
             {
-                case DataTypeByteArray:
-                    for(uint32_t i = 0; i < (v.lengthBits + 7) / 8; i++)
-                    {
-                        hash_combine(h, v.valByteArray[i]);
-                    }
-                    break;
-                case DataTypeUnsigned:
-                    hash_combine(h, v.valUnsigned);
-                    break;
-                case DataTypeInteger:
-                    hash_combine(h, v.valSigned);
-                    break;
-                case DataTypeMacAddr:
-                    hash_combine(h, v.valMacAddress);
-                    break;
-                case DataTypeIpv4Addr:
-                    hash_combine(h, v.valIpv4Address);
-                    break;
-                case DataTypeIpv6Addr:
-                    hash_combine(h, v.valIpv6Address);
-                    break;
-                default:
-                    //do nothing
-                    break;
-            }
+                const uint8_t* pByteArray = std::get<const uint8_t*>(v.value); 
+                for(uint32_t i = 0; i < (v.lengthBits + 7) / 8; i++)
+                {
+                    hash_combine(h, pByteArray[i]);
+                    return h;
+                }
+            } 
+            catch (const std::bad_variant_access& ex)
+            {}
+
+            try 
+            {
+                hash_combine(h, std::get<uint32_t>(v.value));
+                return h;
+            } 
+            catch (const std::bad_variant_access& ex)
+            {}
+
+            try 
+            {
+                hash_combine(h, std::get<int32_t>(v.value));
+                return h;
+            } 
+            catch (const std::bad_variant_access& ex)
+            {}
+
+            try 
+            {
+                hash_combine(h, std::get<MACAddress>(v.value));
+                return h;
+            } 
+            catch (const std::bad_variant_access& ex)
+            {}
+
+            try 
+            {
+                hash_combine(h, std::get<IPv4Address>(v.value));
+                return h;
+            } 
+            catch (const std::bad_variant_access& ex)
+            {}
+
+            try 
+            {
+                hash_combine(h, std::get<IPv6Address>(v.value));
+                return h;
+            } 
+            catch (const std::bad_variant_access& ex)
+            {}
+
             return h;
         }
     };

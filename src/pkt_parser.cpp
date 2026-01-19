@@ -154,17 +154,27 @@ PktData * PktParser::ParsePkt(PktParserCfg *pParserCfg,
                     return NULL;
                 }
 
-                if (pFieldPtr->LengthString() == "ipv4.ihl")
+                try
                 {
-                    lengthBits = 8 * (pVal->valUnsigned - 5);
+                    uint32_t valUnsigned = std::get<uint32_t>(pVal->value);
+
+                    if (pFieldPtr->LengthString() == "ipv4.ihl")
+                    {
+
+                        lengthBits = 8 * (valUnsigned - 5);
+                    }
+                    else if (pFieldPtr->LengthString() == "udp.length")
+                    {
+                        lengthBits = 8 * (valUnsigned - 8);
+                    }
+                    else
+                    {
+                        lengthBits = 8 * valUnsigned;
+                    }
                 }
-                else if (pFieldPtr->LengthString() == "udp.length")
+                catch(const std::bad_variant_access &)
                 {
-                    lengthBits = 8 * (pVal->valUnsigned - 8);
-                }
-                else
-                {
-                    lengthBits = 8 * pVal->valUnsigned;
+                    
                 }
             }
             else

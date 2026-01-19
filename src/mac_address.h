@@ -67,12 +67,12 @@ class MACAddress
 
     bool operator==(const MACAddress& other) const;
 
-    bool operator!=(const MACAddress& other);
+    bool operator!=(const MACAddress& other) const;
 
-    bool operator<(const MACAddress& other);
-    bool operator>(const MACAddress& other);
-    bool operator>=(const MACAddress& other);
-    bool operator<=(const MACAddress& other);
+    bool operator<(const MACAddress& other) const;
+    bool operator>(const MACAddress& other) const;
+    bool operator>=(const MACAddress& other) const;
+    bool operator<=(const MACAddress& other) const;
 
     friend std::ostream& operator<<(std::ostream& os, const MACAddress& macAddress);
 };

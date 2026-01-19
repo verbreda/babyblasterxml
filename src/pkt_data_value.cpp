@@ -32,12 +32,12 @@ using namespace std;
 #include "mpls_label.h"
 
 
-PktDataValue::PktDataValue(void): valByteArray(nullptr)
+PktDataValue::PktDataValue(void)
 {
     dataType = DataTypeUnknown;
     dataFormat = DataFormatUnknown;
     lengthBits = 0;
-    // valByteArray = nullptr;
+    value = nullptr;
 }
 
 PktDataValue::PktDataValue(uint32_t val, DataFormat_t format)
@@ -45,12 +45,7 @@ PktDataValue::PktDataValue(uint32_t val, DataFormat_t format)
     dataType = DataTypeUnsigned;
     dataFormat = format;
     lengthBits = 32;
-    valUnsigned = val;
-}
-
-void PktDataValue::SetFormat(DataFormat_t format)
-{
-    dataFormat = format;
+    value = val;
 }
 
 PktDataValue::PktDataValue(int32_t val, DataFormat_t format)
@@ -58,7 +53,7 @@ PktDataValue::PktDataValue(int32_t val, DataFormat_t format)
     dataType = DataTypeInteger;
     dataFormat = format;
     lengthBits = 32;
-    valSigned = val;
+    value = val;
 }
 
 PktDataValue::PktDataValue(MACAddress val)
@@ -66,7 +61,7 @@ PktDataValue::PktDataValue(MACAddress val)
     dataType = DataTypeMacAddr;
     dataFormat = DataFormatMacAddr;
     lengthBits = 48;
-    valMacAddress = val;
+    value = val;
 }
 
 
@@ -75,7 +70,7 @@ PktDataValue::PktDataValue(IPv4Address val)
     dataType = DataTypeIpv4Addr;
     dataFormat = DataFormatIpv4Addr;
     lengthBits = 32;
-    valIpv4Address = val;
+    value = val;
 }
 
 PktDataValue::PktDataValue(IPv6Address val)
@@ -83,7 +78,7 @@ PktDataValue::PktDataValue(IPv6Address val)
     dataType = DataTypeIpv6Addr;
     dataFormat = DataFormatIpv6Addr;
     lengthBits = 128;
-    valIpv6Address = val;
+    value = val;
 }
 
 PktDataValue::PktDataValue(const uint8_t* val, uint32_t lenBits)
@@ -91,182 +86,69 @@ PktDataValue::PktDataValue(const uint8_t* val, uint32_t lenBits)
     dataType = DataTypeByteArray;
     dataFormat = DataFormatHex;
     lengthBits = lenBits;
-    valByteArray = val;
+    value = val;
 }
 
 PktDataValue::~PktDataValue()
 {
 }
 
+
 PktDataValue & PktDataValue::operator=(const PktDataValue& other)
 {
     dataType = other.dataType;
     dataFormat = other.dataFormat;
     lengthBits = other.lengthBits;
-
-    switch(dataType)
-    {
-        case DataTypeByteArray:
-            valByteArray = other.valByteArray;
-            break;
-        case DataTypeUnsigned:
-            valUnsigned = other.valUnsigned;
-            break;
-        case DataTypeInteger:
-            valSigned = other.valSigned;
-            break;
-        case DataTypeMacAddr:
-            valMacAddress = other.valMacAddress;
-            break;
-        case DataTypeIpv4Addr:
-            valIpv4Address = other.valIpv4Address;
-            break;
-        case DataTypeIpv6Addr:
-            valIpv6Address = other.valIpv6Address;
-            break;
-        default:
-            //do nothing
-            break;
-    }
+    value = other.value;
     return *this;
 }
 
 
 bool PktDataValue::operator==(const PktDataValue& other) const
 {
-    switch (dataType)
+    if(dataType != other.dataType)
     {
-        case DataTypeByteArray:
-            if(lengthBits != other.lengthBits)
-            {
-                return false;
-            }
-            return (memcmp(valByteArray, other.valByteArray, (lengthBits + 7) / 8) == 0);
-            break;
-        case DataTypeUnsigned:
-            return (valUnsigned == other.valUnsigned);
-            break;
-        case DataTypeInteger:
-            return (valSigned == other.valSigned);
-            break;
-        case DataTypeMacAddr:
-            return (valMacAddress == other.valMacAddress);
-            break;
-        case DataTypeIpv4Addr:
-            return (valIpv4Address == other.valIpv4Address);
-            break;
-        case DataTypeIpv6Addr:
-            return (valIpv6Address == other.valIpv6Address);
-            break;
-        default:
-            return false;
+        return false;
     }
+    if(value != other.value)
+    {
+        return false;
+    }
+   
+    return true;
 }
 
-bool PktDataValue::operator!=(const PktDataValue& other)
+
+bool PktDataValue::operator!=(const PktDataValue& other) const
 {
     return !(*this == other);
 }
 
-bool PktDataValue::operator<(const PktDataValue& other)
+
+bool PktDataValue::operator<=(const PktDataValue& other) const
 {
-    switch (dataType)
-    {
-        case DataTypeUnsigned:
-            return (valUnsigned < other.valUnsigned);
-            break;
-        case DataTypeInteger:
-            return (valSigned < other.valSigned);
-            break;
-        case DataTypeMacAddr:
-            return (valMacAddress < other.valMacAddress);
-            break;
-        case DataTypeIpv4Addr:
-            return (valIpv4Address < other.valIpv4Address);
-            break;
-        case DataTypeIpv6Addr:
-            return (valIpv6Address < other.valIpv6Address);
-            break;
-        default:
-            //other data types not supported for comparison
-            return false;
-    }
+    return (value<=other.value);
+}
+bool PktDataValue::operator>=(const PktDataValue& other) const
+{
+    return (value>=other.value);
 }
 
-bool PktDataValue::operator>(const PktDataValue& other)
+
+bool PktDataValue::operator<(const PktDataValue& other) const
 {
-    switch (dataType)
-    {
-        case DataTypeUnsigned:
-            return (valUnsigned > other.valUnsigned);
-            break;
-        case DataTypeInteger:
-            return (valSigned > other.valSigned);
-            break;
-        case DataTypeMacAddr:
-            return (valMacAddress > other.valMacAddress);
-            break;
-        case DataTypeIpv4Addr:
-            return (valIpv4Address > other.valIpv4Address);
-            break;
-        case DataTypeIpv6Addr:
-            return (valIpv6Address > other.valIpv6Address);
-            break;
-        default:
-            //other data types not supported for comparison
-            return false;
-    }
+    return (value<other.value);
+}
+bool PktDataValue::operator>(const PktDataValue& other) const
+{
+    return (value>other.value);
 }
 
-bool PktDataValue::operator>=(const PktDataValue& other)
+void PktDataValue::SetFormat(DataFormat_t format)
 {
-    switch (dataType)
-    {
-        case DataTypeUnsigned:
-            return (valUnsigned >= other.valUnsigned);
-            break;
-        case DataTypeInteger:
-            return (valSigned >= other.valSigned);
-            break;
-        case DataTypeMacAddr:
-            return (valMacAddress >= other.valMacAddress);
-            break;
-        case DataTypeIpv4Addr:
-            return (valIpv4Address >= other.valIpv4Address);
-            break;
-        case DataTypeIpv6Addr:
-            return (valIpv6Address >= other.valIpv6Address);
-            break;
-        default:
-            //other data types not supported for comparison
-            return false;
-    }
+    dataFormat = format;
 }
 
-bool PktDataValue::operator<=(const PktDataValue& other)
-{
-    switch (dataType)
-    {
-        case DataTypeUnsigned:
-            return (valUnsigned <= other.valUnsigned);
-            break;
-        case DataTypeInteger:
-            return (valSigned <= other.valSigned);
-            break;
-        case DataTypeMacAddr:
-            return (valMacAddress <= other.valMacAddress);
-            break;
-        case DataTypeIpv4Addr:
-            return (valIpv4Address <= other.valIpv4Address);
-            break;
-        case DataTypeIpv6Addr:
-            return (valIpv6Address <= other.valIpv6Address);
-            break;
-        default:
-            //other data types not supported for comparison
-            return false;
-    }
-}
 
 std::ostream& HexLine(const uint8_t* pPtr, uint32_t lenBytes, std::ostream& os)
 {
@@ -335,58 +217,85 @@ string PktDataValue::ToString(void)
 
 std::ostream& operator<<(std::ostream& os, const PktDataValue& val)
 {
-    switch(val.dataType)
+    try 
     {
-        case DataTypeInteger:
-            if(val.dataFormat == DataFormatHex)
-            {
-                os << std::hex << std::showbase <<  val.valUnsigned;
-            }
-            else
-            {
-                os << std::dec << val.valSigned;
-            }
-            break;
-        case DataTypeUnsigned:
-            if(val.dataFormat == DataFormatHex)
-            {
-                os << std::hex << std::showbase << val.valUnsigned;
-            }
-            else if(val.dataFormat == DataFormatMplsLabel)
-            {
-                MplsLabel mplsLabel(val.valUnsigned);
-                os << mplsLabel;
-            }
-            else
-            {
-                os << std::dec << val.valUnsigned;
-            }
-            break;
-        case DataTypeMacAddr:
-            os << val.valMacAddress;
-            break;
-        case DataTypeIpv4Addr:
-            os << val.valIpv4Address;
-            break;
-        case DataTypeByteArray:
-            if(val.lengthBits < 80)
-            {
-                HexLine(val.valByteArray, (val.lengthBits + 7) / 8, os);
-            }
-            else
-            {
-                os << endl;
-                HexDump(val.valByteArray, (val.lengthBits + 7) / 8, os);
-            }
-            break;
-        case DataTypeIpv6Addr:
-            os << val.valIpv6Address;
-            break;
-        default:
-            os << "<unknown>";
-            break;
-    }
+        const uint8_t* pByteArray = std::get<const uint8_t*>(val.value); 
+        if(val.lengthBits < 80)
+        {
+            HexLine(pByteArray, (val.lengthBits + 7) / 8, os);
+        }
+        else
+        {
+            os << endl;
+            HexDump(pByteArray, (val.lengthBits + 7) / 8, os);
+        }
+        return os;
+    } 
+    catch (const std::bad_variant_access& ex)
+    {}
 
+    try 
+    {
+        uint32_t valUint32 = std::get<uint32_t>(val.value);
+        if(val.dataFormat == DataFormatHex)
+        {
+            os << std::hex << std::showbase <<  valUint32;
+        }
+        else if(val.dataFormat == DataFormatMplsLabel)
+        {
+            MplsLabel mplsLabel(valUint32);
+            os << mplsLabel;
+        }
+        else
+        {
+            os << std::dec << valUint32;
+        }
+        return os;
+    } 
+    catch (const std::bad_variant_access& ex)
+    {}
+
+    try 
+    {
+        uint32_t valInt32 = std::get<int32_t>(val.value);
+        if(val.dataFormat == DataFormatHex)
+        {
+            os << std::hex << std::showbase <<  valInt32;
+        }
+        else
+        {
+            os << std::dec << valInt32;
+        }
+        return os;
+    } 
+    catch (const std::bad_variant_access& ex)
+    {}
+
+    try 
+    {
+        os << std::get<MACAddress>(val.value);
+        return os;
+    } 
+    catch (const std::bad_variant_access& ex)
+    {}
+
+    try 
+    {
+        os << std::get<IPv4Address>(val.value);
+        return os;
+    } 
+    catch (const std::bad_variant_access& ex)
+    {}
+
+    try 
+    {
+        os << std::get<IPv6Address>(val.value);
+        return os;
+    } 
+    catch (const std::bad_variant_access& ex)
+    {}
+
+    os << "<unknown type>";
     return os;
 }
 
