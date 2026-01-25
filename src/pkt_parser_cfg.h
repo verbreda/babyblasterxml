@@ -27,8 +27,6 @@
 
 #include "pkt_parser_cfg_node.h"
 #include <string>
-using namespace std;
-
 
 #include <tinyxml2.h>
 using namespace tinyxml2;
@@ -38,13 +36,13 @@ class PktParserCfg
 {
     PktParserCfgNode *m_pStartNode;
     PktParserCfgFormats m_formats;
-    vector <PktParserCfgNode *> m_allNodes;
+    std::vector <PktParserCfgNode *> m_allNodes;
 
     public:
 
     PktParserCfg();
     ~PktParserCfg();
-    int LoadFile(string filePath);
+    int LoadFile(std::string filePath);
     int ProcessConfig(void);
     void Clear(void);
 
@@ -57,11 +55,9 @@ class PktParserCfg
     PktParserCfgFormat* ParseFormat(XMLElement *pFormatNode);
     PktParserCfgField* ParseField(PktParserCfgFormat *pFormat, XMLElement *pFieldNode);
     PktParserCfgDecision* ParseDecision(PktParserCfgFormat *pFormat, XMLElement *pDecisionNode);
-    
-    PktParserCfgNode * FindNodeByName(string name);
-
     public:
-    static Color_t ColorFromConfigString(string colorStr);
+    PktParserCfgNode * FindNodeByName(std::string name);
+
 };
 
 #endif

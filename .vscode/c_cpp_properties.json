@@ -5,7 +5,7 @@
             "includePath": [
                 "${workspaceFolder}/**",
                 "${workspaceFolder}/src",
-                "${workspaceFolder}/parsers/src"
+                "/usr/include"
             ],
             "defines": [],
             "compilerPath": "/usr/bin/g++",

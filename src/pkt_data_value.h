@@ -101,6 +101,7 @@ struct PktDataValue
     bool operator<=(const PktDataValue& other) const;
         
     string ToString(void);
+    
 
     friend std::ostream& operator<<(std::ostream& os, const PktDataValue& val);
 };

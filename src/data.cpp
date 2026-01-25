@@ -34,6 +34,7 @@ SOFTWARE.
 #include <iostream>
 #include <fstream>
 #include <filesystem>
+#include "pkt_builder.h"
 
 
 static void captureCallback(PortPCAP *pPort, void * pRef, uint8_t *pPacket, uint32_t packetLen, struct timeval ts);
@@ -204,8 +205,17 @@ Status_t Data::LoadConfig(void)
     for(std::string filePath: ConfigFiles)
     {
         ParserCfg.LoadFile(filePath);
-    }
+    }    
     ParserCfg.ProcessConfig();
+
+    for(std::string filePath: ConfigFiles)
+    {
+        TransmitCfg.LoadFile(&ParserCfg, filePath);
+    }
+    PktTransmitData *pPktData = TransmitCfg["tx_udp"];
+    PktBuilder pktBuilder;
+    pktBuilder.BuildPacket(&ParserCfg, pPktData);
+    cout << pktBuilder;
 
     for(std::string filePath: ConfigFiles)
     {

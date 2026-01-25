@@ -94,7 +94,7 @@ PktData * PktParser::ParsePkt(PktParserCfg *pParserCfg,
     PktData *pPktData = new PktData(pPacket, packetLen);
 
     pPktData->insert(
-        pair<string, PktDataValue *>("src-port-idx",
+        KeyValuePair("src-port-idx",
             new PktDataValue(srcPortIdx)),
             true);
 
@@ -193,7 +193,7 @@ PktData * PktParser::ParsePkt(PktParserCfg *pParserCfg,
                         pFieldPtr->DataFormat());
 
                     pPktData->insert(
-                        pair<string, PktDataValue *>(pFieldPtr->FullName(),
+                        KeyValuePair(pFieldPtr->FullName(),
                             pNewPktDataValue),
                         pFieldPtr->IsHashed());
                 }
@@ -209,7 +209,7 @@ PktData * PktParser::ParsePkt(PktParserCfg *pParserCfg,
                         pFieldPtr->DataFormat());
 
                     pPktData->insert(
-                        pair<string, PktDataValue *>(pFieldPtr->FullName(),
+                        KeyValuePair(pFieldPtr->FullName(),
                             pNewPktDataValue),
                         pFieldPtr->IsHashed());
                 }
@@ -235,7 +235,7 @@ PktData * PktParser::ParsePkt(PktParserCfg *pParserCfg,
                 PktDataValue *pNewPktDataValue = new PktDataValue(macAddress);
 
                 pPktData->insert(
-                    pair<string, PktDataValue *>(pFieldPtr->FullName(),
+                    KeyValuePair(pFieldPtr->FullName(),
                         pNewPktDataValue),
                     pFieldPtr->IsHashed());
             }
@@ -261,7 +261,7 @@ PktData * PktParser::ParsePkt(PktParserCfg *pParserCfg,
                 PktDataValue *pNewPktDataValue = new PktDataValue(ipv4Address);
                 
                 pPktData->insert(
-                    pair<string, PktDataValue *>(pFieldPtr->FullName(),
+                    KeyValuePair(pFieldPtr->FullName(),
                         pNewPktDataValue),
                     pFieldPtr->IsHashed());
             }
@@ -287,7 +287,7 @@ PktData * PktParser::ParsePkt(PktParserCfg *pParserCfg,
 
                 ipv6Address.FromByteArray(&pRawPkt[byteOffset]);
                 pPktData->insert(
-                    pair<string, PktDataValue *>(pFieldPtr->FullName(),
+                    KeyValuePair(pFieldPtr->FullName(),
                         pNewPktDataValue),
                     pFieldPtr->IsHashed());
             }
@@ -313,7 +313,7 @@ PktData * PktParser::ParsePkt(PktParserCfg *pParserCfg,
                     new PktDataValue(&pRawPkt[byteOffset], lengthBits);
 
                 pPktData->insert(
-                    pair<string, PktDataValue *>(pFieldPtr->FullName(),
+                    KeyValuePair(pFieldPtr->FullName(),
                         pNewPktDataValue),
                     pFieldPtr->IsHashed());
             }

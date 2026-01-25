@@ -34,7 +34,9 @@ SOFTWARE.
 #include "pktstats.h"
 #include "config.h"
 #include "pkt_parser_cfg.h"
+#include "pkt_transmit_cfg.h"
 #include <string>
+
 
 class Data
 {
@@ -82,6 +84,7 @@ class Data
     PktStats TxStats;
     
     PktParserCfg ParserCfg;
+    PktTransmitCfg TransmitCfg;
 
     ConfigData Config;
     
