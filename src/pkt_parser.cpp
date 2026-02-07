@@ -25,78 +25,14 @@
 #include "pkt_parser.h"
 #include "pkt_data.h"
 #include <iostream>
-using namespace std;
 
-bool PktParser::BitIsSet(const uint8_t *pRawPkt, uint32_t bitPos)
-{
-    uint32_t byteOffset = bitPos / 8;
-    uint32_t bitOffset  = bitPos % 8;
-    uint8_t byteValue   = pRawPkt[byteOffset];
-    uint8_t bitValue    = byteValue >> (7 - bitOffset);
-    return ((0x1 & bitValue) == 0x1);
-}
-
-uint32_t PktParser::ExtractBitsAsU32(const uint8_t *pRawPkt,
-    uint32_t startBitPos,
-    uint32_t noBits)
-{
-    uint32_t bitPos = startBitPos;
-    uint32_t result = 0;
-    while (noBits)
-    {
-        result <<= 1;
-        if (BitIsSet(pRawPkt, bitPos))
-        {
-            result |= 0x1;
-        }
-
-        bitPos++;
-        noBits--;
-    }
-    return result;
-}
-
-int32_t PktParser::ExtractBitsAsS32(const uint8_t *pRawPkt,
-    uint32_t startBitPos,
-    uint32_t noBits)
-{
-    uint32_t bitPos = startBitPos;
-    int32_t result  = 0;
-    bool isNegative = BitIsSet(pRawPkt, bitPos);
-    while (noBits)
-    {
-        result <<= 1;
-        if (BitIsSet(pRawPkt, bitPos))
-        {
-            result |= 0x1;
-        }
-
-        bitPos++;
-        noBits--;
-    }
-
-    if (isNegative)
-    {
-        // Sign extend
-        uint32_t signExtensionMask = 0xFFFFFFFF
-                                     << (32 - (bitPos - startBitPos));
-        result |= signExtensionMask;
-    }
-
-    return result;
-}
 
 PktData * PktParser::ParsePkt(PktParserCfg *pParserCfg,
     uint32_t srcPortIdx,
     uint8_t *pPacket,
     uint32_t packetLen)
 {
-    PktData *pPktData = new PktData(pPacket, packetLen);
-
-    pPktData->insert(
-        KeyValuePair("src-port-idx",
-            new PktDataValue(srcPortIdx)),
-            true);
+    PktData *pPktData = new PktData(srcPortIdx, pPacket, packetLen);
 
     const uint8_t *pRawPkt = pPktData->RawPkt();
 
@@ -117,8 +53,8 @@ PktData * PktParser::ParsePkt(PktParserCfg *pParserCfg,
 
         if (byteOffset > packetLen)
         {
-            cerr << "ParsePkt bit offset " << totalBitOffset
-                 << " exceeded packet length " << packetLen << endl;
+            std::cerr << "ParsePkt bit offset " << totalBitOffset
+                 << " exceeded packet length " << packetLen << std::endl;
             return NULL;
         }
 
@@ -135,46 +71,48 @@ PktData * PktParser::ParsePkt(PktParserCfg *pParserCfg,
 
             if (pFieldPtr->LengthString() != "")
             {
-                PktDataValue *pVal = pPktData->at(pFieldPtr->LengthString());
+                PktDataValue val;
+                if(STATUS_OK != pPktData->GetDataByKey(
+                     pFieldPtr->LengthString(), val))
+                {
+                    std::cerr << "ERROR: length field "
+                         << pFieldPtr->LengthString()
+                         << " not found for field "
+                         << pFieldPtr->FullName() << std::endl;
+                    return NULL;
+                }
 
                 PktParserCfgField *pLengthFieldPtr =
                     dynamic_cast<PktParserCfgField *>(pFieldPtr->LengthNode());
 
                 if (!pLengthFieldPtr)
                 {
-                    cerr << "ERROR: invalid length field node for field "
-                         << pFieldPtr->FullName() << endl;
+                    std::cerr << "ERROR: invalid length field node for field "
+                         << pFieldPtr->FullName() << std::endl;
                     return NULL;
                 }
                 else if (pLengthFieldPtr->DataType() != DataTypeUnsigned)
                 {
-                    cerr << "ERROR: length node field "
+                    std::cerr << "ERROR: length node field "
                          << pLengthFieldPtr->FullName()
-                         << " is not of type unsigned" << endl;
+                         << " is not of type unsigned" << std::endl;
                     return NULL;
                 }
 
-                try
+                uint32_t valUnsigned = val.ToU32();
+
+                if (pFieldPtr->LengthString() == "ipv4.ihl")
                 {
-                    uint32_t valUnsigned = std::get<uint32_t>(pVal->value);
 
-                    if (pFieldPtr->LengthString() == "ipv4.ihl")
-                    {
-
-                        lengthBits = 8 * (valUnsigned - 5);
-                    }
-                    else if (pFieldPtr->LengthString() == "udp.length")
-                    {
-                        lengthBits = 8 * (valUnsigned - 8);
-                    }
-                    else
-                    {
-                        lengthBits = 8 * valUnsigned;
-                    }
+                    lengthBits = 8 * (valUnsigned - 5);
                 }
-                catch(const std::bad_variant_access &)
+                else if (pFieldPtr->LengthString() == "udp.length")
                 {
-                    
+                    lengthBits = 8 * (valUnsigned - 8);
+                }
+                else
+                {
+                    lengthBits = 8 * valUnsigned;
                 }
             }
             else
@@ -182,148 +120,13 @@ PktData * PktParser::ParsePkt(PktParserCfg *pParserCfg,
                 lengthBits = pFieldPtr->LengthBits();
             }
 
-            switch (pFieldPtr->DataType())
-            {
-            case DataTypeInteger:
-            {
-                if (lengthBits > 0)
-                {
-                    PktDataValue *pNewPktDataValue = new PktDataValue(
-                        ExtractBitsAsS32(pRawPkt, totalBitOffset, lengthBits),
-                        pFieldPtr->DataFormat());
+            PktDataValue pktData(pPktData->RawPkt(),
+                totalBitOffset, lengthBits,
+                pFieldPtr->DataType(),
+                pFieldPtr->DataFormat());
 
-                    pPktData->insert(
-                        KeyValuePair(pFieldPtr->FullName(),
-                            pNewPktDataValue),
-                        pFieldPtr->IsHashed());
-                }
-            }
-            break;
-
-            case DataTypeUnsigned:
-            {
-                if (lengthBits > 0)
-                {
-                    PktDataValue *pNewPktDataValue = new PktDataValue(
-                        ExtractBitsAsU32(pRawPkt, totalBitOffset, lengthBits),
-                        pFieldPtr->DataFormat());
-
-                    pPktData->insert(
-                        KeyValuePair(pFieldPtr->FullName(),
-                            pNewPktDataValue),
-                        pFieldPtr->IsHashed());
-                }
-            }
-            break;
-
-            case DataTypeMacAddr:
-            {
-                if (bitInByteOffset != 0)
-                {
-                    cerr << "Cannot extract MAC address from non-byte-aligned "
-                            "offset"
-                         << endl;
-                    return NULL;
-                }
-                else if (lengthBits != MAC_ADDR_LEN_BITS)
-                {
-                    cerr << "MAC address length bits must be "
-                         << MAC_ADDR_LEN_BITS << endl;
-                    return NULL;
-                }
-                macAddress.FromByteArray(&pRawPkt[byteOffset]);
-                PktDataValue *pNewPktDataValue = new PktDataValue(macAddress);
-
-                pPktData->insert(
-                    KeyValuePair(pFieldPtr->FullName(),
-                        pNewPktDataValue),
-                    pFieldPtr->IsHashed());
-            }
-            break;
-
-            case DataTypeIpv4Addr:
-            {
-                if (bitInByteOffset != 0)
-                {
-                    cerr << "Cannot extract IPv4 address from non-byte-aligned "
-                            "offset"
-                         << endl;
-                    return NULL;
-                }
-                else if (lengthBits != IPV4_ADDR_LEN_BITS)
-                {
-                    cerr << "IPv4 address length bits must be "
-                         << IPV4_ADDR_LEN_BITS << endl;
-                    return NULL;
-                }
-
-                ipv4Address.FromByteArray(&pRawPkt[byteOffset]);
-                PktDataValue *pNewPktDataValue = new PktDataValue(ipv4Address);
-                
-                pPktData->insert(
-                    KeyValuePair(pFieldPtr->FullName(),
-                        pNewPktDataValue),
-                    pFieldPtr->IsHashed());
-            }
-            break;
-
-            case DataTypeIpv6Addr:
-            {
-                if (bitInByteOffset != 0)
-                {
-                    cerr << "Cannot extract IPv6 address from non-byte-aligned "
-                            "offset"
-                         << endl;
-                    return NULL;
-                }
-                else if (lengthBits != IPV6_ADDR_LEN_BITS)
-                {
-                    cerr << "IPv6 address length bits must be "
-                         << IPV6_ADDR_LEN_BITS << endl;
-                    return NULL;
-                }
-
-                PktDataValue *pNewPktDataValue = new PktDataValue(ipv6Address);
-
-                ipv6Address.FromByteArray(&pRawPkt[byteOffset]);
-                pPktData->insert(
-                    KeyValuePair(pFieldPtr->FullName(),
-                        pNewPktDataValue),
-                    pFieldPtr->IsHashed());
-            }
-            break;
-
-            case DataTypeByteArray:
-            {
-                if (bitInByteOffset != 0)
-                {
-                    cerr << "Cannot extract hex buffer from non-byte-aligned "
-                            "offset"
-                         << endl;
-                    return NULL;
-                }
-
-                if (lengthBits == 0)
-                {
-                    uint32_t lengthBytes = packetLen - byteOffset;
-                    lengthBits           = lengthBytes * 8;
-                }
-
-                PktDataValue *pNewPktDataValue =
-                    new PktDataValue(&pRawPkt[byteOffset], lengthBits);
-
-                pPktData->insert(
-                    KeyValuePair(pFieldPtr->FullName(),
-                        pNewPktDataValue),
-                    pFieldPtr->IsHashed());
-            }
-            break;
-
-            default:
-                cerr << "Invalid node data type" << endl;
-                return NULL;
-                break;
-            };
+            pPktData->insert(
+                KeyValuePair(pFieldPtr->FullName(), pktData), pFieldPtr->IsHashed());
 
             totalBitOffset += lengthBits;
             pNode = pFieldPtr->Next();
@@ -333,9 +136,18 @@ PktData * PktParser::ParsePkt(PktParserCfg *pParserCfg,
         {
             if (pDecisionPtr->CompareFieldStr() != "")
             {
-                PktDataValue *pVal =
-                    pPktData->at(pDecisionPtr->CompareFieldStr());
-                if (*pVal == pDecisionPtr->CompareValue())
+                PktDataValue val;
+
+                if(STATUS_OK != pPktData->GetDataByKey(
+                     pDecisionPtr->CompareFieldStr(), val))
+                {
+                    std::cerr << "ERROR: decision compare field "
+                         << pDecisionPtr->CompareFieldStr()
+                         << " not found" << std::endl;
+                    return NULL;
+                }
+
+                if (val == pDecisionPtr->CompareValue())
                 {
                     pNode = pDecisionPtr->TrueNext();
                 }
@@ -346,7 +158,7 @@ PktData * PktParser::ParsePkt(PktParserCfg *pParserCfg,
             }
             else
             {
-                cerr << "Invalid compare field" << endl;
+                std::cerr << "Invalid compare field" << std::endl;
                 return NULL;
             }
         }

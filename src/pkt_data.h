@@ -34,11 +34,12 @@
 
 #include "pkt_data_value.h"
 
-typedef std::pair<std::string, PktDataValue*> KeyValuePair;
+typedef std::pair<std::string, PktDataValue> KeyValuePair;
 
 class PktData
 {
-    std::map<std::string, PktDataValue*> m_indexedValues;
+    uint32_t m_srcPort;
+    std::map<std::string, PktDataValue> m_indexedValues;
     std::vector<KeyValuePair> m_orderedValues;
 
     std::size_t m_hash = 0;
@@ -48,7 +49,7 @@ class PktData
 
   public:
     PktData();
-    PktData(const uint8_t *pRawPkt, uint32_t rawPktLenB);
+    PktData(uint32_t srcPortIdx, const uint8_t *pRawPkt, uint32_t rawPktLenB);
     PktData(const PktData &) = default;
     ~PktData();
 
@@ -78,20 +79,17 @@ class PktData
         }
         return m_orderedValues[index];
     }
-    PktDataValue* operator[](std::string key) {
-        return m_indexedValues[key];
-    }
 
-    PktDataValue* at(std::size_t index) {
+    PktDataValue at(std::size_t index) {
         // Add bounds checking and error handling as needed
         if (index >= m_orderedValues.size()) {
             throw std::out_of_range("Index out of bounds");
         }
         return m_orderedValues[index].second;
     }
-    PktDataValue* at(std::string key) {
-        return m_indexedValues[key];
-    }
+
+
+    Status_t GetDataByKey(std::string key, PktDataValue &value);
 
     using iterator = std::vector<KeyValuePair>::iterator;
     using const_iterator = std::vector<KeyValuePair>::const_iterator;

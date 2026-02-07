@@ -3,22 +3,22 @@ The MIT License (MIT)
 
 Copyright (c) 2023 David Verbree
 
-Permission is hereby granted, free of charge, to any person obtaining a copy of 
-this software and associated documentation files (the "Software"), to deal in 
-the Software without restriction, including without limitation the rights to 
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
 use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
-the Software, and to permit persons to whom the Software is furnished to do so, 
+the Software, and to permit persons to whom the Software is furnished to do so,
 subject to the following conditions:
 
-The above copyright notice and this permission notice shall be included in all 
+The above copyright notice and this permission notice shall be included in all
 copies or substantial portions of the Software.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR 
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, 
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE 
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER 
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, 
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE 
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
@@ -69,7 +69,7 @@ void StreamList::addEntry(PktData *pPktData)
         {
             m_list[i]->ClearStats();
             m_list[i]->SetInUse(true);
-            
+
             updateEntry(m_list[i], pPktData);
             return;
         }
@@ -202,26 +202,53 @@ int StreamItem::Compare(std::string fieldName, StreamItem &other)
         }
     }
 
+    bool val1Valid = true;
+    bool val2Valid = true;
 
     PktData *pData1 = LastPktData();
-    PktDataValue *pVal1 = pData1->at(fieldName);
-
+    if(pData1 == nullptr)
+    {
+        val1Valid = false;
+    }
     PktData *pData2 = other.LastPktData();
-    PktDataValue *pVal2 = pData2->at(fieldName);
+    if(pData2 == nullptr)
+    {
+        val2Valid = false;
+    }
 
-    if((pVal1)&&(!pVal2))
+    PktDataValue val1;
+    if(STATUS_OK != pData1->GetDataByKey(fieldName, val1))
+    {
+        val1Valid = false;
+    }
+    else
+    {
+        val1Valid = val1.IsValid();
+    }
+    PktDataValue val2;
+    if(STATUS_OK != pData2->GetDataByKey(fieldName, val2))
+    {
+        val2Valid = false;
+    }
+    else
+    {
+        val2Valid = val2.IsValid();
+    }
+
+
+    if((val1Valid)&&(!val2Valid))
     {
         return 1;
     }
-    else if((!pVal1)&&(pVal2))
+    else if((!val1Valid)&&(val2Valid))
     {
         return -1;
     }
-    else if(*pVal1 > *pVal2)
+    else if(val1 > val2)
     {
         return 1;
     }
-    else if(*pVal1 < *pVal2)
+    else if(val1 < val2)
     {
         return -1;
     }

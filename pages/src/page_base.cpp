@@ -270,7 +270,7 @@ void PageBase::DrawPacketDecodeView(PktData & pkt, uint32_t startRow, uint32_t r
 
             mvwprintw(m_pWin, row, col, pair.first.c_str());
 
-            mvwprintw(m_pWin, row, col+24, pair.second->ToString().c_str());
+            mvwprintw(m_pWin, row, col+24, pair.second.ToString().c_str());
 
             i++;
 

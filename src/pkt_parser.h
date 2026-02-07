@@ -28,7 +28,6 @@
 #include "pkt_parser_cfg.h"
 #include "pkt_data.h"
 #include <string>
-using namespace std;
 
 class PktParser
 {

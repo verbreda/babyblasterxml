@@ -1,18 +1,18 @@
 /*******************************************************************************
  * MIT License
- * 
+ *
  * Copyright (c) 2025 David Verbree
- * 
+ *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
  * in the Software without restriction, including without limitation the rights
  * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
  * copies of the Software, and to permit persons to whom the Software is
  * furnished to do so, subject to the following conditions:
- * 
+ *
  * The above copyright notice and this permission notice shall be included in all
  * copies or substantial portions of the Software.
- * 
+ *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
  * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -39,16 +39,9 @@ using namespace tinyxml2;
 
  PktTransmitCfg::~PktTransmitCfg()
 {
-    
+
 }
 
-
-void removeNonHex(std::string& str) {
-    // Erase-remove idiom
-    str.erase(std::remove_if(str.begin(), str.end(), [](unsigned char c) {
-        return !std::isxdigit(c);
-    }), str.end());
-}
 
 int PktTransmitCfg::LoadFile(PktParserCfg *pParserCfg, std::string filePath)
 {
@@ -71,7 +64,7 @@ int PktTransmitCfg::LoadFile(PktParserCfg *pParserCfg, std::string filePath)
 
         if(pName == NULL)
         {
-            std::cout << "Transmit config missing name attribute " << std::endl;
+            std::cerr << "Transmit config missing name attribute " << std::endl;
             return 1;
         }
         else
@@ -85,10 +78,10 @@ int PktTransmitCfg::LoadFile(PktParserCfg *pParserCfg, std::string filePath)
         while(pFieldNode)
         {
             const char *pFieldName = pFieldNode->Attribute("name");
-            
+
             if(pFieldName == NULL)
             {
-                std::cout << "Transmit config field name attribute not found" << std::endl;
+                std::cerr << "Transmit config field name attribute not found" << std::endl;
                 return 1;
             }
 
@@ -97,10 +90,10 @@ int PktTransmitCfg::LoadFile(PktParserCfg *pParserCfg, std::string filePath)
             PktParserCfgNode *pNode = pParserCfg->FindNodeByName(fieldNameStr);
             if(pNode == NULL)
             {
-                std::cout << "Field " << fieldNameStr << " not found" << std::endl;
+                std::cerr << "Field " << fieldNameStr << " not found" << std::endl;
                 return 1;
             }
-            
+
             std::cout << "Found node " << fieldNameStr << std::endl;
 
             const char *pFieldValue = pFieldNode->Attribute("value");
@@ -108,94 +101,26 @@ int PktTransmitCfg::LoadFile(PktParserCfg *pParserCfg, std::string filePath)
             {
                 pFieldValue = pFieldNode->GetText();
             }
-            
+
             if(pFieldValue == NULL)
             {
-                std::cout << "Transmit config field value attribute not found" << std::endl;
+                std::cerr << "Transmit config field value attribute not found" << std::endl;
                 return 1;
             }
 
             std::string fieldValueStr = std::string(pFieldValue);
-            
+
             if(PktParserCfgField* pFieldPtr = dynamic_cast<PktParserCfgField*>(pNode))
             {
-                switch(pFieldPtr->DataType())
+                PktDataValue val(pFieldPtr->DataType(), pFieldPtr->DataFormat(), pFieldPtr->LengthBits());
+                if(0 != val.FromString(fieldValueStr))
                 {
-                    case DataTypeMacAddr:
-                    {
-                        MACAddress macAddress;
-                        if(STATUS_OK == macAddress.FromString(pFieldName))
-                        {
-                            PktDataValue *pValue = new PktDataValue(macAddress);
-                            pPktTxData->insert(KeyValuePair(fieldNameStr, pValue), false);
-                        }
-                    }
-                    break;
-                    case DataTypeIpv4Addr:
-                    {
-                        IPv4Address ipAddress;
-                        if(STATUS_OK == ipAddress.FromString(pFieldName))
-                        {
-                            PktDataValue *pValue = new PktDataValue(ipAddress);
-                            pPktTxData->insert(KeyValuePair(fieldNameStr, pValue), false);
-                        }
-                    }
-                    break;
-                    case DataTypeUnsigned:
-                    {
-                        uint32_t val = 0;
-                        if(pFieldPtr->DataFormat() == DataFormatHex)
-                        {
-                            val = std::stoul(fieldValueStr, nullptr, 16);
-                        }
-                        else
-                        {
-                            val = std::stoul(fieldValueStr, nullptr, 10);
-                        }
-
-                        PktDataValue *pValue = new PktDataValue(val, pFieldPtr->DataFormat());
-                        pPktTxData->insert(KeyValuePair(fieldNameStr, pValue), false);
-                    }
-                    break;
-                    case DataTypeInteger:
-                    {
-                        int32_t val = 0;
-                        if(pFieldPtr->DataFormat() == DataFormatHex)
-                        {
-                            val = std::stol(fieldValueStr, nullptr, 16);
-                        }
-                        else
-                        {
-                            val = std::stol(fieldValueStr, nullptr, 10);
-                        }
-
-                        PktDataValue *pValue = new PktDataValue(val, pFieldPtr->DataFormat());
-                        pPktTxData->insert(KeyValuePair(fieldNameStr, pValue), false);
-                    }
-                    break;
-                    case DataTypeByteArray:
-                    {
-                        removeNonHex(fieldValueStr);
-                        
-                        uint32_t lengthBytes = fieldValueStr.length() / 2;
-                        uint32_t lengthBits = lengthBytes * 8;
-                        uint8_t buffer[ETH_MAX_PKT_LEN_B];
-                        for(uint32_t i = 0; i <lengthBytes; i++)
-                        {
-                            std::string hexByteStr = fieldValueStr.substr(i*2, 2);
-                            
-                            buffer[i] = std::stoul(hexByteStr);
-                        }
-
-                        PktDataValue *pValue = new PktDataValue(buffer, lengthBits);
-                        pPktTxData->insert(KeyValuePair(fieldNameStr, pValue), false);
-                    }
-                    break;
-                    default:
-                    std::cerr << "Unsupported transmit format " << std::endl;
+                    std::cerr << "ERROR: could not parse field value " << fieldValueStr <<
+                    " for transmit field " << fieldNameStr << std::endl;
                     return 1;
-                    break;
-                };
+                }
+
+                pPktTxData->insert(KeyValuePair(fieldNameStr, val), false);
             }
             else
             {
