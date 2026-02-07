@@ -153,15 +153,17 @@ void PageRaw::DrawData()
             SetThemeColor(THEME_COLOR_OLD_FG, THEME_COLOR_PRIMARY_BG);
         }
 
-        mvwprintw(m_pWin, row, COL_START_IF, "%s", pPkt->at("src-port-idx")->ToString().c_str());
+        PktDataValue tmpVal;
 
+
+        mvwprintw(m_pWin, row, COL_START_IF, "%s",
+            pPkt->StringAt("src-port-idx").c_str());
         mvwprintw(m_pWin, row, COL_START_DST_MAC, "%*s", COL_WIDTH_DST_MAC,
-            pPkt->at("eth.dst-mac")->ToString().c_str());
-
+            pPkt->StringAt("eth.dst-mac").c_str());
         mvwprintw(m_pWin, row, COL_START_SRC_MAC, "%*s", COL_WIDTH_SRC_MAC,
-            pPkt->at("eth.src-mac")->ToString().c_str());
-
-        mvwprintw(m_pWin, row, COL_START_LEN, "%*u", COL_WIDTH_LEN, pPkt->RawPktLengthB());
+            pPkt->StringAt("eth.src-mac").c_str());
+        mvwprintw(m_pWin, row, COL_START_LEN, "%*u", COL_WIDTH_LEN,
+            pPkt->RawPktLengthB());
 
         row++;
 

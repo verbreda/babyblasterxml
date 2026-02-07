@@ -1,22 +1,22 @@
 /*
   Copyright 2021-2022 David A. Verbree (david@verbree.org)
-  
-  Permission is hereby granted, free of charge, to any person obtaining a copy 
-  of this software and associated documentation files (the "Software"), to deal 
-  in the Software without restriction, including without limitation the rights 
-  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell 
-  copies of the Software, and to permit persons to whom the Software is 
+
+  Permission is hereby granted, free of charge, to any person obtaining a copy
+  of this software and associated documentation files (the "Software"), to deal
+  in the Software without restriction, including without limitation the rights
+  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+  copies of the Software, and to permit persons to whom the Software is
   furnished to do so, subject to the following conditions:
 
-  The above copyright notice and this permission notice shall be included in all 
+  The above copyright notice and this permission notice shall be included in all
   copies or substantial portions of the Software.
 
-  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR 
-  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, 
-  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE 
-  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER 
-  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, 
-  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE 
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
   SOFTWARE.
 */
 
@@ -25,15 +25,15 @@
 
 #include <string>
 #include <algorithm>
-using namespace std;
+#include <iomanip>
 
 uint64_t getTimeUS()
 {
   struct timespec ts;
   clock_gettime(CLOCK_MONOTONIC, &ts);
 
-  uint64_t timeInUS = 
-    (uint64_t)ts.tv_sec * 1000000ull + 
+  uint64_t timeInUS =
+    (uint64_t)ts.tv_sec * 1000000ull +
     ((uint64_t)ts.tv_nsec/1000ull);
   return timeInUS;
 }
@@ -52,4 +52,134 @@ bool stringToBool(std::string const& s) {
     // Handle invalid input (throw exception, return default, etc.)
     // For this example, we return false for any other input.
     return false;
+}
+
+
+
+
+bool BitIsSet(const uint8_t *pRawPkt, uint32_t bitPos)
+{
+    uint32_t byteOffset = bitPos / 8;
+    uint32_t bitOffset  = bitPos % 8;
+    uint8_t byteValue   = pRawPkt[byteOffset];
+    uint8_t bitValue    = byteValue >> (7 - bitOffset);
+    return ((0x1 & bitValue) == 0x1);
+}
+
+void BitSet(uint8_t *pRawPkt, uint32_t bitPos)
+{
+    uint32_t byteOffset = bitPos / 8;
+    uint32_t bitOffset  = bitPos % 8;
+
+    pRawPkt[byteOffset] |= (1<< (7-bitOffset));
+}
+
+void BitClr(uint8_t *pRawPkt, uint32_t bitPos)
+{
+    uint32_t byteOffset = bitPos / 8;
+    uint32_t bitOffset  = bitPos % 8;
+
+    pRawPkt[byteOffset] &= ~(1<< (7-bitOffset));
+}
+
+
+int BitCompare(const uint8_t *pBuf1, const uint8_t *pBuf2, uint32_t bitOffset, uint32_t bitCount)
+{
+    for(uint32_t bitNo = bitOffset; bitNo < bitOffset+bitCount; bitNo++)
+    {
+        if((BitIsSet(pBuf1, bitNo)) && (!BitIsSet(pBuf2, bitNo)))
+        {
+            return 1;
+        }
+        else if((!BitIsSet(pBuf1, bitNo)) && (BitIsSet(pBuf2, bitNo)))
+        {
+            return -1;
+        }
+    }
+    return 0;
+}
+
+
+std::ostream& HexDump(const uint8_t* pPtr, uint32_t lenBytes, std::ostream& os)
+{
+    uint32_t displayMaxBytes = ((lenBytes + 15)/16)*16;
+
+    bool showAscii = false;
+    bool showOffset = false;
+
+    for(uint32_t i = 0; i < displayMaxBytes; i++)
+    {
+        if(showOffset)
+        {
+            if(i % 16 == 0)
+            {
+                os << std::hex << std::noshowbase << std::setw(8) << std::setfill('0') << i << ":  ";
+            }
+        }
+
+        if(i < lenBytes)
+        {
+            char tmpStr[8];
+            std::sprintf(tmpStr, "%02x ", pPtr[i]);
+            os << tmpStr;
+        }
+        else
+        {
+            os << "   ";
+        }
+
+        if((i+1) % 16 == 0)
+        {
+            if(showAscii)
+            {
+                os << "  ";
+                for(uint32_t j = i - 15; j <= i; j++)
+                {
+                    if(j < lenBytes)
+                    {
+                        if(std::isprint(pPtr[j]))
+                        {
+                            os << (char)pPtr[j];
+                        }
+                        else
+                        {
+                            os << ".";
+                        }
+                    }
+                    else
+                    {
+                        os << " ";
+                    }
+                }
+            }
+
+            if(i!= (displayMaxBytes - 1))
+            {
+                os << std::endl;
+            }
+
+        }
+    }
+    os << std::endl;
+    return os;
+}
+
+
+std::ostream& HexLine(const uint8_t* pPtr, uint32_t lenBytes, std::ostream& os)
+{
+    for(uint32_t i = 0; i < lenBytes; i++)
+    {
+        char tmpStr[8];
+        std::sprintf(tmpStr, "%02x ", pPtr[i]);
+        os << tmpStr;
+    }
+    return os;
+}
+
+
+void strRemoveNonHex(std::string& str) {
+    // Erase-remove idiom
+    str.erase(std::remove_if(str.begin(), str.end(), [](unsigned char c) {
+        return !std::isxdigit(c);
+    }), str.end());
 }

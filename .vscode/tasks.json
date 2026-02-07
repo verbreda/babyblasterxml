@@ -2,29 +2,23 @@
 	"version": "2.0.0",
 	"tasks": [
         {
-            "type": "cmake",
-            "label": "CMake: build",
-            "command": "build",
-            "targets": [
-                "all"
-            ],
-            "group": "build",
-            "problemMatcher": [],
-            "detail": "CMake template build task"
-        },
-        {
-            "type": "cmake",
-            "label": "CMake: clean rebuild",
-            "command": "cleanRebuild",
-            "targets": [
-                "all"
-            ],
+            "type": "shell",
+            "label": "make debug",
+            "command": "make -C ./build/debug",
             "group": {
                 "kind": "build",
                 "isDefault": true
             },
-            "problemMatcher": [],
-            "detail": "CMake template clean rebuild task"
+            "problemMatcher": "$gcc",
+            "detail": "make debug build",
+            "presentation": {
+                "echo": true,
+                "reveal": "always",
+                "focus": false,
+                "panel": "shared",
+                "showReuseMessage": true,
+                "clear": true
+            }
         },
         {
             "type": "shell",
@@ -39,8 +33,6 @@
                 "showReuseMessage": true,
                 "clear": true
             }
-        },
-        
-
+        }
     ]
 }

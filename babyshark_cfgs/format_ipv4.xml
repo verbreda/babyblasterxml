@@ -1,15 +1,15 @@
 <format name="ipv4">
-    <field name="version" type="unsigned" format="dec" lengthBits="4" />
-    <field name="ihl" type="unsigned" format="dec" lengthBits="4" />
-    <field name="dscp" type="unsigned" format="dec" lengthBits="6" hash="true" />
-    <field name="ecn" type="unsigned" format="dec" lengthBits="2" />
+    <field name="version" type="unsigned" format="dec" lengthBits="4" default="4" />
+    <field name="ihl" type="unsigned" format="dec" lengthBits="4" default="5" />
+    <field name="dscp" type="unsigned" format="dec" lengthBits="6" default="0" hash="true" />
+    <field name="ecn" type="unsigned" format="dec" lengthBits="2" default="0" />
     <field name="total-length" type="unsigned" format="dec" lengthBits="16" />
-    <field name="identification" type="unsigned" format="dec" lengthBits="16" />
-    <field name="flags" type="unsigned" format="hex" lengthBits="3" />
-    <field name="fragment-offset" type="unsigned" format="dec" lengthBits="13" />
-    <field name="ttl" type="unsigned" format="dec" lengthBits="8" />
+    <field name="identification" type="unsigned" format="dec" lengthBits="16" default="1" />
+    <field name="flags" type="unsigned" format="hex" lengthBits="3" default="0" />
+    <field name="fragment-offset" type="unsigned" format="dec" lengthBits="13" default="0" />
+    <field name="ttl" type="unsigned" format="dec" lengthBits="8" default="128" />
     <field name="protocol" type="unsigned" format="dec" lengthBits="8" hash="true" />
-    <field name="header-checksum" type="unsigned" format="hex" lengthBits="16" />
+    <field name="header-checksum" type="unsigned" format="hex" lengthBits="16" default="0" />
     <field name="src-address" type="ipv4-address" lengthBytes="4" hash="true" />
     <field name="dst-address" type="ipv4-address" lengthBytes="4" hash="true" />
     <field name="options" type="unsigned" format="hex" lengthField="ipv4.ihl" />

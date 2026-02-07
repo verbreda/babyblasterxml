@@ -34,6 +34,7 @@ SOFTWARE.
 #include <iostream>
 #include <fstream>
 #include <filesystem>
+#include "pkt_builder.h"
 
 
 static void captureCallback(PortPCAP *pPort, void * pRef, uint8_t *pPacket, uint32_t packetLen, struct timeval ts);
@@ -123,7 +124,7 @@ void transmitCallback(PortPCAP *pPort, void * pRef, uint8_t *pPacket, uint32_t p
 void captureCallback([[maybe_unused]]PortPCAP *pPort, [[maybe_unused]]void * pRef, uint8_t *pPacket, uint32_t packetLen, [[maybe_unused]]struct timeval ts)
 {
     Data *pData = (Data*)pRef;
-    
+
 
     if((packetLen > 0 ) && (!pData->IsPaused()))
     {
@@ -186,7 +187,7 @@ Status_t Data::LoadConfig(void)
     {
         std::cout << "Searching directory " + dir + "..." << std::endl;
 
-        for (const auto& entry : fs::directory_iterator(dir)) 
+        for (const auto& entry : fs::directory_iterator(dir))
         {
             if(entry.is_regular_file())
             {
@@ -197,7 +198,7 @@ Status_t Data::LoadConfig(void)
                     ConfigFiles.push_back(filePath.string());
                 }
             }
-            
+
         }
     }
 
@@ -206,6 +207,18 @@ Status_t Data::LoadConfig(void)
         ParserCfg.LoadFile(filePath);
     }
     ParserCfg.ProcessConfig();
+
+    for(std::string filePath: ConfigFiles)
+    {
+        TransmitCfg.LoadFile(&ParserCfg, filePath);
+    }
+    PktTransmitData *pPktData = TransmitCfg["tx_mpls"];
+    PktBuilder pktBuilder;
+    pktBuilder.BuildPacket(&ParserCfg, pPktData);
+
+    std::cout << *pPktData;
+
+    std::cout << pktBuilder;
 
     for(std::string filePath: ConfigFiles)
     {

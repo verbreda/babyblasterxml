@@ -1,18 +1,18 @@
 /*******************************************************************************
  * MIT License
- * 
+ *
  * Copyright (c) 2025 David Verbree
- * 
+ *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
  * in the Software without restriction, including without limitation the rights
  * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
  * copies of the Software, and to permit persons to whom the Software is
  * furnished to do so, subject to the following conditions:
- * 
+ *
  * The above copyright notice and this permission notice shall be included in all
  * copies or substantial portions of the Software.
- * 
+ *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
  * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -22,13 +22,12 @@
  * SOFTWARE.
  ******************************************************************************/
 
- 
+
 #include "pkt_parser_cfg.h"
 
 #include <string>
 #include <iostream>
 #include <algorithm>
-using namespace std;
 
 #include <tinyxml2.h>
 using namespace tinyxml2;
@@ -50,14 +49,14 @@ PktParserCfgFormat* PktParserCfg::ParseFormat(XMLElement *pFormatNode)
 
     if(XML_SUCCESS != pFormatNode->QueryStringAttribute("name", &formatName))
     {
-        cerr << "Format node missing name attribute" << endl;
+        std::cerr << "Format node missing name attribute" << std::endl;
         return NULL;
     }
 
-    //cout << "Parsing format " << string(formatName) << endl;
+    //std::cout << "Parsing format " << std::string(formatName) << std::endl;
 
     PktParserCfgFormat *pFormat = new PktParserCfgFormat(formatName);
-    
+
     PktParserCfgField *pPrevField = NULL;
     PktParserCfgDecision *pPrevDecision = NULL;
 
@@ -93,7 +92,7 @@ PktParserCfgFormat* PktParserCfg::ParseFormat(XMLElement *pFormatNode)
 
             pPrevField = pNewField;
             pPrevDecision = NULL;
-            
+
             m_allNodes.push_back(pNewField);
         }
         else if(strcasecmp(pChildNode->Name(), "decision") == 0)
@@ -126,7 +125,7 @@ PktParserCfgFormat* PktParserCfg::ParseFormat(XMLElement *pFormatNode)
         }
         else
         {
-            cerr << "Error: invalid element type -- " << pChildNode->Name() << endl;
+            std::cerr << "Error: invalid element type -- " << pChildNode->Name() << std::endl;
             return NULL;
         }
 
@@ -154,20 +153,21 @@ PktParserCfgField* PktParserCfg::ParseField(PktParserCfgFormat *pFormat, XMLElem
     const char * nodeNext = NULL;
     const char * lengthField = NULL;
     const char * hashed = NULL;
+    const char * defaultValue = NULL;
 
     PktParserCfgField *pNewField = NULL;
 
     nodeName = pNode->Attribute("name");
     if(!nodeName)
     {
-        cerr << "ERROR: node missing name attribute" << endl;
+        std::cerr << "ERROR: node missing name attribute" << std::endl;
         return NULL;
     }
 
     nodeType = pNode->Attribute("type");
     if(!nodeType)
     {
-        cerr << string(pNode->Name()) << "ERROR: node missing type attribute" << endl;
+        std::cerr << std::string(pNode->Name()) << "ERROR: node missing type attribute" << std::endl;
         return NULL;
     }
 
@@ -176,7 +176,7 @@ PktParserCfgField* PktParserCfg::ParseField(PktParserCfgFormat *pFormat, XMLElem
     {
         nodeFormat = "default";
     }
-   
+
     lengthField = pNode->Attribute("lengthField");
 
     if(lengthField != NULL)
@@ -193,22 +193,20 @@ PktParserCfgField* PktParserCfg::ParseField(PktParserCfgFormat *pFormat, XMLElem
     }
     else
     {
-        cout << "WARNING: " << string(pNode->Name()) << " node missing lengthBytes, lengthBits, or lengthField attribute" << endl <<
-        "Will default to remaining length of packet" << endl;
+        std::cout << "WARNING: " << std::string(pNode->Name()) << " node missing lengthBytes, lengthBits, or lengthField attribute" << std::endl <<
+        "Will default to remaining length of packet" << std::endl;
     }
 
     hashed = pNode->Attribute("hash");
-    bool isHashed = (hashed) ? stringToBool(string(hashed)) : false;
-
-
+    bool isHashed = (hashed) ? stringToBool(std::string(hashed)) : false;
 
     //optional -- ignore error
     nodeNext = pNode->Attribute("next");
 
-    string nodeNextString = "";
+    std::string nodeNextString = "";
     if(nodeNext != NULL)
     {
-        nodeNextString = string(nodeNext);
+        nodeNextString = std::string(nodeNext);
     }
 
     if(lengthField == NULL)
@@ -220,15 +218,22 @@ PktParserCfgField* PktParserCfg::ParseField(PktParserCfgFormat *pFormat, XMLElem
         pNewField = new PktParserCfgField(pFormat, nodeName, nodeType, nodeFormat, isHashed, lengthField, nodeNextString);
     }
 
+    defaultValue = pNode->Attribute("default");
+
+    if(defaultValue)
+    {
+        pNewField->SetDefaultValue(std::string(defaultValue));
+    }
+
     nodeColor = pNode->Attribute("color");
     if(nodeColor)
     {
-        Color_t color = StringToColor(string(nodeColor));
+        Color_t color = StringToColor(std::string(nodeColor));
         pNewField->SetColor(color);
     }
 
-    
-    cout << "\tAdded field " << string(nodeName) << endl;
+
+    std::cout << "\tAdded field " << std::string(nodeName) << std::endl;
 
     return pNewField;
 }
@@ -240,37 +245,37 @@ PktParserCfgDecision* PktParserCfg::ParseDecision(PktParserCfgFormat *pFormat, X
     const char * compareFieldStr = NULL;
     const char * compareValueStr = NULL;
     const char * trueNext = NULL;
-    
+
     PktParserCfgDecision *pNewDecision = NULL;
 
     nodeName = pNode->Attribute("name");
     if(!nodeName)
     {
-        cerr << "ERROR: node missing name attribute" << endl;
+        std::cerr << "ERROR: node missing name attribute" << std::endl;
         return NULL;
     }
 
     compareFieldStr = pNode->Attribute("compareField");
     compareValueStr = pNode->Attribute("compareValue");
-    
+
     trueNext = pNode->Attribute("trueNext");
-    string nodeNextString = "";
+    std::string nodeNextString = "";
     if(trueNext != NULL)
     {
-        nodeNextString = string(trueNext);
+        nodeNextString = std::string(trueNext);
     }
 
-    pNewDecision = new PktParserCfgDecision(pFormat, string(nodeName), string(compareFieldStr), string(compareValueStr), string(nodeNextString));
+    pNewDecision = new PktParserCfgDecision(pFormat, std::string(nodeName), std::string(compareFieldStr), std::string(compareValueStr), std::string(nodeNextString));
 
-    cout << "\tAdded decision " << string(nodeName) << endl;
+    std::cout << "\tAdded decision " << std::string(nodeName) << std::endl;
 
     return pNewDecision;
 }
 
 
-int PktParserCfg::LoadFile(string filePath)
+int PktParserCfg::LoadFile(std::string filePath)
 {
-    cout << "Loading config from " << filePath << endl;
+    std::cout << "Loading config from " << filePath << std::endl;
 
     XMLDocument doc;
     XMLError xmlResult = doc.LoadFile(filePath.c_str());
@@ -299,11 +304,11 @@ int PktParserCfg::LoadFile(string filePath)
 
 int PktParserCfg::ProcessConfig(void)
 {
-    cout << "Processing config..." << endl;
+    std::cout << "Processing config..." << std::endl;
 
     for(PktParserCfgNode * pNode : m_allNodes)
     {
-        cout << "\t" << pNode->FullName() << endl;
+        std::cout << "\t" << pNode->FullName() << std::endl;
 
         if([[maybe_unused]]PktParserCfgFormat* pFormat = dynamic_cast<PktParserCfgFormat*>(pNode))
         {
@@ -321,19 +326,19 @@ int PktParserCfg::ProcessConfig(void)
                 if(pNextNode)
                 {
                     pFieldPtr->SetNext(pNextNode);
-                    cout << "\t\tLinked next node to " << pFieldPtr->NextString() << endl;
+                    std::cout << "\t\tLinked next node to " << pFieldPtr->NextString() << std::endl;
                 }
                 else
                 {
-                    cerr << "ERROR could not find field next node named " << pFieldPtr->NextString() << endl;
+                    std::cerr << "ERROR could not find field next node named " << pFieldPtr->NextString() << std::endl;
                     return -1;
                 }
             }
             else
             {
                 pFieldPtr->SetNext(NULL);
-                cout << "WARNING: field " << pFieldPtr->FullName() << 
-                " has no implicit or explicit next node defined. Processing will stop here" << endl;
+                std::cout << "WARNING: field " << pFieldPtr->FullName() <<
+                " has no implicit or explicit next node defined. Processing will stop here" << std::endl;
             }
 
 
@@ -343,7 +348,7 @@ int PktParserCfg::ProcessConfig(void)
                 PktParserCfgNode * pLengthNode = FindNodeByName(pFieldPtr->LengthString());
                 if(!pLengthNode)
                 {
-                    cerr << "ERROR could not find length node named " << pFieldPtr->LengthString() << endl;
+                    std::cerr << "ERROR could not find length node named " << pFieldPtr->LengthString() << std::endl;
                     return -1;
                 }
 
@@ -362,18 +367,18 @@ int PktParserCfg::ProcessConfig(void)
                 if(pTrueNextNode)
                 {
                     pDecisionPtr->SetTrueNext(pTrueNextNode);
-                    cout << "\t\tLinked true next node to " << pDecisionPtr->TrueNextStr() << endl;
+                    std::cout << "\t\tLinked true next node to " << pDecisionPtr->TrueNextStr() << std::endl;
                 }
                 else
                 {
-                    cerr << "ERROR could not find decision true next node named " << pDecisionPtr->TrueNextStr() << endl;
+                    std::cerr << "ERROR could not find decision true next node named " << pDecisionPtr->TrueNextStr() << std::endl;
                     return -1;
                 }
             }
             else
             {
-                cout << "WARNING: decision " << pDecisionPtr->FullName() << 
-                " has no true next node defined. Processing will stop here." << endl;
+                std::cout << "WARNING: decision " << pDecisionPtr->FullName() <<
+                " has no true next node defined. Processing will stop here." << std::endl;
             }
 
             if(pDecisionPtr->FalseNextStr() == "DONE")
@@ -386,75 +391,45 @@ int PktParserCfg::ProcessConfig(void)
                 if(pFalseNextNode)
                 {
                     pDecisionPtr->SetFalseNext(pFalseNextNode);
-                    cout << "\t\tLinked false next node to " << pDecisionPtr->FalseNextStr() << endl;
+                    std::cout << "\t\tLinked false next node to " << pDecisionPtr->FalseNextStr() << std::endl;
                 }
                 else
                 {
-                    cerr << "ERROR could not find decision false next node named " << pDecisionPtr->FalseNextStr() << endl;
+                    std::cerr << "ERROR could not find decision false next node named " << pDecisionPtr->FalseNextStr() << std::endl;
                     return -1;
                 }
             }
             else
             {
-                cout << "WARNING: decision " << pDecisionPtr->FullName() << 
-                " has no implicit or explicit false next node defined. Processing will stop here." << endl;
+                std::cout << "WARNING: decision " << pDecisionPtr->FullName() <<
+                " has no implicit or explicit false next node defined. Processing will stop here." << std::endl;
             }
 
             if(pDecisionPtr->CompareFieldStr() != "")
             {
-                PktParserCfgNode * pCompareFieldNode = FindNodeByName(pDecisionPtr->CompareFieldStr());
-                if(!pCompareFieldNode)
+                PktParserCfgField * pFieldPtr = FindFieldByName(pDecisionPtr->CompareFieldStr());
+                if(!pFieldPtr)
                 {
-                    cerr << "ERROR could not find decision compare field node named " << pDecisionPtr->CompareFieldStr() << endl;
+                    std::cerr << "ERROR could not find decision compare field node named " << pDecisionPtr->CompareFieldStr() << std::endl;
                     return -1;
                 }
 
+                PktDataValue compareValue(pFieldPtr->DataType(),
+                    pFieldPtr->DataFormat(), pFieldPtr->LengthBits());
 
-                PktParserCfgField* pFieldPtr = dynamic_cast<PktParserCfgField*>(pCompareFieldNode);
-                if(pFieldPtr != NULL)
+                if(0 != compareValue.FromString(pDecisionPtr->CompareValueStr()))
                 {
-                    switch(pFieldPtr->DataType())
-                    {
-                        case DataTypeUnsigned:
-                        pDecisionPtr->SetCompareValue(PktDataValue((uint32_t)stoul(pDecisionPtr->CompareValueStr(),nullptr, 0)));
-                        break;
-
-                        case DataTypeInteger:
-                        pDecisionPtr->SetCompareValue((int32_t)stol(pDecisionPtr->CompareValueStr(),nullptr, 0));
-                        break;
-
-                        case DataTypeMacAddr:
-                        {
-                            MACAddress macTmp;
-                            macTmp.FromString(pDecisionPtr->CompareValueStr().c_str());
-                            pDecisionPtr->SetCompareValue(macTmp);
-                        }
-                        break;
-
-                        case DataTypeIpv4Addr:
-                        {
-                            IPv4Address ipTmp;
-                            ipTmp.FromString(pDecisionPtr->CompareValueStr().c_str());
-                            pDecisionPtr->SetCompareValue(ipTmp);
-                        }
-                        break;
-
-                        default:
-                        cerr << "Comparison against data type not yet supported" << endl;
-                        return -1;
-                        break;
-                    };
-                }
-                else
-                {
-                    cerr << "ERROR: invalid compare field " << pDecisionPtr->CompareFieldStr() << endl;
+                    std::cerr << "ERROR: could not parse compare value " << pDecisionPtr->CompareValueStr() <<
+                    " for decision " << pDecisionPtr->FullName() << std::endl;
                     return -1;
                 }
+
+                pDecisionPtr->SetCompareValue(compareValue);
             }
             else
             {
-                cout << "WARNING: decision " << pDecisionPtr->FullName() << 
-                " has no compare field defined." << endl;
+                std::cout << "WARNING: decision " << pDecisionPtr->FullName() <<
+                " has no compare field defined." << std::endl;
                 return -1;
             }
         }
@@ -463,12 +438,29 @@ int PktParserCfg::ProcessConfig(void)
     m_pStartNode = FindNodeByName("eth.dst-mac");
 
 
-    
+
     return 0;
 }
 
 
-PktParserCfgNode * PktParserCfg::FindNodeByName(string name)
+PktParserCfgField * PktParserCfg::FindFieldByName(std::string name)
+{
+    for(PktParserCfgNode * pNode : m_allNodes)
+    {
+        if(PktParserCfgField * pField = dynamic_cast<PktParserCfgField *>(pNode))
+        {
+            if(pField->FullName() == name)
+            {
+                return pField;
+            }
+        }
+    }
+
+    return NULL;
+}
+
+
+PktParserCfgNode * PktParserCfg::FindNodeByName(std::string name)
 {
     for(PktParserCfgNode * pNode : m_allNodes)
     {
@@ -483,7 +475,7 @@ PktParserCfgNode * PktParserCfg::FindNodeByName(string name)
 
 void PktParserCfg::Clear(void)
 {
-    
+
     for(PktParserCfgNode *it: m_allNodes)
     {
         delete it;

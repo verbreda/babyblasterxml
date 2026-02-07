@@ -30,17 +30,17 @@
 #include <vector>
 
 #include <iostream>
-#include <ostream>
-using namespace std;
+
 
 #include "pkt_data_value.h"
 
-typedef pair<string, PktDataValue*> KeyValuePair;
+typedef std::pair<std::string, PktDataValue> KeyValuePair;
 
 class PktData
 {
-    map<string, PktDataValue*> m_indexedValues;
-    vector<KeyValuePair> m_orderedValues;
+    uint32_t m_srcPort;
+    std::map<std::string, PktDataValue> m_indexedValues;
+    std::vector<KeyValuePair> m_orderedValues;
 
     std::size_t m_hash = 0;
 
@@ -49,7 +49,7 @@ class PktData
 
   public:
     PktData();
-    PktData(const uint8_t *pRawPkt, uint32_t rawPktLenB);
+    PktData(uint32_t srcPortIdx, const uint8_t *pRawPkt, uint32_t rawPktLenB);
     PktData(const PktData &) = default;
     ~PktData();
 
@@ -62,7 +62,7 @@ class PktData
 
     void insert(KeyValuePair p, bool isHashed);
 
-    string StringAt(string key);
+    std::string StringAt(std::string key);
 
     std::size_t hash() const {
         return m_hash;
@@ -72,27 +72,24 @@ class PktData
         return m_orderedValues.size();
     }
 
-    KeyValuePair operator[](size_t index) {
+    KeyValuePair operator[](std::size_t index) {
         // Add bounds checking and error handling as needed
         if (index >= m_orderedValues.size()) {
             throw std::out_of_range("Index out of bounds");
         }
         return m_orderedValues[index];
     }
-    PktDataValue* operator[](string key) {
-        return m_indexedValues[key];
-    }
 
-    PktDataValue* at(size_t index) {
+    PktDataValue at(std::size_t index) {
         // Add bounds checking and error handling as needed
         if (index >= m_orderedValues.size()) {
             throw std::out_of_range("Index out of bounds");
         }
         return m_orderedValues[index].second;
     }
-    PktDataValue* at(string key) {
-        return m_indexedValues[key];
-    }
+
+
+    Status_t GetDataByKey(std::string key, PktDataValue &value);
 
     using iterator = std::vector<KeyValuePair>::iterator;
     using const_iterator = std::vector<KeyValuePair>::const_iterator;
@@ -102,7 +99,7 @@ class PktData
     const_iterator begin() const { return m_orderedValues.begin(); }
     const_iterator end() const { return m_orderedValues.end(); }
 
-    string ToString(void);
+    std::string ToString(void);
 
     friend std::ostream& operator<<(std::ostream& os, const PktData& pktData);
 

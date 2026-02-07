@@ -24,18 +24,18 @@
 
 #include "pkt_parser_cfg_node.h"
 
-PktParserCfgNode::PktParserCfgNode(PktParserCfgNode *pParent, string name) : m_pParent(pParent), m_name(name)
+PktParserCfgNode::PktParserCfgNode(PktParserCfgNode *pParent, std::string name) : m_pParent(pParent), m_name(name)
 {
 }
 
-PktParserCfgFormat::PktParserCfgFormat(string name) : PktParserCfgNode(NULL, name)
+PktParserCfgFormat::PktParserCfgFormat(std::string name) : PktParserCfgNode(NULL, name)
 {
     m_pStartNode = NULL;
 }
 
-string PktParserCfgNode::ParentName(void)
+std::string PktParserCfgNode::ParentName(void)
 {
-    string retval = "";
+    std::string retval = "";
     if (m_pParent != NULL)
     {
         retval = m_pParent->Name();
@@ -43,12 +43,12 @@ string PktParserCfgNode::ParentName(void)
     return retval;
 }
 
-string PktParserCfgNode::Name(void)
+std::string PktParserCfgNode::Name(void)
 {
     return m_name;
 }
 
-string PktParserCfgNode::FullName(void)
+std::string PktParserCfgNode::FullName(void)
 {
     if (ParentName() == "")
     {
@@ -61,13 +61,13 @@ string PktParserCfgNode::FullName(void)
 }
 
 PktParserCfgField::PktParserCfgField(
-    PktParserCfgFormat *pFormat, 
-    string name, 
-    string dataType, 
-    string dataFormat,
+    PktParserCfgFormat *pFormat,
+    std::string name,
+    std::string dataType,
+    std::string dataFormat,
     bool isHashed,
-    int lengthBits, 
-    string nextString) : 
+    int lengthBits,
+    std::string nextString) :
     PktParserCfgNode(pFormat, name)
 {
     m_dataType = DataTypeFromString(dataType);
@@ -83,13 +83,13 @@ PktParserCfgField::PktParserCfgField(
 }
 
 PktParserCfgField::PktParserCfgField(
-PktParserCfgFormat *pFormat, 
-    string name, 
-    string dataType, 
-    string dataFormat,
+PktParserCfgFormat *pFormat,
+    std::string name,
+    std::string dataType,
+    std::string dataFormat,
     bool isHashed,
-    string lengthField, 
-    string nextString) : 
+    std::string lengthField,
+    std::string nextString) :
     PktParserCfgNode(pFormat, name)
 {
     m_dataType = DataTypeFromString(dataType);
@@ -104,12 +104,12 @@ PktParserCfgFormat *pFormat,
     m_nextString = nextString;
 }
 
-string PktParserCfgField::NextString(void)
+std::string PktParserCfgField::NextString(void)
 {
     return m_nextString;
 }
 
-void PktParserCfgField::SetNextString(string nextString)
+void PktParserCfgField::SetNextString(std::string nextString)
 {
     m_nextString = nextString;
 }
@@ -133,10 +133,10 @@ int PktParserCfgField::LengthBits(void)
 }
 
 PktParserCfgDecision::PktParserCfgDecision(PktParserCfgFormat *pFormat,
-    string name,
-    string compareFieldStr,
-    string compareValueStr,
-    string trueNextStr) :
+    std::string name,
+    std::string compareFieldStr,
+    std::string compareValueStr,
+    std::string trueNextStr) :
     PktParserCfgNode(pFormat, name),
     m_compareFieldStr(compareFieldStr),
     m_compareValueStr(compareValueStr),
@@ -159,12 +159,22 @@ void PktParserCfgDecision::SetCompareValue(PktDataValue pCompareValue)
     m_compareValue = pCompareValue;
 }
 
-void PktParserCfgDecision::SetTrueNextStr(string trueNextStr)
+void PktParserCfgDecision::SetTrueNextStr(std::string trueNextStr)
 {
     m_trueNextStr = trueNextStr;
 }
 
-void PktParserCfgDecision::SetFalseNextStr(string falseNextStr)
+void PktParserCfgDecision::SetFalseNextStr(std::string falseNextStr)
 {
     m_falseNextStr = falseNextStr;
+}
+
+void PktParserCfgField::SetDefaultValue(std::string defaultValueStr)
+{
+    m_defaultValue=PktDataValue(m_dataType, m_dataFormat, LengthBits());
+    if(0 != m_defaultValue.FromString(defaultValueStr))
+    {
+        std::cerr << "ERROR: could not parse default value " << defaultValueStr <<
+        " for field " << FullName() << std::endl;
+    }
 }
