@@ -195,12 +195,12 @@ std::ostream& operator<<(std::ostream& os, const PktData& pktData)
     {
         os << std::setfill(' ');
         os << std::left << std::setw(24) << pair.first << "  ";
-        os << std::setw(32) << pair.second << std::endl;
+        os << pair.second << std::endl;
     }
 
     os << std::setfill(' ');
         os << std::left << std::setw(24) << "Stream/flow hash" << "  ";
-        os << std::setw(32) << std::hex << pktData.hash() << std::endl;
+        os << std::hex << pktData.hash() << std::endl;
 
     return os;
 }

@@ -34,8 +34,6 @@ PktData * PktParser::ParsePkt(PktParserCfg *pParserCfg,
 {
     PktData *pPktData = new PktData(srcPortIdx, pPacket, packetLen);
 
-    const uint8_t *pRawPkt = pPktData->RawPkt();
-
     PktParserCfgNode *pNode = pParserCfg->Start();
     uint32_t totalBitOffset = 0;
 
@@ -45,11 +43,7 @@ PktData * PktParser::ParsePkt(PktParserCfg *pParserCfg,
 
     while (pNode != NULL)
     {
-        uint32_t byteOffset      = totalBitOffset / 8;
-        uint32_t bitInByteOffset = totalBitOffset % 8;
-
-        // cout << "Parser at offset " << totalBitOffset << " bits -- node " <<
-        // pNode->FullName() << endl;
+        uint32_t byteOffset      = (totalBitOffset+7) / 8;
 
         if (byteOffset > packetLen)
         {

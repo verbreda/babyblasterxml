@@ -411,7 +411,8 @@ std::ostream& operator<<(std::ostream& os, const PktDataValue& val)
         }
         else
         {
-            os << std::hex << val.ToS32();
+            uint32_t byteWidth = (val.BitCount()+7)/8;
+            os << "0x"  << std::setfill('0') << std::setw(byteWidth*2) << std::hex << val.ToS32();
         }
         break;
 
@@ -422,7 +423,8 @@ std::ostream& operator<<(std::ostream& os, const PktDataValue& val)
         }
         else
         {
-            os << std::hex << val.ToU32();
+            uint32_t byteWidth = (val.BitCount()+7)/8;
+            os << "0x"  << std::setfill('0') << std::setw(byteWidth*2) << std::hex << val.ToU32();
         }
         break;
         case DataTypeMacAddr:
