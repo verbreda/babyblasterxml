@@ -136,11 +136,13 @@ PktParserCfgDecision::PktParserCfgDecision(PktParserCfgFormat *pFormat,
     std::string name,
     std::string compareFieldStr,
     std::string compareValueStr,
-    std::string trueNextStr) :
+    std::string trueNextStr,
+    std::string falseNextStr) :
     PktParserCfgNode(pFormat, name),
     m_compareFieldStr(compareFieldStr),
     m_compareValueStr(compareValueStr),
-    m_trueNextStr(trueNextStr)
+    m_trueNextStr(trueNextStr),
+    m_falseNextStr(falseNextStr)
 {
 }
 

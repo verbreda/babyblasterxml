@@ -3,22 +3,22 @@ The MIT License (MIT)
 
 Copyright (c) 2023 David Verbree
 
-Permission is hereby granted, free of charge, to any person obtaining a copy of 
-this software and associated documentation files (the "Software"), to deal in 
-the Software without restriction, including without limitation the rights to 
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
 use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
-the Software, and to permit persons to whom the Software is furnished to do so, 
+the Software, and to permit persons to whom the Software is furnished to do so,
 subject to the following conditions:
 
-The above copyright notice and this permission notice shall be included in all 
+The above copyright notice and this permission notice shall be included in all
 copies or substantial portions of the Software.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR 
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, 
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE 
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER 
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, 
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE 
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
@@ -49,7 +49,7 @@ uint32_t TableDef::GetColumnStartPos(uint32_t idx)
         startPos += GetColumnWidth(c);
         startPos += COL_GAP;
     }
-    
+
     return startPos;
 }
 
@@ -74,10 +74,10 @@ void TableDef::DrawHeaders(WINDOW *pWin)
     wmove(pWin, row, COL_S);
     wclrtobot(pWin);
 
-    setcolor(pWin, 
-        m_config.GetSelectedTheme().colors[THEME_COLOR_HEADER_FG], 
-        m_config.GetSelectedTheme().colors[THEME_COLOR_PRIMARY_BG]); 
-    
+    setcolor(pWin,
+        m_config.GetSelectedTheme().colors[THEME_COLOR_HEADER_FG],
+        m_config.GetSelectedTheme().colors[THEME_COLOR_PRIMARY_BG]);
+
     if(COLS <  (int)GetTableWidth())
     {
         mvwprintw(pWin, 2, 0, "Terminal too small to show table");
@@ -88,28 +88,28 @@ void TableDef::DrawHeaders(WINDOW *pWin)
     {
         uint32_t indent = (GetColumnWidth(colIdx) - GetColumnHeader1(colIdx).length())/2;
 
-        mvwprintw(pWin, row, 
-            GetColumnStartPos(colIdx)+indent, 
-            "%s", 
+        mvwprintw(pWin, row,
+            GetColumnStartPos(colIdx)+indent,
+            "%s",
             GetColumnHeader1(colIdx).c_str());
-        
+
         if(GetHeaderCount() == 2)
         {
             uint32_t indent = (GetColumnWidth(colIdx) - GetColumnHeader2(colIdx).length())/2;
 
-            mvwprintw(pWin, row+1, 
-            GetColumnStartPos(colIdx)+indent, 
-            "%s", 
+            mvwprintw(pWin, row+1,
+            GetColumnStartPos(colIdx)+indent,
+            "%s",
             GetColumnHeader2(colIdx).c_str());
-            
-            mvwhline(pWin, row+2, 
-                GetColumnStartPos(colIdx), 0, 
+
+            mvwhline(pWin, row+2,
+                GetColumnStartPos(colIdx), 0,
                 GetColumnWidth(colIdx));
         }
         else
         {
-            mvwhline(pWin, row+1, 
-                GetColumnStartPos(colIdx), 0, 
+            mvwhline(pWin, row+1,
+                GetColumnStartPos(colIdx), 0,
                 GetColumnWidth(colIdx));
         }
     }
@@ -125,9 +125,9 @@ void TableDef::DrawEntry(WINDOW *pWin, uint32_t entryIdx, uint32_t row)
         {
             if(has_colors())
             {
-                setcolor(pWin, 
-                    m_config.GetSelectedTheme().colors[THEME_COLOR_SELECTED_FG], 
-                    m_config.GetSelectedTheme().colors[THEME_COLOR_SELECTED_BG]); 
+                setcolor(pWin,
+                    m_config.GetSelectedTheme().colors[THEME_COLOR_SELECTED_FG],
+                    m_config.GetSelectedTheme().colors[THEME_COLOR_SELECTED_BG]);
             }
             else
             {
@@ -139,14 +139,14 @@ void TableDef::DrawEntry(WINDOW *pWin, uint32_t entryIdx, uint32_t row)
         for(uint32_t colIdx = 0; colIdx < GetColumnCount(); colIdx++)
         {
             wattroff(pWin, A_STANDOUT);
-            
+
             if(GetSelectedIdx() == (int32_t)entryIdx)
             {
                 if(has_colors())
                 {
-                    setcolor(pWin, 
-                        m_config.GetSelectedTheme().colors[THEME_COLOR_SELECTED_FG], 
-                        m_config.GetSelectedTheme().colors[THEME_COLOR_SELECTED_BG]); 
+                    setcolor(pWin,
+                        m_config.GetSelectedTheme().colors[THEME_COLOR_SELECTED_FG],
+                        m_config.GetSelectedTheme().colors[THEME_COLOR_SELECTED_BG]);
                 }
                 else
                 {
@@ -155,9 +155,9 @@ void TableDef::DrawEntry(WINDOW *pWin, uint32_t entryIdx, uint32_t row)
             }
             else
             {
-                setcolor(pWin, 
-                    m_config.GetSelectedTheme().colors[GetCellForeColor(entryIdx, line, colIdx)], 
-                    m_config.GetSelectedTheme().colors[GetCellBackColor(entryIdx, line, colIdx)]); 
+                setcolor(pWin,
+                    m_config.GetSelectedTheme().colors[GetCellForeColor(entryIdx, line, colIdx)],
+                    m_config.GetSelectedTheme().colors[GetCellBackColor(entryIdx, line, colIdx)]);
             }
 
             std::string str = GetCellStringData(entryIdx, line, colIdx);
@@ -166,18 +166,18 @@ void TableDef::DrawEntry(WINDOW *pWin, uint32_t entryIdx, uint32_t row)
 
             if(align == AlignLeft)
             {
-                mvwprintw(pWin, row, GetColumnStartPos(colIdx), "%-*s", 
+                mvwprintw(pWin, row, GetColumnStartPos(colIdx), "%-*s",
                     GetColumnWidth(colIdx), str.c_str());
             }
             else if(align == AlignRight)
             {
-                mvwprintw(pWin, row, GetColumnStartPos(colIdx), "%*s", 
+                mvwprintw(pWin, row, GetColumnStartPos(colIdx), "%*s",
                     GetColumnWidth(colIdx), str.c_str());
             }
             else
             {
                 uint32_t leftPad = (GetColumnWidth(colIdx) - str.size())/2;
-                mvwprintw(pWin, row, GetColumnStartPos(colIdx)+leftPad, "%-s", 
+                mvwprintw(pWin, row, GetColumnStartPos(colIdx)+leftPad, "%-s",
                     str.c_str());
             }
         }
@@ -294,34 +294,34 @@ void TableRowDef::DrawHeaderRow(WINDOW *pWin, uint32_t row)
     {
         uint32_t indent = (m_cols[colIdx].width - m_cols[colIdx].hdr1.length())/2;
 
-        mvwprintw(pWin, row, 
-            startColPos+indent, 
-            "%s", 
+        mvwprintw(pWin, row,
+            startColPos+indent,
+            "%s",
             m_cols[colIdx].hdr1.c_str());
-        
+
         if(m_hdrCnt == 2)
         {
             uint32_t indent = (m_cols[colIdx].width - m_cols[colIdx].hdr2.length())/2;
 
-            mvwprintw(pWin, row+1, 
-            startColPos+indent, 
-            "%s", 
+            mvwprintw(pWin, row+1,
+            startColPos+indent,
+            "%s",
             m_cols[colIdx].hdr2.c_str());
-            
-            mvwhline(pWin, row+2, 
-                startColPos, 0, 
+
+            mvwhline(pWin, row+2,
+                startColPos, 0,
                 m_cols[colIdx].width);
         }
         else
         {
-            mvwhline(pWin, row+1, 
-                startColPos, 0, 
+            mvwhline(pWin, row+1,
+                startColPos, 0,
                 m_cols[colIdx].width);
         }
 
         startColPos += (m_cols[colIdx].width + COL_GAP);
     }
-    
+
 }
 
 void TableRowDef::DrawDataRow(WINDOW *pWin, uint32_t row)
@@ -332,18 +332,18 @@ void TableRowDef::DrawDataRow(WINDOW *pWin, uint32_t row)
     {
         if(m_cols[colIdx].align == AlignLeft)
         {
-            mvwprintw(pWin, row, startColPos, "%-*s", 
+            mvwprintw(pWin, row, startColPos, "%-*s",
                 m_cols[colIdx].width, m_data[colIdx].c_str());
         }
         else if(m_cols[colIdx].align == AlignRight)
         {
-            mvwprintw(pWin, row, startColPos, "%*s", 
+            mvwprintw(pWin, row, startColPos, "%*s",
                 m_cols[colIdx].width, m_data[colIdx].c_str());
         }
         else
         {
             uint32_t leftPad = (m_cols[colIdx].width - m_data[colIdx].size())/2;
-            mvwprintw(pWin, row, startColPos + leftPad, "%-s", 
+            mvwprintw(pWin, row, startColPos + leftPad, "%-s",
                 m_data[colIdx].c_str());
         }
 

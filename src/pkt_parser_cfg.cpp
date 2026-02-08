@@ -245,6 +245,7 @@ PktParserCfgDecision* PktParserCfg::ParseDecision(PktParserCfgFormat *pFormat, X
     const char * compareFieldStr = NULL;
     const char * compareValueStr = NULL;
     const char * trueNext = NULL;
+    const char * falseNext = NULL;
 
     PktParserCfgDecision *pNewDecision = NULL;
 
@@ -259,13 +260,22 @@ PktParserCfgDecision* PktParserCfg::ParseDecision(PktParserCfgFormat *pFormat, X
     compareValueStr = pNode->Attribute("compareValue");
 
     trueNext = pNode->Attribute("trueNext");
-    std::string nodeNextString = "";
+    std::string trueNextString = "";
     if(trueNext != NULL)
     {
-        nodeNextString = std::string(trueNext);
+        trueNextString = std::string(trueNext);
     }
 
-    pNewDecision = new PktParserCfgDecision(pFormat, std::string(nodeName), std::string(compareFieldStr), std::string(compareValueStr), std::string(nodeNextString));
+    falseNext = pNode->Attribute("falseNext");
+    std::string falseNextString = "";
+    if(falseNext != NULL)
+    {
+        falseNextString = std::string(falseNext);
+    }
+
+    pNewDecision = new PktParserCfgDecision(pFormat, std::string(nodeName),
+        std::string(compareFieldStr), std::string(compareValueStr),
+        trueNextString, falseNextString);
 
     std::cout << "\tAdded decision " << std::string(nodeName) << std::endl;
 
