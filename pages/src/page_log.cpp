@@ -136,27 +136,20 @@ std::string PageLog::GetCellStringData(uint32_t entryIdx, uint32_t line, uint32_
             str = std::to_string(pEntry->pktNo);
             break;
             case COL_IDX_IF:
-            // str = std::to_string(pEntry->pkt.portId);
+            str = std::to_string(pEntry->pkt.SrcPort());
             break;
             case COL_IDX_TIME:
             sprintf(tmpStr, "%ld.%06ld", pEntry->ts.tv_sec, pEntry->ts.tv_usec);
             str = std::string(tmpStr);
             break;
             case COL_IDX_SRC:
-            // str = pEntry->pkt.ethHdr.srcMac.ToString();
+            str = pEntry->pkt.StringAt("eth.src-mac");
             break;
             case COL_IDX_DST:
-            // str = pEntry->pkt.ethHdr.dstMac.ToString();
+            str = pEntry->pkt.StringAt("eth.dst-mac");
             break;
             case COL_IDX_PROTO:
-            // if(pEntry->pkt.ethHdr.ethType == ETH_TYPE_IPV4)
-            // {
-            //     str = IPProtoToStr(pEntry->pkt.ipHdr.protocol);
-            // }
-            // else
-            // {
-            //     str = pEntry->pkt.ethHdr.GetTypeStr();
-            // }
+            str = pEntry->pkt.StringAt("eth.typelen");
             break;
             case COL_IDX_LEN:
             str = std::to_string(pEntry->pkt.RawPktLengthB());
@@ -185,20 +178,7 @@ ThemeColor PageLog::GetCellForeColor(uint32_t entryIdx, uint32_t line, uint32_t 
         }
         else
         {
-            // if((col == COL_IDX_DST) &&
-            //     GetData().IsMACMe(pEntry->pkt.ethHdr.dstMac))
-            // {
-            //     return THEME_COLOR_HIGHLIGHTED_FG;
-            // }
-            // else if((col == COL_IDX_SRC) &&
-            //     GetData().IsMACMe(pEntry->pkt.ethHdr.srcMac))
-            // {
-            //     return THEME_COLOR_HIGHLIGHTED_FG;
-            // }
-            // else
-            // {
-                return THEME_COLOR_NORMAL_FG;
-            // }
+            return THEME_COLOR_NORMAL_FG;
         }
     }
 }

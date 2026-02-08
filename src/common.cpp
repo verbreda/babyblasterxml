@@ -108,6 +108,8 @@ std::ostream& HexDump(const uint8_t* pPtr, uint32_t lenBytes, std::ostream& os)
     bool showAscii = false;
     bool showOffset = false;
 
+    os << std::endl;
+
     for(uint32_t i = 0; i < displayMaxBytes; i++)
     {
         if(showOffset)

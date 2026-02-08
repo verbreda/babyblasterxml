@@ -167,12 +167,14 @@ std::string PageView::GetEntryAsString(uint32_t entryIdx, std::string fieldName)
         {
             return std::to_string(pStreamItem->LastPktData()->SrcPort());
         }
-
-        return pData->StringAt(fieldName);
+        else
+        {
+            return pData->StringAt(fieldName);
+        }
     }
     else
     {
-        return "ND";
+        return "";
     }
 }
 

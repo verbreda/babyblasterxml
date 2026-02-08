@@ -132,6 +132,7 @@ void captureCallback([[maybe_unused]]PortPCAP *pPort, [[maybe_unused]]void * pRe
         if(pPktData)
         {
             pData->Streams.AddOrUpdate(pPktData);
+            pData->Log.AddEntry(*pPktData, ts);
         }
     }
 }

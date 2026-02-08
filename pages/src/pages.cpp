@@ -129,10 +129,12 @@ void Pages::ShowSplash(void)
     uint32_t row = 0;
     uint32_t col = 0;
 
-    SetThemeColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
+    SetThemeColor(THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
+
 
     for(uint32_t i =0; i< strlen(msg); i++)
     {
+
         switch(msg[i])
         {
             default:
@@ -145,9 +147,45 @@ void Pages::ShowSplash(void)
         }
     }
 
-    wrefresh(m_pWin);
-    sleep(1);
 
+    col = 0;
+    row++;
+
+
+    wmove(m_pWin, row, col);
+
+
+
+    for (int bg = 0; bg < 8; bg++)
+    {
+        wmove(m_pWin, row, col);
+
+        wattroff(m_pWin, A_BOLD);
+        for (int fg = 0; fg < 8; fg++)
+        {
+            wattron(m_pWin, COLOR_PAIR(colornum(fg, bg)));
+            wprintw(m_pWin, " %02d ", colornum(fg, bg));
+            col+=4;
+            wattroff(m_pWin, COLOR_PAIR(colornum(fg, bg)));
+        }
+        wattron(m_pWin, A_BOLD);
+        for (int fg = 0; fg < 8; fg++)
+        {
+            wattron(m_pWin, COLOR_PAIR(colornum(fg, bg)));
+            wprintw(m_pWin, " %02d ", colornum(fg, bg));
+            col+=4;
+            wattroff(m_pWin, COLOR_PAIR(colornum(fg, bg)));
+        }
+
+        row++;
+        col = 0;
+    }
+    row++;
+    wattroff(m_pWin, A_BOLD);
+
+
+    wrefresh(m_pWin);
+    while(wgetch(m_pWin) == -1);
 }
 
 #define WIDTH 80
@@ -194,7 +232,7 @@ Pages::Pages(Data &data) : m_data(data)
     {
         m_pages.push_back(new PageView(m_pWin, m_pageRows, m_pageCols, m_data, m_data.Config.Tables[i]));
     }
-    
+
     m_pages.push_back(new PageRaw(m_pWin, m_pageRows, m_pageCols, m_data));
     m_pages.push_back(new PageLog(m_pWin, m_pageRows, m_pageCols, m_data));
     m_pages.push_back(new PageStats(m_pWin, m_pageRows, m_pageCols, m_data));

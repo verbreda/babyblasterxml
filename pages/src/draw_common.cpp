@@ -43,7 +43,7 @@ void init_colorpairs(void)
 
 int colornum(int fg, int bg)
 {
-    return 8*(bg & (8-1)) + (fg & (8-1));
+    return ((bg & 0x7)<<3) + (fg & 0x7);
 }
 
 void setbackground(WINDOW *win, int fg, int bg)
