@@ -83,7 +83,8 @@ bool PktDataValue::operator==(const PktDataValue& other) const
         return false;
     }
 
-    if(BitCompare(m_pBuffer, other.m_pBuffer, m_bitOffset, m_bitCount) != 0)
+    if(BitCompare(m_pBuffer, m_bitOffset,
+        other.m_pBuffer, other.BitOffset(),  m_bitCount) != 0)
     {
         return false;
     }
@@ -98,19 +99,23 @@ bool PktDataValue::operator!=(const PktDataValue& other) const
 }
 bool PktDataValue::operator<=(const PktDataValue& other) const
 {
-    return (BitCompare(m_pBuffer, other.m_pBuffer, m_bitOffset, m_bitCount) <= 0);
+    return (BitCompare(m_pBuffer, m_bitOffset,
+        other.m_pBuffer, other.m_bitOffset, m_bitCount) <= 0);
 }
 bool PktDataValue::operator>=(const PktDataValue& other) const
 {
-    return (BitCompare(m_pBuffer, other.m_pBuffer, m_bitOffset, m_bitCount) >= 0);
+    return (BitCompare(m_pBuffer, m_bitOffset,
+        other.m_pBuffer, other.m_bitOffset, m_bitCount) >= 0);
 }
 bool PktDataValue::operator<(const PktDataValue& other) const
 {
-    return (BitCompare(m_pBuffer, other.m_pBuffer, m_bitOffset, m_bitCount) < 0);
+    return (BitCompare(m_pBuffer, m_bitOffset,
+        other.m_pBuffer, other.m_bitOffset, m_bitCount) < 0);
 }
 bool PktDataValue::operator>(const PktDataValue& other) const
 {
-    return (BitCompare(m_pBuffer, other.m_pBuffer, m_bitOffset, m_bitCount) > 0);
+    return (BitCompare(m_pBuffer, m_bitOffset,
+        other.m_pBuffer, other.m_bitOffset, m_bitCount) > 0);
 }
 
 void PktDataValue::SetFormat(DataFormat_t format)
@@ -121,7 +126,8 @@ void PktDataValue::SetFormat(DataFormat_t format)
 
 // Copy bitCount bits from src[srcBitOffset] to dst[dstBitOffset]; both offsets are in bits.
 // This uses big-endian bit ordering within bytes (bit 0 is MSB).
-static void BitCopy(const uint8_t* src, uint32_t srcBitOffset, uint8_t* dst, uint32_t dstBitOffset, uint32_t bitCount)
+static void BitCopy(const uint8_t* src, uint32_t srcBitOffset,
+    uint8_t* dst, uint32_t dstBitOffset, uint32_t bitCount)
 {
     for (uint32_t i = 0; i < bitCount; ++i)
     {
@@ -222,7 +228,7 @@ uint32_t PktDataValue::ToByteArray(uint8_t * pBuffer, uint32_t offsetBits) const
 
 MACAddress PktDataValue::ToMacAddress(void) const
 {
-    uint8_t tmpBuffer[8];
+    uint8_t tmpBuffer[MAC_ADDRESS_SIZE];
     ToByteArray(tmpBuffer, 0);
     MACAddress mac;
     mac.FromByteArray(tmpBuffer);
@@ -231,7 +237,7 @@ MACAddress PktDataValue::ToMacAddress(void) const
 
 IPv4Address PktDataValue::ToIPv4Address(void) const
 {
-    uint8_t tmpBuffer[8];
+    uint8_t tmpBuffer[IPV4_ADDRESS_SIZE];
     ToByteArray(tmpBuffer, 0);
     IPv4Address ipv4;
     ipv4.FromByteArray(tmpBuffer);
@@ -240,7 +246,7 @@ IPv4Address PktDataValue::ToIPv4Address(void) const
 
 IPv6Address PktDataValue::ToIPv6Address(void) const
 {
-    uint8_t tmpBuffer[8];
+    uint8_t tmpBuffer[IPV6_ADDRESS_SIZE];
     ToByteArray(tmpBuffer, 0);
     IPv6Address ipv6;
     ipv6.FromByteArray(tmpBuffer);

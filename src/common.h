@@ -121,7 +121,8 @@ enum Align
 void BitSet(uint8_t *pRawPkt, uint32_t bitPos);
 bool BitIsSet(const uint8_t *pRawPkt, uint32_t bitPos);
 void BitClr(uint8_t *pRawPkt, uint32_t bitPos);
-int BitCompare(const uint8_t *pBuf1, const uint8_t *pBuf2, uint32_t bitOffset, uint32_t bitCount);
+int BitCompare(const uint8_t *pBuf1, uint32_t bitOffset1,
+    const uint8_t *pBuf2, uint32_t bitOffset2, uint32_t bitCount);
 
 std::ostream& HexDump(const uint8_t* pPtr, uint32_t lenBytes, std::ostream& os);
 std::ostream& HexLine(const uint8_t* pPtr, uint32_t lenBytes, std::ostream& os);
