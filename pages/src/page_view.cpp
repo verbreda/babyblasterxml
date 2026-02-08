@@ -152,10 +152,6 @@ std::string PageView::GetEntryAsString(uint32_t entryIdx, std::string fieldName)
         {
             return "ND";
         }
-        else
-        {
-            return "";
-        }
     }
 
     std::string statsStr = pStreamItem->GetStatsByName(fieldName);
@@ -167,6 +163,11 @@ std::string PageView::GetEntryAsString(uint32_t entryIdx, std::string fieldName)
     PktData *pData = pStreamItem->LastPktData();
     if(pData)
     {
+        if(fieldName == "src-port-idx")
+        {
+            return std::to_string(pStreamItem->LastPktData()->SrcPort());
+        }
+
         return pData->StringAt(fieldName);
     }
     else

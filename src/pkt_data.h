@@ -53,6 +53,8 @@ class PktData
     PktData(const PktData &) = default;
     ~PktData();
 
+    uint32_t SrcPort(void) const { return m_srcPort; }
+
     void SetRawPktData(const uint8_t *pRawPkt, uint32_t rawPktLenB);
 
     const uint8_t * RawPkt(void) const;
