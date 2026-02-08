@@ -60,13 +60,12 @@ Data::Data()
     LoadInterfaces();
 
     std::string homeDir = getenv("HOME");
-    std::string sysDir = homeDir + "/babyshark_cfgs";
 
+    std::string sysDir = "/usr/local/share/babyshark";
     std::filesystem::create_directory(sysDir);
     ConfigDirs.push_back(sysDir);
 
     std::string usrDir = std::filesystem::current_path().string() + "/babyshark_cfgs";
-
     std::filesystem::create_directory(usrDir);
     ConfigDirs.push_back(usrDir);
 
