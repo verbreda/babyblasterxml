@@ -29,6 +29,7 @@
 #include <ostream>
 
 class PktParserCfg;
+class PktParserCfgNode;
 class PktData;
 
  class PktBuilder
@@ -41,6 +42,13 @@ class PktData;
     void BuildPacket(PktParserCfg *pParser, PktData *pData);
 
     friend std::ostream& operator<<(std::ostream& os, const PktBuilder& pktBuilder);
+
+    private:
+
+    PktParserCfgNode * BuildFormatNode(PktParserCfgNode *pNode);
+    PktParserCfgNode * BuildDecisionNode(PktParserCfgNode *pNode, PktData *pData);
+    PktParserCfgNode * BuildFieldNode(PktParserCfgNode *pNode, PktData *pData);
+
  };
 
  #endif // PKT_BUILDER_H_

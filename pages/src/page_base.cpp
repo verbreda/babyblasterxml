@@ -112,7 +112,7 @@ void PageBase::DrawPacketHexView(PktData & pkt,
     uint32_t row = startRow;
     uint32_t lastRow = startRow + rowCount;
 
-    
+
     bool securePayload = false;
 
 #ifdef COLOR_CODING_DISABLED
@@ -266,11 +266,9 @@ void PageBase::DrawPacketDecodeView(PktData & pkt, uint32_t startRow, uint32_t r
     {
         if(i<pkt.size())
         {
-            KeyValuePair pair = pkt[i];
+            mvwprintw(m_pWin, row, col, pkt.key_at(i).c_str());
 
-            mvwprintw(m_pWin, row, col, pair.first.c_str());
-
-            mvwprintw(m_pWin, row, col+24, pair.second.ToString().c_str());
+            mvwprintw(m_pWin, row, col+24, pkt[i].ToString().c_str());
 
             i++;
 

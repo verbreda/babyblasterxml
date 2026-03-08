@@ -28,6 +28,8 @@
 #include <iomanip>
 #include <regex>
 #include <variant>
+#include "pkt_data_value_hash.h"
+#include <pkt_parser_cfg_field.h>
 
 
 PktData::PktData()
@@ -82,30 +84,18 @@ void PktData::clear(void)
         m_pRawPkt = NULL;
     }
 
-    m_indexedValues.clear();
-    m_orderedValues.clear();
+    PktDataMap::clear();
+
     m_hash = 0;
     m_rawPktLenB = 0;
 }
 
-Status_t PktData::GetDataByKey(std::string key, PktDataValue &value)
-{
-    if(m_indexedValues.count(key)>0)
-    {
-        value = m_indexedValues[key];
-        return STATUS_OK;
-    }
-    else
-    {
-        return STATUS_ERROR;
-    }
-}
-
 std::string PktData::StringAt(std::string key)
 {
-    PktDataValue pktDataVal;
-    if(STATUS_OK == GetDataByKey(key, pktDataVal))
+
+    if(count(key) > 0)
     {
+        PktDataValue pktDataVal = at(key);
         return pktDataVal.ToString();
     }
     else
@@ -115,7 +105,7 @@ std::string PktData::StringAt(std::string key)
             //try regex
             std::regex pattern(key, std::regex::ECMAScript);
 
-            for (const auto& pair : m_indexedValues) {
+            for (const auto& pair : *this) {
                 if (std::regex_match(pair.first, pattern)) {
                     return pair.second.ToString();
                 }
@@ -126,12 +116,15 @@ std::string PktData::StringAt(std::string key)
     return "";
 }
 
-void PktData::insert(KeyValuePair p, bool isHashed)
+void PktData::insert(PktDataValue pktDataVal)
 {
     uint32_t keyMatchCount = 0;
-    for(auto& pair : m_indexedValues)
+
+    std::string key = pktDataVal.Schema()->FullName();
+
+    for(auto& pair : *this)
     {
-        if(pair.first.find(p.first) == 0)
+        if(pair.first.find(key) == 0)
         {
             keyMatchCount++;
         }
@@ -140,21 +133,21 @@ void PktData::insert(KeyValuePair p, bool isHashed)
     if(keyMatchCount > 0)
     {
         //Found duplicate key, modify key to make unique by appending .<n>
-        p.first += std::to_string(keyMatchCount);
+        key += '[' + std::to_string(keyMatchCount) + ']';
     }
 
-    m_indexedValues.insert(p);
-    m_orderedValues.push_back(p);
+    PktDataMap::insert(
+        std::pair<std::string,PktDataValue>(key, pktDataVal));
 
-    if(!isHashed)
+    if(!pktDataVal.Schema()->IsHashed())
         return;
 
-    if(p.first == "udp.src-port" || p.first == "udp.dst-port" ||
-       p.first == "tcp.src-port" || p.first == "tcp.dst-port" )
+    if(key == "udp.src-port" || key == "udp.dst-port" ||
+       key == "tcp.src-port" || key == "tcp.dst-port" )
     {
         try
         {
-            uint32_t port = p.second.ToU32();
+            uint32_t port = pktDataVal.ToU32();
             if(port >= 49152)
             {
                 // ephemeral port, do not include in hash
@@ -166,8 +159,7 @@ void PktData::insert(KeyValuePair p, bool isHashed)
         }
     }
 
-    std::hash_combine(m_hash, p.first);
-    std::hash_combine(m_hash, std::hash<PktDataValue>{}(p.second));
+    std::hash_combine(m_hash, std::hash<PktDataValue>{}(pktDataVal));
 }
 
 std::string PktData::ToString(void)

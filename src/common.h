@@ -128,4 +128,13 @@ std::ostream& HexDump(const uint8_t* pPtr, uint32_t lenBytes, std::ostream& os);
 std::ostream& HexLine(const uint8_t* pPtr, uint32_t lenBytes, std::ostream& os);
 
 void strRemoveNonHex(std::string& str);
+
+
+bool ends_with(std::string_view str, std::string_view suffix);
+
+
+void replaceAll(std::string& str, const std::string& from, const std::string& to);
+
+void removeSubscripts(std::string& str);
+
 #endif

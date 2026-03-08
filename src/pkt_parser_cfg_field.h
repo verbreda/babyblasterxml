@@ -1,0 +1,92 @@
+/*******************************************************************************
+ * MIT License
+ *
+ * Copyright (c) 2025 David Verbree
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ ******************************************************************************/
+
+#ifndef PKT_PARSER_CFG_FIELD_H
+#define PKT_PARSER_CFG_FIELD_H
+
+#include <string>
+#include <string_view>
+
+#include "pkt_parser_cfg_node.h"
+#include "pkt_parser_cfg_field.h"
+#include "pkt_parser_cfg_format.h"
+#include "pkt_data_value.h"
+
+class PktParserCfgField: public PktParserCfgNode
+{
+    DataType_t m_dataType;
+    DataFormat_t m_dataFormat;
+    uint32_t m_lengthBits;
+    std::string m_lengthString;
+    std::string m_nextString;
+    bool m_isHashed;
+    Color_t m_color;
+    PktDataValue m_defaultValue;
+
+    PktParserCfgNode *m_pNextNode;
+    PktParserCfgNode *m_pLengthNode;
+
+    public:
+
+
+    PktParserCfgField(
+        PktParserCfgFormat *pFormat,
+        std::string name,
+        std::string dataType,
+        std::string dataFormat,
+        bool isHashed,
+        uint32_t lengthBits,
+        std::string nextString);
+
+    PktParserCfgField(PktParserCfgFormat *pFormat,
+        std::string name,
+        std::string dataType,
+        std::string dataFormat,
+        bool isHashed,
+        std::string lengthField,
+        std::string nextString);
+
+    inline bool IsHashed(void) const { return m_isHashed; }
+    inline enum DataType_t DataType(void) const { return m_dataType; }
+    inline enum DataFormat_t DataFormat(void) const { return m_dataFormat; }
+    uint32_t BitCount(void) const;
+
+    std::string NextString(void) const;
+    void SetNextString(std::string nextString);
+
+    void SetColor(Color_t color) { m_color = color; }
+    Color_t Color(void)  const{ return m_color; }
+
+    inline PktParserCfgNode* Next(void)  const{ return m_pNextNode; }
+    inline PktParserCfgNode* LengthNode(void) const { return m_pLengthNode; }
+    PktParserCfgNode * SetNext(PktParserCfgNode *pNext);
+    void SetLengthNode(PktParserCfgNode *pLengthNode);
+
+    std::string LengthString(void)  const{ return m_lengthString; };
+
+    void SetDefaultValue(std::string defaultValueStr);
+    PktDataValue DefaultValue(void)  const{ return m_defaultValue;  }
+};
+
+#endif

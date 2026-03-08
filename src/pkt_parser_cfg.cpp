@@ -25,6 +25,7 @@
 
 #include "pkt_parser_cfg.h"
 
+#include "common.h"
 #include <string>
 #include <iostream>
 #include <algorithm>
@@ -37,10 +38,27 @@ PktParserCfg::PktParserCfg()
     Clear();
 }
 
+PktParserCfgNode * PktParserCfg::Start(void)
+{
+    ResetIndices();
+    return m_pStartNode;
+}
+
+void PktParserCfg::ResetIndices(void)
+{
+    for(auto it: m_allNodes)
+    {
+        it->ResetIndex();
+    }
+}
+
+
 void PktParserCfg::SetStart(PktParserCfgNode *pStartNode)
 {
     m_pStartNode = pStartNode;
 }
+
+
 
 
 PktParserCfgFormat* PktParserCfg::ParseFormat(XMLElement *pFormatNode)
@@ -424,8 +442,8 @@ int PktParserCfg::ProcessConfig(void)
                     return -1;
                 }
 
-                PktDataValue compareValue(pFieldPtr->DataType(),
-                    pFieldPtr->DataFormat(), pFieldPtr->LengthBits());
+                PktDataValue compareValue(pFieldPtr);
+
 
                 if(0 != compareValue.FromString(pDecisionPtr->CompareValueStr()))
                 {
@@ -452,14 +470,19 @@ int PktParserCfg::ProcessConfig(void)
     return 0;
 }
 
-
 PktParserCfgField * PktParserCfg::FindFieldByName(std::string name)
 {
     for(PktParserCfgNode * pNode : m_allNodes)
     {
         if(PktParserCfgField * pField = dynamic_cast<PktParserCfgField *>(pNode))
         {
-            if(pField->FullName() == name)
+            std::string cmp1 = name;
+            std::string cmp2 = pField->FullName();
+
+            removeSubscripts(cmp1);
+            removeSubscripts(cmp2);
+
+            if(cmp1 == cmp2)
             {
                 return pField;
             }
@@ -474,7 +497,18 @@ PktParserCfgNode * PktParserCfg::FindNodeByName(std::string name)
 {
     for(PktParserCfgNode * pNode : m_allNodes)
     {
-        if(pNode->FullName() == name)
+        if(name=="mpls[0].label")
+        {
+            static int bob=2;
+            bob+=2;
+        }
+        std::string cmp1 = name;
+        std::string cmp2 = pNode->FullName();
+
+        removeSubscripts(cmp1);
+        removeSubscripts(cmp2);
+
+        if(cmp1 == cmp2)
         {
             return pNode;
         }

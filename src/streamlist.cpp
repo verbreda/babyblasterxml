@@ -202,45 +202,31 @@ int StreamItem::Compare(std::string fieldName, StreamItem &other)
         }
     }
 
-    bool val1Valid = true;
-    bool val2Valid = true;
+    PktDataValue val1;
+    PktDataValue val2;
 
     PktData *pData1 = LastPktData();
-    if(pData1 == nullptr)
+    if(pData1 != nullptr)
     {
-        val1Valid = false;
+        if(pData1->count(fieldName)>0)
+        {
+            val1 = pData1->at(fieldName);
+        }
     }
     PktData *pData2 = other.LastPktData();
-    if(pData2 == nullptr)
+    if(pData2 != nullptr)
     {
-        val2Valid = false;
+        if(pData2->count(fieldName)>0)
+        {
+            val2 = pData2->at(fieldName);
+        }
     }
 
-    PktDataValue val1;
-    if(STATUS_OK != pData1->GetDataByKey(fieldName, val1))
-    {
-        val1Valid = false;
-    }
-    else
-    {
-        val1Valid = val1.IsValid();
-    }
-    PktDataValue val2;
-    if(STATUS_OK != pData2->GetDataByKey(fieldName, val2))
-    {
-        val2Valid = false;
-    }
-    else
-    {
-        val2Valid = val2.IsValid();
-    }
-
-
-    if((val1Valid)&&(!val2Valid))
+    if((val1.IsValid())&&(!val2.IsValid()))
     {
         return 1;
     }
-    else if((!val1Valid)&&(val2Valid))
+    else if((!val1.IsValid())&&(val2.IsValid()))
     {
         return -1;
     }

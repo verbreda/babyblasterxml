@@ -23,41 +23,54 @@
  ******************************************************************************/
 
 #include "pkt_data_value.h"
-
+#include "pkt_parser_cfg_node.h"
+#include "pkt_parser_cfg_field.h"
 #include <cstring>
 #include <iostream>
 #include <iomanip>
 
 #include "mpls_label.h"
 
+PktDataValue::PktDataValue()
+{
+    m_pSchemaNode = NULL;
+    m_pBuffer = NULL;
+    m_bitOffset = 0;
+    m_bitCount = 0;
+    m_isValid = false;
+}
 
-PktDataValue::PktDataValue(void) :
-    m_pBuffer(NULL), m_bitOffset(0), m_bitCount(0),
-    m_dataType(DataTypeUnknown), m_dataFormat(DataFormatUnknown), m_isValid(false)
+PktDataValue::PktDataValue(const PktParserCfgField *pSchemaNode) :
+    m_pSchemaNode(pSchemaNode),
+    m_pBuffer(NULL), m_bitOffset(0), m_isValid(false)
+{
+    m_bitCount = pSchemaNode->BitCount();
+}
+
+PktDataValue::PktDataValue(const PktParserCfgField *pSchemaNode,
+    const uint8_t *pBuffer,
+    uint32_t bitOffset, uint32_t bitCount):
+    m_pSchemaNode(pSchemaNode),
+    m_pBuffer(pBuffer), m_bitOffset(bitOffset),
+    m_bitCount(bitCount), m_isValid(true)
 {
 }
 
-PktDataValue::PktDataValue(const uint8_t *pBuffer,
-    uint32_t bitOffset, uint32_t bitCount,
-    DataType_t type, DataFormat_t format) :
-    m_pBuffer(pBuffer), m_bitOffset(bitOffset), m_bitCount(bitCount),
-    m_dataType(type), m_dataFormat(format), m_isValid(true)
-{
-}
 
-
-PktDataValue::PktDataValue(uint32_t valUnsigned, uint32_t bitCount,
-    DataType_t type, DataFormat_t format) :
-    m_pBuffer(NULL), m_bitOffset(0), m_bitCount(bitCount),
-    m_dataType(type), m_dataFormat(format), m_isValid(true)
+PktDataValue::PktDataValue(const PktParserCfgField *pSchemaNode,
+    uint32_t valUnsigned) :
+    m_pSchemaNode(pSchemaNode),
+    m_pBuffer(NULL), m_bitOffset(0), m_isValid(true)
 {
-    uint32_t bytesNeeded = (bitCount + 7) / 8;
+    m_bitCount = pSchemaNode->BitCount();
+
+    uint32_t bytesNeeded = (m_bitCount + 7) / 8;
     m_pBuffer = new uint8_t[bytesNeeded];
     memset((void*)m_pBuffer, 0, bytesNeeded);
 
-    for(uint32_t i = 0; i < bitCount; i++)
+    for(uint32_t i = 0; i < m_bitCount; i++)
     {
-        if(valUnsigned & (1 << (bitCount - 1 - i)))
+        if(valUnsigned & (1 << (m_bitCount - 1 - i)))
         {
             BitSet((uint8_t*)m_pBuffer, i);
         }
@@ -66,25 +79,15 @@ PktDataValue::PktDataValue(uint32_t valUnsigned, uint32_t bitCount,
 }
 
 
-
-
-PktDataValue::PktDataValue(
-    DataType_t type, DataFormat_t format, uint32_t bitCount) :
-    m_pBuffer(NULL), m_bitOffset(0), m_bitCount(bitCount),
-    m_dataType(type), m_dataFormat(format), m_isValid(false)
-{
-}
-
-
 bool PktDataValue::operator==(const PktDataValue& other) const
 {
-    if(m_dataType != other.m_dataType)
+    if(Schema() != other.Schema())
     {
         return false;
     }
 
-    if(BitCompare(m_pBuffer, m_bitOffset,
-        other.m_pBuffer, other.BitOffset(),  m_bitCount) != 0)
+    if(BitCompare(m_pBuffer, BitOffset(),
+        other.m_pBuffer, other.BitOffset(),  Schema()->BitCount()) != 0)
     {
         return false;
     }
@@ -100,27 +103,22 @@ bool PktDataValue::operator!=(const PktDataValue& other) const
 bool PktDataValue::operator<=(const PktDataValue& other) const
 {
     return (BitCompare(m_pBuffer, m_bitOffset,
-        other.m_pBuffer, other.m_bitOffset, m_bitCount) <= 0);
+        other.m_pBuffer, other.m_bitOffset, Schema()->BitCount()) <= 0);
 }
 bool PktDataValue::operator>=(const PktDataValue& other) const
 {
     return (BitCompare(m_pBuffer, m_bitOffset,
-        other.m_pBuffer, other.m_bitOffset, m_bitCount) >= 0);
+        other.m_pBuffer, other.m_bitOffset, Schema()->BitCount()) >= 0);
 }
 bool PktDataValue::operator<(const PktDataValue& other) const
 {
     return (BitCompare(m_pBuffer, m_bitOffset,
-        other.m_pBuffer, other.m_bitOffset, m_bitCount) < 0);
+        other.m_pBuffer, other.m_bitOffset, Schema()->BitCount()) < 0);
 }
 bool PktDataValue::operator>(const PktDataValue& other) const
 {
     return (BitCompare(m_pBuffer, m_bitOffset,
-        other.m_pBuffer, other.m_bitOffset, m_bitCount) > 0);
-}
-
-void PktDataValue::SetFormat(DataFormat_t format)
-{
-    m_dataFormat = format;
+        other.m_pBuffer, other.m_bitOffset, Schema()->BitCount()) > 0);
 }
 
 
@@ -158,7 +156,7 @@ static void BitCopy(const uint8_t* src, uint32_t srcBitOffset,
 uint32_t PktDataValue::ToU32(void) const
 {
     uint32_t bitPos = m_bitOffset;
-    uint32_t noBits = m_bitCount;
+    uint32_t noBits = Schema()->BitCount();
     uint32_t result = 0;
 
     while (noBits)
@@ -178,7 +176,7 @@ uint32_t PktDataValue::ToU32(void) const
 int32_t PktDataValue::ToS32(void) const
 {
     uint32_t bitPos = m_bitOffset;
-    uint32_t noBits = m_bitCount;
+    uint32_t noBits = Schema()->BitCount();
     int32_t result  = 0;
     bool isNegative = BitIsSet(m_pBuffer, bitPos++);
     while (noBits)
@@ -205,25 +203,27 @@ int32_t PktDataValue::ToS32(void) const
 
 uint32_t PktDataValue::ToByteArray(uint8_t * pBuffer, uint32_t offsetBits) const
 {
-    if((offsetBits % 8 == 0) && (m_bitOffset % 8 == 0) && (m_bitCount % 8 == 0))
+    assert((BitCount() + offsetBits) / 8 <= 2000);
+
+    if((offsetBits % 8 == 0) && (m_bitOffset % 8 == 0) && (Schema()->BitCount() % 8 == 0))
     {
         // Byte aligned copy
         uint32_t byteOffsetSrc = m_bitOffset / 8;
         uint32_t byteOffsetDst = offsetBits / 8;
-        uint32_t byteCount = m_bitCount / 8;
+        uint32_t byteCount = Schema()->BitCount() / 8;
         memcpy(&pBuffer[byteOffsetDst], &m_pBuffer[byteOffsetSrc], byteCount);
-        return offsetBits + m_bitCount;
+        return offsetBits + Schema()->BitCount();
     }
     else
     {
         BitCopy(m_pBuffer, m_bitOffset,
             pBuffer, offsetBits,
-            m_bitCount);
+            Schema()->BitCount());
     }
 
 
 
-    return offsetBits + m_bitCount;
+    return offsetBits + Schema()->BitCount();
 }
 
 MACAddress PktDataValue::ToMacAddress(void) const
@@ -263,13 +263,13 @@ std::string PktDataValue::ToString(void) const
 int PktDataValue::FromString(std::string str)
 {
     uint32_t allocationSizeB;
-    if(m_bitCount == 0)
+    if(Schema()->BitCount() == 0)
     {
         allocationSizeB = ETH_MAX_PKT_LEN_B;
     }
     else
     {
-        allocationSizeB = (m_bitCount + 7)/8;
+        allocationSizeB = (Schema()->BitCount() + 7)/8;
     }
 
 
@@ -277,15 +277,15 @@ int PktDataValue::FromString(std::string str)
     memset(pBuf, 0, allocationSizeB);
     m_pBuffer = pBuf;
 
-    switch(m_dataType)
+    switch(Schema()->DataType())
     {
         case DataTypeInteger:
         {
             int32_t val = std::stoi(str, nullptr, 0);
-            uint32_t leftAlignedVal = static_cast<uint32_t>(val) << (32 - m_bitCount);
+            uint32_t leftAlignedVal = static_cast<uint32_t>(val) << (32 - Schema()->BitCount());
 
             uint32_t dstBitPos = m_bitOffset;
-            for(uint32_t srcBitPos = 0; srcBitPos < m_bitCount; srcBitPos++)
+            for(uint32_t srcBitPos = 0; srcBitPos < Schema()->BitCount(); srcBitPos++)
             {
                 if(leftAlignedVal & (1 << (31 - srcBitPos)))
                 {
@@ -300,10 +300,10 @@ int PktDataValue::FromString(std::string str)
         {
             uint32_t val = std::stoul(str, nullptr, 0);
 
-            uint32_t leftAlignedVal = static_cast<uint32_t>(val) << (32 - m_bitCount);
+            uint32_t leftAlignedVal = static_cast<uint32_t>(val) << (32 - Schema()->BitCount());
 
             uint32_t dstBitPos = m_bitOffset;
-            for(uint32_t srcBitPos = 0; srcBitPos < m_bitCount; srcBitPos++)
+            for(uint32_t srcBitPos = 0; srcBitPos < Schema()->BitCount(); srcBitPos++)
             {
                 if(leftAlignedVal & (1 << (31 - srcBitPos)))
                 {
@@ -349,7 +349,7 @@ int PktDataValue::FromString(std::string str)
 
         case DataTypeByteArray:
         {
-            if(m_dataFormat == DataFormatHex)
+            if(Schema()->DataFormat() == DataFormatHex)
             {
                 strRemoveNonHex(str);
             }
@@ -358,12 +358,14 @@ int PktDataValue::FromString(std::string str)
             uint32_t strLen = str.length();
             uint32_t strByteCnt = strLen / 2;
 
-            if(m_bitCount == 0)
+            uint32_t bitCount = Schema()->BitCount();
+
+            if(bitCount == 0)
             {
-                m_bitCount = strByteCnt * 8;
+                bitCount = strByteCnt * 8;
             }
 
-            uint32_t byteCnt = (m_bitCount + 7) / 8;
+            uint32_t byteCnt = (bitCount + 7) / 8;
             uint32_t byteOffset = m_bitOffset / 8;
 
             if(strByteCnt > byteCnt)
@@ -403,33 +405,33 @@ std::ostream& operator<<(std::ostream& os, const PktDataValue& val)
     DataFormatMplsLabel
     */
 
-    if(val.m_dataFormat == DataFormatHidden)
+    if(val.Schema()->DataFormat() == DataFormatHidden)
     {
         return os;
     }
 
-    switch(val.m_dataType)
+    switch(val.Schema()->DataType())
     {
         case DataTypeInteger:
-        if(val.m_dataFormat == DataFormatDec)
+        if(val.Schema()->DataFormat() == DataFormatDec)
         {
             os << std::dec << val.ToS32();
         }
         else
         {
-            uint32_t byteWidth = (val.BitCount()+7)/8;
+            uint32_t byteWidth = (val.Schema()->BitCount()+7)/8;
             os << "0x"  << std::setfill('0') << std::setw(byteWidth*2) << std::hex << val.ToS32();
         }
         break;
 
         case DataTypeUnsigned:
-        if(val.m_dataFormat == DataFormatDec)
+        if(val.Schema()->DataFormat() == DataFormatDec)
         {
             os << std::dec << val.ToU32();
         }
         else
         {
-            uint32_t byteWidth = (val.BitCount()+7)/8;
+            uint32_t byteWidth = (val.Schema()->BitCount()+7)/8;
             os << "0x"  << std::setfill('0') << std::setw(byteWidth*2) << std::hex << val.ToU32();
         }
         break;
@@ -451,7 +453,7 @@ std::ostream& operator<<(std::ostream& os, const PktDataValue& val)
         case DataTypeByteArray:
         {
             uint8_t byteOffset = ((val.m_bitOffset + 7)/8);
-            uint8_t byteCnt = ((val.m_bitCount + 7)/8);
+            uint8_t byteCnt = ((val.Schema()->BitCount() + 7)/8);
             HexDump(&val.m_pBuffer[byteOffset], byteCnt, os);
         }
         break;
@@ -613,4 +615,21 @@ DataFormat_t DataTypeDefaultFormat(DataType_t dataType)
     default:
         return DataFormatHidden;
     }
+}
+
+
+
+bool PktDataValue::IsValid(void) const
+{
+    return m_isValid;
+}
+
+uint32_t PktDataValue::BitOffset(void) const
+{
+    return m_bitOffset;
+}
+
+uint32_t PktDataValue::BitCount(void) const
+{
+    return m_bitCount;
 }

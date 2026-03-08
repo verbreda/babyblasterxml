@@ -1,9 +1,9 @@
-<format name="mpls">
+<format name="mpls[]">
     <field name="label" type="unsigned" format="dec" lengthBits="20" hash="true" />
     <field name="exp" type="unsigned" format="dec" lengthBits="3" hash="true" />
     <field name="s" type="unsigned" format="dec" lengthBits="1" />
     <field name="ttl" type="unsigned" format="dec" lengthBits="8" />
-    
+
     <decision name="IsBottomOfStack" compareField="mpls.s"
         compareValue="1" trueNext="ipv4" falseNext="mpls" />
 </format>

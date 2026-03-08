@@ -31,6 +31,9 @@
 #include <tinyxml2.h>
 using namespace tinyxml2;
 
+#include "pkt_parser_cfg_format.h"
+#include "pkt_parser_cfg_decision.h"
+#include "pkt_parser_cfg_field.h"
 
 class PktParserCfg
 {
@@ -47,9 +50,9 @@ class PktParserCfg
     void Clear(void);
 
 
-    inline PktParserCfgNode * Start(void) { return m_pStartNode; }
-
+    PktParserCfgNode * Start(void);
     void SetStart(PktParserCfgNode * pStartNode);
+    void ResetIndices(void);
 
     private:
     PktParserCfgFormat* ParseFormat(XMLElement *pFormatNode);

@@ -153,8 +153,6 @@ void PageRaw::DrawData()
             SetThemeColor(THEME_COLOR_OLD_FG, THEME_COLOR_PRIMARY_BG);
         }
 
-        PktDataValue tmpVal;
-
 
         mvwprintw(m_pWin, row, COL_START_IF, "%s",
             pPkt->StringAt("src-port-idx").c_str());

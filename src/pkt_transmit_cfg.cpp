@@ -112,7 +112,7 @@ int PktTransmitCfg::LoadFile(PktParserCfg *pParserCfg, std::string filePath)
 
             if(PktParserCfgField* pFieldPtr = dynamic_cast<PktParserCfgField*>(pNode))
             {
-                PktDataValue val(pFieldPtr->DataType(), pFieldPtr->DataFormat(), pFieldPtr->LengthBits());
+                PktDataValue val(pFieldPtr);
                 if(0 != val.FromString(fieldValueStr))
                 {
                     std::cerr << "ERROR: could not parse field value " << fieldValueStr <<
@@ -120,7 +120,7 @@ int PktTransmitCfg::LoadFile(PktParserCfg *pParserCfg, std::string filePath)
                     return 1;
                 }
 
-                pPktTxData->insert(KeyValuePair(fieldNameStr, val), false);
+                pPktTxData->insert(val);
             }
             else
             {

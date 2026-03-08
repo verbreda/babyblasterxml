@@ -25,22 +25,20 @@
 #ifndef PKTDATA_H
 #define PKTDATA_H
 
+#include <orderedhashmap.h>
 #include <string>
-#include <map>
-#include <vector>
 
 #include <iostream>
-
-
 #include "pkt_data_value.h"
 
-typedef std::pair<std::string, PktDataValue> KeyValuePair;
+class PktParserCfgNode;
 
-class PktData
+typedef std::ordered_hash_map<std::string, PktDataValue> PktDataMap;
+
+
+class PktData : public PktDataMap
 {
     uint32_t m_srcPort;
-    std::map<std::string, PktDataValue> m_indexedValues;
-    std::vector<KeyValuePair> m_orderedValues;
 
     std::size_t m_hash = 0;
 
@@ -62,7 +60,8 @@ class PktData
 
     void clear(void);
 
-    void insert(KeyValuePair p, bool isHashed);
+
+    void insert(PktDataValue pktDataVal);
 
     std::string StringAt(std::string key);
 
@@ -70,36 +69,6 @@ class PktData
         return m_hash;
     }
 
-    std::size_t size(void) {
-        return m_orderedValues.size();
-    }
-
-    KeyValuePair operator[](std::size_t index) {
-        // Add bounds checking and error handling as needed
-        if (index >= m_orderedValues.size()) {
-            throw std::out_of_range("Index out of bounds");
-        }
-        return m_orderedValues[index];
-    }
-
-    PktDataValue at(std::size_t index) {
-        // Add bounds checking and error handling as needed
-        if (index >= m_orderedValues.size()) {
-            throw std::out_of_range("Index out of bounds");
-        }
-        return m_orderedValues[index].second;
-    }
-
-
-    Status_t GetDataByKey(std::string key, PktDataValue &value);
-
-    using iterator = std::vector<KeyValuePair>::iterator;
-    using const_iterator = std::vector<KeyValuePair>::const_iterator;
-
-    iterator begin() { return m_orderedValues.begin(); }
-    iterator end() { return m_orderedValues.end(); }
-    const_iterator begin() const { return m_orderedValues.begin(); }
-    const_iterator end() const { return m_orderedValues.end(); }
 
     std::string ToString(void);
 

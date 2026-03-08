@@ -2,10 +2,14 @@
     <field name="eth.dst-mac" value="01-00-5E-00-00-01" />
     <field name="eth.src-mac" value="00-00-00-00-00-00" />
     <field name="eth.typelen" value="0x8847" />
-    <field name="mpls.label" value="100" />
-    <field name="mpls.exp" value="0" />
-    <field name="mpls.s" value="1" />
-    <field name="mpls.ttl" value="64" />
+    <field name="mpls[0].label" value="100" />
+    <field name="mpls[0].exp" value="0" />
+    <field name="mpls[0].s" value="0" />
+    <field name="mpls[0].ttl" value="64" />
+    <field name="mpls[1].label" value="101" />
+    <field name="mpls[1].exp" value="0" />
+    <field name="mpls[1].s" value="1" />
+    <field name="mpls[1].ttl" value="64" />
     <field name="ipv4.protocol" value="17" />
     <field name="ipv4.src-address" value="192.168.1.1" />
     <field name="ipv4.dst-address" value="239.0.0.1" />

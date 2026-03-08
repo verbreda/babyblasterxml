@@ -186,3 +186,28 @@ void strRemoveNonHex(std::string& str) {
         return !std::isxdigit(c);
     }), str.end());
 }
+
+
+bool ends_with(std::string_view str, std::string_view suffix) {
+    return str.size() >= suffix.size() && str.compare(str.size() - suffix.size(), suffix.size(), suffix) == 0;
+}
+
+
+void replaceAll(std::string& str, const std::string& from, const std::string& to) {
+    if(from.empty())
+        return;
+    size_t start_pos = 0;
+    while((start_pos = str.find(from, start_pos)) != std::string::npos) {
+        str.replace(start_pos, from.length(), to);
+        // Advance our position in the string past the replacement
+        start_pos += to.length();
+    }
+}
+
+#include <regex>
+
+void removeSubscripts(std::string& str)
+{
+    std::regex subscripts("\[[0-9]+]");
+    str = std::regex_replace(str, subscripts, "");
+}

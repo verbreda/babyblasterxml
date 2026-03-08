@@ -65,9 +65,7 @@ PktData * PktParser::ParsePkt(PktParserCfg *pParserCfg,
 
             if (pFieldPtr->LengthString() != "")
             {
-                PktDataValue val;
-                if(STATUS_OK != pPktData->GetDataByKey(
-                     pFieldPtr->LengthString(), val))
+                if(pPktData->count(pFieldPtr->LengthString()) == 0)
                 {
                     std::cerr << "ERROR: length field "
                          << pFieldPtr->LengthString()
@@ -76,23 +74,29 @@ PktData * PktParser::ParsePkt(PktParserCfg *pParserCfg,
                     return NULL;
                 }
 
-                PktParserCfgField *pLengthFieldPtr =
-                    dynamic_cast<PktParserCfgField *>(pFieldPtr->LengthNode());
-
-                if (!pLengthFieldPtr)
+                if(pFieldPtr->LengthNode()->NodeType() != PktParserCfgNodeTypeField)
                 {
-                    std::cerr << "ERROR: invalid length field node for field "
+                    std::cerr << "ERROR: length node "
+                         << pFieldPtr->LengthString()
+                         << " is not a field node for field "
                          << pFieldPtr->FullName() << std::endl;
                     return NULL;
                 }
-                else if (pLengthFieldPtr->DataType() != DataTypeUnsigned)
+
+                PktParserCfgField *pLengthFieldPtr =
+                    dynamic_cast<PktParserCfgField *>(pFieldPtr->LengthNode());
+
+
+                if(pLengthFieldPtr->DataType() != DataTypeUnsigned)
                 {
                     std::cerr << "ERROR: length node field "
-                         << pLengthFieldPtr->FullName()
-                         << " is not of type unsigned" << std::endl;
+                         << pFieldPtr->LengthString()
+                         << " is not of type unsigned for field "
+                         << pFieldPtr->FullName() << std::endl;
                     return NULL;
                 }
 
+                PktDataValue val = pPktData->at(pFieldPtr->LengthString());
                 uint32_t valUnsigned = val.ToU32();
 
                 if (pFieldPtr->LengthString() == "ipv4.ihl")
@@ -111,16 +115,14 @@ PktData * PktParser::ParsePkt(PktParserCfg *pParserCfg,
             }
             else
             {
-                lengthBits = pFieldPtr->LengthBits();
+                lengthBits = pFieldPtr->BitCount();
             }
 
-            PktDataValue pktData(pPktData->RawPkt(),
-                totalBitOffset, lengthBits,
-                pFieldPtr->DataType(),
-                pFieldPtr->DataFormat());
+            PktDataValue pktData(pFieldPtr, pPktData->RawPkt(),
+                totalBitOffset, lengthBits);
 
-            pPktData->insert(
-                KeyValuePair(pFieldPtr->FullName(), pktData), pFieldPtr->IsHashed());
+            pPktData->insert(pktData);
+
 
             totalBitOffset += lengthBits;
             pNode = pFieldPtr->Next();
@@ -130,17 +132,15 @@ PktData * PktParser::ParsePkt(PktParserCfg *pParserCfg,
         {
             if (pDecisionPtr->CompareFieldStr() != "")
             {
-                PktDataValue val;
-
-                if(STATUS_OK != pPktData->GetDataByKey(
-                     pDecisionPtr->CompareFieldStr(), val))
+                if(pPktData->count(pDecisionPtr->CompareFieldStr()) == 0)
                 {
-                    std::cerr << "ERROR: decision compare field "
+                    std::cerr << "ERROR: decision compare data "
                          << pDecisionPtr->CompareFieldStr()
                          << " not found" << std::endl;
                     return NULL;
                 }
 
+                PktDataValue val = pPktData->at(pDecisionPtr->CompareFieldStr());
                 if (val == pDecisionPtr->CompareValue())
                 {
                     pNode = pDecisionPtr->TrueNext();

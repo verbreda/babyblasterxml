@@ -36,6 +36,8 @@
 #include "ipv6_address.h"
 #include "colors.h"
 
+#include "pkt_parser_cfg_node.h"
+
 enum DataType_t
 {
     DataTypeUnknown,
@@ -60,38 +62,35 @@ enum DataFormat_t
 };
 
 
+class PktParserCfgField;
 
 class PktDataValue
 {
+    const PktParserCfgField *m_pSchemaNode;
     const uint8_t * m_pBuffer;
     uint32_t m_bitOffset;
     uint32_t m_bitCount;
-    DataType_t m_dataType;
-    DataFormat_t m_dataFormat;
     bool m_isValid = false;
+
+
 
 
     public:
     PktDataValue();
+    PktDataValue(const PktParserCfgField *pSchemaNode);
 
-    PktDataValue(const uint8_t *pBuffer,
-        uint32_t bitOffset, uint32_t bitCount,
-        DataType_t type, DataFormat_t format = DataFormatDec);
+    PktDataValue(const PktParserCfgField *pSchemaNode,
+        const uint8_t *pBuffer,
+        uint32_t bitOffset, uint32_t bitCount);
+
+    PktDataValue(const PktParserCfgField *pSchemaNode, uint32_t valUnsigned);
 
 
-    PktDataValue(uint32_t valUnsigned, uint32_t bitCount,
-        DataType_t type, DataFormat_t format);
+    bool IsValid(void) const;
+    uint32_t BitOffset(void) const;
+    uint32_t BitCount(void) const;
 
-    PktDataValue(DataType_t type, DataFormat_t format, uint32_t bitCount);
-
-    bool IsValid(void) const { return m_isValid; }
-
-    DataType_t DataType(void) const { return m_dataType; }
-    DataFormat_t DataFormat(void) const { return m_dataFormat; }
-    uint32_t BitOffset(void) const { return m_bitOffset; }
-    uint32_t BitCount(void) const  { return m_bitCount; }
-
-    void SetFormat(DataFormat_t format);
+    const PktParserCfgField * Schema(void) const { return m_pSchemaNode; }
 
     bool operator==(const PktDataValue&) const;
     bool operator!=(const PktDataValue& other) const;
@@ -113,91 +112,6 @@ class PktDataValue
     friend std::ostream& operator<<(std::ostream& os, const PktDataValue& val);
 };
 
-
-namespace std {
-    template <>
-    struct hash<PktDataValue> {
-        std::size_t operator()(const PktDataValue& v) const noexcept {
-            size_t h = std::hash<uint32_t>{}(v.BitCount());
-
-            switch(v.DataType())
-            {
-                case DataTypeInteger:
-                    hash_combine(h, v.ToS32());
-                    break;
-                case DataTypeUnsigned:
-                    hash_combine(h, v.ToU32());
-                    break;
-                case DataTypeMacAddr:
-                    hash_combine(h, v.ToMacAddress());
-                    break;
-                case DataTypeIpv4Addr:
-                    hash_combine(h, v.ToIPv4Address());
-                    break;
-                case DataTypeIpv6Addr:
-                    hash_combine(h, v.ToIPv6Address());
-                    break;
-                case DataTypeByteArray:
-                    //TODO
-                    //hash_combine(h, v.ToMacAddress());
-                    break;
-                default:
-                    break;
-            }
-
-            return h;
-        }
-    };
-
-    template <>
-    struct hash<MACAddress> {
-        std::size_t operator()(const MACAddress& v) const noexcept {
-
-            uint8_t byteArray[MAC_ADDRESS_SIZE];
-            v.ToByteArray(byteArray);
-            size_t h = std::hash<uint8_t>{}(byteArray[0]);
-
-            for(uint32_t i = 1; i < MAC_ADDRESS_SIZE; i++)
-            {
-                hash_combine(h, byteArray[i]);
-            }
-
-            return h;
-        }
-    };
-    template <>
-    struct hash<IPv4Address> {
-        std::size_t operator()(const IPv4Address& v) const noexcept {
-
-            uint8_t byteArray[IPV4_ADDRESS_SIZE];
-            v.ToByteArray(byteArray);
-            size_t h = std::hash<uint8_t>{}(byteArray[0]);
-
-            for(uint32_t i = 1; i < IPV4_ADDRESS_SIZE; i++)
-            {
-                hash_combine(h, byteArray[i]);
-            }
-
-            return h;
-        }
-    };
-    template <>
-    struct hash<IPv6Address> {
-        std::size_t operator()(const IPv6Address& v) const noexcept {
-
-            uint8_t byteArray[IPV6_ADDRESS_SIZE];
-            v.ToByteArray(byteArray);
-            size_t h = std::hash<uint8_t>{}(byteArray[0]);
-
-            for(uint32_t i = 1; i < IPV6_ADDRESS_SIZE; i++)
-            {
-                hash_combine(h, byteArray[i]);
-            }
-
-            return h;
-        }
-    };
-}
 
 
 constexpr std::string_view DataTypeToString(DataType_t dataType);
