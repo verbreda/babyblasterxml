@@ -53,7 +53,6 @@ Data::Data()
 {
     m_isRunning = true;
     m_isPaused = false;
-    m_showWireStats = false;
     m_showPortNames = true;
     m_enableMouse = true;
 
@@ -85,35 +84,6 @@ void Data::LoadInterfaces()
     Ports.SetTxCallback(transmitCallback, this);
 }
 
-void Data::SetWireStats()
-{
-    m_showWireStats = true;
-}
-
-void Data::SetDataStats()
-{
-    m_showWireStats = false;
-}
-
-bool Data::IsWireStats()
-{
-    return m_showWireStats;
-}
-
-bool Data::IsMouseEnabled(void)
-{
-    return m_enableMouse;
-}
-
-void Data::SetMouseEnabled(void)
-{
-    m_enableMouse = true;
-}
-void Data::SetMouseDisabled(void)
-{
-    m_enableMouse = false;
-}
-
 void transmitCallback(PortPCAP *pPort, void * pRef, uint8_t *pPacket, uint32_t packetLen)
 {
     Data *pData = (Data*)pRef;
@@ -137,19 +107,14 @@ void captureCallback([[maybe_unused]]PortPCAP *pPort, [[maybe_unused]]void * pRe
 }
 
 
-bool Data::IsMACMe(MACAddress mac)
+bool Data::IsMACMe(const MACAddress& mac) const
 {
     return Ports.IsMACMe(mac);
 }
 
-bool Data::IsIPv4Me(IPv4Address ipv4)
+bool Data::IsIPv4Me(const IPv4Address& ipv4) const
 {
     return Ports.IsIPv4Me(ipv4);
-}
-
-bool Data::IsRunning(void)
-{
-    return m_isRunning;
 }
 
 void Data::StopThreads(void)
@@ -167,16 +132,6 @@ void Data::UpdateStats()
         TxStats.UpdateBandwidth(3000);
         Streams.UpdateStats();
     }
-}
-
-bool Data::IsPaused()
-{
-    return m_isPaused;
-}
-
-void Data::Pause()
-{
-    m_isPaused = !m_isPaused;
 }
 
 namespace fs = std::filesystem;

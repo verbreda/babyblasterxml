@@ -3,22 +3,22 @@ The MIT License (MIT)
 
 Copyright (c) 2019 David Verbree
 
-Permission is hereby granted, free of charge, to any person obtaining a copy of 
-this software and associated documentation files (the "Software"), to deal in 
-the Software without restriction, including without limitation the rights to 
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
 use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
-the Software, and to permit persons to whom the Software is furnished to do so, 
+the Software, and to permit persons to whom the Software is furnished to do so,
 subject to the following conditions:
 
-The above copyright notice and this permission notice shall be included in all 
+The above copyright notice and this permission notice shall be included in all
 copies or substantial portions of the Software.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR 
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, 
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE 
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER 
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, 
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE 
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
@@ -39,7 +39,7 @@ class PortList : public std::vector<PortPCAP*>
     uint32_t m_selectedIdx;
 
     public:
-    
+
     explicit PortList();
     virtual ~PortList();
 
@@ -51,11 +51,11 @@ class PortList : public std::vector<PortPCAP*>
     void CloseAll();
 
     uint32_t SelectedIdx() { return m_selectedIdx; }
-    void SetSelectedIdx(uint32_t selectedIdx) 
-    { 
+    void SetSelectedIdx(uint32_t selectedIdx)
+    {
         if(selectedIdx < size())
         {
-            m_selectedIdx = selectedIdx; 
+            m_selectedIdx = selectedIdx;
         }
     }
 
@@ -72,22 +72,22 @@ class PortList : public std::vector<PortPCAP*>
         m_selectedIdx = size()-1;
     }
 
-    void LineUp() 
-    { 
-        m_selectedIdx = 
+    void LineUp()
+    {
+        m_selectedIdx =
             (m_selectedIdx > 0) ?
             m_selectedIdx - 1 :
             0;
     }
-    void LineDown() 
-    { 
-        m_selectedIdx = 
+    void LineDown()
+    {
+        m_selectedIdx =
             (m_selectedIdx + 1 < size()) ?
             m_selectedIdx + 1 :
             size() - 1;
     }
 
-    bool IsMACMe(MACAddress mac)
+    bool IsMACMe(const MACAddress& mac) const
     {
         for(auto it = begin(); it != end(); it++)
         {
@@ -98,7 +98,7 @@ class PortList : public std::vector<PortPCAP*>
         }
         return false;
     }
-    bool IsIPv4Me(IPv4Address ip)
+    bool IsIPv4Me(const IPv4Address& ip) const
     {
         for(auto it = begin(); it != end(); it++)
         {

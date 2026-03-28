@@ -399,7 +399,7 @@ void Pages::DrawModeBar()
 }
 
 
-bool Pages::OnMouseEvent(MEVENT event)
+bool Pages::OnMouseEvent(const MEVENT& event)
 {
     if(m_data.IsMouseEnabled())
     {
@@ -492,7 +492,14 @@ bool Pages::OnKeyPress(int ch)
             break;
 
             case 'p':
-            m_data.Pause();
+            if(m_data.IsPaused())
+            {
+                m_data.Resume();
+            }
+            else
+            {
+                m_data.Pause();
+            }
             break;
 
             default:
@@ -647,7 +654,7 @@ void Pages::ChangePage(uint32_t newpage)
 }
 
 
-void Pages::ChangePage(std::string name)
+void Pages::ChangePage(const std::string& name)
 {
     for(uint32_t idx = 0; idx < m_pages.size(); ++idx)
     {

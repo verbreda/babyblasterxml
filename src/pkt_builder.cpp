@@ -146,7 +146,7 @@ PktParserCfgNode * PktBuilder::BuildFormatNode(PktParserCfgNode *pNode)
     }
     else
     {
-        std::cerr << "ERROR: converted node to format type: " << pNode << std::endl;
+        std::cerr << "ERROR: converted node to format type: " << pNode->FullName() << std::endl;
     }
     return pNextNode;
 }
@@ -188,7 +188,7 @@ PktParserCfgNode * PktBuilder::BuildDecisionNode(PktParserCfgNode *pNode, PktDat
     }
     else
     {
-        std::cerr << "ERROR: converted node to decision type: " << pNode << std::endl;
+        std::cerr << "ERROR: converted node to decision type: " << pNode->FullName() << std::endl;
     }
     return pNextNode;
 }
@@ -235,7 +235,7 @@ PktParserCfgNode * PktBuilder::BuildFieldNode(PktParserCfgNode *pNode, PktData *
     }
     else
     {
-        std::cerr << "ERROR: converted node to field type: " << pNode << std::endl;
+        std::cerr << "ERROR: converted node to field type: " << pNode->FullName() << std::endl;
     }
     return pNextNode;
 }

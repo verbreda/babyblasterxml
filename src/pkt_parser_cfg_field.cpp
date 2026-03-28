@@ -56,7 +56,7 @@ PktParserCfgFormat *pFormat,
     bool isHashed,
     std::string lengthField,
     std::string nextString) :
-    PktParserCfgNode(pFormat, PktParserCfgNodeTypeFormat, name)
+    PktParserCfgNode(pFormat, PktParserCfgNodeTypeField, name)
 {
     m_dataType = DataTypeFromString(dataType);
     m_dataFormat = DataFormatFromString(dataFormat);

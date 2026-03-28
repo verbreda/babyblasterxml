@@ -12,7 +12,8 @@
     <field name="header-checksum" type="unsigned" format="hex" lengthBits="16" default="0" />
     <field name="src-address" type="ipv4-address" lengthBytes="4" hash="true" />
     <field name="dst-address" type="ipv4-address" lengthBytes="4" hash="true" />
-    <field name="options" type="unsigned" format="hex" lengthField="ipv4.ihl" />
+
+    <field name="options" type="bytearray" format="hex" default="" lengthField="ipv4.ihl" />
 
     <decision name="IsUdp" compareField="ipv4.protocol"
         compareValue="17" trueNext="udp" />
