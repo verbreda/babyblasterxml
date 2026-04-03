@@ -12,19 +12,13 @@ LIST(REMOVE_ITEM CPP_SOURCES_NO_MAIN
 
 SET(CMAKE_CXX_STANDARD 17)
 SET(CMAKE_CXX_STANDARD_REQUIRED ON)
-SET(CMAKE_CXX_FLAGS "-Wall -std=c++20")
-SET(CMAKE_CXX_FLAGS_DEBUG "-Wall -std=c++20 -g -O0 -DDEBUG" )
-SET(CMAKE_CXX_FLAGS_RELEASE "-Wall -std=c++20 -Werror -DNDEBUG" )
+SET(CMAKE_CXX_FLAGS "-Wall -Wextra -std=c++20")
+SET(CMAKE_CXX_FLAGS_DEBUG "-g -O0 -DDEBUG" )
+SET(CMAKE_CXX_FLAGS_RELEASE "-Werror -DNDEBUG" )
 SET(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 SET(CMAKE_COLOR_DIAGNOSTICS ON)
 
 add_compile_definitions(VERSION=\"${CMAKE_PROJECT_VERSION}\")
-
-if (CMAKE_BUILD_TYPE MATCHES "tests")
-	add_subdirectory(googletest-src EXCLUDE_FROM_ALL)
-  SET(CMAKE_CXX_FLAGS  "${CMAKE_CXX_FLAGS} -fprofile-arcs -ftest-coverage")
-  SET(CMAKE_EXE_LINKER_FLAGS  "${CMAKE_EXE_LINKER_FLAGS} -lgcov --coverage")
-endif()
 
 include_directories(PRIVATE src pages/src)
 add_subdirectory(pages)

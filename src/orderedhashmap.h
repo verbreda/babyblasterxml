@@ -59,7 +59,7 @@
 
         T& operator[](size_t orderedIdx)
         {
-            if(orderedIdx < 0 || orderedIdx >= m_orderedKeys.size())
+            if(orderedIdx >= m_orderedKeys.size())
             {
                 throw std::out_of_range("Ordered index out of range");
             }
@@ -68,7 +68,7 @@
 
         Key key_at(size_t orderedIdx)
         {
-            if(orderedIdx < 0 || orderedIdx >= m_orderedKeys.size())
+            if(orderedIdx >= m_orderedKeys.size())
             {
                 throw std::out_of_range("Ordered index out of range");
             }

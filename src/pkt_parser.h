@@ -37,16 +37,6 @@ class PktParser
         uint32_t srcPortIdx,
         uint8_t *pRawPkt,
         uint32_t packetLen);
-
-    static bool BitIsSet(const uint8_t *pRawPkt, uint32_t bitPos);
-    static uint32_t ExtractBitsAsU32(const uint8_t *pRawPkt,
-        uint32_t startBitPos,
-        uint32_t noBits);
-    
-
-    static int32_t ExtractBitsAsS32(const uint8_t *pRawPkt,
-        uint32_t startBitPos,
-        uint32_t noBits);
 };
 
 #endif

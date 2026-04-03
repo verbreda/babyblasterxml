@@ -260,7 +260,7 @@ void PageBase::DrawPacketDecodeView(PktData & pkt, uint32_t startRow, uint32_t r
 
     SetThemeColor(THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
 
-    uint32_t i = dataRowStartOffset;
+    std::size_t i = (std::size_t)dataRowStartOffset;
 
     for(uint32_t row = startRow; row < startRow + rowCount; row++)
     {

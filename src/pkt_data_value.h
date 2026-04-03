@@ -72,9 +72,6 @@ class PktDataValue
     uint32_t m_bitCount;
     bool m_isValid = false;
 
-
-
-
     public:
     PktDataValue();
     PktDataValue(const PktParserCfgField *pSchemaNode);
@@ -84,7 +81,6 @@ class PktDataValue
         uint32_t bitOffset, uint32_t bitCount);
 
     PktDataValue(const PktParserCfgField *pSchemaNode, uint32_t valUnsigned);
-
 
     bool IsValid(void) const;
     uint32_t BitOffset(void) const;

@@ -187,20 +187,20 @@ void PageRaw::DrawData()
                 );
 
 
-            ch.bgColor = GetConfig().GetThemeColor(THEME_COLOR_PRIMARY_BG);
-            ch.titleColor = GetConfig().GetThemeColor(THEME_COLOR_NORMAL_FG);
-            ch.axisTitleColor = GetConfig().GetThemeColor(THEME_COLOR_NORMAL_FG);
-            ch.axisColor = GetConfig().GetThemeColor(THEME_COLOR_HEADER_FG);
-            ch.dataColor = GetConfig().GetThemeColor(THEME_COLOR_HIGHLIGHTED_FG);
+            ch.SetBgColor(GetConfig().GetThemeColor(THEME_COLOR_PRIMARY_BG));
+            ch.SetTitleColor(GetConfig().GetThemeColor(THEME_COLOR_NORMAL_FG));
+            ch.SetAxisTitleColor(GetConfig().GetThemeColor(THEME_COLOR_NORMAL_FG));
+            ch.SetAxisColor(GetConfig().GetThemeColor(THEME_COLOR_HEADER_FG));
+            ch.SetDataColor(GetConfig().GetThemeColor(THEME_COLOR_HIGHLIGHTED_FG));
 
             //Draw graph
-            double wireMbps[ch.xIntervalCnt];
-            pItem->GetWireMbps(wireMbps, ch.xIntervalCnt, m_windowMS);
+            double wireMbps[ch.GetXIntervalCnt()];
+            pItem->GetWireMbps(wireMbps, ch.GetXIntervalCnt(), m_windowMS);
 
-            ch.xMaxVal = pItem->GetLastUpdateTimeMS() & 0xffff;
-            ch.xMinVal = ch.xMaxVal - m_windowMS;
-            ch.xIntervalVal = m_windowMS/10;
-            ch.Draw(m_pWin, pItem->GetLastUpdateTimeMS(), wireMbps, ch.xIntervalCnt);
+            ch.SetXMaxVal(pItem->GetLastUpdateTimeMS() & 0xffff);
+            ch.SetXMinVal(ch.GetXMaxVal() - m_windowMS);
+            ch.SetXIntervalVal(m_windowMS/10);
+            ch.Draw(m_pWin, pItem->GetLastUpdateTimeMS(), wireMbps, ch.GetXIntervalCnt());
         }
     }
     else

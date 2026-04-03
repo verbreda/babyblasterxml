@@ -429,6 +429,11 @@ std::ostream& operator<<(std::ostream& os, const PktDataValue& val)
         {
             os << std::dec << val.ToU32();
         }
+        else if(val.Schema()->DataFormat() == DataFormatMplsLabel)
+        {
+            MplsLabel mplsLabel(val.ToU32());
+            os << mplsLabel;
+        }
         else
         {
             uint32_t byteWidth = (val.Schema()->BitCount()+7)/8;
@@ -437,17 +442,17 @@ std::ostream& operator<<(std::ostream& os, const PktDataValue& val)
         break;
         case DataTypeMacAddr:
         {
-            os << val.ToMacAddress().ToString();
+            os << val.ToMacAddress();
         }
         break;
         case DataTypeIpv4Addr:
         {
-            os << val.ToIPv4Address().ToString();
+            os << val.ToIPv4Address();
         }
         break;
         case DataTypeIpv6Addr:
         {
-            os << val.ToIPv6Address().ToString();
+            os << val.ToIPv6Address();
         }
         break;
         case DataTypeByteArray:

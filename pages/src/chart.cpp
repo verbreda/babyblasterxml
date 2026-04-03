@@ -3,22 +3,22 @@ The MIT License (MIT)
 
 Copyright (c) 2023 David Verbree
 
-Permission is hereby granted, free of charge, to any person obtaining a copy of 
-this software and associated documentation files (the "Software"), to deal in 
-the Software without restriction, including without limitation the rights to 
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
 use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
-the Software, and to permit persons to whom the Software is furnished to do so, 
+the Software, and to permit persons to whom the Software is furnished to do so,
 subject to the following conditions:
 
-The above copyright notice and this permission notice shall be included in all 
+The above copyright notice and this permission notice shall be included in all
 copies or substantial portions of the Software.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR 
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, 
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE 
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER 
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, 
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE 
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
@@ -30,7 +30,7 @@ SOFTWARE.
 #define CHART_CHARS_PER_MARK 2
 
 
-void DrawMark(WINDOW *pWin, uint32_t rprev, uint32_t r, uint32_t rnext, uint32_t c)
+void Chart::DrawMark(WINDOW *pWin, uint32_t rprev, uint32_t r, uint32_t rnext, uint32_t c)
 {
     if(rprev < r)
     {
@@ -125,7 +125,7 @@ Chart::Chart(
     xTitleRow = chartTopRow + chartRows - 1;
     xLabelRow = xTitleRow - 1;
     xAxisRow = xLabelRow - 1;
-    
+
     plotBottomRow = xAxisRow - 1;
     plotRows = plotBottomRow - titleRow;
 
@@ -138,9 +138,9 @@ Chart::Chart(
     plotCols = chartLeftCol + chartCols - 1 - plotLeftCol;
     plotCenterCol = plotLeftCol + plotCols/2;
     plotCenterRow = plotBottomRow - plotRows/2;
-    
+
     yScaleRowToVal = (yIntervalCnt*yIntervalVal) / plotRows;
-    
+
     xIntervalCnt = plotCols / CHART_CHARS_PER_MARK;
 
 }
@@ -148,7 +148,7 @@ Chart::Chart(
 
 void Chart::Draw(WINDOW *pWin, uint64_t startTimeMS, double *pSeries, uint32_t seriesCnt)
 {
-    
+
     setcolor(pWin, titleColor, bgColor);
 
     //Draw graph title
@@ -168,7 +168,7 @@ void Chart::Draw(WINDOW *pWin, uint64_t startTimeMS, double *pSeries, uint32_t s
         mvwaddch(pWin, r, yTitleCol, yTitle[i]);
         r++;
     }
-    
+
     setcolor(pWin, axisColor, bgColor);
 
     //Draw y axis

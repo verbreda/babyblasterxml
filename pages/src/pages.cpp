@@ -646,7 +646,7 @@ void Pages::GuiThread(void)
 
 void Pages::ChangePage(uint32_t newpage)
 {
-    if((newpage >= 0) && (newpage < m_pages.size()))
+    if(newpage < m_pages.size())
     {
         m_pCurrentPage = m_pages[newpage];
         m_pageIdx = newpage;
