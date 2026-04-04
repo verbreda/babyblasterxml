@@ -26,57 +26,96 @@ SOFTWARE.
 #define DATA_H
 
 #include "common.h"
-#include "mac_address.h"
-#include "ipv4_address.h"
-#include "port_list.h"
-#include "streamlist.h"
-#include "loglist.h"
-#include "pktstats.h"
 #include "config.h"
+#include "ipv4_address.h"
+#include "loglist.h"
+#include "mac_address.h"
 #include "pkt_parser_cfg.h"
 #include "pkt_transmit_cfg.h"
+#include "pktstats.h"
+#include "port_list.h"
+#include "streamlist.h"
 #include <string>
 #include <vector>
 
-
 class Data
 {
-private:
+  private:
     bool m_isRunning;
     bool m_isPaused;
     bool m_showPortNames;
     bool m_enableMouse;
     std::string m_configFilePath;
 
-public:
+  public:
     Data();
     ~Data();
 
     // Configuration access
-    std::string GetConfigFilePath() const { return m_configFilePath; }
-    void SetConfigFilePath(const std::string& path) { m_configFilePath = path; }
+    std::string GetConfigFilePath() const
+    {
+        return m_configFilePath;
+    }
+
+    void SetConfigFilePath(const std::string &path)
+    {
+        m_configFilePath = path;
+    }
 
     // Interface management
     void LoadInterfaces();
 
     // Port names display
-    void SetPortNames(bool enabled) { m_showPortNames = enabled; }
-    bool IsPortNamesEnabled() const { return m_showPortNames; }
+    void SetPortNames(bool enabled)
+    {
+        m_showPortNames = enabled;
+    }
+
+    bool IsPortNamesEnabled() const
+    {
+        return m_showPortNames;
+    }
 
     // Application state
-    bool IsRunning() const { return m_isRunning; }
-    bool IsPaused() const { return m_isPaused; }
-    void Pause() { m_isPaused = true; }
-    void Resume() { m_isPaused = false; }
+    bool IsRunning() const
+    {
+        return m_isRunning;
+    }
+
+    bool IsPaused() const
+    {
+        return m_isPaused;
+    }
+
+    void Pause()
+    {
+        m_isPaused = true;
+    }
+
+    void Resume()
+    {
+        m_isPaused = false;
+    }
 
     // Mouse interaction
-    bool IsMouseEnabled() const { return m_enableMouse; }
-    void SetMouseEnabled() { m_enableMouse = true; }
-    void SetMouseDisabled() { m_enableMouse = false; }
+    bool IsMouseEnabled() const
+    {
+        return m_enableMouse;
+    }
+
+    void SetMouseEnabled()
+    {
+        m_enableMouse = true;
+    }
+
+    void SetMouseDisabled()
+    {
+        m_enableMouse = false;
+    }
 
     // Network address checking
-    bool IsMACMe(const MACAddress& mac) const;
-    bool IsIPv4Me(const IPv4Address& ipv4) const;
+    bool IsMACMe(const MACAddress &mac) const;
+    bool IsIPv4Me(const IPv4Address &ipv4) const;
 
     // Thread management
     void StopThreads();
@@ -104,6 +143,5 @@ public:
 
     void UpdateStats();
 };
-
 
 #endif

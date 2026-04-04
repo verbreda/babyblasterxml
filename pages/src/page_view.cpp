@@ -22,33 +22,33 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
-#include "draw_common.h"
 #include "page_view.h"
-#include "streamlist.h"
 #include "data.h"
+#include "draw_common.h"
+#include "streamlist.h"
 #include <string>
 
 #include "table_cfg.h"
 #include <ncurses.h>
 
-
-PageView::PageView(WINDOW *pWin, uint32_t rows, uint32_t cols, Data &data, TableConfig *pTableCfg) :
+PageView::PageView(WINDOW *pWin,
+    uint32_t rows,
+    uint32_t cols,
+    Data &data,
+    TableConfig *pTableCfg) :
     PageBase(pWin, rows, cols, data, pTableCfg->name)
 {
     m_pTableCfg = pTableCfg;
     m_viewColCount = cols;
-    m_viewRowCount = rows-5;
+    m_viewRowCount = rows - 5;
 }
-
 
 void PageView::Resize(uint32_t rows, uint32_t cols)
 {
     PageBase::Resize(rows, cols);
     m_viewColCount = cols;
-    m_viewRowCount = rows-5;
+    m_viewRowCount = rows - 5;
 }
-
-
 
 void PageView::DrawHeaders()
 {
@@ -63,107 +63,115 @@ void PageView::DrawHeaders()
         cfg.GetSelectedTheme().colors[THEME_COLOR_HEADER_FG],
         cfg.GetSelectedTheme().colors[THEME_COLOR_PRIMARY_BG]);
 
-    if(m_viewColCount <  m_pTableCfg->CalcTableWidth())
+    if (m_viewColCount < m_pTableCfg->CalcTableWidth())
     {
         mvwprintw(m_pWin, 2, 0, "Terminal too small to show table");
         return;
     }
 
-    for(uint32_t colIdx = 0; colIdx < m_pTableCfg->fieldCnt; colIdx++)
+    for (uint32_t colIdx = 0; colIdx < m_pTableCfg->fieldCnt; colIdx++)
     {
-        uint32_t indent = (m_pTableCfg->fields[colIdx].fieldWidth -
-            m_pTableCfg->fields[colIdx].header1.label.length())/2;
+        uint32_t indent =
+            (m_pTableCfg->fields[colIdx].fieldWidth -
+                m_pTableCfg->fields[colIdx].header1.label.length()) /
+            2;
 
         uint8_t fg = m_pTableCfg->fields[colIdx].header1.fgColor;
         uint8_t bg = m_pTableCfg->fields[colIdx].header1.bgColor;
-        if(fg == ColorDefault)
+        if (fg == ColorDefault)
         {
             fg = cfg.GetSelectedTheme().colors[THEME_COLOR_HEADER_FG];
         }
-        if(bg == ColorDefault)
+        if (bg == ColorDefault)
         {
             bg = cfg.GetSelectedTheme().colors[THEME_COLOR_PRIMARY_BG];
         }
         setcolor(m_pWin, fg, bg);
 
-        mvwprintw(m_pWin, row,
-            m_pTableCfg->CalcFieldStartPos(colIdx)+indent,
+        mvwprintw(m_pWin,
+            row,
+            m_pTableCfg->CalcFieldStartPos(colIdx) + indent,
             "%s",
             m_pTableCfg->fields[colIdx].header1.label.c_str());
 
-        if(m_pTableCfg->rowsPerRecord == 2)
+        if (m_pTableCfg->rowsPerRecord == 2)
         {
             fg = m_pTableCfg->fields[colIdx].header2.fgColor;
             bg = m_pTableCfg->fields[colIdx].header2.bgColor;
-            if(fg == ColorDefault)
+            if (fg == ColorDefault)
             {
                 fg = cfg.GetSelectedTheme().colors[THEME_COLOR_HEADER_FG];
             }
-            if(bg == ColorDefault)
+            if (bg == ColorDefault)
             {
                 bg = cfg.GetSelectedTheme().colors[THEME_COLOR_PRIMARY_BG];
             }
             setcolor(m_pWin, fg, bg);
 
-            uint32_t indent = (m_pTableCfg->fields[colIdx].fieldWidth -
-                m_pTableCfg->fields[colIdx].header2.label.length())/2;
+            uint32_t indent =
+                (m_pTableCfg->fields[colIdx].fieldWidth -
+                    m_pTableCfg->fields[colIdx].header2.label.length()) /
+                2;
 
-            mvwprintw(m_pWin, row+1,
-            m_pTableCfg->CalcFieldStartPos(colIdx)+indent,
-            "%s",
-            m_pTableCfg->fields[colIdx].header2.label.c_str());
+            mvwprintw(m_pWin,
+                row + 1,
+                m_pTableCfg->CalcFieldStartPos(colIdx) + indent,
+                "%s",
+                m_pTableCfg->fields[colIdx].header2.label.c_str());
 
-            mvwhline(m_pWin, row+2,
-                m_pTableCfg->CalcFieldStartPos(colIdx), 0,
+            mvwhline(m_pWin,
+                row + 2,
+                m_pTableCfg->CalcFieldStartPos(colIdx),
+                0,
                 m_pTableCfg->fields[colIdx].fieldWidth);
         }
         else
         {
-            mvwhline(m_pWin, row+1,
-                m_pTableCfg->CalcFieldStartPos(colIdx), 0,
+            mvwhline(m_pWin,
+                row + 1,
+                m_pTableCfg->CalcFieldStartPos(colIdx),
+                0,
                 m_pTableCfg->fields[colIdx].fieldWidth);
         }
     }
-
-
 }
 
 std::string PageView::GetEntryAsString(uint32_t entryIdx, std::string fieldName)
 {
-    if(fieldName == "index")
+    if (fieldName == "index")
     {
         return std::to_string(entryIdx);
     }
-    else if(fieldName == "")
+    else if (fieldName == "")
     {
         return "";
     }
 
     StreamItem *pStreamItem = GetData().Streams.GetItem(entryIdx);
 
-    if(pStreamItem == NULL)
+    if (pStreamItem == NULL)
     {
         return "";
     }
 
-    if(!pStreamItem->IsInUse())
+    if (!pStreamItem->IsInUse())
     {
-        if(fieldName == "src-port-idx")
+        if (fieldName == "src-port-idx")
         {
             return "ND";
         }
     }
 
     std::string statsStr = pStreamItem->GetStatsByName(fieldName);
-    if(statsStr != "")
+    if (statsStr != "")
     {
         return statsStr;
     }
 
     PktData *pData = pStreamItem->LastPktData();
-    if(pData)
+    if (pData)
     {
-        if(fieldName == "src-port-idx")
+        if (fieldName == "src-port-idx")
         {
             return std::to_string(pStreamItem->LastPktData()->SrcPort());
         }
@@ -182,29 +190,34 @@ void PageView::DrawEntry(uint32_t entryIdx, uint32_t row)
 {
     ConfigData cfg = GetConfig();
 
-    if(entryIdx >= STREAM_MAX_COUNT)
+    if (entryIdx >= STREAM_MAX_COUNT)
     {
         return;
     }
 
-    for(uint32_t line = 0; line < m_pTableCfg->rowsPerRecord; line++)
+    for (uint32_t line = 0; line < m_pTableCfg->rowsPerRecord; line++)
     {
         wattroff(m_pWin, A_STANDOUT);
 
-        if(GetSelectedIdx() == (int32_t)entryIdx)
+        if (GetSelectedIdx() == (int32_t)entryIdx)
         {
             setcolor(m_pWin,
                 cfg.GetSelectedTheme().colors[THEME_COLOR_SELECTED_FG],
                 cfg.GetSelectedTheme().colors[THEME_COLOR_SELECTED_BG]);
-            mvwprintw(m_pWin, row, 0, "%*s", m_pTableCfg->CalcTableWidth(), " ");
+            mvwprintw(m_pWin,
+                row,
+                0,
+                "%*s",
+                m_pTableCfg->CalcTableWidth(),
+                " ");
         }
 
-        for(uint32_t colIdx = 0; colIdx < m_pTableCfg->fieldCnt; colIdx++)
+        for (uint32_t colIdx = 0; colIdx < m_pTableCfg->fieldCnt; colIdx++)
         {
             std::string dataField = "";
             Align align = AlignLeft;
 
-            if(line == 0)
+            if (line == 0)
             {
                 dataField = m_pTableCfg->fields[colIdx].recordRow1.dataField;
                 align = m_pTableCfg->fields[colIdx].recordRow1.align;
@@ -217,10 +230,9 @@ void PageView::DrawEntry(uint32_t entryIdx, uint32_t row)
 
             std::string str = GetEntryAsString(entryIdx, dataField);
 
-
             wattroff(m_pWin, A_STANDOUT);
 
-            if(GetSelectedIdx() == (int32_t)entryIdx)
+            if (GetSelectedIdx() == (int32_t)entryIdx)
             {
                 setcolor(m_pWin,
                     cfg.GetSelectedTheme().colors[THEME_COLOR_SELECTED_FG],
@@ -230,7 +242,7 @@ void PageView::DrawEntry(uint32_t entryIdx, uint32_t row)
             {
                 uint8_t fg;
                 uint8_t bg;
-                if(line == 0)
+                if (line == 0)
                 {
                     fg = m_pTableCfg->fields[colIdx].recordRow1.fgColor;
                     bg = m_pTableCfg->fields[colIdx].recordRow1.bgColor;
@@ -240,31 +252,43 @@ void PageView::DrawEntry(uint32_t entryIdx, uint32_t row)
                     fg = m_pTableCfg->fields[colIdx].recordRow2.fgColor;
                     bg = m_pTableCfg->fields[colIdx].recordRow2.bgColor;
                 }
-                if(fg == ColorDefault)
+                if (fg == ColorDefault)
                 {
                     fg = cfg.GetSelectedTheme().colors[THEME_COLOR_NORMAL_FG];
                 }
-                if(bg == ColorDefault)
+                if (bg == ColorDefault)
                 {
                     bg = cfg.GetSelectedTheme().colors[THEME_COLOR_PRIMARY_BG];
                 }
                 setcolor(m_pWin, fg, bg);
             }
 
-            if(align == AlignLeft)
+            if (align == AlignLeft)
             {
-                mvwprintw(m_pWin, row, m_pTableCfg->CalcFieldStartPos(colIdx), "%-*s",
-                    m_pTableCfg->fields[colIdx].fieldWidth, str.c_str());
+                mvwprintw(m_pWin,
+                    row,
+                    m_pTableCfg->CalcFieldStartPos(colIdx),
+                    "%-*s",
+                    m_pTableCfg->fields[colIdx].fieldWidth,
+                    str.c_str());
             }
-            else if(align == AlignRight)
+            else if (align == AlignRight)
             {
-                mvwprintw(m_pWin, row, m_pTableCfg->CalcFieldStartPos(colIdx), "%*s",
-                    m_pTableCfg->fields[colIdx].fieldWidth, str.c_str());
+                mvwprintw(m_pWin,
+                    row,
+                    m_pTableCfg->CalcFieldStartPos(colIdx),
+                    "%*s",
+                    m_pTableCfg->fields[colIdx].fieldWidth,
+                    str.c_str());
             }
             else
             {
-                uint32_t leftPad = (m_pTableCfg->fields[colIdx].fieldWidth - str.size())/2;
-                mvwprintw(m_pWin, row, m_pTableCfg->CalcFieldStartPos(colIdx)+leftPad, "%-s",
+                uint32_t leftPad =
+                    (m_pTableCfg->fields[colIdx].fieldWidth - str.size()) / 2;
+                mvwprintw(m_pWin,
+                    row,
+                    m_pTableCfg->CalcFieldStartPos(colIdx) + leftPad,
+                    "%-s",
                     str.c_str());
             }
         }
@@ -272,22 +296,17 @@ void PageView::DrawEntry(uint32_t entryIdx, uint32_t row)
     }
 }
 
-
-
-
 void PageView::DrawData()
 {
-        ConfigData cfg = GetConfig();
+    ConfigData cfg = GetConfig();
 
-    if(m_viewColCount <  m_pTableCfg->CalcTableWidth())
+    if (m_viewColCount < m_pTableCfg->CalcTableWidth())
     {
         mvwprintw(m_pWin, 2, 0, "Terminal too small to show table");
         return;
     }
 
-
     GetData().Streams.LockList();
-
 
     uint32_t row = m_pTableCfg->rowsPerRecord + 1 + HEADER_ROW_START;
 
@@ -296,92 +315,98 @@ void PageView::DrawData()
 
     int32_t selectedIdx = GetSelectedIdx();
 
-    uint32_t entriesPerView = m_viewRowCount/m_pTableCfg->rowsPerRecord;
+    uint32_t entriesPerView = m_viewRowCount / m_pTableCfg->rowsPerRecord;
 
-    if(selectedIdx < (int32_t)m_scrollStartIdx)
+    if (selectedIdx < (int32_t)m_scrollStartIdx)
     {
         m_scrollStartIdx = selectedIdx;
     }
-    else if(selectedIdx >= (int32_t)m_scrollStartIdx + (int32_t)entriesPerView)
+    else if (selectedIdx >= (int32_t)m_scrollStartIdx + (int32_t)entriesPerView)
     {
-        m_scrollStartIdx = 1+selectedIdx-entriesPerView;
+        m_scrollStartIdx = 1 + selectedIdx - entriesPerView;
     }
 
-    for(uint32_t entryIdx = m_scrollStartIdx; entryIdx < m_scrollStartIdx + entriesPerView; entryIdx ++)
+    for (uint32_t entryIdx = m_scrollStartIdx;
+        entryIdx < m_scrollStartIdx + entriesPerView;
+        entryIdx++)
     {
         DrawEntry(entryIdx, row);
-        row+= m_pTableCfg->rowsPerRecord;
+        row += m_pTableCfg->rowsPerRecord;
     }
 
     GetData().Streams.UnlockList();
 
     SetThemeColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
-    mvwprintw(m_pWin, GetInputRow(), PAGE_INPUT_COL, "[C]lear all; Clear [S]tats; Sort [B]W, dst [M]AC; Toggle [W]ire stats");
+    mvwprintw(m_pWin,
+        GetInputRow(),
+        PAGE_INPUT_COL,
+        "[C]lear all; Clear [S]tats; Sort [B]W, dst [M]AC; Toggle [W]ire "
+        "stats");
 }
 
 bool PageView::OnKeyPress(int ch)
 {
     struct StreamItem *pItem;
 
-    switch(ch)
+    switch (ch)
     {
-        case KEY_HOME:
+    case KEY_HOME:
         GetData().Streams.Home();
         return true;
         break;
 
-        case KEY_END:
+    case KEY_END:
         GetData().Streams.End();
         return true;
         break;
 
-        case KEY_PPAGE:
+    case KEY_PPAGE:
         GetData().Streams.PageUp();
         return true;
         break;
 
-        case KEY_NPAGE:
+    case KEY_NPAGE:
         GetData().Streams.PageDown();
         return true;
         break;
 
-        case KEY_UP:
+    case KEY_UP:
         GetData().Streams.LineUp();
         return true;
         break;
 
-        case KEY_DOWN:
+    case KEY_DOWN:
         GetData().Streams.LineDown();
         return true;
         break;
 
-        case 'B':
+    case 'B':
         GetData().Streams.Sort("stats.data-bw-bps", true);
         return true;
         break;
 
-        case 'M':
+    case 'M':
         GetData().Streams.Sort("eth.dst-mac", false);
         return true;
         break;
 
-        case 'S':
+    case 'S':
         GetData().Streams.ClearStats();
         return true;
         break;
 
-        case 'C':
+    case 'C':
         GetData().Streams.Clear();
         return true;
         break;
 
-        case 'F':
+    case 'F':
         pItem = GetData().Streams.GetSelectedItem();
         pItem->SetLocked(!pItem->IsLocked());
         return true;
         break;
 
-        default:
+    default:
         break;
     }
 
@@ -395,7 +420,7 @@ int32_t PageView::GetSelectedIdx(void)
 
 bool PageView::OnMouseEvent(MEVENT event)
 {
-    if(event.bstate == BUTTON1_CLICKED)
+    if (event.bstate == BUTTON1_CLICKED)
     {
         // int32_t idx = GetEntryByRow((uint32_t)event.y);
         // if(idx >= 0)
@@ -404,12 +429,12 @@ bool PageView::OnMouseEvent(MEVENT event)
         //     return true;
         // }
     }
-    else if(event.bstate == MOUSE_SCROLL_UP)
+    else if (event.bstate == MOUSE_SCROLL_UP)
     {
         GetData().Streams.LineUp();
         return true;
     }
-    else if(event.bstate == MOUSE_SCROLL_DOWN)
+    else if (event.bstate == MOUSE_SCROLL_DOWN)
     {
         GetData().Streams.LineDown();
         return true;

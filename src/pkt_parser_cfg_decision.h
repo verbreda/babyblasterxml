@@ -10,8 +10,8 @@
  * copies of the Software, and to permit persons to whom the Software is
  * furnished to do so, subject to the following conditions:
  *
- * The above copyright notice and this permission notice shall be included in all
- * copies or substantial portions of the Software.
+ * The above copyright notice and this permission notice shall be included in
+ *all copies or substantial portions of the Software.
  *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
@@ -25,13 +25,12 @@
 #ifndef PKT_PARSER_CFG_DECISION_H
 #define PKT_PARSER_CFG_DECISION_H
 
-
-#include "pkt_parser_cfg_node.h"
 #include "pkt_parser_cfg_field.h"
+#include "pkt_parser_cfg_node.h"
 
 #include <string>
 
-class PktParserCfgDecision: public PktParserCfgNode
+class PktParserCfgDecision : public PktParserCfgNode
 {
     std::string m_compareFieldStr;
     std::string m_compareValueStr;
@@ -42,32 +41,55 @@ class PktParserCfgDecision: public PktParserCfgNode
     class PktParserCfgNode *m_pFalseNextNode;
     PktDataValue m_compareValue;
 
-    public:
-      PktParserCfgDecision(PktParserCfgFormat *pFormat,
-          std::string name,
-          std::string compareFieldStr,
-          std::string compareValueStr,
-          std::string trueNextStr,
-          std::string falseNextStr);
+  public:
+    PktParserCfgDecision(PktParserCfgFormat *pFormat,
+        std::string name,
+        std::string compareFieldStr,
+        std::string compareValueStr,
+        std::string trueNextStr,
+        std::string falseNextStr);
 
-    inline PktParserCfgNode *TrueNext(void) { return m_pTrueNextNode; }
-    inline PktParserCfgNode* FalseNext(void) { return m_pFalseNextNode; }
-    inline const PktDataValue & CompareValue(void) { return m_compareValue; }
+    inline PktParserCfgNode *TrueNext(void)
+    {
+        return m_pTrueNextNode;
+    }
+
+    inline PktParserCfgNode *FalseNext(void)
+    {
+        return m_pFalseNextNode;
+    }
+
+    inline const PktDataValue &CompareValue(void)
+    {
+        return m_compareValue;
+    }
 
     void SetTrueNext(PktParserCfgNode *pTrueNextNode);
     void SetFalseNext(PktParserCfgNode *pFalseNextNode);
     void SetCompareValue(PktDataValue pCompareValue);
 
-    inline std::string TrueNextStr(void) { return m_trueNextStr; }
-    inline std::string FalseNextStr(void) { return m_falseNextStr; }
-    inline std::string CompareFieldStr(void) { return m_compareFieldStr; }
-    inline std::string CompareValueStr(void) { return m_compareValueStr; }
+    inline std::string TrueNextStr(void)
+    {
+        return m_trueNextStr;
+    }
+
+    inline std::string FalseNextStr(void)
+    {
+        return m_falseNextStr;
+    }
+
+    inline std::string CompareFieldStr(void)
+    {
+        return m_compareFieldStr;
+    }
+
+    inline std::string CompareValueStr(void)
+    {
+        return m_compareValueStr;
+    }
 
     void SetTrueNextStr(std::string trueNextStr);
     void SetFalseNextStr(std::string falseNextStr);
-
-
 };
-
 
 #endif

@@ -23,27 +23,31 @@ SOFTWARE.
 */
 
 #include "port.h"
+#include <arpa/inet.h>
+#include <fcntl.h>
+#include <linux/if.h>
+#include <linux/if_ether.h>
+#include <linux/if_packet.h>
+#include <net/if.h>
+#include <netinet/ether.h>
+#include <netinet/ip.h>
+#include <pcap.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <netinet/ip.h>
-#include <linux/if_ether.h>
-#include <arpa/inet.h>
-#include <linux/if_packet.h>
 #include <sys/ioctl.h>
 #include <sys/socket.h>
-#include <net/if.h>
-#include <netinet/ether.h>
-#include <linux/if.h>
-#include <fcntl.h>
 #include <unistd.h>
-#include <pcap.h>
-//#include "eth_parser.h"
+// #include "eth_parser.h"
 #include <thread>
 
-
-PortPCAP::PortPCAP(uint32_t _id, const char * _name, MACAddress _mac, IPv4Address _ip) :
-    id(_id), macAddress(_mac), ipAddress(_ip)
+PortPCAP::PortPCAP(uint32_t _id,
+    const char *_name,
+    MACAddress _mac,
+    IPv4Address _ip) :
+    id(_id),
+    macAddress(_mac),
+    ipAddress(_ip)
 {
     m_rxCallback = NULL;
     m_txCallback = NULL;
@@ -54,48 +58,47 @@ PortPCAP::PortPCAP(uint32_t _id, const char * _name, MACAddress _mac, IPv4Addres
     m_pcap_errbuf[0] = 0;
 }
 
-
-void PortPCAP::SetRxCallback(fPCAPRecvCallback rxCallback, void * pRef)
+void PortPCAP::SetRxCallback(fPCAPRecvCallback rxCallback, void *pRef)
 {
     m_rxCallback = rxCallback;
     m_pRef = pRef;
 }
 
-
-void PortPCAP::SetTxCallback(fPCAPTransmitCallback txCallback, void * pRef)
+void PortPCAP::SetTxCallback(fPCAPTransmitCallback txCallback, void *pRef)
 {
     m_txCallback = txCallback;
     m_pRef = pRef;
 }
 
-
-Status_t GetMacAddress(const char * ifName, MACAddress &mac)
+Status_t GetMacAddress(const char *ifName, MACAddress &mac)
 {
     struct ifreq ifr;
-    size_t if_name_len=strlen(ifName);
-    if (if_name_len<sizeof(ifr.ifr_name))
+    size_t if_name_len = strlen(ifName);
+    if (if_name_len < sizeof(ifr.ifr_name))
     {
-        memcpy(ifr.ifr_name,ifName,if_name_len);
-        ifr.ifr_name[if_name_len]=0;
+        memcpy(ifr.ifr_name, ifName, if_name_len);
+        ifr.ifr_name[if_name_len] = 0;
 
-        int fd=socket(AF_UNIX,SOCK_DGRAM,0);
-        if (fd==-1)
+        int fd = socket(AF_UNIX, SOCK_DGRAM, 0);
+        if (fd == -1)
         {
             return STATUS_ERROR;
         }
-        else if (ioctl(fd,SIOCGIFHWADDR,&ifr)==-1)
+        else if (ioctl(fd, SIOCGIFHWADDR, &ifr) == -1)
         {
             close(fd);
             return STATUS_ERROR;
         }
-        else if((ifr.ifr_hwaddr.sa_family!=ARPHRD_ETHER) && (ifr.ifr_hwaddr.sa_family!=ARPHRD_LOOPBACK))
+        else if ((ifr.ifr_hwaddr.sa_family != ARPHRD_ETHER) &&
+            (ifr.ifr_hwaddr.sa_family != ARPHRD_LOOPBACK))
         {
             close(fd);
             return STATUS_ERROR;
         }
         else
         {
-            const unsigned char* macStr = (unsigned char*)ifr.ifr_hwaddr.sa_data;
+            const unsigned char *macStr =
+                (unsigned char *)ifr.ifr_hwaddr.sa_data;
 
             mac.FromByteArray(macStr);
             return STATUS_OK;
@@ -107,13 +110,12 @@ Status_t GetMacAddress(const char * ifName, MACAddress &mac)
     }
 }
 
-
 Status_t PortPCAP::PortClose()
 {
     StopCapture();
-    //StopTransmit();
+    // StopTransmit();
     m_mutex.lock();
-    if(m_pcap != NULL)
+    if (m_pcap != NULL)
     {
         pcap_close(m_pcap);
         m_pcap = NULL;
@@ -129,7 +131,10 @@ Status_t PortPCAP::PortOpen()
 
     if (pcap_lookupnet(ifName, &m_pcapNet, &m_pcapMask, m_pcap_errbuf) == -1)
     {
-        fprintf(stderr, "Couldn't get netmask for device %s: %s\n", ifName, m_pcap_errbuf);
+        fprintf(stderr,
+            "Couldn't get netmask for device %s: %s\n",
+            ifName,
+            m_pcap_errbuf);
         m_pcapNet = 0;
         m_pcapMask = PCAP_NETMASK_UNKNOWN;
     }
@@ -142,24 +147,29 @@ Status_t PortPCAP::PortOpen()
         return STATUS_ERROR;
     }
 
-    if(strlen(m_filterStr) > 0)
+    if (strlen(m_filterStr) > 0)
     {
-        if( 0 != pcap_compile(m_pcap, &m_pcapFilter, m_filterStr, 0,
-        m_pcapNet))
+        if (0 != pcap_compile(m_pcap, &m_pcapFilter, m_filterStr, 0, m_pcapNet))
         {
-            fprintf(stderr, "Couldn't parse filter %s: %s\n", m_filterStr, pcap_geterr(m_pcap));
+            fprintf(stderr,
+                "Couldn't parse filter %s: %s\n",
+                m_filterStr,
+                pcap_geterr(m_pcap));
             m_mutex.unlock();
             return STATUS_ERROR;
         }
         if (pcap_setfilter(m_pcap, &m_pcapFilter) == -1)
         {
-            fprintf(stderr, "Couldn't install filter %s: %s\n", m_filterStr, pcap_geterr(m_pcap));
+            fprintf(stderr,
+                "Couldn't install filter %s: %s\n",
+                m_filterStr,
+                pcap_geterr(m_pcap));
             m_mutex.unlock();
             return STATUS_ERROR;
         }
     }
 
-    //pcap_set_immediate_mode(pcap, 1);
+    // pcap_set_immediate_mode(pcap, 1);
     pcap_setnonblock(m_pcap, 1, m_pcap_errbuf);
     pcap_set_promisc(m_pcap, 1);
 
@@ -170,17 +180,16 @@ Status_t PortPCAP::PortOpen()
     return STATUS_OK;
 }
 
-Status_t PortPCAP::SetCaptureFilter(const char * filter)
+Status_t PortPCAP::SetCaptureFilter(const char *filter)
 {
     pcap_t *pCap = pcap_open_live(ifName, 66000, 1, 1, m_pcap_errbuf);
 
-    if(pCap == NULL)
+    if (pCap == NULL)
     {
         return STATUS_ERROR;
     }
 
-    else if( 0 != pcap_compile(pCap, &m_pcapFilter, filter, 0,
-        m_pcapNet))
+    else if (0 != pcap_compile(pCap, &m_pcapFilter, filter, 0, m_pcapNet))
     {
 
         return STATUS_ERROR;
@@ -188,7 +197,7 @@ Status_t PortPCAP::SetCaptureFilter(const char * filter)
 
     strcpy(m_filterStr, filter);
 
-    if(pCap != NULL)
+    if (pCap != NULL)
     {
         pcap_close(pCap);
     }
@@ -199,14 +208,14 @@ Status_t PortPCAP::SetCaptureFilter(const char * filter)
 void PortPCAP::captureThread()
 {
     uint8_t pPacket[ETH_MAX_PKT_LEN_B];
-    while(isActive)
+    while (isActive)
     {
         struct timeval ts;
         uint32_t packetLen = PortRecvRawPacket(pPacket, &ts);
 
-        if(packetLen > 0)
+        if (packetLen > 0)
         {
-            if(m_rxCallback != NULL)
+            if (m_rxCallback != NULL)
             {
                 m_rxCallback(this, m_pRef, pPacket, packetLen, ts);
             }
@@ -215,7 +224,6 @@ void PortPCAP::captureThread()
         {
             usleep(5);
         }
-
     }
 }
 
@@ -257,7 +265,7 @@ void PortPCAP::captureThread()
 void PortPCAP::StartCapture()
 {
     isActive = true;
-    m_captureThreadRef = std::thread (&PortPCAP::captureThread, this);
+    m_captureThreadRef = std::thread(&PortPCAP::captureThread, this);
 }
 
 void PortPCAP::StopCapture()
@@ -277,7 +285,7 @@ uint32_t PortPCAP::PortRecvRawPacket(uint8_t *pBuffer, struct timeval *pTS)
 
     m_mutex.lock();
 
-    if(m_pcap != NULL)
+    if (m_pcap != NULL)
     {
         /* Grab a packet */
         const uint8_t *pBuf = pcap_next(m_pcap, &header);
@@ -294,7 +302,6 @@ uint32_t PortPCAP::PortRecvRawPacket(uint8_t *pBuffer, struct timeval *pTS)
 
     return ret;
 }
-
 
 // Status_t PortPCAP::StartTransmit()
 // {
@@ -325,7 +332,8 @@ uint32_t PortPCAP::PortRecvRawPacket(uint8_t *pBuffer, struct timeval *pTS)
 
 //         for(uint32_t i=0; i< m_txPktDef.noThreads; i++)
 //         {
-//             m_transmitThreadRef[i] = std::thread (&PortPCAP::transmitThread, this);
+//             m_transmitThreadRef[i] = std::thread (&PortPCAP::transmitThread,
+//             this);
 //         }
 
 //         for(uint32_t i=0; i< m_txPktDef.noThreads; i++)

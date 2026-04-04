@@ -23,30 +23,32 @@
 #include "common.h"
 #include <time.h>
 
-#include <string>
 #include <algorithm>
 #include <iomanip>
+#include <string>
 
 uint64_t getTimeUS()
 {
-  struct timespec ts;
-  clock_gettime(CLOCK_MONOTONIC, &ts);
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
 
-  uint64_t timeInUS =
-    (uint64_t)ts.tv_sec * 1000000ull +
-    ((uint64_t)ts.tv_nsec/1000ull);
-  return timeInUS;
+    uint64_t timeInUS =
+        (uint64_t)ts.tv_sec * 1000000ull + ((uint64_t)ts.tv_nsec / 1000ull);
+    return timeInUS;
 }
 
-
-bool stringToBool(std::string const& s) {
+bool stringToBool(std::string const &s)
+{
     // Convert to lowercase for case-insensitive comparison
     std::string lower_s = s;
     std::transform(lower_s.begin(), lower_s.end(), lower_s.begin(), ::tolower);
 
-    if (lower_s == "true" || lower_s == "1") {
+    if (lower_s == "true" || lower_s == "1")
+    {
         return true;
-    } else if (lower_s == "false" || lower_s == "0") {
+    }
+    else if (lower_s == "false" || lower_s == "0")
+    {
         return false;
     }
     // Handle invalid input (throw exception, return default, etc.)
@@ -54,45 +56,46 @@ bool stringToBool(std::string const& s) {
     return false;
 }
 
-
-
-
 bool BitIsSet(const uint8_t *pRawPkt, uint32_t bitPos)
 {
     uint32_t byteOffset = bitPos / 8;
-    uint32_t bitOffset  = bitPos % 8;
-    uint8_t byteValue   = pRawPkt[byteOffset];
-    uint8_t bitValue    = byteValue >> (7 - bitOffset);
+    uint32_t bitOffset = bitPos % 8;
+    uint8_t byteValue = pRawPkt[byteOffset];
+    uint8_t bitValue = byteValue >> (7 - bitOffset);
     return ((0x1 & bitValue) == 0x1);
 }
 
 void BitSet(uint8_t *pRawPkt, uint32_t bitPos)
 {
     uint32_t byteOffset = bitPos / 8;
-    uint32_t bitOffset  = bitPos % 8;
+    uint32_t bitOffset = bitPos % 8;
 
-    pRawPkt[byteOffset] |= (1<< (7-bitOffset));
+    pRawPkt[byteOffset] |= (1 << (7 - bitOffset));
 }
 
 void BitClr(uint8_t *pRawPkt, uint32_t bitPos)
 {
     uint32_t byteOffset = bitPos / 8;
-    uint32_t bitOffset  = bitPos % 8;
+    uint32_t bitOffset = bitPos % 8;
 
-    pRawPkt[byteOffset] &= ~(1<< (7-bitOffset));
+    pRawPkt[byteOffset] &= ~(1 << (7 - bitOffset));
 }
 
-
-int BitCompare(const uint8_t *pBuf1, uint32_t bitOffset1,
-    const uint8_t *pBuf2, uint32_t bitOffset2, uint32_t bitCount)
+int BitCompare(const uint8_t *pBuf1,
+    uint32_t bitOffset1,
+    const uint8_t *pBuf2,
+    uint32_t bitOffset2,
+    uint32_t bitCount)
 {
-    for(uint32_t bitOff = 0; bitOff < bitCount; bitOff++)
+    for (uint32_t bitOff = 0; bitOff < bitCount; bitOff++)
     {
-        if((BitIsSet(pBuf1, bitOffset1+bitOff)) && (!BitIsSet(pBuf2, bitOffset2+bitOff)))
+        if ((BitIsSet(pBuf1, bitOffset1 + bitOff)) &&
+            (!BitIsSet(pBuf2, bitOffset2 + bitOff)))
         {
             return 1;
         }
-        else if((!BitIsSet(pBuf1, bitOffset1+bitOff)) && (BitIsSet(pBuf2, bitOffset2+bitOff)))
+        else if ((!BitIsSet(pBuf1, bitOffset1 + bitOff)) &&
+            (BitIsSet(pBuf2, bitOffset2 + bitOff)))
         {
             return -1;
         }
@@ -100,27 +103,27 @@ int BitCompare(const uint8_t *pBuf1, uint32_t bitOffset1,
     return 0;
 }
 
-
-std::ostream& HexDump(const uint8_t* pPtr, uint32_t lenBytes, std::ostream& os)
+std::ostream &HexDump(const uint8_t *pPtr, uint32_t lenBytes, std::ostream &os)
 {
-    uint32_t displayMaxBytes = ((lenBytes + 15)/16)*16;
+    uint32_t displayMaxBytes = ((lenBytes + 15) / 16) * 16;
 
     bool showAscii = false;
     bool showOffset = false;
 
     os << std::endl;
 
-    for(uint32_t i = 0; i < displayMaxBytes; i++)
+    for (uint32_t i = 0; i < displayMaxBytes; i++)
     {
-        if(showOffset)
+        if (showOffset)
         {
-            if(i % 16 == 0)
+            if (i % 16 == 0)
             {
-                os << std::hex << std::noshowbase << std::setw(8) << std::setfill('0') << i << ":  ";
+                os << std::hex << std::noshowbase << std::setw(8)
+                   << std::setfill('0') << i << ":  ";
             }
         }
 
-        if(i < lenBytes)
+        if (i < lenBytes)
         {
             char tmpStr[8];
             std::sprintf(tmpStr, "%02x ", pPtr[i]);
@@ -131,16 +134,16 @@ std::ostream& HexDump(const uint8_t* pPtr, uint32_t lenBytes, std::ostream& os)
             os << "   ";
         }
 
-        if((i+1) % 16 == 0)
+        if ((i + 1) % 16 == 0)
         {
-            if(showAscii)
+            if (showAscii)
             {
                 os << "  ";
-                for(uint32_t j = i - 15; j <= i; j++)
+                for (uint32_t j = i - 15; j <= i; j++)
                 {
-                    if(j < lenBytes)
+                    if (j < lenBytes)
                     {
-                        if(std::isprint(pPtr[j]))
+                        if (std::isprint(pPtr[j]))
                         {
                             os << (char)pPtr[j];
                         }
@@ -156,21 +159,19 @@ std::ostream& HexDump(const uint8_t* pPtr, uint32_t lenBytes, std::ostream& os)
                 }
             }
 
-            if(i!= (displayMaxBytes - 1))
+            if (i != (displayMaxBytes - 1))
             {
                 os << std::endl;
             }
-
         }
     }
     os << std::endl;
     return os;
 }
 
-
-std::ostream& HexLine(const uint8_t* pPtr, uint32_t lenBytes, std::ostream& os)
+std::ostream &HexLine(const uint8_t *pPtr, uint32_t lenBytes, std::ostream &os)
 {
-    for(uint32_t i = 0; i < lenBytes; i++)
+    for (uint32_t i = 0; i < lenBytes; i++)
     {
         char tmpStr[8];
         std::sprintf(tmpStr, "%02x ", pPtr[i]);
@@ -179,25 +180,32 @@ std::ostream& HexLine(const uint8_t* pPtr, uint32_t lenBytes, std::ostream& os)
     return os;
 }
 
-
-void strRemoveNonHex(std::string& str) {
+void strRemoveNonHex(std::string &str)
+{
     // Erase-remove idiom
-    str.erase(std::remove_if(str.begin(), str.end(), [](unsigned char c) {
-        return !std::isxdigit(c);
-    }), str.end());
+    str.erase(std::remove_if(str.begin(),
+                  str.end(),
+                  [](unsigned char c) { return !std::isxdigit(c); }),
+        str.end());
 }
 
-
-bool ends_with(std::string_view str, std::string_view suffix) {
-    return str.size() >= suffix.size() && str.compare(str.size() - suffix.size(), suffix.size(), suffix) == 0;
+bool ends_with(std::string_view str, std::string_view suffix)
+{
+    return str.size() >= suffix.size() &&
+        str.compare(str.size() - suffix.size(), suffix.size(), suffix) == 0;
 }
 
-
-void replaceAll(std::string& str, const std::string& from, const std::string& to) {
-    if(from.empty())
+void replaceAll(std::string &str,
+    const std::string &from,
+    const std::string &to)
+{
+    if (from.empty())
+    {
         return;
+    }
     size_t start_pos = 0;
-    while((start_pos = str.find(from, start_pos)) != std::string::npos) {
+    while ((start_pos = str.find(from, start_pos)) != std::string::npos)
+    {
         str.replace(start_pos, from.length(), to);
         // Advance our position in the string past the replacement
         start_pos += to.length();
@@ -206,7 +214,7 @@ void replaceAll(std::string& str, const std::string& from, const std::string& to
 
 #include <regex>
 
-void removeSubscripts(std::string& str)
+void removeSubscripts(std::string &str)
 {
     std::regex subscripts("\[[0-9]+]");
     str = std::regex_replace(str, subscripts, "");

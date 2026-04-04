@@ -24,12 +24,11 @@ SOFTWARE.
 
 #include "port_list.h"
 #include "port.h"
+#include <cstring>
 #include <net/if.h>
+#include <pcap.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <pcap.h>
-#include <cstring>
-
 
 PortList::PortList()
 {
@@ -38,7 +37,7 @@ PortList::PortList()
 
 void PortList::CloseAll()
 {
-    for(auto it = begin(); it != end(); it++)
+    for (auto it = begin(); it != end(); it++)
     {
         (*it)->PortClose();
     }
@@ -46,7 +45,7 @@ void PortList::CloseAll()
 
 void PortList::QueryInterfaces()
 {
-    for(auto it = begin(); it != end(); it++)
+    for (auto it = begin(); it != end(); it++)
     {
         (*it)->PortClose();
         delete *it;
@@ -58,44 +57,43 @@ void PortList::QueryInterfaces()
     char pcap_errbuf[PCAP_ERRBUF_SIZE];
     pcap_errbuf[0] = '\0';
 
+    pcap_if_t *alldevsp; /* list of interfaces */
 
-    pcap_if_t *alldevsp;       /* list of interfaces */
-
-    if (pcap_findalldevs (&alldevsp, pcap_errbuf) < 0)
+    if (pcap_findalldevs(&alldevsp, pcap_errbuf) < 0)
     {
-        fprintf (stderr, "%s", pcap_errbuf);
-        exit (1);
+        fprintf(stderr, "%s", pcap_errbuf);
+        exit(1);
     }
 
     uint32_t id = 0;
-    for(pcap_if_t *pDev = alldevsp; pDev != NULL; pDev= pDev->next)
+    for (pcap_if_t *pDev = alldevsp; pDev != NULL; pDev = pDev->next)
     {
-        struct pcap_addr * pcapaddr = pDev->addresses;
+        struct pcap_addr *pcapaddr = pDev->addresses;
 
         MACAddress mac;
         IPv4Address ip;
 
-        if(STATUS_OK != GetMacAddress(pDev->name, mac))
+        if (STATUS_OK != GetMacAddress(pDev->name, mac))
         {
-            //printf("MAC address for device %s not found\r\n", pEntry->ifName);
-            //continue;
+            // printf("MAC address for device %s not found\r\n",
+            // pEntry->ifName); continue;
         }
 
-        while(pcapaddr != NULL)
+        while (pcapaddr != NULL)
         {
-            if(pcapaddr->addr->sa_family  == AF_PACKET)
+            if (pcapaddr->addr->sa_family == AF_PACKET)
             {
-                //TODO? sockaddr *ifsaddr = (sockaddr*) pcapaddr->addr;
+                // TODO? sockaddr *ifsaddr = (sockaddr*) pcapaddr->addr;
             }
-            if(pcapaddr->addr->sa_family  == AF_INET)
+            if (pcapaddr->addr->sa_family == AF_INET)
             {
                 sockaddr_in *ipsaddr = (sockaddr_in *)pcapaddr->addr;
                 ip.FromUint32(htonl(ipsaddr->sin_addr.s_addr));
                 break;
             }
-            else if(pcapaddr->addr->sa_family  == AF_INET6)
+            else if (pcapaddr->addr->sa_family == AF_INET6)
             {
-                //TODO sockaddr_in6 *ip6saddr = (sockaddr_in6 *)pcapaddr->addr;
+                // TODO sockaddr_in6 *ip6saddr = (sockaddr_in6 *)pcapaddr->addr;
             }
             pcapaddr = pcapaddr->next;
         }
@@ -111,7 +109,7 @@ void PortList::QueryInterfaces()
 
 PortList::~PortList()
 {
-    for(auto it = begin(); it != end(); it++)
+    for (auto it = begin(); it != end(); it++)
     {
         (*it)->PortClose();
         delete *it;
@@ -119,17 +117,17 @@ PortList::~PortList()
     clear();
 }
 
-void PortList::SetRxCallback(fPCAPRecvCallback rxCallback, void * pRef)
+void PortList::SetRxCallback(fPCAPRecvCallback rxCallback, void *pRef)
 {
-    for(auto it = begin(); it != end(); it++)
+    for (auto it = begin(); it != end(); it++)
     {
         (*it)->SetRxCallback(rxCallback, pRef);
     }
 }
 
-void PortList::SetTxCallback(fPCAPTransmitCallback txCallback, void * pRef)
+void PortList::SetTxCallback(fPCAPTransmitCallback txCallback, void *pRef)
 {
-    for(auto it = begin(); it != end(); it++)
+    for (auto it = begin(); it != end(); it++)
     {
         (*it)->SetTxCallback(txCallback, pRef);
     }

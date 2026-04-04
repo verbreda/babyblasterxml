@@ -3,38 +3,37 @@ The MIT License (MIT)
 
 Copyright (c) 2023 David Verbree
 
-Permission is hereby granted, free of charge, to any person obtaining a copy of 
-this software and associated documentation files (the "Software"), to deal in 
-the Software without restriction, including without limitation the rights to 
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
 use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
-the Software, and to permit persons to whom the Software is furnished to do so, 
+the Software, and to permit persons to whom the Software is furnished to do so,
 subject to the following conditions:
 
-The above copyright notice and this permission notice shall be included in all 
+The above copyright notice and this permission notice shall be included in all
 copies or substantial portions of the Software.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR 
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, 
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE 
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER 
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, 
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE 
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
-#include "draw_common.h"
 #include "page_stats.h"
 #include "data.h"
+#include "draw_common.h"
 
-
-#define COL_0 (COL_S)
-#define COL_0_WIDTH 32
-#define COL_1 (COL_0 + COL_0_WIDTH + COL_GAP)
-#define COL_1_WIDTH 9
+#define COL_0          (COL_S)
+#define COL_0_WIDTH    32
+#define COL_1          (COL_0 + COL_0_WIDTH + COL_GAP)
+#define COL_1_WIDTH    9
 
 #define DATA_ROW_START 3
 
-PageStats::PageStats(WINDOW *pWin, uint32_t rows, uint32_t cols, Data &data): 
+PageStats::PageStats(WINDOW *pWin, uint32_t rows, uint32_t cols, Data &data) :
     PageBase(pWin, rows, cols, data, PAGE_NAME_STATS)
 {
 }
@@ -45,12 +44,11 @@ void PageStats::DrawHeaders()
 
     SetThemeColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
     mvwprintw(m_pWin, row, COL_0, "%s", "Cummulative Statistic");
-    mvwhline(m_pWin, row+1, COL_0, 0, COL_0_WIDTH);
+    mvwhline(m_pWin, row + 1, COL_0, 0, COL_0_WIDTH);
 
     mvwprintw(m_pWin, row, COL_1, "%s", "Value");
-    mvwhline(m_pWin, row+1, COL_1, 0, COL_1_WIDTH);
+    mvwhline(m_pWin, row + 1, COL_1, 0, COL_1_WIDTH);
 }
-
 
 void PageStats::DrawData()
 {
@@ -61,14 +59,28 @@ void PageStats::DrawData()
     SetThemeColor(THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
 
     mvwprintw(m_pWin, row, COL_0, "%s", "Packets");
-    mvwprintw(m_pWin, row++, COL_1, "%*" PRIu64, COL_1_WIDTH, GetData().Stats.TotalPkts());
+    mvwprintw(m_pWin,
+        row++,
+        COL_1,
+        "%*" PRIu64,
+        COL_1_WIDTH,
+        GetData().Stats.TotalPkts());
 
-	mvwprintw(m_pWin, row, COL_0, "%s", "Data bytes");
-    mvwprintw(m_pWin, row++, COL_1, "%*" PRIu64, COL_1_WIDTH, GetData().Stats.TotalDataBytes());
+    mvwprintw(m_pWin, row, COL_0, "%s", "Data bytes");
+    mvwprintw(m_pWin,
+        row++,
+        COL_1,
+        "%*" PRIu64,
+        COL_1_WIDTH,
+        GetData().Stats.TotalDataBytes());
 
     mvwprintw(m_pWin, row, COL_0, "%s", "Wire bytes");
-    mvwprintw(m_pWin, row++, COL_1, "%*" PRIu64, COL_1_WIDTH, GetData().Stats.TotalWireBytes());
-
+    mvwprintw(m_pWin,
+        row++,
+        COL_1,
+        "%*" PRIu64,
+        COL_1_WIDTH,
+        GetData().Stats.TotalWireBytes());
 
     mvwprintw(m_pWin, row, COL_0, "%s", "Data Bandwidth (bps)");
     Base10ToSIStr(GetData().Stats.DataBandwidth(), tmpStr);
@@ -77,7 +89,6 @@ void PageStats::DrawData()
     mvwprintw(m_pWin, row, COL_0, "%s", "Wire Bandwidth (bps)");
     Base10ToSIStr(GetData().Stats.WireBandwidth(), tmpStr);
     mvwprintw(m_pWin, row++, COL_1, "%*s", COL_1_WIDTH, tmpStr);
-
 
     mvwprintw(m_pWin, row, COL_0, "%s", "Peak Data Bandwidth (bps)");
     Base10ToSIStr(GetData().Stats.PeakDataBandwidth(), tmpStr);

@@ -25,30 +25,25 @@ SOFTWARE.
 #ifndef MAC_ADDRESS_H
 #define MAC_ADDRESS_H
 
-#define MAC_ADDRESS_SIZE 6
-#define MAC_ADDRESS_STR_LEN 18 //includes null
+#define MAC_ADDRESS_SIZE    6
+#define MAC_ADDRESS_STR_LEN 18 // includes null
 
-#define MAC_FORMAT1 "%02hhx-%02hhx-%02hhx-%02hhx-%02hhx-%02hhx"
-#define MAC_FORMAT2 "%02hhx:%02hhx:%02hhx:%02hhx:%02hhx:%02hhx"
-#define MAC_FORMAT3 "%02hhx%02hhx%02hhx%02hhx%02hhx%02hhx"
+#define MAC_FORMAT1         "%02hhx-%02hhx-%02hhx-%02hhx-%02hhx-%02hhx"
+#define MAC_FORMAT2         "%02hhx:%02hhx:%02hhx:%02hhx:%02hhx:%02hhx"
+#define MAC_FORMAT3         "%02hhx%02hhx%02hhx%02hhx%02hhx%02hhx"
 
-#define MAC_VARS(var) (var)[0],(var)[1],(var)[2],(var)[3],(var)[4],(var)[5]
-
-
+#define MAC_VARS(var)       (var)[0], (var)[1], (var)[2], (var)[3], (var)[4], (var)[5]
 
 #include "common.h"
-
 
 class MACAddress
 {
     uint8_t m_macAddr[MAC_ADDRESS_SIZE];
 
-    public:
-
+  public:
     explicit MACAddress();
     explicit MACAddress(uint8_t *pByteArray);
-    explicit MACAddress(const char * const str);
-
+    explicit MACAddress(const char *const str);
 
     MACAddress(const MACAddress &) = default;
 
@@ -59,22 +54,23 @@ class MACAddress
 
     Status_t FromString(const char *const str);
 
-    void ToByteArray(uint8_t * const pArray) const;
+    void ToByteArray(uint8_t *const pArray) const;
 
-    void FromByteArray(const uint8_t * const pArray);
+    void FromByteArray(const uint8_t *const pArray);
 
-    MACAddress & operator=(const MACAddress& other);
+    MACAddress &operator=(const MACAddress &other);
 
-    bool operator==(const MACAddress& other) const;
+    bool operator==(const MACAddress &other) const;
 
-    bool operator!=(const MACAddress& other) const;
+    bool operator!=(const MACAddress &other) const;
 
-    bool operator<(const MACAddress& other) const;
-    bool operator>(const MACAddress& other) const;
-    bool operator>=(const MACAddress& other) const;
-    bool operator<=(const MACAddress& other) const;
+    bool operator<(const MACAddress &other) const;
+    bool operator>(const MACAddress &other) const;
+    bool operator>=(const MACAddress &other) const;
+    bool operator<=(const MACAddress &other) const;
 
-    friend std::ostream& operator<<(std::ostream& os, const MACAddress& macAddress);
+    friend std::ostream &operator<<(std::ostream &os,
+        const MACAddress &macAddress);
 };
 
 #endif

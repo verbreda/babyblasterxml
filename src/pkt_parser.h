@@ -25,15 +25,15 @@
 #ifndef PKT_PARSER_H
 #define PKT_PARSER_H
 
-#include "pkt_parser_cfg.h"
 #include "pkt_data.h"
+#include "pkt_parser_cfg.h"
 #include <string>
 
 class PktParser
 {
 
   public:
-    static PktData * ParsePkt(PktParserCfg *pParser,
+    static PktData *ParsePkt(PktParserCfg *pParser,
         uint32_t srcPortIdx,
         uint8_t *pRawPkt,
         uint32_t packetLen);

@@ -23,14 +23,13 @@
  ******************************************************************************/
 
 #include "pkt_data.h"
+#include "pkt_data_value_hash.h"
 #include <cstring>
-#include <iostream>
 #include <iomanip>
+#include <iostream>
+#include <pkt_parser_cfg_field.h>
 #include <regex>
 #include <variant>
-#include "pkt_data_value_hash.h"
-#include <pkt_parser_cfg_field.h>
-
 
 PktData::PktData()
 {
@@ -39,7 +38,9 @@ PktData::PktData()
     m_rawPktLenB = 0;
 }
 
-PktData::PktData(uint32_t srcPortIdx, const uint8_t *pRawPkt, uint32_t rawPktLenB)
+PktData::PktData(uint32_t srcPortIdx,
+    const uint8_t *pRawPkt,
+    uint32_t rawPktLenB)
 {
     m_srcPort = srcPortIdx;
     m_hash = 0;
@@ -48,10 +49,9 @@ PktData::PktData(uint32_t srcPortIdx, const uint8_t *pRawPkt, uint32_t rawPktLen
     SetRawPktData(pRawPkt, rawPktLenB);
 }
 
-
 void PktData::SetRawPktData(const uint8_t *pRawPkt, uint32_t rawPktLenB)
 {
-    if(m_pRawPkt)
+    if (m_pRawPkt)
     {
         delete[] m_pRawPkt;
     }
@@ -66,20 +66,19 @@ PktData::~PktData()
     clear();
 }
 
-const uint8_t * PktData::RawPkt(void) const
+const uint8_t *PktData::RawPkt(void) const
 {
     return m_pRawPkt;
 }
 
 uint32_t PktData::RawPktLengthB(void) const
 {
-     return m_rawPktLenB;
+    return m_rawPktLenB;
 }
-
 
 void PktData::clear(void)
 {
-    if(m_pRawPkt)
+    if (m_pRawPkt)
     {
         m_pRawPkt = NULL;
     }
@@ -93,20 +92,22 @@ void PktData::clear(void)
 std::string PktData::StringAt(std::string key)
 {
 
-    if(count(key) > 0)
+    if (count(key) > 0)
     {
         PktDataValue pktDataVal = at(key);
         return pktDataVal.ToString();
     }
     else
     {
-        if(key.find_first_of(".*+?^$[](){}|\\") != std::string::npos)
+        if (key.find_first_of(".*+?^$[](){}|\\") != std::string::npos)
         {
-            //try regex
+            // try regex
             std::regex pattern(key, std::regex::ECMAScript);
 
-            for (const auto& pair : *this) {
-                if (std::regex_match(pair.first, pattern)) {
+            for (const auto &pair: *this)
+            {
+                if (std::regex_match(pair.first, pattern))
+                {
                     return pair.second.ToString();
                 }
             }
@@ -122,39 +123,40 @@ void PktData::insert(PktDataValue pktDataVal)
 
     std::string key = pktDataVal.Schema()->FullName();
 
-    for(auto& pair : *this)
+    for (auto &pair: *this)
     {
-        if(pair.first.find(key) == 0)
+        if (pair.first.find(key) == 0)
         {
             keyMatchCount++;
         }
     }
 
-    if(keyMatchCount > 0)
+    if (keyMatchCount > 0)
     {
-        //Found duplicate key, modify key to make unique by appending .<n>
+        // Found duplicate key, modify key to make unique by appending .<n>
         key += '[' + std::to_string(keyMatchCount) + ']';
     }
 
-    PktDataMap::insert(
-        std::pair<std::string,PktDataValue>(key, pktDataVal));
+    PktDataMap::insert(std::pair<std::string, PktDataValue>(key, pktDataVal));
 
-    if(!pktDataVal.Schema()->IsHashed())
+    if (!pktDataVal.Schema()->IsHashed())
+    {
         return;
+    }
 
-    if(key == "udp.src-port" || key == "udp.dst-port" ||
-       key == "tcp.src-port" || key == "tcp.dst-port" )
+    if (key == "udp.src-port" || key == "udp.dst-port" ||
+        key == "tcp.src-port" || key == "tcp.dst-port")
     {
         try
         {
             uint32_t port = pktDataVal.ToU32();
-            if(port >= 49152)
+            if (port >= 49152)
             {
                 // ephemeral port, do not include in hash
                 return;
             }
         }
-        catch (const std::bad_variant_access& ex)
+        catch (const std::bad_variant_access &ex)
         {
         }
     }
@@ -169,7 +171,7 @@ std::string PktData::ToString(void)
     return ss.str();
 }
 
-std::ostream& operator<<(std::ostream& os, const PktData& pktData)
+std::ostream &operator<<(std::ostream &os, const PktData &pktData)
 {
     os << std::setfill('-') << std::setw(24) << "" << std::setfill(' ') << "  ";
     os << std::setfill('-') << std::setw(32) << "" << std::endl;
@@ -179,11 +181,10 @@ std::ostream& operator<<(std::ostream& os, const PktData& pktData)
     os << std::left << std::setw(24) << "Field" << "  ";
     os << std::left << std::setw(32) << "Value" << std::endl;
 
-    os << std::setfill('-') << std::setw(24) << "" << std::setfill(' ')<< "  ";
+    os << std::setfill('-') << std::setw(24) << "" << std::setfill(' ') << "  ";
     os << std::setfill('-') << std::setw(32) << "" << std::endl;
 
-
-    for (const auto& pair : pktData)
+    for (const auto &pair: pktData)
     {
         os << std::setfill(' ');
         os << std::left << std::setw(24) << pair.first << "  ";
@@ -191,9 +192,8 @@ std::ostream& operator<<(std::ostream& os, const PktData& pktData)
     }
 
     os << std::setfill(' ');
-        os << std::left << std::setw(24) << "Stream/flow hash" << "  ";
-        os << std::hex << pktData.hash() << std::endl;
+    os << std::left << std::setw(24) << "Stream/flow hash" << "  ";
+    os << std::hex << pktData.hash() << std::endl;
 
     return os;
 }
-

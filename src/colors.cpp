@@ -25,52 +25,119 @@ SOFTWARE.
 #include "colors.h"
 #include <string>
 
-
 Color_t StringToColor(std::string colorStr)
 {
-    if(colorStr == "black") return ColorBlack;
-    else if(colorStr == "red") return ColorRed;
-    else if(colorStr == "green") return ColorGreen;
-    else if(colorStr == "yellow") return ColorYellow;
-    else if(colorStr == "blue") return ColorBlue;
-    else if(colorStr == "magenta") return ColorMagenta;
-    else if(colorStr == "cyan") return ColorCyan;
-    else if(colorStr == "white") return ColorWhite;
+    if (colorStr == "black")
+    {
+        return ColorBlack;
+    }
+    else if (colorStr == "red")
+    {
+        return ColorRed;
+    }
+    else if (colorStr == "green")
+    {
+        return ColorGreen;
+    }
+    else if (colorStr == "yellow")
+    {
+        return ColorYellow;
+    }
+    else if (colorStr == "blue")
+    {
+        return ColorBlue;
+    }
+    else if (colorStr == "magenta")
+    {
+        return ColorMagenta;
+    }
+    else if (colorStr == "cyan")
+    {
+        return ColorCyan;
+    }
+    else if (colorStr == "white")
+    {
+        return ColorWhite;
+    }
 
-    else if(colorStr == "bright-black") return ColorBrightBlack;
-    else if(colorStr == "bright-red") return ColorBrightRed;
-    else if(colorStr == "bright-green") return ColorBrightGreen;
-    else if(colorStr == "bright-yellow") return ColorBrightYellow;
-    else if(colorStr == "bright-blue") return ColorBrightBlue;
-    else if(colorStr == "bright-magenta") return ColorBrightMagenta;
-    else if(colorStr == "bright-cyan") return ColorBrightCyan;
-    else if(colorStr == "bright-white") return ColorBrightWhite;    
+    else if (colorStr == "bright-black")
+    {
+        return ColorBrightBlack;
+    }
+    else if (colorStr == "bright-red")
+    {
+        return ColorBrightRed;
+    }
+    else if (colorStr == "bright-green")
+    {
+        return ColorBrightGreen;
+    }
+    else if (colorStr == "bright-yellow")
+    {
+        return ColorBrightYellow;
+    }
+    else if (colorStr == "bright-blue")
+    {
+        return ColorBrightBlue;
+    }
+    else if (colorStr == "bright-magenta")
+    {
+        return ColorBrightMagenta;
+    }
+    else if (colorStr == "bright-cyan")
+    {
+        return ColorBrightCyan;
+    }
+    else if (colorStr == "bright-white")
+    {
+        return ColorBrightWhite;
+    }
 
-    else return ColorDefault;
+    else
+    {
+        return ColorDefault;
+    }
 }
 
 std::string ColorToString(Color_t color)
 {
-    switch(color)
+    switch (color)
     {
-        case ColorBlack: return "black";
-        case ColorRed: return "red";
-        case ColorGreen: return "green";
-        case ColorYellow: return "yellow";
-        case ColorBlue: return "blue";
-        case ColorMagenta: return "magenta";
-        case ColorCyan: return "cyan";
-        case ColorWhite: return "white";
+    case ColorBlack:
+        return "black";
+    case ColorRed:
+        return "red";
+    case ColorGreen:
+        return "green";
+    case ColorYellow:
+        return "yellow";
+    case ColorBlue:
+        return "blue";
+    case ColorMagenta:
+        return "magenta";
+    case ColorCyan:
+        return "cyan";
+    case ColorWhite:
+        return "white";
 
-        case ColorBrightBlack: return "bright-black";
-        case ColorBrightRed: return "bright-red";
-        case ColorBrightGreen: return "bright-green";
-        case ColorBrightYellow: return "bright-yellow";
-        case ColorBrightBlue: return "bright-blue";
-        case ColorBrightMagenta: return "bright-magenta";
-        case ColorBrightCyan: return "bright-cyan";
-        case ColorBrightWhite: return "bright-white";    
+    case ColorBrightBlack:
+        return "bright-black";
+    case ColorBrightRed:
+        return "bright-red";
+    case ColorBrightGreen:
+        return "bright-green";
+    case ColorBrightYellow:
+        return "bright-yellow";
+    case ColorBrightBlue:
+        return "bright-blue";
+    case ColorBrightMagenta:
+        return "bright-magenta";
+    case ColorBrightCyan:
+        return "bright-cyan";
+    case ColorBrightWhite:
+        return "bright-white";
 
-        default: return "default";
+    default:
+        return "default";
     }
 }

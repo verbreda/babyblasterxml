@@ -10,8 +10,8 @@
  * copies of the Software, and to permit persons to whom the Software is
  * furnished to do so, subject to the following conditions:
  *
- * The above copyright notice and this permission notice shall be included in all
- * copies or substantial portions of the Software.
+ * The above copyright notice and this permission notice shall be included in
+ *all copies or substantial portions of the Software.
  *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
@@ -22,8 +22,8 @@
  * SOFTWARE.
  ******************************************************************************/
 
- #if !defined(PKT_BUILDER_H_)
- #define PKT_BUILDER_H_
+#if !defined(PKT_BUILDER_H_)
+#define PKT_BUILDER_H_
 
 #include "common.h"
 #include <ostream>
@@ -32,24 +32,23 @@ class PktParserCfg;
 class PktParserCfgNode;
 class PktData;
 
- class PktBuilder
- {
+class PktBuilder
+{
     uint8_t m_pktBuffer[ETH_MAX_PKT_LEN_B];
     uint32_t m_pktLengthBits;
 
-    public:
+  public:
     PktBuilder();
     void BuildPacket(PktParserCfg *pParser, PktData *pData);
 
-    friend std::ostream& operator<<(std::ostream& os, const PktBuilder& pktBuilder);
+    friend std::ostream &operator<<(std::ostream &os,
+        const PktBuilder &pktBuilder);
 
-    private:
+  private:
+    PktParserCfgNode *BuildFormatNode(PktParserCfgNode *pNode);
+    PktParserCfgNode *BuildDecisionNode(PktParserCfgNode *pNode,
+        PktData *pData);
+    PktParserCfgNode *BuildFieldNode(PktParserCfgNode *pNode, PktData *pData);
+};
 
-    PktParserCfgNode * BuildFormatNode(PktParserCfgNode *pNode);
-    PktParserCfgNode * BuildDecisionNode(PktParserCfgNode *pNode, PktData *pData);
-    PktParserCfgNode * BuildFieldNode(PktParserCfgNode *pNode, PktData *pData);
-
- };
-
- #endif // PKT_BUILDER_H_
-
+#endif // PKT_BUILDER_H_

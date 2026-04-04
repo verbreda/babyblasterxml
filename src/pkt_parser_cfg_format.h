@@ -10,8 +10,8 @@
  * copies of the Software, and to permit persons to whom the Software is
  * furnished to do so, subject to the following conditions:
  *
- * The above copyright notice and this permission notice shall be included in all
- * copies or substantial portions of the Software.
+ * The above copyright notice and this permission notice shall be included in
+ *all copies or substantial portions of the Software.
  *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
@@ -25,26 +25,31 @@
 #ifndef PKT_PARSER_CFG_FORMAT_H
 #define PKT_PARSER_CFG_FORMAT_H
 
-
-#include "pkt_parser_cfg_node.h"
 #include "pkt_parser_cfg_format.h"
+#include "pkt_parser_cfg_node.h"
 #include <vector>
 
-class PktParserCfgFormat: public PktParserCfgNode
+class PktParserCfgFormat : public PktParserCfgNode
 {
     PktParserCfgNode *m_pStartNode;
 
-    public:
+  public:
     PktParserCfgFormat(std::string name);
 
-    inline PktParserCfgNode * Start(void) { return m_pStartNode; }
-    void SetStart(PktParserCfgNode * pStartNode) { m_pStartNode = pStartNode; }
+    inline PktParserCfgNode *Start(void)
+    {
+        return m_pStartNode;
+    }
+
+    void SetStart(PktParserCfgNode *pStartNode)
+    {
+        m_pStartNode = pStartNode;
+    }
 };
 
-class PktParserCfgFormats: public std::vector<PktParserCfgFormat*>
+class PktParserCfgFormats : public std::vector<PktParserCfgFormat *>
 {
-    public:
-
+  public:
 };
 
 #endif

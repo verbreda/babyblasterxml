@@ -22,87 +22,88 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
-
 #include "chart.h"
-#include <tgmath.h>
 #include "draw_common.h"
+#include <tgmath.h>
 
 #define CHART_CHARS_PER_MARK 2
 
-
-void Chart::DrawMark(WINDOW *pWin, uint32_t rprev, uint32_t r, uint32_t rnext, uint32_t c)
+void Chart::DrawMark(WINDOW *pWin,
+    uint32_t rprev,
+    uint32_t r,
+    uint32_t rnext,
+    uint32_t c)
 {
-    if(rprev < r)
+    if (rprev < r)
     {
-        if(r < rnext)
+        if (r < rnext)
         {
-            //down down
+            // down down
             mvwaddch(pWin, r, c++, '\\');
         }
-        else if(r > rnext)
+        else if (r > rnext)
         {
-            //down up
+            // down up
             mvwaddch(pWin, r, c++, '\\');
             mvwaddch(pWin, r, c++, '/');
         }
         else
         {
-            //down straight
+            // down straight
             mvwaddch(pWin, r, c++, '\\');
             mvwaddch(pWin, r, c++, ACS_HLINE);
         }
     }
-    else if(rprev > r)
+    else if (rprev > r)
     {
-        if(r < rnext)
+        if (r < rnext)
         {
-            //up down
+            // up down
             mvwaddch(pWin, r, c++, '/');
             mvwaddch(pWin, r, c++, '\\');
         }
-        else if(r > rnext)
+        else if (r > rnext)
         {
-            //up up
+            // up up
             mvwaddch(pWin, r, c++, '/');
         }
         else
         {
-            //up straight
+            // up straight
             mvwaddch(pWin, r, c++, '/');
             mvwaddch(pWin, r, c++, ACS_HLINE);
         }
     }
     else
     {
-        if(r < rnext)
+        if (r < rnext)
         {
-            //straight down
+            // straight down
             mvwaddch(pWin, r, c++, ACS_HLINE);
             mvwaddch(pWin, r, c++, '\\');
         }
-        else if(r > rnext)
+        else if (r > rnext)
         {
-            //straight up
+            // straight up
             mvwaddch(pWin, r, c++, ACS_HLINE);
             mvwaddch(pWin, r, c++, '/');
         }
         else
         {
-            //straight straight
+            // straight straight
             mvwaddch(pWin, r, c++, ACS_HLINE);
             mvwaddch(pWin, r, c++, ACS_HLINE);
         }
     }
-
 }
 
-
-
-Chart::Chart(
-    std::string _title,
+Chart::Chart(std::string _title,
     std::string _xTitle,
     std::string _yTitle,
-    uint32_t _startRow, uint32_t _startCol, uint32_t _rows, uint32_t _cols)
+    uint32_t _startRow,
+    uint32_t _startCol,
+    uint32_t _rows,
+    uint32_t _cols)
 {
     title = _title;
     chartTopRow = _startRow;
@@ -115,7 +116,7 @@ Chart::Chart(
     yMinVal = 0;
     yMaxVal = 1000;
     yIntervalVal = 200;
-    yIntervalCnt = 1 + (yMaxVal - yMinVal)/yIntervalVal;
+    yIntervalCnt = 1 + (yMaxVal - yMinVal) / yIntervalVal;
 
     uint32_t rem = (chartRows - 4) % yIntervalCnt;
     chartRows -= rem;
@@ -134,36 +135,43 @@ Chart::Chart(
     yLabelLeftCol = yTitleCol + 1;
     yAxisCol = yLabelLeftCol + 1 + yLabelCols;
 
-    plotLeftCol = yAxisCol+1;
+    plotLeftCol = yAxisCol + 1;
     plotCols = chartLeftCol + chartCols - 1 - plotLeftCol;
-    plotCenterCol = plotLeftCol + plotCols/2;
-    plotCenterRow = plotBottomRow - plotRows/2;
+    plotCenterCol = plotLeftCol + plotCols / 2;
+    plotCenterRow = plotBottomRow - plotRows / 2;
 
-    yScaleRowToVal = (yIntervalCnt*yIntervalVal) / plotRows;
+    yScaleRowToVal = (yIntervalCnt * yIntervalVal) / plotRows;
 
     xIntervalCnt = plotCols / CHART_CHARS_PER_MARK;
-
 }
 
-
-void Chart::Draw(WINDOW *pWin, uint64_t startTimeMS, double *pSeries, uint32_t seriesCnt)
+void Chart::Draw(WINDOW *pWin,
+    uint64_t startTimeMS,
+    double *pSeries,
+    uint32_t seriesCnt)
 {
 
     setcolor(pWin, titleColor, bgColor);
 
-    //Draw graph title
-    mvwprintw(pWin, titleRow, plotCenterCol-title.size()/2,
-        "%s", title.c_str());
+    // Draw graph title
+    mvwprintw(pWin,
+        titleRow,
+        plotCenterCol - title.size() / 2,
+        "%s",
+        title.c_str());
 
     setcolor(pWin, axisTitleColor, bgColor);
 
-    //Draw X title
-    mvwprintw(pWin, xTitleRow, plotCenterCol-xTitle.size()/2,
-        "%s", xTitle.c_str());
+    // Draw X title
+    mvwprintw(pWin,
+        xTitleRow,
+        plotCenterCol - xTitle.size() / 2,
+        "%s",
+        xTitle.c_str());
 
-    //Draw y title
-    uint32_t r = plotCenterRow - yTitle.size()/2;
-    for(uint32_t i = 0; i < yTitle.size(); i++)
+    // Draw y title
+    uint32_t r = plotCenterRow - yTitle.size() / 2;
+    for (uint32_t i = 0; i < yTitle.size(); i++)
     {
         mvwaddch(pWin, r, yTitleCol, yTitle[i]);
         r++;
@@ -171,78 +179,80 @@ void Chart::Draw(WINDOW *pWin, uint64_t startTimeMS, double *pSeries, uint32_t s
 
     setcolor(pWin, axisColor, bgColor);
 
-    //Draw y axis
-    mvwvline(pWin, titleRow+1, yAxisCol, 0, plotRows);
+    // Draw y axis
+    mvwvline(pWin, titleRow + 1, yAxisCol, 0, plotRows);
 
-    //Draw x axis
+    // Draw x axis
     mvwhline(pWin, xAxisRow, yAxisCol, 0, chartCols);
     mvwaddch(pWin, xAxisRow, yAxisCol, ACS_PLUS);
 
-    //Draw y labels
-    for(uint32_t yVal = yMinVal;
-        yVal <= yMaxVal; yVal += yIntervalVal)
+    // Draw y labels
+    for (uint32_t yVal = yMinVal; yVal <= yMaxVal; yVal += yIntervalVal)
     {
-        uint32_t row = plotBottomRow - round((double)yVal / (double)yScaleRowToVal);
+        uint32_t row =
+            plotBottomRow - round((double)yVal / (double)yScaleRowToVal);
         mvwprintw(pWin, row, yLabelLeftCol, "%*u", yLabelCols, yVal);
         mvwaddch(pWin, row, yAxisCol, ACS_PLUS);
     }
 
-    //Draw x labels
+    // Draw x labels
 
     uint32_t c = plotLeftCol;
 
     uint32_t xVal = xMinVal;
 
-    for(uint32_t i = 0; i < xIntervalCnt; i++)
+    for (uint32_t i = 0; i < xIntervalCnt; i++)
     {
-        if(i % 5 ==0)
+        if (i % 5 == 0)
         {
             mvwaddch(pWin, xAxisRow, c, ACS_PLUS);
-            mvwprintw(pWin, xLabelRow, c-2, "%u", xVal);
+            mvwprintw(pWin, xLabelRow, c - 2, "%u", xVal);
         }
         c += CHART_CHARS_PER_MARK;
 
         xVal += xIntervalVal;
     }
 
-    //Draw series data
+    // Draw series data
 
     setcolor(pWin, dataColor, bgColor);
 
     c = plotLeftCol;
 
-    for(uint32_t i = 0; i < xIntervalCnt; i++)
+    for (uint32_t i = 0; i < xIntervalCnt; i++)
     {
         uint32_t r = plotBottomRow - round(pSeries[i] / (double)yScaleRowToVal);
         int rnext = r;
         int rprev = r;
 
-        if(i < xIntervalCnt-1)
+        if (i < xIntervalCnt - 1)
         {
-            rnext = plotBottomRow - round(pSeries[i+1] / (double)yScaleRowToVal);
+            rnext =
+                plotBottomRow - round(pSeries[i + 1] / (double)yScaleRowToVal);
         }
-        if(i > 0)
+        if (i > 0)
         {
-            rprev = plotBottomRow - round(pSeries[i-1] / (double)yScaleRowToVal);
+            rprev =
+                plotBottomRow - round(pSeries[i - 1] / (double)yScaleRowToVal);
         }
 
-        if(r >= plotBottomRow - plotRows)
+        if (r >= plotBottomRow - plotRows)
         {
             DrawMark(pWin, rprev, r, rnext, c);
         }
 
-        if(c > plotLeftCol)
+        if (c > plotLeftCol)
         {
-            for(uint32_t r2 = rprev+1; (r2 < r); r2++)
+            for (uint32_t r2 = rprev + 1; (r2 < r); r2++)
             {
-                if(r2 >= plotBottomRow - plotRows)
+                if (r2 >= plotBottomRow - plotRows)
                 {
-                    mvwaddch(pWin, r2, c-1, ACS_VLINE);
+                    mvwaddch(pWin, r2, c - 1, ACS_VLINE);
                 }
             }
-            for(uint32_t r2 = rprev-1; (r2 > r); r2--)
+            for (uint32_t r2 = rprev - 1; (r2 > r); r2--)
             {
-                if(r2 >= plotBottomRow - plotRows)
+                if (r2 >= plotBottomRow - plotRows)
                 {
                     mvwaddch(pWin, r2, c, ACS_VLINE);
                 }

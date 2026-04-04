@@ -24,11 +24,11 @@ SOFTWARE.
 
 #include "draw_common.h"
 #include "data.h"
-#include <unistd.h>
-#include <ncurses.h>
 #include <ctype.h>
-#include <stdlib.h>
 #include <limits.h>
+#include <ncurses.h>
+#include <stdlib.h>
+#include <unistd.h>
 
 void init_colorpairs(void)
 {
@@ -43,7 +43,7 @@ void init_colorpairs(void)
 
 int colornum(int fg, int bg)
 {
-    return ((bg & 0x7)<<3) + (fg & 0x7);
+    return ((bg & 0x7) << 3) + (fg & 0x7);
 }
 
 void setbackground(WINDOW *win, int fg, int bg)
@@ -54,7 +54,7 @@ void setbackground(WINDOW *win, int fg, int bg)
 void setcolor(WINDOW *win, int fg, int bg)
 {
     wattroff(win, A_BLINK);
-    if(has_colors())
+    if (has_colors())
     {
         wattron(win, COLOR_PAIR(colornum(fg, bg)));
         if (fg & COLOR_BRIGHT)
@@ -68,13 +68,13 @@ void setcolor(WINDOW *win, int fg, int bg)
     }
 }
 
-Status_t InputMACAddress(const char * promptStr, MACAddress & mac)
+Status_t InputMACAddress(const char *promptStr, MACAddress &mac)
 {
-    char str[MAC_ADDRESS_STR_LEN]={0};
+    char str[MAC_ADDRESS_STR_LEN] = {0};
 
-    if(STATUS_OK == InputStr(promptStr, str, MAC_ADDRESS_STR_LEN))
+    if (STATUS_OK == InputStr(promptStr, str, MAC_ADDRESS_STR_LEN))
     {
-        if(STATUS_OK == mac.FromString(str))
+        if (STATUS_OK == mac.FromString(str))
         {
             return STATUS_OK;
         }
@@ -84,12 +84,12 @@ Status_t InputMACAddress(const char * promptStr, MACAddress & mac)
 
 static bool IsValidChar(int ch)
 {
-    if((ch < 0) || (ch > 255))
+    if ((ch < 0) || (ch > 255))
     {
         return false;
     }
 
-    if((ch >= 32 && ch <= 127))
+    if ((ch >= 32 && ch <= 127))
     {
         return true;
     }
@@ -99,58 +99,57 @@ static bool IsValidChar(int ch)
     }
 }
 
-Status_t InputStr(const char * promptStr, char * str, uint32_t maxLen)
+Status_t InputStr(const char *promptStr, char *str, uint32_t maxLen)
 {
     int n = 0;
 
     uint32_t height = 5;
     uint32_t width = MAX(maxLen, strlen(promptStr)) + 4;
 
-
-    WINDOW *pTmpWin = newwin(height, width,
-        LINES/2 - height/2, COLS/2 - width/2);
+    WINDOW *pTmpWin =
+        newwin(height, width, LINES / 2 - height / 2, COLS / 2 - width / 2);
     setbackground(pTmpWin, COLOR_BLACK, COLOR_WHITE);
-    box(pTmpWin, 0 , 0);
+    box(pTmpWin, 0, 0);
     mvwprintw(pTmpWin, 1, 2, "%s", promptStr);
     setcolor(pTmpWin, COLOR_BRIGHT_WHITE, COLOR_BLACK);
-    mvwprintw(pTmpWin, 3, 2, "%-*s", width-4, " ");
+    mvwprintw(pTmpWin, 3, 2, "%-*s", width - 4, " ");
 
     wmove(pTmpWin, 3, 2);
 
-	wrefresh(pTmpWin);
+    wrefresh(pTmpWin);
 
-    for(;;)
+    for (;;)
     {
         int ch = wgetch(pTmpWin);
 
-        if((ch == '\n') || (ch == KEY_ENTER))
+        if ((ch == '\n') || (ch == KEY_ENTER))
         {
             return STATUS_OK;
         }
-        else if((ch == 0x8)||(ch == KEY_BACKSPACE)|| (ch ==0x7f))
+        else if ((ch == 0x8) || (ch == KEY_BACKSPACE) || (ch == 0x7f))
         {
-            if(n > 0)
+            if (n > 0)
             {
                 n--;
-                str[n]=0;
+                str[n] = 0;
 
-                int x,y;
-                getyx(pTmpWin,y,x);
-                mvwaddch(pTmpWin, y, x-1, ' ');
-                wmove(pTmpWin, y, x-1);
+                int x, y;
+                getyx(pTmpWin, y, x);
+                mvwaddch(pTmpWin, y, x - 1, ' ');
+                wmove(pTmpWin, y, x - 1);
             }
         }
-        else if(ch == 0x1b) //escape
+        else if (ch == 0x1b) // escape
         {
             return STATUS_ERROR;
         }
-        else if(IsValidChar(ch))
+        else if (IsValidChar(ch))
         {
-            if(n < (int)maxLen-1)
+            if (n < (int)maxLen - 1)
             {
                 waddch(pTmpWin, ch);
-                str[n++]=(char)ch;
-                str[n]=0;
+                str[n++] = (char)ch;
+                str[n] = 0;
             }
         }
     }
@@ -160,13 +159,13 @@ Status_t InputStr(const char * promptStr, char * str, uint32_t maxLen)
     return STATUS_ERROR;
 }
 
-Status_t InputIPv4Address(const char * promptStr, IPv4Address & ip)
+Status_t InputIPv4Address(const char *promptStr, IPv4Address &ip)
 {
-    char str[IPV4_MAX_STR_LEN]={0};
+    char str[IPV4_MAX_STR_LEN] = {0};
 
-    if(STATUS_OK == InputStr(promptStr, str, IPV4_MAX_STR_LEN))
+    if (STATUS_OK == InputStr(promptStr, str, IPV4_MAX_STR_LEN))
     {
-        if(STATUS_OK == ip.FromString(str))
+        if (STATUS_OK == ip.FromString(str))
         {
             return STATUS_OK;
         }
@@ -174,15 +173,18 @@ Status_t InputIPv4Address(const char * promptStr, IPv4Address & ip)
     return STATUS_ERROR;
 }
 
-Status_t InputS32(const char * promptStr, int32_t *pNum, int32_t min, int32_t max)
+Status_t InputS32(const char *promptStr,
+    int32_t *pNum,
+    int32_t min,
+    int32_t max)
 {
-    char str[10]={0};
-    if(STATUS_OK == InputStr(promptStr, str, 10))
+    char str[10] = {0};
+    if (STATUS_OK == InputStr(promptStr, str, 10))
     {
         long val = strtol(str, NULL, 0);
-        if((val >= min) && (val <= max))
+        if ((val >= min) && (val <= max))
         {
-            *pNum = (int32_t) val;
+            *pNum = (int32_t)val;
             return STATUS_OK;
         }
     }
@@ -190,10 +192,13 @@ Status_t InputS32(const char * promptStr, int32_t *pNum, int32_t min, int32_t ma
     return STATUS_ERROR;
 }
 
-Status_t InputU32(const char * promptStr, uint32_t *pNum, uint32_t min, uint32_t max)
+Status_t InputU32(const char *promptStr,
+    uint32_t *pNum,
+    uint32_t min,
+    uint32_t max)
 {
-    int32_t val =0;
-    if(STATUS_OK == InputS32(promptStr, &val, (int32_t)min, (int32_t)max))
+    int32_t val = 0;
+    if (STATUS_OK == InputS32(promptStr, &val, (int32_t)min, (int32_t)max))
     {
         *pNum = (uint32_t)val;
         return STATUS_OK;
@@ -201,10 +206,10 @@ Status_t InputU32(const char * promptStr, uint32_t *pNum, uint32_t min, uint32_t
     return STATUS_ERROR;
 }
 
-Status_t InputU8(const char * promptStr, uint8_t *pNum, uint8_t min, uint8_t max)
+Status_t InputU8(const char *promptStr, uint8_t *pNum, uint8_t min, uint8_t max)
 {
-    int32_t val =0;
-    if(STATUS_OK == InputS32(promptStr, &val, (int32_t)min, (int32_t)max))
+    int32_t val = 0;
+    if (STATUS_OK == InputS32(promptStr, &val, (int32_t)min, (int32_t)max))
     {
         *pNum = (uint8_t)val;
         return STATUS_OK;
@@ -212,10 +217,13 @@ Status_t InputU8(const char * promptStr, uint8_t *pNum, uint8_t min, uint8_t max
     return STATUS_ERROR;
 }
 
-Status_t InputU16(const char * promptStr, uint16_t *pNum, uint16_t min, uint16_t max)
+Status_t InputU16(const char *promptStr,
+    uint16_t *pNum,
+    uint16_t min,
+    uint16_t max)
 {
-    int32_t val =0;
-    if(STATUS_OK == InputS32(promptStr, &val, (int32_t)min, (int32_t)max))
+    int32_t val = 0;
+    if (STATUS_OK == InputS32(promptStr, &val, (int32_t)min, (int32_t)max))
     {
         *pNum = (uint16_t)val;
         return STATUS_OK;

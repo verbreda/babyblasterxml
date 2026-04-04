@@ -26,10 +26,9 @@ SOFTWARE.
 #define CHART_H
 
 #include "common.h"
-#include <string>
-#include <ncurses.h>
 #include "page_base.h"
-
+#include <ncurses.h>
+#include <string>
 
 class Chart
 {
@@ -66,10 +65,9 @@ class Chart
     uint32_t yMinVal;
     uint32_t yMaxVal;
     uint32_t yIntervalVal;
-    uint32_t  yIntervalCnt;
+    uint32_t yIntervalCnt;
 
     double yScaleRowToVal;
-
 
     int bgColor;
     int titleColor;
@@ -77,50 +75,137 @@ class Chart
     int axisColor;
     int dataColor;
 
-    void DrawMark(WINDOW *pWin, uint32_t rprev, uint32_t r, uint32_t rnext, uint32_t c);
+    void DrawMark(WINDOW *pWin,
+        uint32_t rprev,
+        uint32_t r,
+        uint32_t rnext,
+        uint32_t c);
 
-public:
-    Chart(
-        std::string title,
+  public:
+    Chart(std::string title,
         std::string xTitle,
         std::string yTitle,
-        uint32_t startRow, uint32_t startCol, uint32_t rows, uint32_t cols);
+        uint32_t startRow,
+        uint32_t startCol,
+        uint32_t rows,
+        uint32_t cols);
 
     // Getters
-    int GetBgColor() const { return bgColor; }
-    int GetTitleColor() const { return titleColor; }
-    int GetAxisTitleColor() const { return axisTitleColor; }
-    int GetAxisColor() const { return axisColor; }
-    int GetDataColor() const { return dataColor; }
-    uint32_t GetXIntervalVal() const { return xIntervalVal; }
-    uint32_t GetXIntervalCnt() const { return xIntervalCnt; }
-    uint32_t GetXMinVal() const { return xMinVal; }
-    uint32_t GetXMaxVal() const { return xMaxVal; }
-    uint32_t GetYMinVal() const { return yMinVal; }
-    uint32_t GetYMaxVal() const { return yMaxVal; }
+    int GetBgColor() const
+    {
+        return bgColor;
+    }
+
+    int GetTitleColor() const
+    {
+        return titleColor;
+    }
+
+    int GetAxisTitleColor() const
+    {
+        return axisTitleColor;
+    }
+
+    int GetAxisColor() const
+    {
+        return axisColor;
+    }
+
+    int GetDataColor() const
+    {
+        return dataColor;
+    }
+
+    uint32_t GetXIntervalVal() const
+    {
+        return xIntervalVal;
+    }
+
+    uint32_t GetXIntervalCnt() const
+    {
+        return xIntervalCnt;
+    }
+
+    uint32_t GetXMinVal() const
+    {
+        return xMinVal;
+    }
+
+    uint32_t GetXMaxVal() const
+    {
+        return xMaxVal;
+    }
+
+    uint32_t GetYMinVal() const
+    {
+        return yMinVal;
+    }
+
+    uint32_t GetYMaxVal() const
+    {
+        return yMaxVal;
+    }
 
     // Setters
-    void SetBgColor(int color) { bgColor = color; }
-    void SetTitleColor(int color) { titleColor = color; }
-    void SetAxisTitleColor(int color) { axisTitleColor = color; }
-    void SetAxisColor(int color) { axisColor = color; }
-    void SetDataColor(int color) { dataColor = color; }
-    void SetXIntervalVal(uint32_t intervalVal) { xIntervalVal = intervalVal; }
-    void SetXIntervalCnt(uint32_t intervalCnt) { xIntervalCnt = intervalCnt; }
-    void SetXMinVal(uint32_t minVal) { xMinVal = minVal; }
-    void SetXMaxVal(uint32_t maxVal) { xMaxVal = maxVal; }
-    void SetYMinVal(uint32_t minVal) { yMinVal = minVal; }
-    void SetYMaxVal(uint32_t maxVal) { yMaxVal = maxVal; }
+    void SetBgColor(int color)
+    {
+        bgColor = color;
+    }
 
-    void Draw(WINDOW *pWin, uint64_t startTimeMS, double *pSeries, uint32_t seriesCnt);
+    void SetTitleColor(int color)
+    {
+        titleColor = color;
+    }
+
+    void SetAxisTitleColor(int color)
+    {
+        axisTitleColor = color;
+    }
+
+    void SetAxisColor(int color)
+    {
+        axisColor = color;
+    }
+
+    void SetDataColor(int color)
+    {
+        dataColor = color;
+    }
+
+    void SetXIntervalVal(uint32_t intervalVal)
+    {
+        xIntervalVal = intervalVal;
+    }
+
+    void SetXIntervalCnt(uint32_t intervalCnt)
+    {
+        xIntervalCnt = intervalCnt;
+    }
+
+    void SetXMinVal(uint32_t minVal)
+    {
+        xMinVal = minVal;
+    }
+
+    void SetXMaxVal(uint32_t maxVal)
+    {
+        xMaxVal = maxVal;
+    }
+
+    void SetYMinVal(uint32_t minVal)
+    {
+        yMinVal = minVal;
+    }
+
+    void SetYMaxVal(uint32_t maxVal)
+    {
+        yMaxVal = maxVal;
+    }
+
+    void Draw(WINDOW *pWin,
+        uint64_t startTimeMS,
+        double *pSeries,
+        uint32_t seriesCnt);
 };
 
-
-
-
-
-
-
-
 #endif
-

@@ -3,34 +3,35 @@ The MIT License (MIT)
 
 Copyright (c) 2023 David Verbree
 
-Permission is hereby granted, free of charge, to any person obtaining a copy of 
-this software and associated documentation files (the "Software"), to deal in 
-the Software without restriction, including without limitation the rights to 
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
 use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
-the Software, and to permit persons to whom the Software is furnished to do so, 
+the Software, and to permit persons to whom the Software is furnished to do so,
 subject to the following conditions:
 
-The above copyright notice and this permission notice shall be included in all 
+The above copyright notice and this permission notice shall be included in all
 copies or substantial portions of the Software.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR 
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, 
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE 
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER 
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, 
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE 
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
 #include "ipv4_address.h"
-#include <cstring>
-#include <cstdio>
 #include "mac_address.h"
+#include <cstdio>
+#include <cstring>
 
 IPv4Address::IPv4Address()
 {
     Zero();
 }
+
 IPv4Address::IPv4Address(uint8_t b0, uint8_t b1, uint8_t b2, uint8_t b3)
 {
     ipAddr[0] = b0;
@@ -53,7 +54,7 @@ void IPv4Address::Zero()
 
 bool IPv4Address::IsMulticast(void)
 {
-    if((ipAddr[0] & 0xe0) == 0xe0)
+    if ((ipAddr[0] & 0xe0) == 0xe0)
     {
         return true;
     }
@@ -75,13 +76,18 @@ MACAddress IPv4Address::ToMulticastMac(void) const
     return MACAddress(newMac);
 }
 
-Status_t IPv4Address::FromString(const char * const str)
+Status_t IPv4Address::FromString(const char *const str)
 {
-    if(4 == sscanf(str, IPV4_FORMAT, 
-        &ipAddr[0], &ipAddr[1], &ipAddr[2], &ipAddr[3]))
-        {
-            return STATUS_OK;
-        }
+    if (4 ==
+        sscanf(str,
+            IPV4_FORMAT,
+            &ipAddr[0],
+            &ipAddr[1],
+            &ipAddr[2],
+            &ipAddr[3]))
+    {
+        return STATUS_OK;
+    }
     else
     {
         return STATUS_ERROR;
@@ -93,65 +99,63 @@ uint32_t IPv4Address::ToUint32(void) const
     return PACK_U32_ARR(ipAddr, 0);
 }
 
-
 void IPv4Address::FromUint32(uint32_t val)
 {
     UNPACK_U32_ARR(ipAddr, 0, val);
 }
 
-void IPv4Address::FromByteArray(const uint8_t * const pArray)
+void IPv4Address::FromByteArray(const uint8_t *const pArray)
 {
     memcpy(ipAddr, pArray, IPV4_ADDRESS_SIZE);
 }
 
-void IPv4Address::ToByteArray(uint8_t * const pArray) const
+void IPv4Address::ToByteArray(uint8_t *const pArray) const
 {
     memcpy(pArray, ipAddr, IPV4_ADDRESS_SIZE);
 }
 
-void IPv4Address::operator=(const IPv4Address& other) 
-{ 
+void IPv4Address::operator=(const IPv4Address &other)
+{
     memcpy(ipAddr, other.ipAddr, IPV4_ADDRESS_SIZE);
 }
 
-IPv4Address & IPv4Address::operator=(uint32_t val) 
-{ 
+IPv4Address &IPv4Address::operator=(uint32_t val)
+{
     FromUint32(val);
     return *this;
 }
 
-bool IPv4Address::operator==(const IPv4Address& other) const
+bool IPv4Address::operator==(const IPv4Address &other) const
 {
-    return (memcmp(ipAddr, other.ipAddr, IPV4_ADDRESS_SIZE)==0);
+    return (memcmp(ipAddr, other.ipAddr, IPV4_ADDRESS_SIZE) == 0);
 }
 
-bool IPv4Address::operator!=(const IPv4Address& other)  const
+bool IPv4Address::operator!=(const IPv4Address &other) const
 {
-    return (memcmp(ipAddr, other.ipAddr, IPV4_ADDRESS_SIZE)!=0);
+    return (memcmp(ipAddr, other.ipAddr, IPV4_ADDRESS_SIZE) != 0);
 }
 
-bool IPv4Address::operator<(const IPv4Address& other) const
+bool IPv4Address::operator<(const IPv4Address &other) const
 {
     return (memcmp(ipAddr, other.ipAddr, IPV4_ADDRESS_SIZE) < 0);
 }
 
-bool IPv4Address::operator>(const IPv4Address& other) const
+bool IPv4Address::operator>(const IPv4Address &other) const
 {
     return (memcmp(ipAddr, other.ipAddr, IPV4_ADDRESS_SIZE) > 0);
 }
 
-bool IPv4Address::operator>=(const IPv4Address& other) const
+bool IPv4Address::operator>=(const IPv4Address &other) const
 {
     return (memcmp(ipAddr, other.ipAddr, IPV4_ADDRESS_SIZE) >= 0);
 }
 
-bool IPv4Address::operator<=(const IPv4Address& other) const
+bool IPv4Address::operator<=(const IPv4Address &other) const
 {
     return (memcmp(ipAddr, other.ipAddr, IPV4_ADDRESS_SIZE) <= 0);
 }
 
-
-std::ostream& operator<<(std::ostream& os, const IPv4Address& ipv4Address)
+std::ostream &operator<<(std::ostream &os, const IPv4Address &ipv4Address)
 {
     os << ipv4Address.ToString();
     return os;

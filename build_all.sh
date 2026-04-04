@@ -11,11 +11,11 @@ mkdir -p ${SCRIPTPATH}/build/release
 
 cd ${SCRIPTPATH}/build/debug
 cmake -DCMAKE_BUILD_TYPE=Debug ../..
-make babyshark
+make babysharkxml
 
 cd ${SCRIPTPATH}/build/release
 cmake -DCMAKE_BUILD_TYPE=Release ../..
-make babyshark
+make babysharkxml
 make package
 
 cd ${SCRIPTPATH}

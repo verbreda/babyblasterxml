@@ -10,8 +10,8 @@
  * copies of the Software, and to permit persons to whom the Software is
  * furnished to do so, subject to the following conditions:
  *
- * The above copyright notice and this permission notice shall be included in all
- * copies or substantial portions of the Software.
+ * The above copyright notice and this permission notice shall be included in
+ *all copies or substantial portions of the Software.
  *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
@@ -23,16 +23,17 @@
  ******************************************************************************/
 
 #include "pkt_parser_cfg_node.h"
-#include <string_view>
 #include "common.h"
-
+#include <string_view>
 
 PktParserCfgNode::PktParserCfgNode(PktParserCfgNode *pParent,
-    PktParserCfgNodeType nodeType, std::string name) :
-    m_pParent(pParent), m_nodeType(nodeType)
+    PktParserCfgNodeType nodeType,
+    std::string name) :
+    m_pParent(pParent),
+    m_nodeType(nodeType)
 {
     m_index = 0;
-    if(ends_with(name, "[]"))
+    if (ends_with(name, "[]"))
     {
         m_name = name.substr(0, name.size() - 2);
         m_isArray = true;
@@ -42,7 +43,6 @@ PktParserCfgNode::PktParserCfgNode(PktParserCfgNode *pParent,
         m_name = name;
         m_isArray = false;
     }
-
 }
 
 std::string PktParserCfgNode::ParentName(void) const
@@ -71,4 +71,3 @@ std::string PktParserCfgNode::FullName(void) const
         return ParentName() + "." + Name();
     }
 }
-

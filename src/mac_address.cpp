@@ -23,21 +23,22 @@ SOFTWARE.
 */
 
 #include "mac_address.h"
-#include <cstring>
 #include <cstdio>
+#include <cstring>
 #include <ostream>
 
 MACAddress::MACAddress()
 {
     Zero();
 }
+
 MACAddress::MACAddress(uint8_t *pByteArray)
 {
     Zero();
     FromByteArray(pByteArray);
 }
 
-MACAddress::MACAddress(const char * const str)
+MACAddress::MACAddress(const char *const str)
 {
     Zero();
     FromString(str);
@@ -61,23 +62,41 @@ std::string MACAddress::ToString(void) const
     return std::string(str);
 }
 
-Status_t MACAddress::FromString(const char * const str)
+Status_t MACAddress::FromString(const char *const str)
 {
-    if(6 == sscanf(str, MAC_FORMAT1,
-        &m_macAddr[0], &m_macAddr[1], &m_macAddr[2],
-        &m_macAddr[3], &m_macAddr[4], &m_macAddr[5]))
+    if (6 ==
+        sscanf(str,
+            MAC_FORMAT1,
+            &m_macAddr[0],
+            &m_macAddr[1],
+            &m_macAddr[2],
+            &m_macAddr[3],
+            &m_macAddr[4],
+            &m_macAddr[5]))
     {
         return STATUS_OK;
     }
-    else if(6 == sscanf(str, MAC_FORMAT2,
-        &m_macAddr[0], &m_macAddr[1], &m_macAddr[2],
-        &m_macAddr[3], &m_macAddr[4], &m_macAddr[5]))
+    else if (6 ==
+        sscanf(str,
+            MAC_FORMAT2,
+            &m_macAddr[0],
+            &m_macAddr[1],
+            &m_macAddr[2],
+            &m_macAddr[3],
+            &m_macAddr[4],
+            &m_macAddr[5]))
     {
         return STATUS_OK;
     }
-    else if(6 == sscanf(str, MAC_FORMAT3,
-        &m_macAddr[0], &m_macAddr[1], &m_macAddr[2],
-        &m_macAddr[3], &m_macAddr[4], &m_macAddr[5]))
+    else if (6 ==
+        sscanf(str,
+            MAC_FORMAT3,
+            &m_macAddr[0],
+            &m_macAddr[1],
+            &m_macAddr[2],
+            &m_macAddr[3],
+            &m_macAddr[4],
+            &m_macAddr[5]))
     {
         return STATUS_OK;
     }
@@ -87,54 +106,53 @@ Status_t MACAddress::FromString(const char * const str)
     }
 }
 
-void MACAddress::FromByteArray(const uint8_t * const pArray)
+void MACAddress::FromByteArray(const uint8_t *const pArray)
 {
     memcpy(m_macAddr, pArray, MAC_ADDRESS_SIZE);
 }
 
-void MACAddress::ToByteArray(uint8_t * const pArray) const
+void MACAddress::ToByteArray(uint8_t *const pArray) const
 {
     memcpy(pArray, m_macAddr, MAC_ADDRESS_SIZE);
 }
 
-MACAddress & MACAddress::operator=(const MACAddress& other)
+MACAddress &MACAddress::operator=(const MACAddress &other)
 {
     memcpy(m_macAddr, other.m_macAddr, MAC_ADDRESS_SIZE);
     return *this;
 }
 
-bool MACAddress::operator==(const MACAddress& other) const
+bool MACAddress::operator==(const MACAddress &other) const
 {
-    return (memcmp(m_macAddr, other.m_macAddr, MAC_ADDRESS_SIZE)==0);
+    return (memcmp(m_macAddr, other.m_macAddr, MAC_ADDRESS_SIZE) == 0);
 }
 
-bool MACAddress::operator!=(const MACAddress& other) const
+bool MACAddress::operator!=(const MACAddress &other) const
 {
-    return (memcmp(m_macAddr, other.m_macAddr, MAC_ADDRESS_SIZE)!=0);
+    return (memcmp(m_macAddr, other.m_macAddr, MAC_ADDRESS_SIZE) != 0);
 }
 
-
-bool MACAddress::operator<(const MACAddress& other) const
+bool MACAddress::operator<(const MACAddress &other) const
 {
     return (memcmp(m_macAddr, other.m_macAddr, MAC_ADDRESS_SIZE) < 0);
 }
 
-bool MACAddress::operator>(const MACAddress& other) const
+bool MACAddress::operator>(const MACAddress &other) const
 {
     return (memcmp(m_macAddr, other.m_macAddr, MAC_ADDRESS_SIZE) > 0);
 }
 
-bool MACAddress::operator>=(const MACAddress& other) const
+bool MACAddress::operator>=(const MACAddress &other) const
 {
     return (memcmp(m_macAddr, other.m_macAddr, MAC_ADDRESS_SIZE) >= 0);
 }
 
-bool MACAddress::operator<=(const MACAddress& other) const
+bool MACAddress::operator<=(const MACAddress &other) const
 {
     return (memcmp(m_macAddr, other.m_macAddr, MAC_ADDRESS_SIZE) <= 0);
 }
 
-std::ostream& operator<<(std::ostream& os, const MACAddress& macAddress)
+std::ostream &operator<<(std::ostream &os, const MACAddress &macAddress)
 {
     os << macAddress.ToString();
     return os;

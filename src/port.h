@@ -26,25 +26,30 @@ SOFTWARE.
 #define PORT_H
 
 #include "common.h"
-#include <pcap.h>
-#include <net/if.h>
-#include "mac_address.h"
 #include "ipv4_address.h"
-#include <mutex>
-#include <thread>
+#include "mac_address.h"
 #include "pkt_parser.h"
+#include <mutex>
+#include <net/if.h>
+#include <pcap.h>
+#include <thread>
 
 #define TX_MAX_THREADS 32
 
 class PortPCAP;
 
-typedef void(*fPCAPRecvCallback)(PortPCAP *, void *pRef, uint8_t *, uint32_t, struct timeval ts);
-typedef void(*fPCAPTransmitCallback)(PortPCAP *, void *pRef, uint8_t *, uint32_t);
+typedef void (*fPCAPRecvCallback)(PortPCAP *,
+    void *pRef,
+    uint8_t *,
+    uint32_t,
+    struct timeval ts);
+typedef void (
+    *fPCAPTransmitCallback)(PortPCAP *, void *pRef, uint8_t *, uint32_t);
 
 class PortPCAP
 {
     std::mutex m_mutex;
-    pcap_t* m_pcap;
+    pcap_t *m_pcap;
     struct bpf_program m_pcapFilter;
     bpf_u_int32 m_pcapMask;
     bpf_u_int32 m_pcapNet;
@@ -60,25 +65,23 @@ class PortPCAP
     void captureThread();
     void transmitThread();
 
-    public:
+  public:
     uint32_t id;
     char ifName[256];
     MACAddress macAddress;
     IPv4Address ipAddress;
     fPCAPRecvCallback m_rxCallback;
     fPCAPTransmitCallback m_txCallback;
-    void * m_pRef;
+    void *m_pRef;
 
     bool isActive = false;
     bool isTxActive = false;
 
+  public:
+    PortPCAP(uint32_t _id, const char *_name, MACAddress _mac, IPv4Address _ip);
 
-    public:
-
-    PortPCAP(uint32_t _id, const char * _name, MACAddress _mac, IPv4Address _ip);
-
-    void SetRxCallback(fPCAPRecvCallback rxCallback, void * pRef);
-    void SetTxCallback(fPCAPTransmitCallback txCallback, void * pRef);
+    void SetRxCallback(fPCAPRecvCallback rxCallback, void *pRef);
+    void SetTxCallback(fPCAPTransmitCallback txCallback, void *pRef);
 
     // PktDef & TxPacket() { return m_txPktDef; }
     // void SetTxPacket(const PktDef &txPktDef);
@@ -90,10 +93,9 @@ class PortPCAP
     Status_t StartTransmit();
     void StopTransmit();
 
-    Status_t SetCaptureFilter(const char * filter);
+    Status_t SetCaptureFilter(const char *filter);
 };
 
-Status_t GetMacAddress(const char * ifName, MACAddress &mac);
-
+Status_t GetMacAddress(const char *ifName, MACAddress &mac);
 
 #endif

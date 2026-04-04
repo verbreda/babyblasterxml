@@ -26,51 +26,58 @@ SOFTWARE.
 #define PAGES_H
 
 #include "common.h"
-#include <ncurses.h>
 #include "data.h"
-#include <vector>
+#include <ncurses.h>
 #include <string>
+#include <vector>
 
 // Forward declaration to avoid circular dependencies
 class PageBase;
 
 class Pages
 {
-private:
+  private:
     WINDOW *m_pWin;
     uint32_t m_pageRows;
     uint32_t m_pageCols;
-    Data & m_data;
+    Data &m_data;
     uint32_t m_pageIdx;
 
     std::vector<PageBase *> m_pages;
     PageBase *m_pCurrentPage;
 
     bool m_refreshPage;
-    
-public:
+
+  public:
     explicit Pages(Data &data);
     ~Pages();
 
     // Getters for screen dimensions
-    uint32_t GetInputRow() const { return m_pageRows-2; }
-    uint32_t GetStatusRow() const { return m_pageRows-1; }
+    uint32_t GetInputRow() const
+    {
+        return m_pageRows - 2;
+    }
+
+    uint32_t GetStatusRow() const
+    {
+        return m_pageRows - 1;
+    }
 
     // Drawing functions
     void ShowSplash();
     void DrawModeBar();
     void DrawStatusBar();
-    
+
     // Page navigation
     void ChangePage(uint32_t newpage);
-    void ChangePage(const std::string& name);
-    
+    void ChangePage(const std::string &name);
+
     // Event handling
     bool OnModeBarClicked(int c);
     void GuiThread();
-    
+
     // Input handling
-    bool OnMouseEvent(const MEVENT& event);
+    bool OnMouseEvent(const MEVENT &event);
     bool OnKeyPress(int key);
 
     // Window management
@@ -78,13 +85,31 @@ public:
     void SetThemeColor(ThemeColor fg, ThemeColor bg);
 
     // Getters for data access
-    Data & GetData() { return m_data; }
-    ConfigData & GetConfig() { return m_data.Config; }
+    Data &GetData()
+    {
+        return m_data;
+    }
+
+    ConfigData &GetConfig()
+    {
+        return m_data.Config;
+    }
 
     // Utility functions
-    bool IsRefreshRequired() const { return m_refreshPage; }
-    void SetRefreshRequired(bool refresh) { m_refreshPage = refresh; }
-    PageBase* GetCurrentPage() const { return m_pCurrentPage; }
+    bool IsRefreshRequired() const
+    {
+        return m_refreshPage;
+    }
+
+    void SetRefreshRequired(bool refresh)
+    {
+        m_refreshPage = refresh;
+    }
+
+    PageBase *GetCurrentPage() const
+    {
+        return m_pCurrentPage;
+    }
 };
 
 #endif // PAGES_H

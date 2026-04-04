@@ -23,8 +23,8 @@ SOFTWARE.
 */
 
 #include "ipv6_address.h"
-#include <cstring>
 #include <cstdio>
+#include <cstring>
 #include <sstream>
 
 IPv6Address::IPv6Address()
@@ -37,9 +37,9 @@ std::string IPv6Address::ToString(void) const
     std::stringstream ss;
 
     uint16_t addr16[8];
-    for(int i = 0; i < IPV6_ADDRESS_SIZE; i+=2)
+    for (int i = 0; i < IPV6_ADDRESS_SIZE; i += 2)
     {
-        addr16[i/2] = PACK_U16_ARR(ipAddr, i);
+        addr16[i / 2] = PACK_U16_ARR(ipAddr, i);
     }
 
     int longestZeroCnt = 0;
@@ -50,17 +50,17 @@ std::string IPv6Address::ToString(void) const
 
     bool zeroCountInProgress = false;
 
-    for(int i = 0; i < 8; i++)
+    for (int i = 0; i < 8; i++)
     {
-        if(zeroCountInProgress)
+        if (zeroCountInProgress)
         {
-            if(addr16[i] == 0)
+            if (addr16[i] == 0)
             {
                 currentZeroCnt++;
             }
             else
             {
-                if((currentZeroCnt > longestZeroCnt) || (longestZeroCnt == -1))
+                if ((currentZeroCnt > longestZeroCnt) || (longestZeroCnt == -1))
                 {
                     longestZeroCnt = currentZeroCnt;
                     longestZeroStartIdx = currentZeroStartIdx;
@@ -70,7 +70,7 @@ std::string IPv6Address::ToString(void) const
         }
         else
         {
-            if(addr16[i] == 0)
+            if (addr16[i] == 0)
             {
                 currentZeroStartIdx = i;
                 currentZeroCnt = 1;
@@ -79,10 +79,10 @@ std::string IPv6Address::ToString(void) const
         }
     }
 
-    //If we ended on a zero
-    if(zeroCountInProgress)
+    // If we ended on a zero
+    if (zeroCountInProgress)
     {
-        if(currentZeroCnt > longestZeroCnt)
+        if (currentZeroCnt > longestZeroCnt)
         {
             longestZeroCnt = currentZeroCnt;
             longestZeroStartIdx = currentZeroStartIdx;
@@ -90,18 +90,18 @@ std::string IPv6Address::ToString(void) const
         zeroCountInProgress = false;
     }
 
-    for(int i = 0; i < 8; i++)
+    for (int i = 0; i < 8; i++)
     {
-        if(i == longestZeroStartIdx)
+        if (i == longestZeroStartIdx)
         {
             ss << ":";
 
-            i += (longestZeroCnt-1);
+            i += (longestZeroCnt - 1);
         }
         else
         {
             ss << std::hex << addr16[i];
-            if(i < 8-1)
+            if (i < 8 - 1)
             {
                 ss << ":";
             }
@@ -116,14 +116,22 @@ void IPv6Address::Zero()
     memset(ipAddr, 0, IPV6_ADDRESS_SIZE);
 }
 
-Status_t IPv6Address::FromString(const char * const str)
+Status_t IPv6Address::FromString(const char *const str)
 {
-    if(8 == sscanf(str, IPV6_FORMAT,
-        &ipAddr[0], &ipAddr[1], &ipAddr[2], &ipAddr[3],
-        &ipAddr[4], &ipAddr[5], &ipAddr[6], &ipAddr[7]))
-        {
-            return STATUS_OK;
-        }
+    if (8 ==
+        sscanf(str,
+            IPV6_FORMAT,
+            &ipAddr[0],
+            &ipAddr[1],
+            &ipAddr[2],
+            &ipAddr[3],
+            &ipAddr[4],
+            &ipAddr[5],
+            &ipAddr[6],
+            &ipAddr[7]))
+    {
+        return STATUS_OK;
+    }
     else
     {
         return STATUS_ERROR;
@@ -140,54 +148,53 @@ void IPv6Address::FromUint32(uint32_t val)
     UNPACK_U32_ARR(ipAddr, 0, val);
 }
 
-void IPv6Address::FromByteArray(const uint8_t * const pArray)
+void IPv6Address::FromByteArray(const uint8_t *const pArray)
 {
     memcpy(ipAddr, pArray, IPV6_ADDRESS_SIZE);
 }
 
-void IPv6Address::ToByteArray(uint8_t * const pArray) const
+void IPv6Address::ToByteArray(uint8_t *const pArray) const
 {
     memcpy(pArray, ipAddr, IPV6_ADDRESS_SIZE);
 }
 
-
-IPv6Address & IPv6Address::operator=(uint32_t val)
+IPv6Address &IPv6Address::operator=(uint32_t val)
 {
     FromUint32(val);
     return *this;
 }
 
-bool IPv6Address::operator==(const IPv6Address& other) const
+bool IPv6Address::operator==(const IPv6Address &other) const
 {
-    return (memcmp(ipAddr, other.ipAddr, IPV6_ADDRESS_SIZE)==0);
+    return (memcmp(ipAddr, other.ipAddr, IPV6_ADDRESS_SIZE) == 0);
 }
 
-bool IPv6Address::operator!=(const IPv6Address& other) const
+bool IPv6Address::operator!=(const IPv6Address &other) const
 {
-    return (memcmp(ipAddr, other.ipAddr, IPV6_ADDRESS_SIZE)!=0);
+    return (memcmp(ipAddr, other.ipAddr, IPV6_ADDRESS_SIZE) != 0);
 }
 
-bool IPv6Address::operator<(const IPv6Address& other) const
+bool IPv6Address::operator<(const IPv6Address &other) const
 {
     return (memcmp(ipAddr, other.ipAddr, IPV6_ADDRESS_SIZE) < 0);
 }
 
-bool IPv6Address::operator>(const IPv6Address& other) const
+bool IPv6Address::operator>(const IPv6Address &other) const
 {
     return (memcmp(ipAddr, other.ipAddr, IPV6_ADDRESS_SIZE) > 0);
 }
 
-bool IPv6Address::operator>=(const IPv6Address& other) const
+bool IPv6Address::operator>=(const IPv6Address &other) const
 {
     return (memcmp(ipAddr, other.ipAddr, IPV6_ADDRESS_SIZE) >= 0);
 }
 
-bool IPv6Address::operator<=(const IPv6Address& other) const
+bool IPv6Address::operator<=(const IPv6Address &other) const
 {
     return (memcmp(ipAddr, other.ipAddr, IPV6_ADDRESS_SIZE) <= 0);
 }
 
-std::ostream& operator<<(std::ostream& os, const IPv6Address& ipv6Address)
+std::ostream &operator<<(std::ostream &os, const IPv6Address &ipv6Address)
 {
     os << ipv6Address.ToString();
     return os;

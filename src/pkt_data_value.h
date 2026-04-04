@@ -30,11 +30,11 @@
 #include <iostream>
 #include <ostream>
 
+#include "colors.h"
 #include "common.h"
-#include "mac_address.h"
 #include "ipv4_address.h"
 #include "ipv6_address.h"
-#include "colors.h"
+#include "mac_address.h"
 
 #include "pkt_parser_cfg_node.h"
 
@@ -61,24 +61,24 @@ enum DataFormat_t
     DataFormatMplsLabel
 };
 
-
 class PktParserCfgField;
 
 class PktDataValue
 {
     const PktParserCfgField *m_pSchemaNode;
-    const uint8_t * m_pBuffer;
+    const uint8_t *m_pBuffer;
     uint32_t m_bitOffset;
     uint32_t m_bitCount;
     bool m_isValid = false;
 
-    public:
+  public:
     PktDataValue();
     PktDataValue(const PktParserCfgField *pSchemaNode);
 
     PktDataValue(const PktParserCfgField *pSchemaNode,
         const uint8_t *pBuffer,
-        uint32_t bitOffset, uint32_t bitCount);
+        uint32_t bitOffset,
+        uint32_t bitCount);
 
     PktDataValue(const PktParserCfgField *pSchemaNode, uint32_t valUnsigned);
 
@@ -86,29 +86,29 @@ class PktDataValue
     uint32_t BitOffset(void) const;
     uint32_t BitCount(void) const;
 
-    const PktParserCfgField * Schema(void) const { return m_pSchemaNode; }
+    const PktParserCfgField *Schema(void) const
+    {
+        return m_pSchemaNode;
+    }
 
-    bool operator==(const PktDataValue&) const;
-    bool operator!=(const PktDataValue& other) const;
-    bool operator<(const PktDataValue& other) const;
-    bool operator>(const PktDataValue& other) const;
-    bool operator>=(const PktDataValue& other) const;
-    bool operator<=(const PktDataValue& other) const;
+    bool operator==(const PktDataValue &) const;
+    bool operator!=(const PktDataValue &other) const;
+    bool operator<(const PktDataValue &other) const;
+    bool operator>(const PktDataValue &other) const;
+    bool operator>=(const PktDataValue &other) const;
+    bool operator<=(const PktDataValue &other) const;
 
     std::string ToString(void) const;
     int FromString(std::string str);
-    uint32_t ToU32(void) const ;
+    uint32_t ToU32(void) const;
     int32_t ToS32(void) const;
     MACAddress ToMacAddress(void) const;
     IPv4Address ToIPv4Address(void) const;
     IPv6Address ToIPv6Address(void) const;
-    uint32_t ToByteArray(uint8_t * pBuffer, uint32_t bitOffset) const;
+    uint32_t ToByteArray(uint8_t *pBuffer, uint32_t bitOffset) const;
 
-
-    friend std::ostream& operator<<(std::ostream& os, const PktDataValue& val);
+    friend std::ostream &operator<<(std::ostream &os, const PktDataValue &val);
 };
-
-
 
 constexpr std::string_view DataTypeToString(DataType_t dataType);
 DataType_t DataTypeFromString(std::string str);

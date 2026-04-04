@@ -22,16 +22,16 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
-#include "common.h"
 #include "streamlist.h"
-#include <list>
+#include "common.h"
 #include "streamitem.h"
 #include <cstring>
+#include <list>
 
 StreamList::StreamList()
 {
     m_selectedIdx = 0;
-    for(uint32_t i = 0; i < STREAM_MAX_COUNT; i++)
+    for (uint32_t i = 0; i < STREAM_MAX_COUNT; i++)
     {
         m_list[i] = new StreamItem();
     }
@@ -40,7 +40,7 @@ StreamList::StreamList()
 StreamList::~StreamList()
 {
     LockList();
-    for(uint32_t i = 0; i < STREAM_MAX_COUNT; i++)
+    for (uint32_t i = 0; i < STREAM_MAX_COUNT; i++)
     {
         delete m_list[i];
     }
@@ -49,7 +49,7 @@ StreamList::~StreamList()
 
 void StreamList::Clear()
 {
-    for(uint32_t i = 0; i < STREAM_MAX_COUNT; i++)
+    for (uint32_t i = 0; i < STREAM_MAX_COUNT; i++)
     {
         m_list[i]->Clear();
     }
@@ -63,9 +63,9 @@ void StreamList::updateEntry(struct StreamItem *pItem, PktData *pPktData)
 
 void StreamList::addEntry(PktData *pPktData)
 {
-    for(uint32_t i = 0; i < STREAM_MAX_COUNT; i++)
+    for (uint32_t i = 0; i < STREAM_MAX_COUNT; i++)
     {
-        if(!m_list[i]->IsInUse())
+        if (!m_list[i]->IsInUse())
         {
             m_list[i]->ClearStats();
             m_list[i]->SetInUse(true);
@@ -76,13 +76,13 @@ void StreamList::addEntry(PktData *pPktData)
     }
 }
 
-
 void StreamList::AddOrUpdate(PktData *pPktData)
 {
     LockList();
-    for(uint32_t i = 0; i < STREAM_MAX_COUNT; i++)
+    for (uint32_t i = 0; i < STREAM_MAX_COUNT; i++)
     {
-        if( (m_list[i]->IsInUse()) && (m_list[i]->LastPktData()->hash() == pPktData->hash()))
+        if ((m_list[i]->IsInUse()) &&
+            (m_list[i]->LastPktData()->hash() == pPktData->hash()))
         {
             updateEntry(m_list[i], pPktData);
             UnlockList();
@@ -94,13 +94,12 @@ void StreamList::AddOrUpdate(PktData *pPktData)
     UnlockList();
 }
 
-
 void StreamList::RemoveOld(uint64_t ageMS)
 {
     LockList();
-    for(uint32_t i = 0; i < STREAM_MAX_COUNT; i++)
+    for (uint32_t i = 0; i < STREAM_MAX_COUNT; i++)
     {
-        if( (m_list[i]->IsInUse()) && (m_list[i]->AgeMS() >= ageMS))
+        if ((m_list[i]->IsInUse()) && (m_list[i]->AgeMS() >= ageMS))
         {
             m_list[i]->SetInUse(false);
         }
@@ -109,12 +108,12 @@ void StreamList::RemoveOld(uint64_t ageMS)
     UnlockList();
 }
 
-struct StreamItem * StreamList::GetItem(uint32_t idx)
+struct StreamItem *StreamList::GetItem(uint32_t idx)
 {
     return m_list[idx];
 }
 
-struct StreamItem * StreamList::GetSelectedItem(void)
+struct StreamItem *StreamList::GetSelectedItem(void)
 {
     return m_list[SelectedIdx()];
 }
@@ -127,47 +126,47 @@ void StreamList::Sort(std::string fieldName, bool desc)
     {
         swap = false;
 
-        for(uint32_t i = 0; i < STREAM_MAX_COUNT-1; i++)
+        for (uint32_t i = 0; i < STREAM_MAX_COUNT - 1; i++)
         {
-            if((!m_list[i]->IsInUse()) && (m_list[i+1]->IsInUse()))
+            if ((!m_list[i]->IsInUse()) && (m_list[i + 1]->IsInUse()))
             {
                 StreamItem *pTmp = m_list[i];
-                m_list[i] = m_list[i+1];
-                m_list[i+1] = pTmp;
+                m_list[i] = m_list[i + 1];
+                m_list[i + 1] = pTmp;
                 swap = true;
             }
-            else if((m_list[i]->IsInUse()) && (m_list[i+1]->IsInUse()))
+            else if ((m_list[i]->IsInUse()) && (m_list[i + 1]->IsInUse()))
             {
-                if(desc)
+                if (desc)
                 {
-                    if(m_list[i]->Compare(fieldName, *(m_list[i+1])) < 0)
+                    if (m_list[i]->Compare(fieldName, *(m_list[i + 1])) < 0)
                     {
                         StreamItem *pTmp = m_list[i];
-                        m_list[i] = m_list[i+1];
-                        m_list[i+1] = pTmp;
+                        m_list[i] = m_list[i + 1];
+                        m_list[i + 1] = pTmp;
                         swap = true;
                     }
                 }
                 else
                 {
-                    if(m_list[i]->Compare(fieldName, *(m_list[i+1])) > 0)
+                    if (m_list[i]->Compare(fieldName, *(m_list[i + 1])) > 0)
                     {
                         StreamItem *pTmp = m_list[i];
-                        m_list[i] = m_list[i+1];
-                        m_list[i+1] = pTmp;
+                        m_list[i] = m_list[i + 1];
+                        m_list[i + 1] = pTmp;
                         swap = true;
                     }
                 }
             }
         }
-
-    } while(swap == true);
+    }
+    while (swap == true);
     UnlockList();
 }
 
 void StreamList::ClearStats()
 {
-    for(uint32_t i = 0; i < STREAM_MAX_COUNT; i++)
+    for (uint32_t i = 0; i < STREAM_MAX_COUNT; i++)
     {
         m_list[i]->ClearStats();
     }
@@ -175,9 +174,9 @@ void StreamList::ClearStats()
 
 void StreamList::UpdateStats()
 {
-    for(uint32_t i = 0; i < STREAM_MAX_COUNT; i++)
+    for (uint32_t i = 0; i < STREAM_MAX_COUNT; i++)
     {
-        if(m_list[i]->IsInUse())
+        if (m_list[i]->IsInUse())
         {
             m_list[i]->UpdateBandwidth(3000);
         }
@@ -186,13 +185,13 @@ void StreamList::UpdateStats()
 
 int StreamItem::Compare(std::string fieldName, StreamItem &other)
 {
-    if(fieldName == "stats.data-bw-bps")
+    if (fieldName == "stats.data-bw-bps")
     {
-        if(DataBandwidth() > other.DataBandwidth())
+        if (DataBandwidth() > other.DataBandwidth())
         {
             return 1;
         }
-        else if(DataBandwidth() < other.DataBandwidth())
+        else if (DataBandwidth() < other.DataBandwidth())
         {
             return -1;
         }
@@ -206,35 +205,35 @@ int StreamItem::Compare(std::string fieldName, StreamItem &other)
     PktDataValue val2;
 
     PktData *pData1 = LastPktData();
-    if(pData1 != nullptr)
+    if (pData1 != nullptr)
     {
-        if(pData1->count(fieldName)>0)
+        if (pData1->count(fieldName) > 0)
         {
             val1 = pData1->at(fieldName);
         }
     }
     PktData *pData2 = other.LastPktData();
-    if(pData2 != nullptr)
+    if (pData2 != nullptr)
     {
-        if(pData2->count(fieldName)>0)
+        if (pData2->count(fieldName) > 0)
         {
             val2 = pData2->at(fieldName);
         }
     }
 
-    if((val1.IsValid())&&(!val2.IsValid()))
+    if ((val1.IsValid()) && (!val2.IsValid()))
     {
         return 1;
     }
-    else if((!val1.IsValid())&&(val2.IsValid()))
+    else if ((!val1.IsValid()) && (val2.IsValid()))
     {
         return -1;
     }
-    else if(val1 > val2)
+    else if (val1 > val2)
     {
         return 1;
     }
-    else if(val1 < val2)
+    else if (val1 < val2)
     {
         return -1;
     }

@@ -10,8 +10,8 @@
  * copies of the Software, and to permit persons to whom the Software is
  * furnished to do so, subject to the following conditions:
  *
- * The above copyright notice and this permission notice shall be included in all
- * copies or substantial portions of the Software.
+ * The above copyright notice and this permission notice shall be included in
+ *all copies or substantial portions of the Software.
  *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
@@ -28,12 +28,12 @@
 #include <string>
 #include <string_view>
 
-#include "pkt_parser_cfg_node.h"
+#include "pkt_data_value.h"
 #include "pkt_parser_cfg_field.h"
 #include "pkt_parser_cfg_format.h"
-#include "pkt_data_value.h"
+#include "pkt_parser_cfg_node.h"
 
-class PktParserCfgField: public PktParserCfgNode
+class PktParserCfgField : public PktParserCfgNode
 {
     DataType_t m_dataType;
     DataFormat_t m_dataFormat;
@@ -47,11 +47,8 @@ class PktParserCfgField: public PktParserCfgNode
     PktParserCfgNode *m_pNextNode;
     PktParserCfgNode *m_pLengthNode;
 
-    public:
-
-
-    PktParserCfgField(
-        PktParserCfgFormat *pFormat,
+  public:
+    PktParserCfgField(PktParserCfgFormat *pFormat,
         std::string name,
         std::string dataType,
         std::string dataFormat,
@@ -67,26 +64,60 @@ class PktParserCfgField: public PktParserCfgNode
         std::string lengthField,
         std::string nextString);
 
-    inline bool IsHashed(void) const { return m_isHashed; }
-    inline enum DataType_t DataType(void) const { return m_dataType; }
-    inline enum DataFormat_t DataFormat(void) const { return m_dataFormat; }
+    inline bool IsHashed(void) const
+    {
+        return m_isHashed;
+    }
+
+    inline enum DataType_t DataType(void) const
+    {
+        return m_dataType;
+    }
+
+    inline enum DataFormat_t DataFormat(void) const
+    {
+        return m_dataFormat;
+    }
+
     uint32_t BitCount(void) const;
 
     std::string NextString(void) const;
     void SetNextString(std::string nextString);
 
-    void SetColor(Color_t color) { m_color = color; }
-    Color_t Color(void)  const{ return m_color; }
+    void SetColor(Color_t color)
+    {
+        m_color = color;
+    }
 
-    inline PktParserCfgNode* Next(void)  const{ return m_pNextNode; }
-    inline PktParserCfgNode* LengthNode(void) const { return m_pLengthNode; }
-    PktParserCfgNode * SetNext(PktParserCfgNode *pNext);
+    Color_t Color(void) const
+    {
+        return m_color;
+    }
+
+    inline PktParserCfgNode *Next(void) const
+    {
+        return m_pNextNode;
+    }
+
+    inline PktParserCfgNode *LengthNode(void) const
+    {
+        return m_pLengthNode;
+    }
+
+    PktParserCfgNode *SetNext(PktParserCfgNode *pNext);
     void SetLengthNode(PktParserCfgNode *pLengthNode);
 
-    std::string LengthString(void)  const{ return m_lengthString; };
+    std::string LengthString(void) const
+    {
+        return m_lengthString;
+    };
 
     void SetDefaultValue(std::string defaultValueStr);
-    PktDataValue DefaultValue(void)  const{ return m_defaultValue;  }
+
+    PktDataValue DefaultValue(void) const
+    {
+        return m_defaultValue;
+    }
 };
 
 #endif

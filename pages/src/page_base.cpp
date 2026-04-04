@@ -24,20 +24,27 @@ SOFTWARE.
 
 #include "page_base.h"
 #include "data.h"
+#include <stdarg.h>
+#include <stdio.h>
 #include <string>
 #include <unistd.h>
-#include <stdio.h>
-#include <stdarg.h>
 
-PageBase::PageBase(WINDOW *pWin, uint32_t rows, uint32_t cols, Data & data, std::string title) :
-    m_pWin(pWin), m_pageRows(rows), m_pageCols(cols), m_data(data), m_title(title)
+PageBase::PageBase(WINDOW *pWin,
+    uint32_t rows,
+    uint32_t cols,
+    Data &data,
+    std::string title) :
+    m_pWin(pWin),
+    m_pageRows(rows),
+    m_pageCols(cols),
+    m_data(data),
+    m_title(title)
 {
 }
 
-
 void PageBase::ErrorMsg(const char *fmt, ...)
 {
-    char buf[m_pageCols+1];
+    char buf[m_pageCols + 1];
     va_list args;
     va_start(args, fmt);
     vsnprintf(buf, m_pageCols, fmt, args);
@@ -46,9 +53,10 @@ void PageBase::ErrorMsg(const char *fmt, ...)
     int height = 5;
     int width = strlen(buf) + 4;
 
-    WINDOW *pTmpWin = newwin(height, width, LINES/2 - height/2, COLS/2 - width/2);
+    WINDOW *pTmpWin =
+        newwin(height, width, LINES / 2 - height / 2, COLS / 2 - width / 2);
     setbackground(pTmpWin, COLOR_WHITE, COLOR_RED);
-    box(pTmpWin, 0 , 0);
+    box(pTmpWin, 0, 0);
     mvwprintw(pTmpWin, 2, 2, "%s", buf);
 
     wrefresh(pTmpWin);
@@ -58,7 +66,7 @@ void PageBase::ErrorMsg(const char *fmt, ...)
 
 void PageBase::NoticeMsg(const char *fmt, ...)
 {
-    char buf[m_pageCols+1];
+    char buf[m_pageCols + 1];
     va_list args;
     va_start(args, fmt);
     vsnprintf(buf, m_pageCols, fmt, args);
@@ -67,9 +75,10 @@ void PageBase::NoticeMsg(const char *fmt, ...)
     int height = 5;
     int width = strlen(buf) + 4;
 
-    WINDOW *pTmpWin = newwin(height, width, LINES/2 - height/2, COLS/2 - width/2);
+    WINDOW *pTmpWin =
+        newwin(height, width, LINES / 2 - height / 2, COLS / 2 - width / 2);
     setbackground(pTmpWin, COLOR_BLACK, COLOR_WHITE);
-    box(pTmpWin, 0 , 0);
+    box(pTmpWin, 0, 0);
     mvwprintw(pTmpWin, 2, 2, "%s", buf);
 
     wrefresh(pTmpWin);
@@ -79,7 +88,7 @@ void PageBase::NoticeMsg(const char *fmt, ...)
 
 void PageBase::SetThemeColor(ThemeColor fg, ThemeColor bg)
 {
-    if(has_colors())
+    if (has_colors())
     {
         setcolor(m_pWin,
             GetConfig().GetThemeColor(fg),
@@ -87,24 +96,27 @@ void PageBase::SetThemeColor(ThemeColor fg, ThemeColor bg)
     }
     else
     {
-        switch(fg)
+        switch (fg)
         {
-            case THEME_COLOR_MENU_SELECTED_FG:
-            case THEME_COLOR_SELECTED_FG:
+        case THEME_COLOR_MENU_SELECTED_FG:
+        case THEME_COLOR_SELECTED_FG:
             wattron(m_pWin, A_STANDOUT);
             break;
 
-            default:
+        default:
             wattroff(m_pWin, A_STANDOUT);
             break;
         };
     }
 }
 
-void PageBase::DrawPacketHexView(PktData & pkt,
-    uint32_t startRow, uint32_t startCol,
-    uint32_t rowCount, uint32_t colCount,
-    uint32_t dataRowStartOffset, bool ascii)
+void PageBase::DrawPacketHexView(PktData &pkt,
+    uint32_t startRow,
+    uint32_t startCol,
+    uint32_t rowCount,
+    uint32_t colCount,
+    uint32_t dataRowStartOffset,
+    bool ascii)
 {
     uint8_t hdrColors[128];
     memset(hdrColors, COLOR_BRIGHT_WHITE, 128);
@@ -112,16 +124,17 @@ void PageBase::DrawPacketHexView(PktData & pkt,
     uint32_t row = startRow;
     uint32_t lastRow = startRow + rowCount;
 
-
     bool securePayload = false;
 
 #ifdef COLOR_CODING_DISABLED
     uint32_t hdrOffset = 0;
-    if(pkt.ethHdr.isValid)
+    if (pkt.ethHdr.isValid)
     {
-        if(pkt.ethHdr.isCTagged)
+        if (pkt.ethHdr.isCTagged)
         {
-            memset(&hdrColors[hdrOffset], COLOR_BRIGHT_CYAN,  ETH_MIN_HDR_LEN_B + ETH_VLAN_TAG_LEN_B);
+            memset(&hdrColors[hdrOffset],
+                COLOR_BRIGHT_CYAN,
+                ETH_MIN_HDR_LEN_B + ETH_VLAN_TAG_LEN_B);
             hdrOffset += (ETH_MIN_HDR_LEN_B + ETH_VLAN_TAG_LEN_B);
         }
         else
@@ -129,35 +142,39 @@ void PageBase::DrawPacketHexView(PktData & pkt,
             memset(&hdrColors[hdrOffset], COLOR_BRIGHT_CYAN, ETH_MIN_HDR_LEN_B);
             hdrOffset += ETH_MIN_HDR_LEN_B;
 
-            if(pkt.ethHdr.ethType == ETH_TYPE_MACSEC)
+            if (pkt.ethHdr.ethType == ETH_TYPE_MACSEC)
             {
-                memset(&hdrColors[hdrOffset], COLOR_BRIGHT_RED,  ETH_HDR_OFF_SECTAG);
+                memset(&hdrColors[hdrOffset],
+                    COLOR_BRIGHT_RED,
+                    ETH_HDR_OFF_SECTAG);
                 securePayload = true;
             }
         }
     }
 
-    if(pkt.ipHdr.isValid)
+    if (pkt.ipHdr.isValid)
     {
-        memset(&hdrColors[hdrOffset], COLOR_BRIGHT_YELLOW, pkt.ipHdr.IHL*4);
-        hdrOffset += pkt.ipHdr.IHL*4;
+        memset(&hdrColors[hdrOffset], COLOR_BRIGHT_YELLOW, pkt.ipHdr.IHL * 4);
+        hdrOffset += pkt.ipHdr.IHL * 4;
     }
-    if(pkt.ipv6Hdr.isValid)
+    if (pkt.ipv6Hdr.isValid)
     {
         memset(&hdrColors[hdrOffset], COLOR_BRIGHT_YELLOW, 40);
         hdrOffset += 40;
     }
 
-    if(pkt.udpHdr.isValid)
+    if (pkt.udpHdr.isValid)
     {
         memset(&hdrColors[hdrOffset], COLOR_BRIGHT_GREEN, 8);
         hdrOffset += 8;
     }
 
-    if(pkt.tcpHdr.isValid)
+    if (pkt.tcpHdr.isValid)
     {
-        memset(&hdrColors[hdrOffset], COLOR_BRIGHT_MAGENTA, pkt.tcpHdr.dataOffset*4);
-        hdrOffset += pkt.tcpHdr.dataOffset*4;
+        memset(&hdrColors[hdrOffset],
+            COLOR_BRIGHT_MAGENTA,
+            pkt.tcpHdr.dataOffset * 4);
+        hdrOffset += pkt.tcpHdr.dataOffset * 4;
     }
 #endif
     const uint8_t *pPtr = pkt.RawPkt();
@@ -165,79 +182,81 @@ void PageBase::DrawPacketHexView(PktData & pkt,
     int col = startCol;
     uint32_t copyLen = MIN(pkt.RawPktLengthB(), ETH_MAX_PKT_LEN_B);
 
-    //for each row
-    for(uint32_t b = dataRowStartOffset * 16; b < copyLen; b += 16)
+    // for each row
+    for (uint32_t b = dataRowStartOffset * 16; b < copyLen; b += 16)
     {
-        //Print offset
+        // Print offset
         col = startCol;
         wmove(m_pWin, row, col);
         SetThemeColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
         mvwprintw(m_pWin, row, col, "%4u ", b);
 
-        if(securePayload)
+        if (securePayload)
         {
-            setcolor(m_pWin, COLOR_BRIGHT_RED,
+            setcolor(m_pWin,
+                COLOR_BRIGHT_RED,
                 GetConfig().GetThemeColor(THEME_COLOR_PRIMARY_BG));
         }
 
-        //Print hex data
-        for(uint32_t i = 0; i < 16; i++)
+        // Print hex data
+        for (uint32_t i = 0; i < 16; i++)
         {
-            if(b + i >= copyLen)
+            if (b + i >= copyLen)
             {
                 break;
             }
 
-            if(!securePayload)
+            if (!securePayload)
             {
-                if(b + i < 128)
+                if (b + i < 128)
                 {
-                    setcolor(m_pWin, hdrColors[b+i],
+                    setcolor(m_pWin,
+                        hdrColors[b + i],
                         GetConfig().GetThemeColor(THEME_COLOR_PRIMARY_BG));
                 }
                 else
                 {
-                    SetThemeColor(THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
+                    SetThemeColor(THEME_COLOR_NORMAL_FG,
+                        THEME_COLOR_PRIMARY_BG);
                 }
             }
 
-            wprintw(m_pWin, "%02x ", pPtr[b+i]);
+            wprintw(m_pWin, "%02x ", pPtr[b + i]);
 
-            //Add gap
-            if(i == 7)
+            // Add gap
+            if (i == 7)
             {
                 wprintw(m_pWin, "  ");
             }
         }
 
-        col=startCol + 56;
+        col = startCol + 56;
         wmove(m_pWin, row, col);
 
-
-        setcolor(m_pWin, COLOR_WHITE,
+        setcolor(m_pWin,
+            COLOR_WHITE,
             GetConfig().GetThemeColor(THEME_COLOR_PRIMARY_BG));
 
-        if(ascii)
+        if (ascii)
         {
-            //Print ascii data
-            for(uint32_t i = 0; i < 16; i++)
+            // Print ascii data
+            for (uint32_t i = 0; i < 16; i++)
             {
-                if(b + i >= copyLen)
+                if (b + i >= copyLen)
                 {
                     break;
                 }
 
-
-                char ch = (char)pPtr[b+i];
-                if((ch <= 31) || (ch == 127))
+                char ch = (char)pPtr[b + i];
+                if ((ch <= 31) || (ch == 127))
                 {
                     ch = '.';
                 }
 
                 waddch(m_pWin, ch);
 
-                //Add gap
-                if(i == 7)
+                // Add gap
+                if (i == 7)
                 {
                     wprintw(m_pWin, "  ");
                 }
@@ -246,14 +265,16 @@ void PageBase::DrawPacketHexView(PktData & pkt,
 
         row++;
 
-        if(row > lastRow)
+        if (row > lastRow)
         {
             break;
         }
     }
 }
 
-void PageBase::DrawPacketDecodeView(PktData & pkt, uint32_t startRow, uint32_t rowCount,
+void PageBase::DrawPacketDecodeView(PktData &pkt,
+    uint32_t startRow,
+    uint32_t rowCount,
     uint32_t dataRowStartOffset)
 {
     uint32_t col = 2;
@@ -262,23 +283,21 @@ void PageBase::DrawPacketDecodeView(PktData & pkt, uint32_t startRow, uint32_t r
 
     std::size_t i = (std::size_t)dataRowStartOffset;
 
-    for(uint32_t row = startRow; row < startRow + rowCount; row++)
+    for (uint32_t row = startRow; row < startRow + rowCount; row++)
     {
-        if(i<pkt.size())
+        if (i < pkt.size())
         {
             mvwprintw(m_pWin, row, col, pkt.key_at(i).c_str());
 
-            mvwprintw(m_pWin, row, col+24, pkt[i].ToString().c_str());
+            mvwprintw(m_pWin, row, col + 24, pkt[i].ToString().c_str());
 
             i++;
-
         }
         else
         {
             break;
         };
     }
-
 }
 
 void PageBase::Resize(uint32_t rows, uint32_t cols)

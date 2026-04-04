@@ -25,29 +25,33 @@ SOFTWARE.
 #include "data.h"
 
 #include "common.h"
-#include "streamlist.h"
 #include "loglist.h"
 #include "pkt_parser.h"
 #include "port_list.h"
+#include "streamlist.h"
 // #include "pkt_defs.h"
 #include "config.h"
-#include <iostream>
-#include <fstream>
-#include <filesystem>
 #include "pkt_builder.h"
+#include <filesystem>
+#include <fstream>
+#include <iostream>
 
+static void captureCallback(PortPCAP *pPort,
+    void *pRef,
+    uint8_t *pPacket,
+    uint32_t packetLen,
+    struct timeval ts);
 
-static void captureCallback(PortPCAP *pPort, void * pRef, uint8_t *pPacket, uint32_t packetLen, struct timeval ts);
-
-static void transmitCallback(PortPCAP *pPort, void * pRef, uint8_t *pPacket, uint32_t packetLen);
-
+static void transmitCallback(PortPCAP *pPort,
+    void *pRef,
+    uint8_t *pPacket,
+    uint32_t packetLen);
 
 // static inline bool file_exists(const std::string& name)
 // {
 //     std::ifstream f(name.c_str());
 //     return f.good();
 // }
-
 
 Data::Data()
 {
@@ -64,7 +68,8 @@ Data::Data()
     std::filesystem::create_directory(sysDir);
     ConfigDirs.push_back(sysDir);
 
-    std::string usrDir = std::filesystem::current_path().string() + "/babyshark_cfgs";
+    std::string usrDir =
+        std::filesystem::current_path().string() + "/babyshark_cfgs";
     std::filesystem::create_directory(usrDir);
     ConfigDirs.push_back(usrDir);
 
@@ -84,21 +89,30 @@ void Data::LoadInterfaces()
     Ports.SetTxCallback(transmitCallback, this);
 }
 
-void transmitCallback(PortPCAP *pPort, void * pRef, uint8_t *pPacket, uint32_t packetLen)
+void transmitCallback(PortPCAP *pPort,
+    void *pRef,
+    uint8_t *pPacket,
+    uint32_t packetLen)
 {
-    Data *pData = (Data*)pRef;
+    Data *pData = (Data *)pRef;
     pData->TxStats.AddToStats(packetLen);
 }
 
-void captureCallback([[maybe_unused]]PortPCAP *pPort, [[maybe_unused]]void * pRef, uint8_t *pPacket, uint32_t packetLen, [[maybe_unused]]struct timeval ts)
+void captureCallback([[maybe_unused]] PortPCAP *pPort,
+    [[maybe_unused]] void *pRef,
+    uint8_t *pPacket,
+    uint32_t packetLen,
+    [[maybe_unused]] struct timeval ts)
 {
-    Data *pData = (Data*)pRef;
+    Data *pData = (Data *)pRef;
 
-
-    if((packetLen > 0 ) && (!pData->IsPaused()))
+    if ((packetLen > 0) && (!pData->IsPaused()))
     {
-        PktData *pPktData = PktParser::ParsePkt(&pData->ParserCfg, pPort->id, pPacket, packetLen);
-        if(pPktData)
+        PktData *pPktData = PktParser::ParsePkt(&pData->ParserCfg,
+            pPort->id,
+            pPacket,
+            packetLen);
+        if (pPktData)
         {
             pData->Streams.AddOrUpdate(pPktData);
             pData->Log.AddEntry(*pPktData, ts);
@@ -106,13 +120,12 @@ void captureCallback([[maybe_unused]]PortPCAP *pPort, [[maybe_unused]]void * pRe
     }
 }
 
-
-bool Data::IsMACMe(const MACAddress& mac) const
+bool Data::IsMACMe(const MACAddress &mac) const
 {
     return Ports.IsMACMe(mac);
 }
 
-bool Data::IsIPv4Me(const IPv4Address& ipv4) const
+bool Data::IsIPv4Me(const IPv4Address &ipv4) const
 {
     return Ports.IsIPv4Me(ipv4);
 }
@@ -123,10 +136,9 @@ void Data::StopThreads(void)
     m_isRunning = false;
 }
 
-
 void Data::UpdateStats()
 {
-    if(!m_isPaused)
+    if (!m_isPaused)
     {
         Stats.UpdateBandwidth(3000);
         TxStats.UpdateBandwidth(3000);
@@ -138,32 +150,32 @@ namespace fs = std::filesystem;
 
 Status_t Data::LoadConfig(void)
 {
-    for(std::string dir: ConfigDirs)
+    for (std::string dir: ConfigDirs)
     {
         std::cout << "Searching directory " + dir + "..." << std::endl;
 
-        for (const auto& entry : fs::directory_iterator(dir))
+        for (const auto &entry: fs::directory_iterator(dir))
         {
-            if(entry.is_regular_file())
+            if (entry.is_regular_file())
             {
                 fs::path filePath = entry.path();
-                if(filePath.extension() == ".xml")
+                if (filePath.extension() == ".xml")
                 {
-                    std::cout << "\tFound file " + filePath.string() << std::endl;
+                    std::cout << "\tFound file " + filePath.string()
+                              << std::endl;
                     ConfigFiles.push_back(filePath.string());
                 }
             }
-
         }
     }
 
-    for(std::string filePath: ConfigFiles)
+    for (std::string filePath: ConfigFiles)
     {
         ParserCfg.LoadFile(filePath);
     }
     ParserCfg.ProcessConfig();
 
-    for(std::string filePath: ConfigFiles)
+    for (std::string filePath: ConfigFiles)
     {
         TransmitCfg.LoadFile(&ParserCfg, filePath);
     }
@@ -175,7 +187,7 @@ Status_t Data::LoadConfig(void)
 
     std::cout << pktBuilder;
 
-    for(std::string filePath: ConfigFiles)
+    for (std::string filePath: ConfigFiles)
     {
         Config.LoadTablesFromXmlFile(filePath);
     }

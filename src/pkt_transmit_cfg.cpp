@@ -10,8 +10,8 @@
  * copies of the Software, and to permit persons to whom the Software is
  * furnished to do so, subject to the following conditions:
  *
- * The above copyright notice and this permission notice shall be included in all
- * copies or substantial portions of the Software.
+ * The above copyright notice and this permission notice shall be included in
+ *all copies or substantial portions of the Software.
  *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
@@ -22,26 +22,20 @@
  * SOFTWARE.
  ******************************************************************************/
 
-
+#include <algorithm>
+#include <iostream>
 #include <pkt_transmit_cfg.h>
 #include <pkt_transmit_data.h>
-#include <iostream>
 #include <tinyxml2.h>
-#include <algorithm>
 using namespace tinyxml2;
 
-
-
- PktTransmitCfg::PktTransmitCfg()
- {
-
- }
-
- PktTransmitCfg::~PktTransmitCfg()
+PktTransmitCfg::PktTransmitCfg()
 {
-
 }
 
+PktTransmitCfg::~PktTransmitCfg()
+{
+}
 
 int PktTransmitCfg::LoadFile(PktParserCfg *pParserCfg, std::string filePath)
 {
@@ -49,74 +43,81 @@ int PktTransmitCfg::LoadFile(PktParserCfg *pParserCfg, std::string filePath)
 
     XMLDocument doc;
     XMLError xmlResult = doc.LoadFile(filePath.c_str());
-    if(xmlResult != XML_SUCCESS)
+    if (xmlResult != XML_SUCCESS)
     {
         doc.PrintError();
         return -1;
     }
 
-    XMLElement *pTransmitNode = doc.FirstChildElement( "transmit" );
-    while(pTransmitNode)
+    XMLElement *pTransmitNode = doc.FirstChildElement("transmit");
+    while (pTransmitNode)
     {
         const char *pName = pTransmitNode->Attribute("name");
         uint32_t periodUS = pTransmitNode->UnsignedAttribute("period");
         uint32_t noThreads = pTransmitNode->UnsignedAttribute("threads");
 
-        if(pName == NULL)
+        if (pName == NULL)
         {
             std::cerr << "Transmit config missing name attribute " << std::endl;
             return 1;
         }
         else
         {
-            std::cout << "Parsing transmit config " << std::string(pName) << std::endl;
+            std::cout << "Parsing transmit config " << std::string(pName)
+                      << std::endl;
         }
 
-        PktTransmitData *pPktTxData = new PktTransmitData(std::string(pName), periodUS, noThreads);
+        PktTransmitData *pPktTxData =
+            new PktTransmitData(std::string(pName), periodUS, noThreads);
 
-        XMLElement *pFieldNode = pTransmitNode->FirstChildElement( "field" );
-        while(pFieldNode)
+        XMLElement *pFieldNode = pTransmitNode->FirstChildElement("field");
+        while (pFieldNode)
         {
             const char *pFieldName = pFieldNode->Attribute("name");
 
-            if(pFieldName == NULL)
+            if (pFieldName == NULL)
             {
-                std::cerr << "Transmit config field name attribute not found" << std::endl;
+                std::cerr << "Transmit config field name attribute not found"
+                          << std::endl;
                 return 1;
             }
 
             std::string fieldNameStr = std::string(pFieldName);
 
             PktParserCfgNode *pNode = pParserCfg->FindNodeByName(fieldNameStr);
-            if(pNode == NULL)
+            if (pNode == NULL)
             {
-                std::cerr << "Field " << fieldNameStr << " not found" << std::endl;
+                std::cerr << "Field " << fieldNameStr << " not found"
+                          << std::endl;
                 return 1;
             }
 
             std::cout << "Found node " << fieldNameStr << std::endl;
 
             const char *pFieldValue = pFieldNode->Attribute("value");
-            if(pFieldValue == NULL)
+            if (pFieldValue == NULL)
             {
                 pFieldValue = pFieldNode->GetText();
             }
 
-            if(pFieldValue == NULL)
+            if (pFieldValue == NULL)
             {
-                std::cerr << "Transmit config field value attribute not found" << std::endl;
+                std::cerr << "Transmit config field value attribute not found"
+                          << std::endl;
                 return 1;
             }
 
             std::string fieldValueStr = std::string(pFieldValue);
 
-            if(PktParserCfgField* pFieldPtr = dynamic_cast<PktParserCfgField*>(pNode))
+            if (PktParserCfgField *pFieldPtr =
+                    dynamic_cast<PktParserCfgField *>(pNode))
             {
                 PktDataValue val(pFieldPtr);
-                if(0 != val.FromString(fieldValueStr))
+                if (0 != val.FromString(fieldValueStr))
                 {
-                    std::cerr << "ERROR: could not parse field value " << fieldValueStr <<
-                    " for transmit field " << fieldNameStr << std::endl;
+                    std::cerr << "ERROR: could not parse field value "
+                              << fieldValueStr << " for transmit field "
+                              << fieldNameStr << std::endl;
                     return 1;
                 }
 
@@ -141,5 +142,4 @@ int PktTransmitCfg::LoadFile(PktParserCfg *pParserCfg, std::string filePath)
 
 void PktTransmitCfg::Clear(void)
 {
-
 }

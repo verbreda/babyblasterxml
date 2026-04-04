@@ -3,41 +3,40 @@ The MIT License (MIT)
 
 Copyright (c) 2023 David Verbree
 
-Permission is hereby granted, free of charge, to any person obtaining a copy of 
-this software and associated documentation files (the "Software"), to deal in 
-the Software without restriction, including without limitation the rights to 
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
 use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
-the Software, and to permit persons to whom the Software is furnished to do so, 
+the Software, and to permit persons to whom the Software is furnished to do so,
 subject to the following conditions:
 
-The above copyright notice and this permission notice shall be included in all 
+The above copyright notice and this permission notice shall be included in all
 copies or substantial portions of the Software.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR 
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, 
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE 
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER 
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, 
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE 
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
 #ifndef PAGE_BASE_H
 #define PAGE_BASE_H
 
-#include <ncurses.h>
-#include "table.h"
-#include "data.h"
 #include "config.h"
+#include "data.h"
+#include "table.h"
+#include <ncurses.h>
 #include <string>
 
-#define PAGE_NAME_IFACES "IF"
-#define PAGE_NAME_LOG "Log"
-#define PAGE_NAME_RAW "Raw"
-#define PAGE_NAME_STATS "Stat"
+#define PAGE_NAME_IFACES  "IF"
+#define PAGE_NAME_LOG     "Log"
+#define PAGE_NAME_RAW     "Raw"
+#define PAGE_NAME_STATS   "Stat"
 #define PAGE_NAME_OPTIONS "Opts"
-#define PAGE_NAME_HELP "Help"
-
+#define PAGE_NAME_HELP    "Help"
 
 enum PacketView
 {
@@ -48,50 +47,83 @@ enum PacketView
 
 class PageBase
 {
-protected:
-    WINDOW * m_pWin;
+  protected:
+    WINDOW *m_pWin;
     uint32_t m_pageRows;
     uint32_t m_pageCols;
-    
-    Data & m_data;
+
+    Data &m_data;
     std::string m_title;
 
     uint32_t m_maxItems = 0;
-    
-public:
 
-    PageBase(WINDOW *pWin, uint32_t rows, uint32_t cols, Data &data, std::string title);
-    virtual ~PageBase(){}
+  public:
+    PageBase(WINDOW *pWin,
+        uint32_t rows,
+        uint32_t cols,
+        Data &data,
+        std::string title);
 
-    uint32_t GetInputRow() { return m_pageRows-2; }
-    uint32_t GetStatusRow() { return m_pageRows-1; }
+    virtual ~PageBase()
+    {
+    }
+
+    uint32_t GetInputRow()
+    {
+        return m_pageRows - 2;
+    }
+
+    uint32_t GetStatusRow()
+    {
+        return m_pageRows - 1;
+    }
 
     virtual void Resize(uint32_t rows, uint32_t cols);
 
-    std::string Title() { return m_title; }
+    std::string Title()
+    {
+        return m_title;
+    }
 
     virtual void DrawHeaders() {};
     virtual void DrawData() = 0;
 
-    virtual bool OnKeyPress(int ch) {return false;}
-    virtual bool OnMouseEvent(MEVENT event) { return false;}
+    virtual bool OnKeyPress(int ch)
+    {
+        return false;
+    }
 
-    Data & GetData() { return m_data; }
-    ConfigData & GetConfig() { return m_data.Config; }
+    virtual bool OnMouseEvent(MEVENT event)
+    {
+        return false;
+    }
 
+    Data &GetData()
+    {
+        return m_data;
+    }
+
+    ConfigData &GetConfig()
+    {
+        return m_data.Config;
+    }
 
     void ErrorMsg(const char *fmt, ...);
     void NoticeMsg(const char *fmt, ...);
 
     void SetThemeColor(ThemeColor fg, ThemeColor bg);
 
-    void DrawPacketHexView(PktData & pkt, 
-        uint32_t startRow, uint32_t startCol, 
-        uint32_t rowCount, uint32_t colCount, 
-        uint32_t dataRowStartOffset, bool ascii);
-    void DrawPacketDecodeView(PktData & pkt, uint32_t startRow, uint32_t rowCount,
+    void DrawPacketHexView(PktData &pkt,
+        uint32_t startRow,
+        uint32_t startCol,
+        uint32_t rowCount,
+        uint32_t colCount,
+        uint32_t dataRowStartOffset,
+        bool ascii);
+    void DrawPacketDecodeView(PktData &pkt,
+        uint32_t startRow,
+        uint32_t rowCount,
         uint32_t dataRowStartOffset);
 };
-
 
 #endif

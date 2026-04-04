@@ -28,13 +28,12 @@
 #include <orderedhashmap.h>
 #include <string>
 
-#include <iostream>
 #include "pkt_data_value.h"
+#include <iostream>
 
 class PktParserCfgNode;
 
 typedef std::ordered_hash_map<std::string, PktDataValue> PktDataMap;
-
 
 class PktData : public PktDataMap
 {
@@ -51,29 +50,30 @@ class PktData : public PktDataMap
     PktData(const PktData &) = default;
     ~PktData();
 
-    uint32_t SrcPort(void) const { return m_srcPort; }
+    uint32_t SrcPort(void) const
+    {
+        return m_srcPort;
+    }
 
     void SetRawPktData(const uint8_t *pRawPkt, uint32_t rawPktLenB);
 
-    const uint8_t * RawPkt(void) const;
+    const uint8_t *RawPkt(void) const;
     uint32_t RawPktLengthB(void) const;
 
     void clear(void);
-
 
     void insert(PktDataValue pktDataVal);
 
     std::string StringAt(std::string key);
 
-    std::size_t hash() const {
+    std::size_t hash() const
+    {
         return m_hash;
     }
 
-
     std::string ToString(void);
 
-    friend std::ostream& operator<<(std::ostream& os, const PktData& pktData);
-
+    friend std::ostream &operator<<(std::ostream &os, const PktData &pktData);
 };
 
 #endif

@@ -10,8 +10,8 @@
  * copies of the Software, and to permit persons to whom the Software is
  * furnished to do so, subject to the following conditions:
  *
- * The above copyright notice and this permission notice shall be included in all
- * copies or substantial portions of the Software.
+ * The above copyright notice and this permission notice shall be included in
+ *all copies or substantial portions of the Software.
  *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
@@ -26,8 +26,7 @@
 #include "pkt_data_value.h"
 #include <string_view>
 
-PktParserCfgField::PktParserCfgField(
-    PktParserCfgFormat *pFormat,
+PktParserCfgField::PktParserCfgField(PktParserCfgFormat *pFormat,
     std::string name,
     std::string dataType,
     std::string dataFormat,
@@ -38,7 +37,7 @@ PktParserCfgField::PktParserCfgField(
 {
     m_dataType = DataTypeFromString(dataType);
     m_dataFormat = DataFormatFromString(dataFormat);
-    if(m_dataFormat == DataFormatUnknown)
+    if (m_dataFormat == DataFormatUnknown)
     {
         m_dataFormat = DataFormatFromString(dataFormat);
     }
@@ -48,8 +47,7 @@ PktParserCfgField::PktParserCfgField(
     m_nextString = nextString;
 }
 
-PktParserCfgField::PktParserCfgField(
-PktParserCfgFormat *pFormat,
+PktParserCfgField::PktParserCfgField(PktParserCfgFormat *pFormat,
     std::string name,
     std::string dataType,
     std::string dataFormat,
@@ -60,7 +58,7 @@ PktParserCfgFormat *pFormat,
 {
     m_dataType = DataTypeFromString(dataType);
     m_dataFormat = DataFormatFromString(dataFormat);
-    if(m_dataFormat == DataFormatUnknown)
+    if (m_dataFormat == DataFormatUnknown)
     {
         m_dataFormat = DataFormatFromString(dataFormat);
     }
@@ -86,25 +84,22 @@ PktParserCfgNode *PktParserCfgField::SetNext(PktParserCfgNode *pNext)
     return pNext;
 }
 
-
 void PktParserCfgField::SetLengthNode(PktParserCfgNode *pLengthNode)
 {
     m_pLengthNode = pLengthNode;
 }
-
 
 uint32_t PktParserCfgField::BitCount(void) const
 {
     return m_lengthBits;
 }
 
-
 void PktParserCfgField::SetDefaultValue(std::string defaultValueStr)
 {
-    m_defaultValue=PktDataValue(this);
-    if(0 != m_defaultValue.FromString(defaultValueStr))
+    m_defaultValue = PktDataValue(this);
+    if (0 != m_defaultValue.FromString(defaultValueStr))
     {
-        std::cerr << "ERROR: could not parse default value " << defaultValueStr <<
-        " for field " << FullName() << std::endl;
+        std::cerr << "ERROR: could not parse default value " << defaultValueStr
+                  << " for field " << FullName() << std::endl;
     }
 }

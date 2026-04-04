@@ -26,8 +26,7 @@
 #include "pkt_data.h"
 #include <iostream>
 
-
-PktData * PktParser::ParsePkt(PktParserCfg *pParserCfg,
+PktData *PktParser::ParsePkt(PktParserCfg *pParserCfg,
     uint32_t srcPortIdx,
     uint8_t *pPacket,
     uint32_t packetLen)
@@ -43,12 +42,12 @@ PktData * PktParser::ParsePkt(PktParserCfg *pParserCfg,
 
     while (pNode != NULL)
     {
-        uint32_t byteOffset      = (totalBitOffset+7) / 8;
+        uint32_t byteOffset = (totalBitOffset + 7) / 8;
 
         if (byteOffset > packetLen)
         {
             std::cerr << "ParsePkt bit offset " << totalBitOffset
-                 << " exceeded packet length " << packetLen << std::endl;
+                      << " exceeded packet length " << packetLen << std::endl;
             return NULL;
         }
 
@@ -65,34 +64,34 @@ PktData * PktParser::ParsePkt(PktParserCfg *pParserCfg,
 
             if (pFieldPtr->LengthString() != "")
             {
-                if(pPktData->count(pFieldPtr->LengthString()) == 0)
+                if (pPktData->count(pFieldPtr->LengthString()) == 0)
                 {
-                    std::cerr << "ERROR: length field "
-                         << pFieldPtr->LengthString()
-                         << " not found for field "
-                         << pFieldPtr->FullName() << std::endl;
+                    std::cerr
+                        << "ERROR: length field " << pFieldPtr->LengthString()
+                        << " not found for field " << pFieldPtr->FullName()
+                        << std::endl;
                     return NULL;
                 }
 
-                if(pFieldPtr->LengthNode()->NodeType() != PktParserCfgNodeTypeField)
+                if (pFieldPtr->LengthNode()->NodeType() !=
+                    PktParserCfgNodeTypeField)
                 {
                     std::cerr << "ERROR: length node "
-                         << pFieldPtr->LengthString()
-                         << " is not a field node for field "
-                         << pFieldPtr->FullName() << std::endl;
+                              << pFieldPtr->LengthString()
+                              << " is not a field node for field "
+                              << pFieldPtr->FullName() << std::endl;
                     return NULL;
                 }
 
                 PktParserCfgField *pLengthFieldPtr =
                     dynamic_cast<PktParserCfgField *>(pFieldPtr->LengthNode());
 
-
-                if(pLengthFieldPtr->DataType() != DataTypeUnsigned)
+                if (pLengthFieldPtr->DataType() != DataTypeUnsigned)
                 {
                     std::cerr << "ERROR: length node field "
-                         << pFieldPtr->LengthString()
-                         << " is not of type unsigned for field "
-                         << pFieldPtr->FullName() << std::endl;
+                              << pFieldPtr->LengthString()
+                              << " is not of type unsigned for field "
+                              << pFieldPtr->FullName() << std::endl;
                     return NULL;
                 }
 
@@ -118,11 +117,12 @@ PktData * PktParser::ParsePkt(PktParserCfg *pParserCfg,
                 lengthBits = pFieldPtr->BitCount();
             }
 
-            PktDataValue pktData(pFieldPtr, pPktData->RawPkt(),
-                totalBitOffset, lengthBits);
+            PktDataValue pktData(pFieldPtr,
+                pPktData->RawPkt(),
+                totalBitOffset,
+                lengthBits);
 
             pPktData->insert(pktData);
-
 
             totalBitOffset += lengthBits;
             pNode = pFieldPtr->Next();
@@ -132,15 +132,16 @@ PktData * PktParser::ParsePkt(PktParserCfg *pParserCfg,
         {
             if (pDecisionPtr->CompareFieldStr() != "")
             {
-                if(pPktData->count(pDecisionPtr->CompareFieldStr()) == 0)
+                if (pPktData->count(pDecisionPtr->CompareFieldStr()) == 0)
                 {
                     std::cerr << "ERROR: decision compare data "
-                         << pDecisionPtr->CompareFieldStr()
-                         << " not found" << std::endl;
+                              << pDecisionPtr->CompareFieldStr() << " not found"
+                              << std::endl;
                     return NULL;
                 }
 
-                PktDataValue val = pPktData->at(pDecisionPtr->CompareFieldStr());
+                PktDataValue val =
+                    pPktData->at(pDecisionPtr->CompareFieldStr());
                 if (val == pDecisionPtr->CompareValue())
                 {
                     pNode = pDecisionPtr->TrueNext();

@@ -22,31 +22,30 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
-#include "draw_common.h"
 #include "page_raw.h"
-#include "data.h"
-#include <tgmath.h>
 #include "chart.h"
+#include "data.h"
+#include "draw_common.h"
+#include <tgmath.h>
 
-#define COL_START_ID 1
-#define COL_WIDTH_ID 2
+#define COL_START_ID      1
+#define COL_WIDTH_ID      2
 
-#define COL_START_IF (COL_START_ID+COL_WIDTH_ID+COL_GAP)
-#define COL_WIDTH_IF 2
+#define COL_START_IF      (COL_START_ID + COL_WIDTH_ID + COL_GAP)
+#define COL_WIDTH_IF      2
 
-#define COL_START_DST_MAC (COL_START_IF+COL_WIDTH_IF+COL_GAP)
-#define COL_WIDTH_DST_MAC (MAC_ADDRESS_STR_LEN-1)
+#define COL_START_DST_MAC (COL_START_IF + COL_WIDTH_IF + COL_GAP)
+#define COL_WIDTH_DST_MAC (MAC_ADDRESS_STR_LEN - 1)
 
-#define COL_START_SRC_MAC (COL_START_DST_MAC+COL_WIDTH_DST_MAC+COL_GAP)
-#define COL_WIDTH_SRC_MAC (MAC_ADDRESS_STR_LEN-1)
+#define COL_START_SRC_MAC (COL_START_DST_MAC + COL_WIDTH_DST_MAC + COL_GAP)
+#define COL_WIDTH_SRC_MAC (MAC_ADDRESS_STR_LEN - 1)
 
-#define COL_START_LEN     (COL_START_SRC_MAC+COL_WIDTH_SRC_MAC+COL_GAP)
+#define COL_START_LEN     (COL_START_SRC_MAC + COL_WIDTH_SRC_MAC + COL_GAP)
 #define COL_WIDTH_LEN     9
 
-
-#define DATA_ROW_START 3
-#define PKT_VIEW_START (DATA_ROW_START+2)
-#define PKT_VIEW_ROWS (GetInputRow()-PKT_VIEW_START-1)
+#define DATA_ROW_START    3
+#define PKT_VIEW_START    (DATA_ROW_START + 2)
+#define PKT_VIEW_ROWS     (GetInputRow() - PKT_VIEW_START - 1)
 
 PageRaw::PageRaw(WINDOW *pWin, uint32_t rows, uint32_t cols, Data &data) :
     PageBase(pWin, rows, cols, data, PAGE_NAME_RAW)
@@ -64,21 +63,20 @@ void PageRaw::DrawHeaders()
     SetThemeColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
 
     mvwprintw(m_pWin, row, COL_START_ID, "%s", "Id");
-    mvwhline(m_pWin, row+1, COL_START_ID, 0, COL_WIDTH_ID);
+    mvwhline(m_pWin, row + 1, COL_START_ID, 0, COL_WIDTH_ID);
 
     mvwprintw(m_pWin, row, COL_START_IF, "%s", "IF");
-    mvwhline(m_pWin, row+1, COL_START_IF, 0, COL_WIDTH_IF);
+    mvwhline(m_pWin, row + 1, COL_START_IF, 0, COL_WIDTH_IF);
 
     mvwprintw(m_pWin, row, COL_START_DST_MAC, "%s", "Dst MAC");
-    mvwhline(m_pWin, row+1, COL_START_DST_MAC, 0, COL_WIDTH_DST_MAC);
+    mvwhline(m_pWin, row + 1, COL_START_DST_MAC, 0, COL_WIDTH_DST_MAC);
 
     mvwprintw(m_pWin, row, COL_START_SRC_MAC, "%s", "Src MAC");
-    mvwhline(m_pWin, row+1, COL_START_SRC_MAC, 0, COL_WIDTH_SRC_MAC);
+    mvwhline(m_pWin, row + 1, COL_START_SRC_MAC, 0, COL_WIDTH_SRC_MAC);
 
     mvwprintw(m_pWin, row, COL_START_LEN, "%s", "PktLen (B)");
-    mvwhline(m_pWin, row+1, COL_START_LEN, 0, COL_WIDTH_LEN);
+    mvwhline(m_pWin, row + 1, COL_START_LEN, 0, COL_WIDTH_LEN);
 }
-
 
 void PageRaw::DrawData()
 {
@@ -88,30 +86,36 @@ void PageRaw::DrawData()
     wclrtobot(m_pWin);
 
     row = HEADER_ROW_START;
-    uint32_t col = m_pageCols-21;
+    uint32_t col = m_pageCols - 21;
 
     wmove(m_pWin, row, col);
 
-    if((has_colors()) && (GetPacketView()==PacketViewHex))
+    if ((has_colors()) && (GetPacketView() == PacketViewHex))
     {
-        setcolor(m_pWin, COLOR_BRIGHT_WHITE,
+        setcolor(m_pWin,
+            COLOR_BRIGHT_WHITE,
             GetConfig().GetThemeColor(THEME_COLOR_PRIMARY_BG));
         wprintw(m_pWin, "Key: ");
 
-        setcolor(m_pWin, COLOR_BRIGHT_CYAN,
+        setcolor(m_pWin,
+            COLOR_BRIGHT_CYAN,
             GetConfig().GetThemeColor(THEME_COLOR_PRIMARY_BG));
         wprintw(m_pWin, "Ether ");
-        setcolor(m_pWin, COLOR_BRIGHT_YELLOW,
+        setcolor(m_pWin,
+            COLOR_BRIGHT_YELLOW,
             GetConfig().GetThemeColor(THEME_COLOR_PRIMARY_BG));
         wprintw(m_pWin, "IP ");
-        setcolor(m_pWin, COLOR_BRIGHT_GREEN,
+        setcolor(m_pWin,
+            COLOR_BRIGHT_GREEN,
             GetConfig().GetThemeColor(THEME_COLOR_PRIMARY_BG));
         wprintw(m_pWin, "UDP ");
-        setcolor(m_pWin, COLOR_BRIGHT_MAGENTA,
+        setcolor(m_pWin,
+            COLOR_BRIGHT_MAGENTA,
             GetConfig().GetThemeColor(THEME_COLOR_PRIMARY_BG));
         wprintw(m_pWin, "TCP ");
 
-        setcolor(m_pWin, COLOR_BRIGHT_WHITE,
+        setcolor(m_pWin,
+            COLOR_BRIGHT_WHITE,
             GetConfig().GetThemeColor(THEME_COLOR_PRIMARY_BG));
     }
     else
@@ -128,7 +132,7 @@ void PageRaw::DrawData()
     StreamItem *pItem = GetData().Streams.GetItem(selectedIdx);
 
     SetThemeColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
-    if((pItem != NULL) && (pItem->IsInUse()) && (pItem->IsLocked()))
+    if ((pItem != NULL) && (pItem->IsInUse()) && (pItem->IsLocked()))
     {
         mvwprintw(m_pWin, row, COL_START_ID, "*%u", selectedIdx);
     }
@@ -137,14 +141,12 @@ void PageRaw::DrawData()
         mvwprintw(m_pWin, row, COL_START_ID, " %u", selectedIdx);
     }
 
-
-
-    if((pItem != NULL) && (pItem->IsInUse()))
+    if ((pItem != NULL) && (pItem->IsInUse()))
     {
         PktData *pPkt = pItem->LastPktData();
 
-        //If new entry, make brighter
-        if(pItem->AgeMS() <= ENTRY_EXPIRE_MS/2)
+        // If new entry, make brighter
+        if (pItem->AgeMS() <= ENTRY_EXPIRE_MS / 2)
         {
             SetThemeColor(THEME_COLOR_NORMAL_FG, THEME_COLOR_PRIMARY_BG);
         }
@@ -153,54 +155,82 @@ void PageRaw::DrawData()
             SetThemeColor(THEME_COLOR_OLD_FG, THEME_COLOR_PRIMARY_BG);
         }
 
-
-        mvwprintw(m_pWin, row, COL_START_IF, "%s",
+        mvwprintw(m_pWin,
+            row,
+            COL_START_IF,
+            "%s",
             pPkt->StringAt("src-port-idx").c_str());
-        mvwprintw(m_pWin, row, COL_START_DST_MAC, "%*s", COL_WIDTH_DST_MAC,
+        mvwprintw(m_pWin,
+            row,
+            COL_START_DST_MAC,
+            "%*s",
+            COL_WIDTH_DST_MAC,
             pPkt->StringAt("eth.dst-mac").c_str());
-        mvwprintw(m_pWin, row, COL_START_SRC_MAC, "%*s", COL_WIDTH_SRC_MAC,
+        mvwprintw(m_pWin,
+            row,
+            COL_START_SRC_MAC,
+            "%*s",
+            COL_WIDTH_SRC_MAC,
             pPkt->StringAt("eth.src-mac").c_str());
-        mvwprintw(m_pWin, row, COL_START_LEN, "%*u", COL_WIDTH_LEN,
+        mvwprintw(m_pWin,
+            row,
+            COL_START_LEN,
+            "%*u",
+            COL_WIDTH_LEN,
             pPkt->RawPktLengthB());
 
         row++;
 
-        mvwhline(m_pWin, row, COL_START_ID, 0, m_pageCols-COL_START_ID);
+        mvwhline(m_pWin, row, COL_START_ID, 0, m_pageCols - COL_START_ID);
 
-        if((GetPacketView()==PacketViewHex))
+        if ((GetPacketView() == PacketViewHex))
         {
-            m_pktDataRows = pPkt->RawPktLengthB()/16;
-            DrawPacketHexView(*pPkt, PKT_VIEW_START, 0, PKT_VIEW_ROWS, m_pageCols,
-                m_hexViewRowStartOffset, true);
+            m_pktDataRows = pPkt->RawPktLengthB() / 16;
+            DrawPacketHexView(*pPkt,
+                PKT_VIEW_START,
+                0,
+                PKT_VIEW_ROWS,
+                m_pageCols,
+                m_hexViewRowStartOffset,
+                true);
         }
-        else if((GetPacketView()==PacketViewDecode))
+        else if ((GetPacketView() == PacketViewDecode))
         {
-            m_pktDataRows = 50; //StrNewlineCount(pPkt->ToString());
-            DrawPacketDecodeView(*pPkt, PKT_VIEW_START, PKT_VIEW_ROWS, m_hexViewRowStartOffset);
+            m_pktDataRows = 50; // StrNewlineCount(pPkt->ToString());
+            DrawPacketDecodeView(*pPkt,
+                PKT_VIEW_START,
+                PKT_VIEW_ROWS,
+                m_hexViewRowStartOffset);
         }
         else
         {
-            Chart ch("Stream bandwidth over time", "ms", "Mbps",
-                PKT_VIEW_START, 0,
+            Chart ch("Stream bandwidth over time",
+                "ms",
+                "Mbps",
+                PKT_VIEW_START,
+                0,
                 PKT_VIEW_ROWS,
-                m_pageCols
-                );
-
+                m_pageCols);
 
             ch.SetBgColor(GetConfig().GetThemeColor(THEME_COLOR_PRIMARY_BG));
             ch.SetTitleColor(GetConfig().GetThemeColor(THEME_COLOR_NORMAL_FG));
-            ch.SetAxisTitleColor(GetConfig().GetThemeColor(THEME_COLOR_NORMAL_FG));
+            ch.SetAxisTitleColor(
+                GetConfig().GetThemeColor(THEME_COLOR_NORMAL_FG));
             ch.SetAxisColor(GetConfig().GetThemeColor(THEME_COLOR_HEADER_FG));
-            ch.SetDataColor(GetConfig().GetThemeColor(THEME_COLOR_HIGHLIGHTED_FG));
+            ch.SetDataColor(
+                GetConfig().GetThemeColor(THEME_COLOR_HIGHLIGHTED_FG));
 
-            //Draw graph
+            // Draw graph
             double wireMbps[ch.GetXIntervalCnt()];
             pItem->GetWireMbps(wireMbps, ch.GetXIntervalCnt(), m_windowMS);
 
             ch.SetXMaxVal(pItem->GetLastUpdateTimeMS() & 0xffff);
             ch.SetXMinVal(ch.GetXMaxVal() - m_windowMS);
-            ch.SetXIntervalVal(m_windowMS/10);
-            ch.Draw(m_pWin, pItem->GetLastUpdateTimeMS(), wireMbps, ch.GetXIntervalCnt());
+            ch.SetXIntervalVal(m_windowMS / 10);
+            ch.Draw(m_pWin,
+                pItem->GetLastUpdateTimeMS(),
+                wireMbps,
+                ch.GetXIntervalCnt());
         }
     }
     else
@@ -211,24 +241,28 @@ void PageRaw::DrawData()
 
     GetData().Streams.UnlockList();
 
-    if(GetPacketView()==PacketViewGraph)
+    if (GetPacketView() == PacketViewGraph)
     {
         SetThemeColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
-        mvwprintw(m_pWin, GetInputRow(), PAGE_INPUT_COL,
-            "[TAB] cycle pkt view; +/- to zoom (%u ms window)", m_windowMS);
+        mvwprintw(m_pWin,
+            GetInputRow(),
+            PAGE_INPUT_COL,
+            "[TAB] cycle pkt view; +/- to zoom (%u ms window)",
+            m_windowMS);
     }
     else
     {
         SetThemeColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
-        mvwprintw(m_pWin, GetInputRow(), PAGE_INPUT_COL,
+        mvwprintw(m_pWin,
+            GetInputRow(),
+            PAGE_INPUT_COL,
             "[TAB] cycle pkt view; Page+up/down to scroll");
     }
 }
 
-
 void PageRaw::ZoomIn(void)
 {
-    if(m_windowMS >= 200)
+    if (m_windowMS >= 200)
     {
         m_windowMS -= 100;
     }
@@ -236,95 +270,92 @@ void PageRaw::ZoomIn(void)
 
 void PageRaw::ZoomOut(void)
 {
-    if(m_windowMS < 10000)
+    if (m_windowMS < 10000)
     {
         m_windowMS += 100;
     }
 }
 
-
 bool PageRaw::OnKeyPress(int ch)
 {
     struct StreamItem *pItem;
 
-    switch(ch)
+    switch (ch)
     {
-        case 'F':
+    case 'F':
         pItem = GetData().Streams.GetSelectedItem();
         pItem->SetLocked(!pItem->IsLocked());
         return true;
 
         break;
 
-        case '\t':
-        if(m_pktView==PacketViewHex)
+    case '\t':
+        if (m_pktView == PacketViewHex)
         {
             m_pktView = PacketViewDecode;
         }
-        else if(m_pktView == PacketViewDecode)
+        else if (m_pktView == PacketViewDecode)
         {
             m_pktView = PacketViewGraph;
         }
-        else if(m_pktView == PacketViewGraph)
+        else if (m_pktView == PacketViewGraph)
         {
             m_pktView = PacketViewHex;
         }
         return true;
         break;
 
-
-        case KEY_UP:
+    case KEY_UP:
         GetData().Streams.LineUp();
         return true;
         break;
 
-        case KEY_DOWN:
+    case KEY_DOWN:
         GetData().Streams.LineDown();
         return true;
         break;
 
-        case KEY_PPAGE:
+    case KEY_PPAGE:
         PageUp();
         return true;
         break;
-        case KEY_NPAGE:
+    case KEY_NPAGE:
         PageDown();
         return true;
         break;
-        case KEY_CTRL_HOME:
-        case KEY_CTRL_HOME_2:
+    case KEY_CTRL_HOME:
+    case KEY_CTRL_HOME_2:
         CtrlHome();
         return true;
         break;
-        case KEY_CTRL_END:
-        case KEY_CTRL_END_2:
+    case KEY_CTRL_END:
+    case KEY_CTRL_END_2:
         CtrlEnd();
         return true;
         break;
 
-        case '-':
+    case '-':
         ZoomOut();
         return true;
         break;
 
-        case '+':
-        case '=':
+    case '+':
+    case '=':
         ZoomIn();
         return true;
         break;
 
-        default:
-        //NoticeMsg("Unknown command: 0x%x", ch);
+    default:
+        // NoticeMsg("Unknown command: 0x%x", ch);
         break;
     }
 
     return false;
 }
 
-
 void PageRaw::PageUp()
 {
-    if(m_hexViewRowStartOffset > 0)
+    if (m_hexViewRowStartOffset > 0)
     {
         m_hexViewRowStartOffset--;
     }
@@ -332,12 +363,11 @@ void PageRaw::PageUp()
 
 void PageRaw::PageDown()
 {
-    if(m_hexViewRowStartOffset+PKT_VIEW_ROWS < m_pktDataRows)
+    if (m_hexViewRowStartOffset + PKT_VIEW_ROWS < m_pktDataRows)
     {
         m_hexViewRowStartOffset++;
     }
 }
-
 
 void PageRaw::CtrlHome()
 {
@@ -346,7 +376,7 @@ void PageRaw::CtrlHome()
 
 void PageRaw::CtrlEnd()
 {
-    if(m_pktDataRows >= PKT_VIEW_ROWS)
+    if (m_pktDataRows >= PKT_VIEW_ROWS)
     {
         m_hexViewRowStartOffset = m_pktDataRows - PKT_VIEW_ROWS;
     }
@@ -356,15 +386,14 @@ void PageRaw::CtrlEnd()
     }
 }
 
-
 bool PageRaw::OnMouseEvent(MEVENT event)
 {
-    if(event.bstate == MOUSE_SCROLL_UP)
+    if (event.bstate == MOUSE_SCROLL_UP)
     {
         GetData().Streams.LineUp();
         return true;
     }
-    else if(event.bstate == MOUSE_SCROLL_DOWN)
+    else if (event.bstate == MOUSE_SCROLL_DOWN)
     {
         GetData().Streams.LineDown();
         return true;

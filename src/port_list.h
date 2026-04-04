@@ -26,41 +26,51 @@ SOFTWARE.
 #define PORT_LIST_H
 
 #include "common.h"
+#include "port.h"
+#include <mutex>
 #include <net/if.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include "port.h"
 #include <vector>
-#include <mutex>
 
-class PortList : public std::vector<PortPCAP*>
+class PortList : public std::vector<PortPCAP *>
 {
     std::mutex m_mutex;
     uint32_t m_selectedIdx;
 
-    public:
-
+  public:
     explicit PortList();
     virtual ~PortList();
 
     void QueryInterfaces();
 
-    void SetRxCallback(fPCAPRecvCallback rxCallback, void * pRef);
-    void SetTxCallback(fPCAPTransmitCallback txCallback, void * pRef);
+    void SetRxCallback(fPCAPRecvCallback rxCallback, void *pRef);
+    void SetTxCallback(fPCAPTransmitCallback txCallback, void *pRef);
 
     void CloseAll();
 
-    uint32_t SelectedIdx() { return m_selectedIdx; }
+    uint32_t SelectedIdx()
+    {
+        return m_selectedIdx;
+    }
+
     void SetSelectedIdx(uint32_t selectedIdx)
     {
-        if(selectedIdx < size())
+        if (selectedIdx < size())
         {
             m_selectedIdx = selectedIdx;
         }
     }
 
-    void LockPortList(){m_mutex.lock();}
-    void UnlockPortList(){m_mutex.unlock();}
+    void LockPortList()
+    {
+        m_mutex.lock();
+    }
+
+    void UnlockPortList()
+    {
+        m_mutex.unlock();
+    }
 
     void Home()
     {
@@ -69,40 +79,37 @@ class PortList : public std::vector<PortPCAP*>
 
     void End()
     {
-        m_selectedIdx = size()-1;
+        m_selectedIdx = size() - 1;
     }
 
     void LineUp()
     {
-        m_selectedIdx =
-            (m_selectedIdx > 0) ?
-            m_selectedIdx - 1 :
-            0;
+        m_selectedIdx = (m_selectedIdx > 0) ? m_selectedIdx - 1 : 0;
     }
+
     void LineDown()
     {
         m_selectedIdx =
-            (m_selectedIdx + 1 < size()) ?
-            m_selectedIdx + 1 :
-            size() - 1;
+            (m_selectedIdx + 1 < size()) ? m_selectedIdx + 1 : size() - 1;
     }
 
-    bool IsMACMe(const MACAddress& mac) const
+    bool IsMACMe(const MACAddress &mac) const
     {
-        for(auto it = begin(); it != end(); it++)
+        for (auto it = begin(); it != end(); it++)
         {
-            if((*it)->macAddress == mac)
+            if ((*it)->macAddress == mac)
             {
                 return true;
             }
         }
         return false;
     }
-    bool IsIPv4Me(const IPv4Address& ip) const
+
+    bool IsIPv4Me(const IPv4Address &ip) const
     {
-        for(auto it = begin(); it != end(); it++)
+        for (auto it = begin(); it != end(); it++)
         {
-            if((*it)->ipAddress == ip)
+            if ((*it)->ipAddress == ip)
             {
                 return true;
             }
@@ -113,21 +120,22 @@ class PortList : public std::vector<PortPCAP*>
     uint32_t CapturingCount()
     {
         uint32_t cnt = 0;
-        for(auto it = begin(); it != end(); it++)
+        for (auto it = begin(); it != end(); it++)
         {
-            if((*it)->isActive)
+            if ((*it)->isActive)
             {
                 cnt++;
             }
         }
         return cnt;
     }
+
     uint32_t TransmittingCount()
     {
         uint32_t cnt = 0;
-        for(auto it = begin(); it != end(); it++)
+        for (auto it = begin(); it != end(); it++)
         {
-            if((*it)->isTxActive)
+            if ((*it)->isTxActive)
             {
                 cnt++;
             }
@@ -135,6 +143,5 @@ class PortList : public std::vector<PortPCAP*>
         return cnt;
     }
 };
-
 
 #endif

@@ -26,23 +26,20 @@ SOFTWARE.
 #define IPV6_ADDRESS_H
 
 #define IPV6_ADDRESS_SIZE 16
-#define IPV6_MAX_STR_LEN 20 //includes null
+#define IPV6_MAX_STR_LEN  20 // includes null
 
-#define IPV6_FORMAT "%02hhx%02hhx:%02hhx%02hhx:%02hhx%02hhx:%02hhx%02hhx"
-#define IPV6_VARS(var)  (var)[0],(var)[1],(var)[2],(var)[3], \
-    (var)[4],(var)[5],(var)[6],(var)[7]
-
-
+#define IPV6_FORMAT       "%02hhx%02hhx:%02hhx%02hhx:%02hhx%02hhx:%02hhx%02hhx"
+#define IPV6_VARS(var)                                                    \
+    (var)[0], (var)[1], (var)[2], (var)[3], (var)[4], (var)[5], (var)[6], \
+        (var)[7]
 
 #include "common.h"
-
 
 class IPv6Address
 {
     uint8_t ipAddr[IPV6_ADDRESS_SIZE];
 
-    public:
-
+  public:
     IPv6Address();
 
     void Zero();
@@ -55,23 +52,23 @@ class IPv6Address
 
     void FromUint32(uint32_t val);
 
-    void FromByteArray(const uint8_t * const pArray);
+    void FromByteArray(const uint8_t *const pArray);
 
-    void ToByteArray(uint8_t * const pArray) const;
+    void ToByteArray(uint8_t *const pArray) const;
 
+    IPv6Address &operator=(uint32_t val);
 
-    IPv6Address & operator=(uint32_t val);
+    bool operator==(const IPv6Address &other) const;
 
-    bool operator==(const IPv6Address& other) const;
+    bool operator!=(const IPv6Address &other) const;
 
-    bool operator!=(const IPv6Address& other) const;
+    bool operator<(const IPv6Address &other) const;
+    bool operator>(const IPv6Address &other) const;
+    bool operator>=(const IPv6Address &other) const;
+    bool operator<=(const IPv6Address &other) const;
 
-    bool operator<(const IPv6Address& other) const;
-    bool operator>(const IPv6Address& other) const;
-    bool operator>=(const IPv6Address& other) const;
-    bool operator<=(const IPv6Address& other) const;
-
-    friend std::ostream& operator<<(std::ostream& os, const IPv6Address& ipv6Address);
+    friend std::ostream &operator<<(std::ostream &os,
+        const IPv6Address &ipv6Address);
 };
 
 #endif

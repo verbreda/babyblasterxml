@@ -3,56 +3,52 @@ The MIT License (MIT)
 
 Copyright (c) 2023 David Verbree
 
-Permission is hereby granted, free of charge, to any person obtaining a copy of 
-this software and associated documentation files (the "Software"), to deal in 
-the Software without restriction, including without limitation the rights to 
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
 use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
-the Software, and to permit persons to whom the Software is furnished to do so, 
+the Software, and to permit persons to whom the Software is furnished to do so,
 subject to the following conditions:
 
-The above copyright notice and this permission notice shall be included in all 
+The above copyright notice and this permission notice shall be included in all
 copies or substantial portions of the Software.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR 
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, 
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE 
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER 
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, 
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE 
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
 #ifndef CONFIG_H
 #define CONFIG_H
 
-
-
 #include "common.h"
 #include "themes.h"
 #include <string>
-#include <vector>
 #include <table_cfg.h>
-
+#include <vector>
 
 class ConfigData
 {
     Themes m_themes;
     uint32_t m_selectedThemeIndex;
 
-    public:
-
+  public:
     ConfigData();
 
-    //PktDefs PacketDefs;
+    // PktDefs PacketDefs;
 
-    std::vector<TableConfig*> Tables;
+    std::vector<TableConfig *> Tables;
 
     Status_t LoadFromXmlFile(std::string filePath);
     Status_t SaveToXmlFile(std::string filePath);
-    
+
     Status_t LoadTablesFromXmlFile(std::string filePath);
 
-    uint8_t GetThemeColor(ThemeColor c) 
+    uint8_t GetThemeColor(ThemeColor c)
     {
         return GetSelectedTheme().colors[c];
     }
@@ -62,7 +58,7 @@ class ConfigData
         return m_themes.GetByIndex(m_selectedThemeIndex);
     }
 
-    Themes & GetThemes()
+    Themes &GetThemes()
     {
         return m_themes;
     }
@@ -79,7 +75,7 @@ class ConfigData
 
     void SetSelectedThemeIndex(uint32_t idx)
     {
-        if(idx < m_themes.GetCount())
+        if (idx < m_themes.GetCount())
         {
             m_selectedThemeIndex = idx;
         }
@@ -87,4 +83,3 @@ class ConfigData
 };
 
 #endif
-

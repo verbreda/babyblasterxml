@@ -10,8 +10,8 @@
  * copies of the Software, and to permit persons to whom the Software is
  * furnished to do so, subject to the following conditions:
  *
- * The above copyright notice and this permission notice shall be included in all
- * copies or substantial portions of the Software.
+ * The above copyright notice and this permission notice shall be included in
+ *all copies or substantial portions of the Software.
  *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
@@ -27,8 +27,8 @@
 
 #include <string>
 
-#define MAC_ADDR_LEN_BITS (6*8)
-#define IPV4_ADDR_LEN_BITS (4*8)
+#define MAC_ADDR_LEN_BITS  (6 * 8)
+#define IPV4_ADDR_LEN_BITS (4 * 8)
 #define IPV6_ADDR_LEN_BITS (128)
 
 enum PktParserCfgNodeType
@@ -37,7 +37,6 @@ enum PktParserCfgNodeType
     PktParserCfgNodeTypeField,
     PktParserCfgNodeTypeDecision
 };
-
 
 class PktParserCfgNode
 {
@@ -49,22 +48,43 @@ class PktParserCfgNode
     bool m_isArray;
     int m_index;
 
-    public:
-    PktParserCfgNode(PktParserCfgNode *pParent, PktParserCfgNodeType nodeType, std::string name);
-    virtual ~PktParserCfgNode() {}
+  public:
+    PktParserCfgNode(PktParserCfgNode *pParent,
+        PktParserCfgNodeType nodeType,
+        std::string name);
+
+    virtual ~PktParserCfgNode()
+    {
+    }
+
     std::string Name(void) const;
     std::string ParentName(void) const;
     std::string FullName(void) const;
-    PktParserCfgNodeType NodeType(void)  const{ return m_nodeType; }
-    bool IsArray(void)  const{ return m_isArray; }
 
+    PktParserCfgNodeType NodeType(void) const
+    {
+        return m_nodeType;
+    }
 
-    void ResetIndex(void) { m_index = 0;}
-    int Index(void) { return m_index; }
-    void NextIndex(void) { m_index++; }
+    bool IsArray(void) const
+    {
+        return m_isArray;
+    }
 
+    void ResetIndex(void)
+    {
+        m_index = 0;
+    }
+
+    int Index(void)
+    {
+        return m_index;
+    }
+
+    void NextIndex(void)
+    {
+        m_index++;
+    }
 };
-
-
 
 #endif

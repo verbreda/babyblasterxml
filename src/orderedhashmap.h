@@ -10,8 +10,8 @@
  * copies of the Software, and to permit persons to whom the Software is
  * furnished to do so, subject to the following conditions:
  *
- * The above copyright notice and this permission notice shall be included in all
- * copies or substantial portions of the Software.
+ * The above copyright notice and this permission notice shall be included in
+ *all copies or substantial portions of the Software.
  *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
@@ -25,73 +25,73 @@
 #if !defined(ORDERED_HASH_MAP)
 #define ORDERED_HASH_MAP
 
+#include <stdexcept>
+#include <string>
 #include <unordered_map>
 #include <vector>
-#include <string>
-#include <stdexcept>
 
- namespace std {
-  template<class Key,
-           class T,
-           class Hash      = hash<Key>,
-           class Pred      = equal_to<Key>,
-           class Allocator = allocator<pair<const Key, T>>>
-  class ordered_hash_map : public unordered_map<Key, T, Hash, Pred, Allocator>
-  {
-    private:
-        vector<Key> m_orderedKeys;
-    public:
-        void insert(const pair<const Key, T>& p)
+namespace std
+{
+template <class Key,
+    class T,
+    class Hash = hash<Key>,
+    class Pred = equal_to<Key>,
+    class Allocator = allocator<pair<const Key, T>>>
+class ordered_hash_map : public unordered_map<Key, T, Hash, Pred, Allocator>
+{
+  private:
+    vector<Key> m_orderedKeys;
+
+  public:
+    void insert(const pair<const Key, T> &p)
+    {
+        unordered_map<Key, T>::insert(p);
+        m_orderedKeys.push_back(p.first);
+    }
+
+    typename vector<Key>::const_iterator ordered_begin() const
+    {
+        return m_orderedKeys.begin();
+    }
+
+    typename vector<Key>::const_iterator ordered_end() const
+    {
+        return m_orderedKeys.end();
+    }
+
+    T &operator[](size_t orderedIdx)
+    {
+        if (orderedIdx >= m_orderedKeys.size())
         {
-            unordered_map<Key, T>::insert(p);
-            m_orderedKeys.push_back(p.first);
+            throw std::out_of_range("Ordered index out of range");
         }
+        return unordered_map<Key, T>::operator[](m_orderedKeys[orderedIdx]);
+    }
 
-        typename vector<Key>::const_iterator ordered_begin() const
+    Key key_at(size_t orderedIdx)
+    {
+        if (orderedIdx >= m_orderedKeys.size())
         {
-            return m_orderedKeys.begin();
+            throw std::out_of_range("Ordered index out of range");
         }
+        return m_orderedKeys[orderedIdx];
+    }
 
-        typename vector<Key>::const_iterator ordered_end() const
-        {
-            return m_orderedKeys.end();
-        }
+    void clear()
+    {
+        unordered_map<Key, T>::clear();
+        m_orderedKeys.clear();
+    }
 
-        T& operator[](size_t orderedIdx)
-        {
-            if(orderedIdx >= m_orderedKeys.size())
-            {
-                throw std::out_of_range("Ordered index out of range");
-            }
-            return unordered_map<Key, T>::operator[](m_orderedKeys[orderedIdx]);
-        }
+    void remove(const Key &key)
+    {
+        unordered_map<Key, T>::erase(key);
+        m_orderedKeys.erase(
+            std::remove(m_orderedKeys.begin(), m_orderedKeys.end(), key),
+            m_orderedKeys.end());
+    }
+};
 
-        Key key_at(size_t orderedIdx)
-        {
-            if(orderedIdx >= m_orderedKeys.size())
-            {
-                throw std::out_of_range("Ordered index out of range");
-            }
-            return m_orderedKeys[orderedIdx];
-        }
-
-        void clear()
-        {
-            unordered_map<Key, T>::clear();
-            m_orderedKeys.clear();
-        }
-
-        void remove(const Key& key)
-        {
-            unordered_map<Key, T>::erase(key);
-            m_orderedKeys.erase(std::remove(m_orderedKeys.begin(), m_orderedKeys.end(), key), m_orderedKeys.end());
-        }
-  };
-
-}
-
-
-
+} // namespace std
 
 #endif // ORDERED_HASH_MAP
-

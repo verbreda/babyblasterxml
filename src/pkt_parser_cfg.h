@@ -10,8 +10,8 @@
  * copies of the Software, and to permit persons to whom the Software is
  * furnished to do so, subject to the following conditions:
  *
- * The above copyright notice and this permission notice shall be included in all
- * copies or substantial portions of the Software.
+ * The above copyright notice and this permission notice shall be included in
+ *all copies or substantial portions of the Software.
  *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
@@ -31,37 +31,37 @@
 #include <tinyxml2.h>
 using namespace tinyxml2;
 
-#include "pkt_parser_cfg_format.h"
 #include "pkt_parser_cfg_decision.h"
 #include "pkt_parser_cfg_field.h"
+#include "pkt_parser_cfg_format.h"
 
 class PktParserCfg
 {
     PktParserCfgNode *m_pStartNode;
     PktParserCfgFormats m_formats;
-    std::vector <PktParserCfgNode *> m_allNodes;
+    std::vector<PktParserCfgNode *> m_allNodes;
 
-    public:
-
+  public:
     PktParserCfg();
     ~PktParserCfg();
     int LoadFile(std::string filePath);
     int ProcessConfig(void);
     void Clear(void);
 
-
-    PktParserCfgNode * Start(void);
-    void SetStart(PktParserCfgNode * pStartNode);
+    PktParserCfgNode *Start(void);
+    void SetStart(PktParserCfgNode *pStartNode);
     void ResetIndices(void);
 
-    private:
-    PktParserCfgFormat* ParseFormat(XMLElement *pFormatNode);
-    PktParserCfgField* ParseField(PktParserCfgFormat *pFormat, XMLElement *pFieldNode);
-    PktParserCfgDecision* ParseDecision(PktParserCfgFormat *pFormat, XMLElement *pDecisionNode);
-    public:
-    PktParserCfgNode * FindNodeByName(std::string name);
-    PktParserCfgField * FindFieldByName(std::string name);
+  private:
+    PktParserCfgFormat *ParseFormat(XMLElement *pFormatNode);
+    PktParserCfgField *ParseField(PktParserCfgFormat *pFormat,
+        XMLElement *pFieldNode);
+    PktParserCfgDecision *ParseDecision(PktParserCfgFormat *pFormat,
+        XMLElement *pDecisionNode);
 
+  public:
+    PktParserCfgNode *FindNodeByName(std::string name);
+    PktParserCfgField *FindFieldByName(std::string name);
 };
 
 #endif
