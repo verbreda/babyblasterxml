@@ -34,7 +34,7 @@ ConfigData::ConfigData()
     m_selectedThemeIndex = 0;
 }
 
-Status_t ConfigData::LoadTablesFromXmlFile(std::string filePath)
+Status_t ConfigData::LoadTablesFromXmlFile(const std::string &filePath)
 {
     XMLDocument doc;
     if (doc.LoadFile(filePath.c_str()) == 0)
@@ -67,7 +67,7 @@ Status_t ConfigData::LoadTablesFromXmlFile(std::string filePath)
 
                     TableFieldDef *pNewTableField = NULL;
 
-                    XMLElement *pField2 = pField1->NextSiblingElement("field");
+                    const XMLElement *pField2 = pField1->NextSiblingElement("field");
                     if (!pField2)
                     {
                         pNewTableField = pTableCfg->AddField(fieldWidth,
@@ -168,7 +168,7 @@ Status_t ConfigData::LoadTablesFromXmlFile(std::string filePath)
     return STATUS_ERROR;
 }
 
-Status_t ConfigData::LoadFromXmlFile(std::string filePath)
+Status_t ConfigData::LoadFromXmlFile(const std::string &filePath)
 {
     XMLDocument doc;
     if (doc.LoadFile(filePath.c_str()) == 0)
@@ -251,7 +251,7 @@ Status_t ConfigData::LoadFromXmlFile(std::string filePath)
             }
         }
 
-        XMLElement *pAppearance = doc.FirstChildElement("appearance");
+        const XMLElement *pAppearance = doc.FirstChildElement("appearance");
         if (pAppearance != NULL)
         {
             m_selectedThemeIndex = m_themes.NameToIndex(
@@ -266,7 +266,7 @@ Status_t ConfigData::LoadFromXmlFile(std::string filePath)
     }
 }
 
-Status_t ConfigData::SaveToXmlFile(std::string filePath)
+Status_t ConfigData::SaveToXmlFile(const std::string &filePath)
 {
     XMLDocument doc;
 

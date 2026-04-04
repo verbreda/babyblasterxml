@@ -68,22 +68,22 @@ class PktParserCfgDecision : public PktParserCfgNode
     void SetFalseNext(PktParserCfgNode *pFalseNextNode);
     void SetCompareValue(PktDataValue pCompareValue);
 
-    inline std::string TrueNextStr(void)
+    inline const std::string & TrueNextStr(void)
     {
         return m_trueNextStr;
     }
 
-    inline std::string FalseNextStr(void)
+    inline const std::string & FalseNextStr(void)
     {
         return m_falseNextStr;
     }
 
-    inline std::string CompareFieldStr(void)
+    inline const std::string & CompareFieldStr(void)
     {
         return m_compareFieldStr;
     }
 
-    inline std::string CompareValueStr(void)
+    inline const std::string & CompareValueStr(void)
     {
         return m_compareValueStr;
     }

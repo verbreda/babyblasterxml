@@ -25,7 +25,7 @@ SOFTWARE.
 #include "colors.h"
 #include <string>
 
-Color_t StringToColor(std::string colorStr)
+Color_t StringToColor(const std::string &colorStr)
 {
     if (colorStr == "black")
     {

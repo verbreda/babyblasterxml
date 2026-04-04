@@ -11,4 +11,5 @@ cppcheck ${SCRIPTPATH}/../src \
     --enable=style,performance,warning,portability,missingInclude \
     -i ${SCRIPTPATH}/../src/tinyxml2.cpp \
     --suppressions-list=${SCRIPTPATH}/cppcheck_suppress.txt \
+    --template=gcc \
     --error-exitcode=2

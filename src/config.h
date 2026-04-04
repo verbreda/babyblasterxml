@@ -43,10 +43,10 @@ class ConfigData
 
     std::vector<TableConfig *> Tables;
 
-    Status_t LoadFromXmlFile(std::string filePath);
-    Status_t SaveToXmlFile(std::string filePath);
+    Status_t LoadFromXmlFile(const std::string &filePath);
+    Status_t SaveToXmlFile(const std::string &filePath);
 
-    Status_t LoadTablesFromXmlFile(std::string filePath);
+    Status_t LoadTablesFromXmlFile(const std::string &filePath);
 
     uint8_t GetThemeColor(ThemeColor c)
     {

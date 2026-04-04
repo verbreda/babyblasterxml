@@ -108,7 +108,7 @@ std::ostream &HexDump(const uint8_t *pPtr, uint32_t lenBytes, std::ostream &os)
     uint32_t displayMaxBytes = ((lenBytes + 15) / 16) * 16;
 
     bool showAscii = false;
-    bool showOffset = false;
+    const bool showOffset = false;
 
     os << std::endl;
 

@@ -62,7 +62,7 @@ enum Color_t
     ColorDefault = 0xff
 };
 
-Color_t StringToColor(std::string colorStr);
+Color_t StringToColor(const std::string &colorStr);
 std::string ColorToString(Color_t color);
 
 #endif // COLORS_H
