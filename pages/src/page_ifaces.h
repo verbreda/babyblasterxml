@@ -45,7 +45,7 @@ class PageIfaces : public PageBase, TableDef
         uint32_t line,
         uint32_t col);
     uint32_t GetHeaderCount(void);
-    ThemeColor GetCellForeColor(uint32_t entryIdx, uint32_t line, uint32_t col);
+    ThemeColor GetCellForeColor(uint32_t entryIdx, uint32_t col);
     uint32_t GetColumnWidth(uint32_t colIdx);
     Align GetColumnAlignment(uint32_t colIdx);
     std::string GetColumnHeader1(uint32_t colIdx);

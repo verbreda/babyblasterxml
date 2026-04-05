@@ -117,7 +117,7 @@ class StreamList
     struct StreamItem *GetItem(uint32_t idx);
     struct StreamItem *GetSelectedItem(void);
 
-    void Sort(std::string fieldName, bool desc);
+    void Sort(const std::string &fieldName, bool desc);
 };
 
 #endif

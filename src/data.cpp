@@ -89,9 +89,9 @@ void Data::LoadInterfaces()
     Ports.SetTxCallback(transmitCallback, this);
 }
 
-void transmitCallback(PortPCAP *pPort,
+void transmitCallback([[maybe_unused]] PortPCAP *pPort,
     void *pRef,
-    uint8_t *pPacket,
+    [[maybe_unused]] uint8_t *pPacket,
     uint32_t packetLen)
 {
     Data *pData = (Data *)pRef;
@@ -150,7 +150,7 @@ namespace fs = std::filesystem;
 
 Status_t Data::LoadConfig(void)
 {
-    for (std::string dir: ConfigDirs)
+    for (const std::string &dir: ConfigDirs)
     {
         std::cout << "Searching directory " + dir + "..." << std::endl;
 
@@ -169,13 +169,13 @@ Status_t Data::LoadConfig(void)
         }
     }
 
-    for (std::string filePath: ConfigFiles)
+    for (const std::string &filePath: ConfigFiles)
     {
         ParserCfg.LoadFile(filePath);
     }
     ParserCfg.ProcessConfig();
 
-    for (std::string filePath: ConfigFiles)
+    for (const std::string &filePath: ConfigFiles)
     {
         TransmitCfg.LoadFile(&ParserCfg, filePath);
     }
@@ -187,7 +187,7 @@ Status_t Data::LoadConfig(void)
 
     std::cout << pktBuilder;
 
-    for (std::string filePath: ConfigFiles)
+    for (const std::string &filePath: ConfigFiles)
     {
         Config.LoadTablesFromXmlFile(filePath);
     }

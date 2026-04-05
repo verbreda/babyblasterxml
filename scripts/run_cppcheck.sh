@@ -2,12 +2,21 @@
 
 SCRIPT=$(realpath "$0")
 SCRIPTPATH=$(dirname "$SCRIPT")
+ROOT_PATH=$(dirname "${SCRIPTPATH}")
+ROOT_PATH=$(realpath "${ROOT_PATH}")
+echo "Root path: ${ROOT_PATH}"
 
-cppcheck ${SCRIPTPATH}/../src \
+cppcheck src \
+    pages/src \
+    -Isrc \
+    -Ipages/src \
     -I/usr/include \
     -I/usr/include/x86_64-linux-gnu \
     -I/usr/include/c++/12 \
     -I/usr/include/linux \
+    --relative-paths=${ROOT_PATH} \
+    -q \
+    --check-level=exhaustive \
     --enable=style,performance,warning,portability,missingInclude \
     -i ${SCRIPTPATH}/../src/tinyxml2.cpp \
     --suppressions-list=${SCRIPTPATH}/cppcheck_suppress.txt \

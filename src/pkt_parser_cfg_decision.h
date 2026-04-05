@@ -43,11 +43,11 @@ class PktParserCfgDecision : public PktParserCfgNode
 
   public:
     PktParserCfgDecision(PktParserCfgFormat *pFormat,
-        std::string name,
-        std::string compareFieldStr,
-        std::string compareValueStr,
-        std::string trueNextStr,
-        std::string falseNextStr);
+        const std::string &name,
+        const std::string &compareFieldStr,
+        const std::string &compareValueStr,
+        const std::string &trueNextStr, 
+        const std::string &falseNextStr);
 
     inline PktParserCfgNode *TrueNext(void)
     {
@@ -88,8 +88,8 @@ class PktParserCfgDecision : public PktParserCfgNode
         return m_compareValueStr;
     }
 
-    void SetTrueNextStr(std::string trueNextStr);
-    void SetFalseNextStr(std::string falseNextStr);
+    void SetTrueNextStr(const std::string &trueNextStr);
+    void SetFalseNextStr(const std::string &falseNextStr);
 };
 
 #endif

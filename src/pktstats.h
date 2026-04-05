@@ -104,7 +104,7 @@ class PktStats
         return m_bpsWireLast;
     }
 
-    std::string GetStatsByName(std::string);
+    std::string GetStatsByName(const std::string &);
 };
 
 void Base10ToSIStr(uint64_t cnt, char *siStr);

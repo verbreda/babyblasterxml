@@ -171,7 +171,7 @@ void TableDef::DrawEntry(WINDOW *pWin, uint32_t entryIdx, uint32_t row)
             {
                 setcolor(pWin,
                     m_config.GetSelectedTheme()
-                        .colors[GetCellForeColor(entryIdx, line, colIdx)],
+                        .colors[GetCellForeColor(entryIdx, colIdx)],
                     m_config.GetSelectedTheme()
                         .colors[GetCellBackColor(entryIdx, line, colIdx)]);
             }
@@ -279,8 +279,8 @@ void TableDef::DrawData(WINDOW *pWin)
     }
 }
 
-void TableRowDef::AddCol(std::string hdr1,
-    std::string hdr2,
+void TableRowDef::AddCol(const std::string &hdr1,
+    const std::string &hdr2,
     uint32_t width,
     Align align)
 {

@@ -46,7 +46,7 @@ void LogList::Clear()
     m_nextPktNo = 0;
 }
 
-void LogList::AddEntry(const PktData pktData, struct timeval ts)
+void LogList::AddEntry(const PktData & pktData, struct timeval ts)
 {
     LockList();
     m_list[m_nextIdx].pkt = pktData;

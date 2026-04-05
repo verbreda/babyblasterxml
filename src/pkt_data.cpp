@@ -89,7 +89,7 @@ void PktData::clear(void)
     m_rawPktLenB = 0;
 }
 
-std::string PktData::StringAt(std::string key)
+std::string PktData::StringAt(const std::string &key)
 {
 
     if (count(key) > 0)

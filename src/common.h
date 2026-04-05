@@ -100,6 +100,7 @@ enum Align
     AlignCenter,
     AlignRight
 };
+Align StrToAlign(const std::string &str);
 
 void BitSet(uint8_t *pRawPkt, uint32_t bitPos);
 bool BitIsSet(const uint8_t *pRawPkt, uint32_t bitPos);

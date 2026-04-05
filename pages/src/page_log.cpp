@@ -110,7 +110,7 @@ uint32_t PageLog::GetRowCount(void)
 }
 
 std::string PageLog::GetCellStringData(uint32_t entryIdx,
-    uint32_t line,
+    [[maybe_unused]]uint32_t line,
     uint32_t col)
 {
     std::string str = "";
@@ -152,7 +152,6 @@ std::string PageLog::GetCellStringData(uint32_t entryIdx,
 }
 
 ThemeColor PageLog::GetCellForeColor(uint32_t entryIdx,
-    uint32_t line,
     uint32_t col)
 {
     if (col == 0)

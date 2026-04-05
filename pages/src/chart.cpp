@@ -97,9 +97,9 @@ void Chart::DrawMark(WINDOW *pWin,
     }
 }
 
-Chart::Chart(std::string _title,
-    std::string _xTitle,
-    std::string _yTitle,
+Chart::Chart(const std::string &_title,
+    const std::string &_xTitle,
+    const std::string &_yTitle,
     uint32_t _startRow,
     uint32_t _startCol,
     uint32_t _rows,

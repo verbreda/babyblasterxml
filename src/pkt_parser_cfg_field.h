@@ -49,20 +49,20 @@ class PktParserCfgField : public PktParserCfgNode
 
   public:
     PktParserCfgField(PktParserCfgFormat *pFormat,
-        std::string name,
-        std::string dataType,
-        std::string dataFormat,
+        const std::string & name,
+        const std::string & dataType,
+        const std::string & dataFormat,
         bool isHashed,
         uint32_t lengthBits,
-        std::string nextString);
+        const std::string & nextString);
 
     PktParserCfgField(PktParserCfgFormat *pFormat,
-        std::string name,
-        std::string dataType,
-        std::string dataFormat,
+        const std::string & name,
+        const std::string & dataType,
+        const std::string & dataFormat,
         bool isHashed,
-        std::string lengthField,
-        std::string nextString);
+        const std::string & lengthField,
+        const std::string & nextString);
 
     inline bool IsHashed(void) const
     {
@@ -81,8 +81,8 @@ class PktParserCfgField : public PktParserCfgNode
 
     uint32_t BitCount(void) const;
 
-    std::string NextString(void) const;
-    void SetNextString(std::string nextString);
+    const std::string & NextString(void) const;
+    void SetNextString(const std::string & nextString);
 
     void SetColor(Color_t color)
     {
@@ -112,7 +112,7 @@ class PktParserCfgField : public PktParserCfgNode
         return m_lengthString;
     };
 
-    void SetDefaultValue(std::string defaultValueStr);
+    void SetDefaultValue(const std::string & defaultValueStr);
 
     const PktDataValue & DefaultValue(void) const
     {

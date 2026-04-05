@@ -88,12 +88,12 @@ class PageBase
     virtual void DrawHeaders() {};
     virtual void DrawData() = 0;
 
-    virtual bool OnKeyPress(int ch)
+    virtual bool OnKeyPress([[maybe_unused]] int ch)
     {
         return false;
     }
 
-    virtual bool OnMouseEvent(MEVENT event)
+    virtual bool OnMouseEvent([[maybe_unused]] MEVENT event)
     {
         return false;
     }

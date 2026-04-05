@@ -60,7 +60,7 @@ class LogList
         m_mutex.unlock();
     }
 
-    void AddEntry(const PktData pktData, struct timeval ts);
+    void AddEntry(const PktData& pktData, struct timeval ts);
     void Clear();
 
     uint32_t Count()

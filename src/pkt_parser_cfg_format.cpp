@@ -24,7 +24,7 @@
 
 #include "pkt_parser_cfg_format.h"
 
-PktParserCfgFormat::PktParserCfgFormat(std::string name) :
+PktParserCfgFormat::PktParserCfgFormat(const std::string &name) :
     PktParserCfgNode(NULL, PktParserCfgNodeTypeFormat, name)
 {
     m_pStartNode = NULL;

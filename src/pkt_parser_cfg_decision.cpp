@@ -26,11 +26,11 @@
 #include <string_view>
 
 PktParserCfgDecision::PktParserCfgDecision(PktParserCfgFormat *pFormat,
-    std::string name,
-    std::string compareFieldStr,
-    std::string compareValueStr,
-    std::string trueNextStr,
-    std::string falseNextStr) :
+    const std::string &name,
+    const std::string &compareFieldStr,
+    const std::string &compareValueStr,
+    const std::string &trueNextStr,
+    const std::string &falseNextStr) :
     PktParserCfgNode(pFormat, PktParserCfgNodeTypeDecision, name),
     m_compareFieldStr(compareFieldStr),
     m_compareValueStr(compareValueStr),
@@ -54,12 +54,12 @@ void PktParserCfgDecision::SetCompareValue(PktDataValue pCompareValue)
     m_compareValue = pCompareValue;
 }
 
-void PktParserCfgDecision::SetTrueNextStr(std::string trueNextStr)
+void PktParserCfgDecision::SetTrueNextStr(const std::string &trueNextStr)
 {
     m_trueNextStr = trueNextStr;
 }
 
-void PktParserCfgDecision::SetFalseNextStr(std::string falseNextStr)
+void PktParserCfgDecision::SetFalseNextStr(const std::string &falseNextStr)
 {
     m_falseNextStr = falseNextStr;
 }

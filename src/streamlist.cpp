@@ -118,7 +118,7 @@ struct StreamItem *StreamList::GetSelectedItem(void)
     return m_list[SelectedIdx()];
 }
 
-void StreamList::Sort(std::string fieldName, bool desc)
+void StreamList::Sort(const std::string &fieldName, bool desc)
 {
     LockList();
     bool swap = false;
@@ -183,7 +183,7 @@ void StreamList::UpdateStats()
     }
 }
 
-int StreamItem::Compare(std::string fieldName, StreamItem &other)
+int StreamItem::Compare(const std::string &fieldName, StreamItem &other)
 {
     if (fieldName == "stats.data-bw-bps")
     {

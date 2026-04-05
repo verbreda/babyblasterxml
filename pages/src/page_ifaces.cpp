@@ -86,7 +86,7 @@ uint32_t PageIfaces::GetRowCount(void)
 }
 
 std::string PageIfaces::GetCellStringData(uint32_t entryIdx,
-    uint32_t line,
+    [[maybe_unused]] uint32_t line,
     uint32_t col)
 {
     std::string str = "";
@@ -147,7 +147,6 @@ uint32_t PageIfaces::GetHeaderCount(void)
 }
 
 ThemeColor PageIfaces::GetCellForeColor(uint32_t entryIdx,
-    uint32_t line,
     uint32_t col)
 {
     PortPCAP *pEntry = GetData().Ports[entryIdx];

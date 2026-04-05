@@ -24,87 +24,80 @@ SOFTWARE.
 
 #include "table_cfg.h"
 #include <array>
+#include <vector>
 
 #define COL_GAP 2
 
 TableFieldDef *TableConfig::AddField(uint32_t fieldWidth,
-    std::string label,
+    const std::string &label,
     Align labelAlign,
-    std::string dataField,
+    const std::string &dataField,
     Align dataAlign)
 {
-    TableFieldDef *pTableFieldDef = NULL;
-    if (fieldCnt < TABLE_MAX_FIELDS)
-    {
-        pTableFieldDef = &fields[fieldCnt];
+    TableFieldDef def;
 
-        pTableFieldDef->fieldWidth = fieldWidth;
-        pTableFieldDef->header1.label = label;
-        pTableFieldDef->header1.align = labelAlign;
-        pTableFieldDef->header2.label = "";
-        pTableFieldDef->header2.align = labelAlign;
+    def.fieldWidth = fieldWidth;
+    def.header1.label = label;
+    def.header1.align = labelAlign;
+    def.header2.label = "";
+    def.header2.align = labelAlign;
 
-        pTableFieldDef->recordRow1.dataField = dataField;
-        pTableFieldDef->recordRow1.align = dataAlign;
-        pTableFieldDef->recordRow2.dataField = "";
-        pTableFieldDef->recordRow2.align = dataAlign;
+    def.recordRow1.dataField = dataField;
+    def.recordRow1.align = dataAlign;
+    def.recordRow2.dataField = "";
+    def.recordRow2.align = dataAlign;
 
-        fieldCnt++;
-    }
-
-    return pTableFieldDef;
+    push_back(def);
+    return &back();
 }
 
 TableFieldDef *TableConfig::AddField(uint32_t fieldWidth,
-    std::string label1,
+    const std::string &label1,
     Align label1Align,
-    std::string data1Field,
+    const std::string &data1Field,
     Align data1Align,
-    std::string label2,
+    const std::string &label2,
     Align label2Align,
-    std::string data2Field,
+    const std::string &data2Field,
     Align data2Align)
 {
-    TableFieldDef *pTableFieldDef = NULL;
-    if (fieldCnt < TABLE_MAX_FIELDS)
-    {
-        rowsPerRecord = 2;
-        pTableFieldDef = &fields[fieldCnt];
-        pTableFieldDef->fieldWidth = fieldWidth;
-        pTableFieldDef->header1.label = label1;
-        pTableFieldDef->header1.align = label1Align;
-        pTableFieldDef->header1.fgColor = ColorDefault;
-        pTableFieldDef->header1.bgColor = ColorDefault;
-        pTableFieldDef->header2.label = label2;
-        pTableFieldDef->header2.align = label2Align;
-        pTableFieldDef->header2.fgColor = ColorDefault;
-        pTableFieldDef->header2.bgColor = ColorDefault;
+    TableFieldDef def;
 
-        pTableFieldDef->recordRow1.dataField = data1Field;
-        pTableFieldDef->recordRow1.fgColor = ColorDefault;
-        pTableFieldDef->recordRow1.bgColor = ColorDefault;
-        pTableFieldDef->recordRow1.align = data1Align;
-        pTableFieldDef->recordRow2.dataField = data2Field;
-        pTableFieldDef->recordRow2.fgColor = ColorDefault;
-        pTableFieldDef->recordRow2.bgColor = ColorDefault;
-        pTableFieldDef->recordRow2.align = data2Align;
+    rowsPerRecord = 2;
 
-        fieldCnt++;
-    }
+    def.fieldWidth = fieldWidth;
+    def.header1.label = label1;
+    def.header1.align = label1Align;
+    def.header1.fgColor = ColorDefault;
+    def.header1.bgColor = ColorDefault;
+    def.header2.label = label2;
+    def.header2.align = label2Align;
+    def.header2.fgColor = ColorDefault;
+    def.header2.bgColor = ColorDefault;
 
-    return pTableFieldDef;
+    def.recordRow1.dataField = data1Field;
+    def.recordRow1.fgColor = ColorDefault;
+    def.recordRow1.bgColor = ColorDefault;
+    def.recordRow1.align = data1Align;
+    def.recordRow2.dataField = data2Field;
+    def.recordRow2.fgColor = ColorDefault;
+    def.recordRow2.bgColor = ColorDefault;
+    def.recordRow2.align = data2Align;
+    push_back(def);
+
+    return &back();
 }
 
 uint32_t TableConfig::CalcTableWidth(void)
 {
     uint32_t tableWidth = 0;
-    for (uint32_t c = 0; c < fieldCnt; c++)
+    for (uint32_t c = 0; c < size(); c++)
     {
         if (c > 0)
         {
             tableWidth += COL_GAP;
         }
-        tableWidth += fields[c].fieldWidth;
+        tableWidth += (*this)[c].fieldWidth;
     }
     return tableWidth;
 }
@@ -115,29 +108,9 @@ uint32_t TableConfig::CalcFieldStartPos(uint32_t fieldIdx)
 
     for (uint32_t c = 0; c < fieldIdx; c++)
     {
-        startPos += fields[c].fieldWidth;
+        startPos += (*this)[c].fieldWidth;
         startPos += COL_GAP;
     }
 
     return startPos;
-}
-
-Align StrToAlign(std::string str)
-{
-    if (str == "center")
-    {
-        return AlignCenter;
-    }
-    else if (str == "left")
-    {
-        return AlignLeft;
-    }
-    else if (str == "right")
-    {
-        return AlignRight;
-    }
-    else
-    {
-        return AlignCenter;
-    }
 }

@@ -64,7 +64,7 @@ class PktData : public PktDataMap
 
     void insert(PktDataValue pktDataVal);
 
-    std::string StringAt(std::string key);
+    std::string StringAt(const std::string &key);
 
     std::size_t hash() const
     {

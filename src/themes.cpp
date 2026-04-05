@@ -118,7 +118,7 @@ Themes::Themes()
     }
 }
 
-uint32_t Themes::NameToIndex(std::string name)
+uint32_t Themes::NameToIndex(const std::string &name)
 {
     for (uint32_t i = 0; i < GetCount(); i++)
     {
@@ -135,7 +135,7 @@ Theme &Themes::GetByIndex(uint32_t idx)
     return m_themes[idx];
 }
 
-Theme &Themes::GetByName(std::string name)
+Theme &Themes::GetByName(const std::string &name)
 {
     uint32_t idx = NameToIndex(name);
     return m_themes[idx];

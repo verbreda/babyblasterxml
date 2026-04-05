@@ -30,6 +30,7 @@ SOFTWARE.
 #include <colors.h>
 #include <string>
 #include <vector>
+#include <cstring>
 
 #define TABLE_MAX_FIELDS 10
 
@@ -66,37 +67,47 @@ struct TableRecordData
     std::string dataRow2;
 };
 
-struct TableConfig
-{
-    uint32_t fieldCnt;
-    uint32_t rowsPerRecord;
-    TableFieldDef fields[TABLE_MAX_FIELDS];
-    std::string name;
 
-    TableConfig(std::string name) : name(name)
+
+class TableConfig : public std::vector<TableFieldDef>
+{
+    std::string name;
+    uint32_t rowsPerRecord;
+
+    public:
+
+    TableConfig(const std::string &name) : name(name), rowsPerRecord(1)
     {
-        rowsPerRecord = 1;
-        fieldCnt = 0;
+    }
+
+    const std::string &GetName() const
+    {
+        return name;
     }
 
     TableFieldDef *AddField(uint32_t fieldWidth,
-        std::string label,
+        const std::string &label,
         Align labelAlign,
-        std::string dataField,
+        const std::string &dataField,
         Align dataAlign);
 
     TableFieldDef *AddField(uint32_t fieldWidth,
-        std::string label1,
+        const std::string &label1,
         Align label1Align,
-        std::string data1Field,
+        const std::string &data1Field,
         Align data1Align,
-        std::string label2,
+        const std::string &label2,
         Align label2Align,
-        std::string data2Field,
+        const std::string &data2Field,
         Align data2Align);
 
     uint32_t CalcTableWidth(void);
     uint32_t CalcFieldStartPos(uint32_t fieldIdx);
+
+    uint32_t GetRowsPerRecord() const
+    {
+        return rowsPerRecord;
+    }
 };
 
 class TableData
@@ -120,6 +131,5 @@ class TableData
     }
 };
 
-Align StrToAlign(std::string str);
 
 #endif

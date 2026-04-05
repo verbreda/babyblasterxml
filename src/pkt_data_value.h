@@ -111,10 +111,10 @@ class PktDataValue
 };
 
 constexpr std::string_view DataTypeToString(DataType_t dataType);
-DataType_t DataTypeFromString(std::string str);
+DataType_t DataTypeFromString(const std::string &str);
 
 constexpr std::string_view DataFormatToString(DataFormat_t dataFormat);
-DataFormat_t DataFormatFromString(std::string str);
+DataFormat_t DataFormatFromString(const std::string &str);
 
 DataFormat_t DataTypeDefaultFormat(DataType_t dataType);
 

@@ -314,7 +314,7 @@ PktParserCfgDecision *PktParserCfg::ParseDecision(PktParserCfgFormat *pFormat,
     return pNewDecision;
 }
 
-int PktParserCfg::LoadFile(std::string filePath)
+int PktParserCfg::LoadFile(const std::string &filePath)
 {
     std::cout << "Loading config from " << filePath << std::endl;
 
@@ -507,7 +507,7 @@ int PktParserCfg::ProcessConfig(void)
     return 0;
 }
 
-PktParserCfgField *PktParserCfg::FindFieldByName(std::string name)
+PktParserCfgField *PktParserCfg::FindFieldByName(const std::string &name)
 {
     for (PktParserCfgNode *pNode: m_allNodes)
     {
@@ -530,7 +530,7 @@ PktParserCfgField *PktParserCfg::FindFieldByName(std::string name)
     return NULL;
 }
 
-PktParserCfgNode *PktParserCfg::FindNodeByName(std::string name)
+PktParserCfgNode *PktParserCfg::FindNodeByName(const std::string &name)
 {
     for (PktParserCfgNode *pNode: m_allNodes)
     {

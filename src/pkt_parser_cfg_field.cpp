@@ -27,12 +27,12 @@
 #include <string_view>
 
 PktParserCfgField::PktParserCfgField(PktParserCfgFormat *pFormat,
-    std::string name,
-    std::string dataType,
-    std::string dataFormat,
+    const std::string & name,
+    const std::string & dataType,
+    const std::string & dataFormat,
     bool isHashed,
     uint32_t lengthBits,
-    std::string nextString) :
+    const std::string & nextString) :
     PktParserCfgNode(pFormat, PktParserCfgNodeTypeField, name)
 {
     m_dataType = DataTypeFromString(dataType);
@@ -48,12 +48,12 @@ PktParserCfgField::PktParserCfgField(PktParserCfgFormat *pFormat,
 }
 
 PktParserCfgField::PktParserCfgField(PktParserCfgFormat *pFormat,
-    std::string name,
-    std::string dataType,
-    std::string dataFormat,
+    const std::string & name,
+    const std::string & dataType,
+    const std::string & dataFormat,
     bool isHashed,
-    std::string lengthField,
-    std::string nextString) :
+    const std::string & lengthField,
+    const std::string & nextString) :
     PktParserCfgNode(pFormat, PktParserCfgNodeTypeField, name)
 {
     m_dataType = DataTypeFromString(dataType);
@@ -68,12 +68,12 @@ PktParserCfgField::PktParserCfgField(PktParserCfgFormat *pFormat,
     m_nextString = nextString;
 }
 
-std::string PktParserCfgField::NextString(void) const
+const std::string & PktParserCfgField::NextString(void) const
 {
     return m_nextString;
 }
 
-void PktParserCfgField::SetNextString(std::string nextString)
+void PktParserCfgField::SetNextString(const std::string & nextString)
 {
     m_nextString = nextString;
 }
@@ -94,7 +94,7 @@ uint32_t PktParserCfgField::BitCount(void) const
     return m_lengthBits;
 }
 
-void PktParserCfgField::SetDefaultValue(std::string defaultValueStr)
+void PktParserCfgField::SetDefaultValue(const std::string & defaultValueStr)
 {
     m_defaultValue = PktDataValue(this);
     if (0 != m_defaultValue.FromString(defaultValueStr))

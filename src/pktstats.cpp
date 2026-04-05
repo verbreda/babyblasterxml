@@ -174,7 +174,7 @@ void Base10ToSIStr(uint64_t cnt, char *siStr)
     }
 }
 
-std::string PktStats::GetStatsByName(std::string str)
+std::string PktStats::GetStatsByName(const std::string &str)
 {
     std::string result = "";
     char tmpStr[32];

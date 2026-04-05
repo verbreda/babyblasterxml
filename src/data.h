@@ -52,7 +52,7 @@ class Data
     ~Data();
 
     // Configuration access
-    std::string GetConfigFilePath() const
+    const std::string & GetConfigFilePath() const
     {
         return m_configFilePath;
     }

@@ -82,9 +82,9 @@ class Chart
         uint32_t c);
 
   public:
-    Chart(std::string title,
-        std::string xTitle,
-        std::string yTitle,
+    Chart(const std::string &title,
+        const std::string &xTitle,
+        const std::string &yTitle,
         uint32_t startRow,
         uint32_t startCol,
         uint32_t rows,

@@ -97,7 +97,7 @@ class StreamItem : public PktStats
         return m_pLastPktData;
     }
 
-    int Compare(std::string fieldName, StreamItem &other);
+    int Compare(const std::string &fieldName, StreamItem &other);
 
     StreamItem(const StreamItem &other) :
         m_pLastPktData(other.LastPktData()),

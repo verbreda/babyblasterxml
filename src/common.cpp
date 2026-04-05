@@ -219,3 +219,24 @@ void removeSubscripts(std::string &str)
     std::regex subscripts("\[[0-9]+]");
     str = std::regex_replace(str, subscripts, "");
 }
+
+
+Align StrToAlign(const std::string &str)
+{
+    if (str == "center")
+    {
+        return AlignCenter;
+    }
+    else if (str == "left")
+    {
+        return AlignLeft;
+    }
+    else if (str == "right")
+    {
+        return AlignRight;
+    }
+    else
+    {
+        return AlignCenter;
+    }
+}

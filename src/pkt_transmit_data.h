@@ -37,7 +37,7 @@ class PktTransmitData : public PktData
 
   public:
     PktTransmitData();
-    PktTransmitData(std::string name, uint32_t periodUS, uint32_t noThreads);
+    PktTransmitData(const std::string &name, uint32_t periodUS, uint32_t noThreads);
 
     std::string Name(void);
     uint32_t PeriodUS(void);

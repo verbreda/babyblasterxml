@@ -58,8 +58,8 @@ class TableRowDef
         m_hdrCnt = hdrCnt;
     };
 
-    void AddCol(std::string hdr1,
-        std::string hdr2,
+    void AddCol(const std::string &hdr1,
+        const std::string &hdr2,
         uint32_t width,
         Align align);
     void SetData(uint32_t colIdx, std::string str);
@@ -101,7 +101,7 @@ class TableDef
 
     virtual std::string GetColumnHeader1(uint32_t colIdx) = 0;
 
-    virtual std::string GetColumnHeader2(uint32_t colIdx)
+    virtual std::string GetColumnHeader2([[maybe_unused]] uint32_t colIdx)
     {
         return "";
     }
@@ -123,12 +123,11 @@ class TableDef
     }
 
     virtual ThemeColor GetCellForeColor(uint32_t entryIdx,
-        uint32_t line,
         uint32_t colIdx) = 0;
 
-    virtual ThemeColor GetCellBackColor(uint32_t entryIdx,
-        uint32_t line,
-        uint32_t colIdx)
+    virtual ThemeColor GetCellBackColor([[maybe_unused]] uint32_t entryIdx,
+        [[maybe_unused]] uint32_t line,
+        [[maybe_unused]] uint32_t colIdx)
     {
         return THEME_COLOR_PRIMARY_BG;
     }

@@ -32,7 +32,7 @@ PktTransmitData::PktTransmitData()
     m_noThreads = 1;
 }
 
-PktTransmitData::PktTransmitData(std::string name,
+PktTransmitData::PktTransmitData(const std::string &name,
     uint32_t periodUS,
     uint32_t noThreads) :
     m_name(name),

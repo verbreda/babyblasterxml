@@ -114,7 +114,7 @@ void PageBase::DrawPacketHexView(PktData &pkt,
     uint32_t startRow,
     uint32_t startCol,
     uint32_t rowCount,
-    uint32_t colCount,
+    [[maybe_unused]]uint32_t colCount,
     uint32_t dataRowStartOffset,
     bool ascii)
 {

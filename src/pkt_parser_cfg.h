@@ -44,7 +44,7 @@ class PktParserCfg
   public:
     PktParserCfg();
     ~PktParserCfg();
-    int LoadFile(std::string filePath);
+    int LoadFile(const std::string &filePath);
     int ProcessConfig(void);
     void Clear(void);
 
@@ -60,8 +60,8 @@ class PktParserCfg
         XMLElement *pDecisionNode);
 
   public:
-    PktParserCfgNode *FindNodeByName(std::string name);
-    PktParserCfgField *FindFieldByName(std::string name);
+    PktParserCfgNode *FindNodeByName(const std::string &name);
+    PktParserCfgField *FindFieldByName(const std::string &name);
 };
 
 #endif

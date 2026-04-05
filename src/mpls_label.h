@@ -41,7 +41,7 @@ class MplsLabel
     MplsLabel();
     MplsLabel(const MplsLabel &) = default;
     MplsLabel(uint32_t label, uint8_t exp, bool sBottomOfStack, uint8_t ttl);
-    MplsLabel(uint32_t rawValue);
+    explicit MplsLabel(uint32_t rawValue);
 
     uint32_t Label()
     {
