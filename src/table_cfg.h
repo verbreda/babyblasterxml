@@ -76,14 +76,9 @@ class TableConfig : public std::vector<TableFieldDef>
 
     public:
 
-    TableConfig(const std::string &name) : name(name), rowsPerRecord(1)
-    {
-    }
+    explicit TableConfig(const std::string &name);
 
-    const std::string &GetName() const
-    {
-        return name;
-    }
+    const std::string &GetName() const;
 
     TableFieldDef *AddField(uint32_t fieldWidth,
         const std::string &label,
@@ -104,10 +99,7 @@ class TableConfig : public std::vector<TableFieldDef>
     uint32_t CalcTableWidth(void);
     uint32_t CalcFieldStartPos(uint32_t fieldIdx);
 
-    uint32_t GetRowsPerRecord() const
-    {
-        return rowsPerRecord;
-    }
+    uint32_t GetRowsPerRecord() const;
 };
 
 class TableData
@@ -118,17 +110,9 @@ class TableData
     TableRecordData m_records[TABLE_MAX_FIELDS];
 
   public:
-    TableData()
-    {
-        m_pConfig = NULL;
-        recordCnt = 0;
-    }
+    TableData();
 
-    void SetConfig(TableConfig *pConfig)
-    {
-        recordCnt = 0;
-        m_pConfig = pConfig;
-    }
+    void SetConfig(TableConfig *pConfig);
 };
 
 

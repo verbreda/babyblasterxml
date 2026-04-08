@@ -216,7 +216,7 @@ void replaceAll(std::string &str,
 
 void removeSubscripts(std::string &str)
 {
-    std::regex subscripts("\[[0-9]+]");
+    static const std::regex subscripts("\[[0-9]+]");
     str = std::regex_replace(str, subscripts, "");
 }
 

@@ -62,7 +62,7 @@ class TableRowDef
         const std::string &hdr2,
         uint32_t width,
         Align align);
-    void SetData(uint32_t colIdx, std::string str);
+    void SetData(uint32_t colIdx, const std::string &str);
     void ClrData(void);
 
     void DrawHeaderRow(WINDOW *pWin, uint32_t row);

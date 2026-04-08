@@ -108,14 +108,14 @@ void PageView::DrawHeaders()
             }
             setcolor(m_pWin, fg, bg);
 
-            uint32_t indent2 =
+            indent =
                 (m_pTableCfg->at(colIdx).fieldWidth -
                     m_pTableCfg->at(colIdx).header2.label.length()) /
                 2;
 
             mvwprintw(m_pWin,
                 row + 1,
-                m_pTableCfg->CalcFieldStartPos(colIdx) + indent2,
+                m_pTableCfg->CalcFieldStartPos(colIdx) + indent,
                 "%s",
                 m_pTableCfg->at(colIdx).header2.label.c_str());
 

@@ -46,20 +46,20 @@ class PktParserCfgDecision : public PktParserCfgNode
         const std::string &name,
         const std::string &compareFieldStr,
         const std::string &compareValueStr,
-        const std::string &trueNextStr, 
+        const std::string &trueNextStr,
         const std::string &falseNextStr);
 
-    inline PktParserCfgNode *TrueNext(void)
+    inline PktParserCfgNode *TrueNext(void) const
     {
         return m_pTrueNextNode;
     }
 
-    inline PktParserCfgNode *FalseNext(void)
+    inline PktParserCfgNode *FalseNext(void) const
     {
         return m_pFalseNextNode;
     }
 
-    inline const PktDataValue &CompareValue(void)
+    inline const PktDataValue &CompareValue(void) const
     {
         return m_compareValue;
     }
@@ -73,17 +73,17 @@ class PktParserCfgDecision : public PktParserCfgNode
         return m_trueNextStr;
     }
 
-    inline const std::string & FalseNextStr(void)
+    inline const std::string & FalseNextStr(void) const
     {
         return m_falseNextStr;
     }
 
-    inline const std::string & CompareFieldStr(void)
+    inline const std::string & CompareFieldStr(void) const
     {
         return m_compareFieldStr;
     }
 
-    inline const std::string & CompareValueStr(void)
+    inline const std::string & CompareValueStr(void) const
     {
         return m_compareValueStr;
     }

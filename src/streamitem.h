@@ -38,73 +38,24 @@ class StreamItem : public PktStats
     std::mutex m_mutex;
 
   public:
-    StreamItem()
-    {
-        m_pLastPktData = NULL;
-        m_isLocked = false;
-        Clear();
-    }
+    StreamItem();
+    StreamItem(const StreamItem &other);
 
-    ~StreamItem()
-    {
-        Clear();
-    }
+    ~StreamItem();
 
-    void Clear()
-    {
-        while (m_isLocked)
-        {
-        }
+    void Clear();
 
-        if (m_pLastPktData)
-        {
-            delete m_pLastPktData;
-            m_pLastPktData = NULL;
-        }
-        m_isInUse = false;
-    }
-
-    bool IsInUse()
-    {
-        return m_isInUse;
-    }
-
-    bool IsLocked()
-    {
-        return m_isLocked;
-    }
-
-    void SetInUse(bool inUse)
-    {
-        if (!m_isLocked)
-        {
-            m_isInUse = inUse;
-        }
-    }
-
-    void SetLocked(bool locked)
-    {
-        if (m_isInUse)
-        {
-            m_isLocked = locked;
-        }
-    }
-
+    bool IsInUse();
+    bool IsLocked();
+    void SetInUse(bool inUse);
+    void SetLocked(bool locked);
     void SetLastParsedPkt(PktData *pPktData);
 
-    PktData *LastPktData() const
-    {
-        return m_pLastPktData;
-    }
+    PktData *LastPktData() const;
 
     int Compare(const std::string &fieldName, StreamItem &other);
 
-    StreamItem(const StreamItem &other) :
-        m_pLastPktData(other.LastPktData()),
-        m_isInUse(other.m_isInUse),
-        m_isLocked(other.m_isLocked)
-    {
-    }
+
 };
 
 #endif

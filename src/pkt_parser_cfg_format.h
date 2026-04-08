@@ -34,9 +34,9 @@ class PktParserCfgFormat : public PktParserCfgNode
     PktParserCfgNode *m_pStartNode;
 
   public:
-    PktParserCfgFormat(const std::string &name);
+    explicit PktParserCfgFormat(const std::string &name);
 
-    inline PktParserCfgNode *Start(void)
+    inline PktParserCfgNode *Start(void) const
     {
         return m_pStartNode;
     }

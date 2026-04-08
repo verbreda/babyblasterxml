@@ -28,6 +28,23 @@ SOFTWARE.
 
 #define COL_GAP 2
 
+
+TableConfig::TableConfig(const std::string &name) : name(name), rowsPerRecord(1)
+{
+}
+
+uint32_t TableConfig::GetRowsPerRecord() const
+{
+    return rowsPerRecord;
+}
+
+
+const std::string & TableConfig::GetName() const
+{
+    return name;
+}
+
+
 TableFieldDef *TableConfig::AddField(uint32_t fieldWidth,
     const std::string &label,
     Align labelAlign,
@@ -113,4 +130,17 @@ uint32_t TableConfig::CalcFieldStartPos(uint32_t fieldIdx)
     }
 
     return startPos;
+}
+
+
+TableData::TableData()
+{
+    m_pConfig = NULL;
+    recordCnt = 0;
+}
+
+void TableData::SetConfig(TableConfig *pConfig)
+{
+    recordCnt = 0;
+    m_pConfig = pConfig;
 }

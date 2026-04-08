@@ -62,7 +62,7 @@ class PageBase
         uint32_t rows,
         uint32_t cols,
         Data &data,
-        std::string title);
+        const std::string &title);
 
     virtual ~PageBase()
     {
@@ -80,7 +80,7 @@ class PageBase
 
     virtual void Resize(uint32_t rows, uint32_t cols);
 
-    std::string Title()
+    const std::string & Title()
     {
         return m_title;
     }

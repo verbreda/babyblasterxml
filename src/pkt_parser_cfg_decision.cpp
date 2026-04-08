@@ -35,7 +35,10 @@ PktParserCfgDecision::PktParserCfgDecision(PktParserCfgFormat *pFormat,
     m_compareFieldStr(compareFieldStr),
     m_compareValueStr(compareValueStr),
     m_trueNextStr(trueNextStr),
-    m_falseNextStr(falseNextStr)
+    m_falseNextStr(falseNextStr),
+    m_pTrueNextNode(nullptr),
+    m_pFalseNextNode(nullptr),
+    m_compareValue()
 {
 }
 

@@ -49,99 +49,19 @@ class PortList : public std::vector<PortPCAP *>
 
     void CloseAll();
 
-    uint32_t SelectedIdx()
-    {
-        return m_selectedIdx;
-    }
+    uint32_t SelectedIdx();
+    void SetSelectedIdx(uint32_t selectedIdx);
 
-    void SetSelectedIdx(uint32_t selectedIdx)
-    {
-        if (selectedIdx < size())
-        {
-            m_selectedIdx = selectedIdx;
-        }
-    }
-
-    void LockPortList()
-    {
-        m_mutex.lock();
-    }
-
-    void UnlockPortList()
-    {
-        m_mutex.unlock();
-    }
-
-    void Home()
-    {
-        m_selectedIdx = 0;
-    }
-
-    void End()
-    {
-        m_selectedIdx = size() - 1;
-    }
-
-    void LineUp()
-    {
-        m_selectedIdx = (m_selectedIdx > 0) ? m_selectedIdx - 1 : 0;
-    }
-
-    void LineDown()
-    {
-        m_selectedIdx =
-            (m_selectedIdx + 1 < size()) ? m_selectedIdx + 1 : size() - 1;
-    }
-
-    bool IsMACMe(const MACAddress &mac) const
-    {
-        for (auto it = begin(); it != end(); it++)
-        {
-            if ((*it)->macAddress == mac)
-            {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    bool IsIPv4Me(const IPv4Address &ip) const
-    {
-        for (auto it = begin(); it != end(); it++)
-        {
-            if ((*it)->ipAddress == ip)
-            {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    uint32_t CapturingCount()
-    {
-        uint32_t cnt = 0;
-        for (auto it = begin(); it != end(); it++)
-        {
-            if ((*it)->isActive)
-            {
-                cnt++;
-            }
-        }
-        return cnt;
-    }
-
-    uint32_t TransmittingCount()
-    {
-        uint32_t cnt = 0;
-        for (auto it = begin(); it != end(); it++)
-        {
-            if ((*it)->isTxActive)
-            {
-                cnt++;
-            }
-        }
-        return cnt;
-    }
+    void LockPortList();
+    void UnlockPortList();
+    void Home();
+    void End();
+    void LineUp();
+    void LineDown();
+    bool IsMACMe(const MACAddress &mac) const;
+    bool IsIPv4Me(const IPv4Address &ip) const;
+    uint32_t CapturingCount();
+    uint32_t TransmittingCount();
 };
 
 #endif

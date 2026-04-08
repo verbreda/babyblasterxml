@@ -132,3 +132,98 @@ void PortList::SetTxCallback(fPCAPTransmitCallback txCallback, void *pRef)
         (*it)->SetTxCallback(txCallback, pRef);
     }
 }
+
+
+uint32_t PortList::SelectedIdx()
+{
+    return m_selectedIdx;
+}
+
+void PortList::SetSelectedIdx(uint32_t selectedIdx)
+{
+    if (selectedIdx < size())
+    {
+        m_selectedIdx = selectedIdx;
+    }
+}
+
+void PortList::LockPortList()
+{
+    m_mutex.lock();
+}
+
+void PortList::UnlockPortList()
+{
+    m_mutex.unlock();
+}
+
+void PortList::Home()
+{
+    m_selectedIdx = 0;
+}
+
+void PortList::End()
+{
+    m_selectedIdx = size() - 1;
+}
+
+void PortList::LineUp()
+{
+    m_selectedIdx = (m_selectedIdx > 0) ? m_selectedIdx - 1 : 0;
+}
+
+void PortList::LineDown()
+{
+    m_selectedIdx =
+        (m_selectedIdx + 1 < size()) ? m_selectedIdx + 1 : size() - 1;
+}
+
+bool PortList::IsMACMe(const MACAddress &mac) const
+{
+    for (auto it = begin(); it != end(); it++)
+    {
+        if ((*it)->macAddress == mac)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool PortList::IsIPv4Me(const IPv4Address &ip) const
+{
+    for (auto it = begin(); it != end(); it++)
+    {
+        if ((*it)->ipAddress == ip)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+uint32_t PortList::CapturingCount()
+{
+    uint32_t cnt = 0;
+    for (auto it = begin(); it != end(); it++)
+    {
+        if ((*it)->isActive)
+        {
+            cnt++;
+        }
+    }
+    return cnt;
+}
+
+uint32_t PortList::TransmittingCount()
+{
+    uint32_t cnt = 0;
+    for (auto it = begin(); it != end(); it++)
+    {
+        if ((*it)->isTxActive)
+        {
+            cnt++;
+        }
+    }
+    return cnt;
+}

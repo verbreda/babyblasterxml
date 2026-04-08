@@ -33,6 +33,7 @@
 
 PktData::PktData()
 {
+    m_srcPort = 0;
     m_hash = 0;
     m_pRawPkt = NULL;
     m_rawPktLenB = 0;

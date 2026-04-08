@@ -36,3 +36,131 @@ void StreamItem::SetLastParsedPkt(PktData *pLastPktData)
     m_pLastPktData = pLastPktData;
     m_mutex.unlock();
 }
+
+
+StreamItem::StreamItem()
+{
+    m_pLastPktData = NULL;
+    m_isLocked = false;
+    Clear();
+}
+
+StreamItem::~StreamItem()
+{
+    Clear();
+}
+
+void StreamItem::Clear()
+{
+    while (m_isLocked)
+    {
+    }
+
+    if (m_pLastPktData)
+    {
+        delete m_pLastPktData;
+        m_pLastPktData = NULL;
+    }
+    m_isInUse = false;
+}
+
+bool StreamItem::IsInUse()
+{
+    return m_isInUse;
+}
+
+bool StreamItem::IsLocked()
+{
+    return m_isLocked;
+}
+
+void StreamItem::SetInUse(bool inUse)
+{
+    if (!m_isLocked)
+    {
+        m_isInUse = inUse;
+    }
+}
+
+void StreamItem::SetLocked(bool locked)
+{
+    if (m_isInUse)
+    {
+        m_isLocked = locked;
+    }
+}
+
+
+PktData *StreamItem::LastPktData() const
+{
+    return m_pLastPktData;
+}
+
+
+StreamItem::StreamItem(const StreamItem &other) :
+    m_pLastPktData(other.LastPktData()),
+    m_isInUse(other.m_isInUse),
+    m_isLocked(other.m_isLocked)
+{
+}
+
+
+int StreamItem::Compare(const std::string &fieldName, StreamItem &other)
+{
+    if (fieldName == "stats.data-bw-bps")
+    {
+        if (DataBandwidth() > other.DataBandwidth())
+        {
+            return 1;
+        }
+        else if (DataBandwidth() < other.DataBandwidth())
+        {
+            return -1;
+        }
+        else
+        {
+            return 0;
+        }
+    }
+
+    PktDataValue val1;
+    PktDataValue val2;
+
+    PktData *pData1 = LastPktData();
+    if (pData1 != nullptr)
+    {
+        if (pData1->count(fieldName) > 0)
+        {
+            val1 = pData1->at(fieldName);
+        }
+    }
+    PktData *pData2 = other.LastPktData();
+    if (pData2 != nullptr)
+    {
+        if (pData2->count(fieldName) > 0)
+        {
+            val2 = pData2->at(fieldName);
+        }
+    }
+
+    if ((val1.IsValid()) && (!val2.IsValid()))
+    {
+        return 1;
+    }
+    else if ((!val1.IsValid()) && (val2.IsValid()))
+    {
+        return -1;
+    }
+    else if (val1 > val2)
+    {
+        return 1;
+    }
+    else if (val1 < val2)
+    {
+        return -1;
+    }
+    else
+    {
+        return 0;
+    }
+}

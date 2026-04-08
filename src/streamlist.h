@@ -41,65 +41,19 @@ class StreamList
     StreamList();
     ~StreamList();
 
-    void LockList()
-    {
-        m_mutex.lock();
-    }
+    void LockList();
+    void UnlockList();
 
-    void UnlockList()
-    {
-        m_mutex.unlock();
-    }
+    uint32_t SelectedIdx();
 
-    uint32_t SelectedIdx()
-    {
-        return m_selectedIdx;
-    }
+    void SetSelectedIdx(uint32_t selectedIdx);
 
-    void SetSelectedIdx(uint32_t selectedIdx)
-    {
-        if (selectedIdx < STREAM_MAX_COUNT)
-        {
-            m_selectedIdx = selectedIdx;
-        }
-    }
-
-    void Home()
-    {
-        m_selectedIdx = 0;
-    }
-
-    void End()
-    {
-        m_selectedIdx = STREAM_MAX_COUNT - 1;
-    }
-
-    void PageUp()
-    {
-        m_selectedIdx = (m_selectedIdx >= PAGE_SCROLL_DEFAULT_COUNT) ?
-            m_selectedIdx - PAGE_SCROLL_DEFAULT_COUNT :
-            0;
-    }
-
-    void PageDown()
-    {
-        m_selectedIdx =
-            (m_selectedIdx + PAGE_SCROLL_DEFAULT_COUNT < STREAM_MAX_COUNT) ?
-            m_selectedIdx + PAGE_SCROLL_DEFAULT_COUNT :
-            STREAM_MAX_COUNT - 1;
-    }
-
-    void LineUp()
-    {
-        m_selectedIdx = (m_selectedIdx > 0) ? m_selectedIdx - 1 : 0;
-    }
-
-    void LineDown()
-    {
-        m_selectedIdx = (m_selectedIdx + 1 < STREAM_MAX_COUNT) ?
-            m_selectedIdx + 1 :
-            STREAM_MAX_COUNT - 1;
-    }
+    void Home();
+    void End();
+    void PageUp();
+    void PageDown();
+    void LineUp();
+    void LineDown();
 
     void ClearStats();
     void UpdateStats();

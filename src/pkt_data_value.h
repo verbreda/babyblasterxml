@@ -66,14 +66,26 @@ class PktParserCfgField;
 class PktDataValue
 {
     const PktParserCfgField *m_pSchemaNode;
-    const uint8_t *m_pBuffer;
+    union
+    {
+        const uint8_t *m_pExternalBuffer;
+        uint8_t *m_pInternalBuffer;
+    };
+
+
     uint32_t m_bitOffset;
     uint32_t m_bitCount;
+    bool m_isBufferExternal = false;
     bool m_isValid = false;
+
+    uint32_t m_bufferSizeBytes;
+
 
   public:
     PktDataValue();
-    PktDataValue(const PktParserCfgField *pSchemaNode);
+    explicit PktDataValue(const PktParserCfgField *pSchemaNode);
+
+    PktDataValue(const PktDataValue & other);
 
     PktDataValue(const PktParserCfgField *pSchemaNode,
         const uint8_t *pBuffer,
@@ -81,6 +93,10 @@ class PktDataValue
         uint32_t bitCount);
 
     PktDataValue(const PktParserCfgField *pSchemaNode, uint32_t valUnsigned);
+
+    const uint8_t * GetBuffer() const {
+        return m_pExternalBuffer ? m_pExternalBuffer : m_pInternalBuffer;
+    }
 
     bool IsValid(void) const;
     uint32_t BitOffset(void) const;
@@ -108,6 +124,7 @@ class PktDataValue
     uint32_t ToByteArray(uint8_t *pBuffer, uint32_t bitOffset) const;
 
     friend std::ostream &operator<<(std::ostream &os, const PktDataValue &val);
+    PktDataValue &operator=(const PktDataValue & other);
 };
 
 constexpr std::string_view DataTypeToString(DataType_t dataType);

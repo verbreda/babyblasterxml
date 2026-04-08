@@ -42,7 +42,7 @@ class MACAddress
 
   public:
     explicit MACAddress();
-    explicit MACAddress(uint8_t *pByteArray);
+    explicit MACAddress(const uint8_t *const pByteArray);
     explicit MACAddress(const char *const str);
 
     MACAddress(const MACAddress &) = default;

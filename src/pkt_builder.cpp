@@ -27,17 +27,18 @@
 #include "pkt_parser.h"
 #include <iomanip>
 
-static bool HasDataForNode(PktData *pData, PktParserCfgNode *pNode)
+static bool HasDataForNode(const PktData *pData, const PktParserCfgNode *pNode)
 {
+
     while (pNode != NULL)
     {
-        if (PktParserCfgFormat *pFormat =
-                dynamic_cast<PktParserCfgFormat *>(pNode))
+        if (const PktParserCfgFormat *pFormat =
+                dynamic_cast<const PktParserCfgFormat *>(pNode))
         {
             pNode = pFormat->Start();
         }
-        else if (PktParserCfgField *pFieldPtr =
-                     dynamic_cast<PktParserCfgField *>(pNode))
+        else if (const PktParserCfgField *pFieldPtr =
+                     dynamic_cast<const PktParserCfgField *>(pNode))
         {
             if (pData->count(pFieldPtr->FullName()) > 0)
             {
@@ -54,8 +55,8 @@ static bool HasDataForNode(PktData *pData, PktParserCfgNode *pNode)
 
             pNode = pFieldPtr->Next();
         }
-        else if (PktParserCfgDecision *pDecisionPtr =
-                     dynamic_cast<PktParserCfgDecision *>(pNode))
+        else if (const PktParserCfgDecision *pDecisionPtr =
+                     dynamic_cast<const PktParserCfgDecision *>(pNode))
         {
             // for a decision node, if either branch has data return true
             if (HasDataForNode(pData, pDecisionPtr->TrueNext()))
@@ -118,7 +119,7 @@ void AutoFill(PktParserCfg *pParser, PktData *pData)
         }
         else
         {
-            PktParserCfgField *pIhlField = pParser->FindFieldByName("ipv4.ihl");
+            const PktParserCfgField *pIhlField = pParser->FindFieldByName("ipv4.ihl");
             if (pIhlField == NULL)
             {
                 std::cerr
@@ -141,7 +142,7 @@ PktParserCfgNode *PktBuilder::BuildFormatNode(PktParserCfgNode *pNode)
 {
     PktParserCfgNode *pNextNode = NULL;
 
-    PktParserCfgFormat *pFormatNode = dynamic_cast<PktParserCfgFormat *>(pNode);
+    const PktParserCfgFormat *pFormatNode = dynamic_cast<const PktParserCfgFormat *>(pNode);
     if (pFormatNode != NULL)
     {
         std::cout << "Building format " << pFormatNode->Name() << std::endl;

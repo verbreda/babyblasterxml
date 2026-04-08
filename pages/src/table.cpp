@@ -99,7 +99,7 @@ void TableDef::DrawHeaders(WINDOW *pWin)
 
         if (GetHeaderCount() == 2)
         {
-            uint32_t indent =
+            indent =
                 (GetColumnWidth(colIdx) - GetColumnHeader2(colIdx).length()) /
                 2;
 
@@ -300,7 +300,7 @@ void TableRowDef::AddCol(const std::string &hdr1,
     m_data.push_back("");
 }
 
-void TableRowDef::SetData(uint32_t colIdx, std::string str)
+void TableRowDef::SetData(uint32_t colIdx, const std::string &str)
 {
     m_data[colIdx] = str;
 }
@@ -332,7 +332,7 @@ void TableRowDef::DrawHeaderRow(WINDOW *pWin, uint32_t row)
 
         if (m_hdrCnt == 2)
         {
-            uint32_t indent =
+            indent =
                 (m_cols[colIdx].width - m_cols[colIdx].hdr2.length()) / 2;
 
             mvwprintw(pWin,

@@ -138,7 +138,7 @@ void PktStats::UpdateBandwidth(uint32_t windowMS)
         }
     }
 
-    m_bpsDataLast = 1000ull * sumWire * 8ull / (uint64_t)windowMS;
+    m_bpsDataLast = 1000ull * sumData * 8ull / (uint64_t)windowMS;
 
     if (m_bpsDataLast > m_bpsDataPeak)
     {

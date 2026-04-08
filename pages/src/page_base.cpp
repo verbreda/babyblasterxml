@@ -33,7 +33,7 @@ PageBase::PageBase(WINDOW *pWin,
     uint32_t rows,
     uint32_t cols,
     Data &data,
-    std::string title) :
+    const std::string &title) :
     m_pWin(pWin),
     m_pageRows(rows),
     m_pageCols(cols),
@@ -179,14 +179,13 @@ void PageBase::DrawPacketHexView(PktData &pkt,
 #endif
     const uint8_t *pPtr = pkt.RawPkt();
 
-    int col = startCol;
     uint32_t copyLen = MIN(pkt.RawPktLengthB(), ETH_MAX_PKT_LEN_B);
 
     // for each row
     for (uint32_t b = dataRowStartOffset * 16; b < copyLen; b += 16)
     {
         // Print offset
-        col = startCol;
+        int col = startCol;
         wmove(m_pWin, row, col);
         SetThemeColor(THEME_COLOR_HEADER_FG, THEME_COLOR_PRIMARY_BG);
         mvwprintw(m_pWin, row, col, "%4u ", b);

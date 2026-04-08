@@ -51,13 +51,13 @@ class PktParserCfgNode
   public:
     PktParserCfgNode(PktParserCfgNode *pParent,
         PktParserCfgNodeType nodeType,
-        std::string name);
+        const std::string &name);
 
     virtual ~PktParserCfgNode()
     {
     }
 
-    std::string Name(void) const;
+    const std::string &Name(void) const;
     std::string ParentName(void) const;
     std::string FullName(void) const;
 
@@ -76,7 +76,7 @@ class PktParserCfgNode
         m_index = 0;
     }
 
-    int Index(void)
+    int Index(void) const
     {
         return m_index;
     }

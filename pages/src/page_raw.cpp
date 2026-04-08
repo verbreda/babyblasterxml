@@ -228,7 +228,6 @@ void PageRaw::DrawData()
             ch.SetXMinVal(ch.GetXMaxVal() - m_windowMS);
             ch.SetXIntervalVal(m_windowMS / 10);
             ch.Draw(m_pWin,
-                pItem->GetLastUpdateTimeMS(),
                 wireMbps,
                 ch.GetXIntervalCnt());
         }

@@ -38,7 +38,7 @@ class PageTemplate : public PageBase
     void DrawHeaders() override;
     void DrawData() override;
     bool OnKeyPress(int ch) override;
-    void Resize(uint32_t rows, uint32_t cols) override;
+    void Resize(uint32_t rows, uint32_t cols);
 };
 
 #endif

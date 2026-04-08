@@ -34,19 +34,59 @@
 PktDataValue::PktDataValue()
 {
     m_pSchemaNode = NULL;
-    m_pBuffer = NULL;
+    m_pInternalBuffer = NULL;
+    m_pExternalBuffer = NULL;
     m_bitOffset = 0;
     m_bitCount = 0;
+    m_isBufferExternal = true;
     m_isValid = false;
+
 }
 
 PktDataValue::PktDataValue(const PktParserCfgField *pSchemaNode) :
     m_pSchemaNode(pSchemaNode),
-    m_pBuffer(NULL),
+    m_pExternalBuffer(NULL),
     m_bitOffset(0),
+    m_isBufferExternal(true),
     m_isValid(false)
+
 {
     m_bitCount = pSchemaNode->BitCount();
+}
+
+PktDataValue &PktDataValue::operator=(const PktDataValue & other)
+{
+    if(this != &other)
+    {
+        if(other.m_isBufferExternal == true)
+        {
+            m_pExternalBuffer = other.GetBuffer();
+            m_isBufferExternal = true;
+        }
+        else
+        {
+
+            m_pInternalBuffer = new uint8_t[other.m_bufferSizeBytes];
+            memcpy(m_pInternalBuffer, other.GetBuffer(), other.m_bufferSizeBytes);
+            m_bufferSizeBytes = other.m_bufferSizeBytes;
+            m_isBufferExternal = false;
+        }
+
+        m_pSchemaNode = other.m_pSchemaNode;
+
+        m_bitOffset = other.m_bitOffset;
+        m_bitCount = other.m_bitCount;
+        m_isValid = other.m_isValid;
+    }
+    return *this;
+}
+
+PktDataValue::PktDataValue(const PktDataValue & other)
+{
+    if(this != &other)
+    {
+        *this = other;
+    }
 }
 
 PktDataValue::PktDataValue(const PktParserCfgField *pSchemaNode,
@@ -54,31 +94,33 @@ PktDataValue::PktDataValue(const PktParserCfgField *pSchemaNode,
     uint32_t bitOffset,
     uint32_t bitCount) :
     m_pSchemaNode(pSchemaNode),
-    m_pBuffer(pBuffer),
+    m_pExternalBuffer(pBuffer),
     m_bitOffset(bitOffset),
     m_bitCount(bitCount),
+    m_isBufferExternal(true),
     m_isValid(true)
 {
+    m_bufferSizeBytes = (m_bitCount + 7) / 8;
 }
 
 PktDataValue::PktDataValue(const PktParserCfgField *pSchemaNode,
     uint32_t valUnsigned) :
     m_pSchemaNode(pSchemaNode),
-    m_pBuffer(NULL),
     m_bitOffset(0),
+    m_isBufferExternal(false),
     m_isValid(true)
 {
     m_bitCount = pSchemaNode->BitCount();
 
-    uint32_t bytesNeeded = (m_bitCount + 7) / 8;
-    m_pBuffer = new uint8_t[bytesNeeded];
-    memset((void *)m_pBuffer, 0, bytesNeeded);
+    m_bufferSizeBytes = (m_bitCount + 7) / 8;
+    m_pInternalBuffer = new uint8_t[m_bufferSizeBytes];
+    memset((void *)m_pInternalBuffer, 0, m_bufferSizeBytes);
 
     for (uint32_t i = 0; i < m_bitCount; i++)
     {
         if (valUnsigned & (1 << (m_bitCount - 1 - i)))
         {
-            BitSet((uint8_t *)m_pBuffer, i);
+            BitSet((uint8_t *)m_pInternalBuffer, i);
         }
     }
 }
@@ -90,9 +132,9 @@ bool PktDataValue::operator==(const PktDataValue &other) const
         return false;
     }
 
-    if (BitCompare(m_pBuffer,
+    if (BitCompare(GetBuffer(),
             BitOffset(),
-            other.m_pBuffer,
+            other.GetBuffer(),
             other.BitOffset(),
             Schema()->BitCount()) != 0)
     {
@@ -109,37 +151,37 @@ bool PktDataValue::operator!=(const PktDataValue &other) const
 
 bool PktDataValue::operator<=(const PktDataValue &other) const
 {
-    return (BitCompare(m_pBuffer,
-                m_bitOffset,
-                other.m_pBuffer,
-                other.m_bitOffset,
+    return (BitCompare(GetBuffer(),
+                BitOffset(),
+                other.GetBuffer(),
+                other.BitOffset(),
                 Schema()->BitCount()) <= 0);
 }
 
 bool PktDataValue::operator>=(const PktDataValue &other) const
 {
-    return (BitCompare(m_pBuffer,
-                m_bitOffset,
-                other.m_pBuffer,
-                other.m_bitOffset,
+    return (BitCompare(GetBuffer(),
+                BitOffset(),
+                other.GetBuffer(),
+                other.BitOffset(),
                 Schema()->BitCount()) >= 0);
 }
 
 bool PktDataValue::operator<(const PktDataValue &other) const
 {
-    return (BitCompare(m_pBuffer,
-                m_bitOffset,
-                other.m_pBuffer,
-                other.m_bitOffset,
+    return (BitCompare(GetBuffer(),
+                BitOffset(),
+                other.GetBuffer(),
+                other.BitOffset(),
                 Schema()->BitCount()) < 0);
 }
 
 bool PktDataValue::operator>(const PktDataValue &other) const
 {
-    return (BitCompare(m_pBuffer,
-                m_bitOffset,
-                other.m_pBuffer,
-                other.m_bitOffset,
+    return (BitCompare(GetBuffer(),
+                BitOffset(),
+                other.GetBuffer(),
+                other.BitOffset(),
                 Schema()->BitCount()) > 0);
 }
 
@@ -186,7 +228,7 @@ uint32_t PktDataValue::ToU32(void) const
     while (noBits)
     {
         result <<= 1;
-        if (BitIsSet(m_pBuffer, bitPos))
+        if (BitIsSet(GetBuffer(), bitPos))
         {
             result |= 0x1;
         }
@@ -202,11 +244,11 @@ int32_t PktDataValue::ToS32(void) const
     uint32_t bitPos = m_bitOffset;
     uint32_t noBits = Schema()->BitCount();
     int32_t result = 0;
-    bool isNegative = BitIsSet(m_pBuffer, bitPos++);
+    bool isNegative = BitIsSet(GetBuffer(), bitPos++);
     while (noBits)
     {
         result <<= 1;
-        if (BitIsSet(m_pBuffer, bitPos))
+        if (BitIsSet(GetBuffer(), bitPos))
         {
             result |= 0x1;
         }
@@ -229,6 +271,8 @@ uint32_t PktDataValue::ToByteArray(uint8_t *pBuffer, uint32_t offsetBits) const
 {
     assert((BitCount() + offsetBits) / 8 <= 2000);
 
+    const uint8_t *pBuf = GetBuffer();
+
     if ((offsetBits % 8 == 0) && (m_bitOffset % 8 == 0) &&
         (Schema()->BitCount() % 8 == 0))
     {
@@ -236,12 +280,12 @@ uint32_t PktDataValue::ToByteArray(uint8_t *pBuffer, uint32_t offsetBits) const
         uint32_t byteOffsetSrc = m_bitOffset / 8;
         uint32_t byteOffsetDst = offsetBits / 8;
         uint32_t byteCount = Schema()->BitCount() / 8;
-        memcpy(&pBuffer[byteOffsetDst], &m_pBuffer[byteOffsetSrc], byteCount);
+        memcpy(&pBuffer[byteOffsetDst], &pBuf[byteOffsetSrc], byteCount);
         return offsetBits + Schema()->BitCount();
     }
     else
     {
-        BitCopy(m_pBuffer,
+        BitCopy(pBuf,
             m_bitOffset,
             pBuffer,
             offsetBits,
@@ -287,19 +331,18 @@ std::string PktDataValue::ToString(void) const
 
 int PktDataValue::FromString(std::string str)
 {
-    uint32_t allocationSizeB;
     if (Schema()->BitCount() == 0)
     {
-        allocationSizeB = ETH_MAX_PKT_LEN_B;
+        m_bufferSizeBytes = ETH_MAX_PKT_LEN_B;
     }
     else
     {
-        allocationSizeB = (Schema()->BitCount() + 7) / 8;
+        m_bufferSizeBytes = (Schema()->BitCount() + 7) / 8;
     }
 
-    uint8_t *pBuf = new uint8_t[allocationSizeB];
-    memset(pBuf, 0, allocationSizeB);
-    m_pBuffer = pBuf;
+    m_pInternalBuffer = new uint8_t[m_bufferSizeBytes];
+    memset(m_pInternalBuffer, 0, m_bufferSizeBytes);
+    m_isBufferExternal = false;
 
     switch (Schema()->DataType())
     {
@@ -315,7 +358,7 @@ int PktDataValue::FromString(std::string str)
         {
             if (leftAlignedVal & (1 << (31 - srcBitPos)))
             {
-                BitSet(pBuf, dstBitPos);
+                BitSet(m_pInternalBuffer, dstBitPos);
             }
             dstBitPos++;
         }
@@ -335,7 +378,7 @@ int PktDataValue::FromString(std::string str)
         {
             if (leftAlignedVal & (1 << (31 - srcBitPos)))
             {
-                BitSet(pBuf, dstBitPos);
+                BitSet(m_pInternalBuffer, dstBitPos);
             }
             dstBitPos++;
         }
@@ -349,7 +392,7 @@ int PktDataValue::FromString(std::string str)
         {
             return -1;
         }
-        mac.ToByteArray(pBuf);
+        mac.ToByteArray(m_pInternalBuffer);
     }
     break;
 
@@ -360,7 +403,7 @@ int PktDataValue::FromString(std::string str)
         {
             return -1;
         }
-        ipv4.ToByteArray(pBuf);
+        ipv4.ToByteArray(m_pInternalBuffer);
     }
     break;
 
@@ -371,7 +414,7 @@ int PktDataValue::FromString(std::string str)
         {
             return -1;
         }
-        ipv6.ToByteArray(pBuf);
+        ipv6.ToByteArray(m_pInternalBuffer);
     }
     break;
 
@@ -409,7 +452,7 @@ int PktDataValue::FromString(std::string str)
             std::string byteStr = str.substr(i * 2, 2);
             uint8_t byteVal =
                 static_cast<uint8_t>(std::stoul(byteStr, nullptr, 16));
-            pBuf[byteOffset + i] = byteVal;
+            m_pInternalBuffer[byteOffset + i] = byteVal;
         }
     }
     break;
@@ -491,7 +534,7 @@ std::ostream &operator<<(std::ostream &os, const PktDataValue &val)
     {
         uint8_t byteOffset = ((val.m_bitOffset + 7) / 8);
         uint8_t byteCnt = ((val.Schema()->BitCount() + 7) / 8);
-        HexDump(&val.m_pBuffer[byteOffset], byteCnt, os);
+        HexDump(&val.GetBuffer()[byteOffset], byteCnt, os);
     }
     break;
 

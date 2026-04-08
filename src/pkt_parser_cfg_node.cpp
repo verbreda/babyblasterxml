@@ -28,7 +28,7 @@
 
 PktParserCfgNode::PktParserCfgNode(PktParserCfgNode *pParent,
     PktParserCfgNodeType nodeType,
-    std::string name) :
+    const std::string &name) :
     m_pParent(pParent),
     m_nodeType(nodeType)
 {
@@ -50,12 +50,12 @@ std::string PktParserCfgNode::ParentName(void) const
     std::string retval = "";
     if (m_pParent != NULL)
     {
-        retval = m_pParent->Name();
+        return m_pParent->Name();
     }
     return retval;
 }
 
-std::string PktParserCfgNode::Name(void) const
+const std::string &PktParserCfgNode::Name(void) const
 {
     return m_name;
 }

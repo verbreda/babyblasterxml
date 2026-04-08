@@ -146,7 +146,6 @@ Chart::Chart(const std::string &_title,
 }
 
 void Chart::Draw(WINDOW *pWin,
-    uint64_t startTimeMS,
     double *pSeries,
     uint32_t seriesCnt)
 {
@@ -219,13 +218,13 @@ void Chart::Draw(WINDOW *pWin,
 
     c = plotLeftCol;
 
-    for (uint32_t i = 0; i < xIntervalCnt; i++)
+    for (uint32_t i = 0; i < seriesCnt; i++)
     {
         uint32_t r = plotBottomRow - round(pSeries[i] / (double)yScaleRowToVal);
         int rnext = r;
         int rprev = r;
 
-        if (i < xIntervalCnt - 1)
+        if (i < seriesCnt - 1)
         {
             rnext =
                 plotBottomRow - round(pSeries[i + 1] / (double)yScaleRowToVal);

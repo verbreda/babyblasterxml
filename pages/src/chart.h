@@ -203,7 +203,6 @@ class Chart
     }
 
     void Draw(WINDOW *pWin,
-        uint64_t startTimeMS,
         double *pSeries,
         uint32_t seriesCnt);
 };

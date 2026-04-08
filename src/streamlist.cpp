@@ -183,62 +183,63 @@ void StreamList::UpdateStats()
     }
 }
 
-int StreamItem::Compare(const std::string &fieldName, StreamItem &other)
+
+void StreamList::LockList()
 {
-    if (fieldName == "stats.data-bw-bps")
-    {
-        if (DataBandwidth() > other.DataBandwidth())
-        {
-            return 1;
-        }
-        else if (DataBandwidth() < other.DataBandwidth())
-        {
-            return -1;
-        }
-        else
-        {
-            return 0;
-        }
-    }
+    m_mutex.lock();
+}
 
-    PktDataValue val1;
-    PktDataValue val2;
+void StreamList::UnlockList()
+{
+    m_mutex.unlock();
+}
 
-    PktData *pData1 = LastPktData();
-    if (pData1 != nullptr)
-    {
-        if (pData1->count(fieldName) > 0)
-        {
-            val1 = pData1->at(fieldName);
-        }
-    }
-    PktData *pData2 = other.LastPktData();
-    if (pData2 != nullptr)
-    {
-        if (pData2->count(fieldName) > 0)
-        {
-            val2 = pData2->at(fieldName);
-        }
-    }
+uint32_t StreamList::SelectedIdx()
+{
+    return m_selectedIdx;
+}
 
-    if ((val1.IsValid()) && (!val2.IsValid()))
+void StreamList::SetSelectedIdx(uint32_t selectedIdx)
+{
+    if (selectedIdx < STREAM_MAX_COUNT)
     {
-        return 1;
+        m_selectedIdx = selectedIdx;
     }
-    else if ((!val1.IsValid()) && (val2.IsValid()))
-    {
-        return -1;
-    }
-    else if (val1 > val2)
-    {
-        return 1;
-    }
-    else if (val1 < val2)
-    {
-        return -1;
-    }
-    else
-    {
-        return 0;
-    }
+}
+
+void StreamList::Home()
+{
+    m_selectedIdx = 0;
+}
+
+void StreamList::End()
+{
+    m_selectedIdx = STREAM_MAX_COUNT - 1;
+}
+
+void StreamList::PageUp()
+{
+    m_selectedIdx = (m_selectedIdx >= PAGE_SCROLL_DEFAULT_COUNT) ?
+        m_selectedIdx - PAGE_SCROLL_DEFAULT_COUNT :
+        0;
+}
+
+void StreamList::PageDown()
+{
+    m_selectedIdx =
+        (m_selectedIdx + PAGE_SCROLL_DEFAULT_COUNT < STREAM_MAX_COUNT) ?
+        m_selectedIdx + PAGE_SCROLL_DEFAULT_COUNT :
+        STREAM_MAX_COUNT - 1;
+}
+
+void StreamList::LineUp()
+{
+    m_selectedIdx = (m_selectedIdx > 0) ? m_selectedIdx - 1 : 0;
+}
+
+void StreamList::LineDown()
+{
+    m_selectedIdx = (m_selectedIdx + 1 < STREAM_MAX_COUNT) ?
+        m_selectedIdx + 1 :
+        STREAM_MAX_COUNT - 1;
 }

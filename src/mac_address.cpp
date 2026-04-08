@@ -32,7 +32,7 @@ MACAddress::MACAddress()
     Zero();
 }
 
-MACAddress::MACAddress(uint8_t *pByteArray)
+MACAddress::MACAddress(const uint8_t *const pByteArray)
 {
     Zero();
     FromByteArray(pByteArray);

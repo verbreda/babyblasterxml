@@ -33,7 +33,7 @@ PktData *PktParser::ParsePkt(PktParserCfg *pParserCfg,
 {
     PktData *pPktData = new PktData(srcPortIdx, pPacket, packetLen);
 
-    PktParserCfgNode *pNode = pParserCfg->Start();
+    const PktParserCfgNode *pNode = pParserCfg->Start();
     uint32_t totalBitOffset = 0;
 
     MACAddress macAddress;
@@ -51,14 +51,14 @@ PktData *PktParser::ParsePkt(PktParserCfg *pParserCfg,
             return NULL;
         }
 
-        if (PktParserCfgFormat *pFormat =
-                dynamic_cast<PktParserCfgFormat *>(pNode))
+        if (const PktParserCfgFormat *pFormat =
+                dynamic_cast<const PktParserCfgFormat *>(pNode))
         {
             // cout << "Parsing " << pFormat->Name() << " format" << endl;
             pNode = pFormat->Start();
         }
-        else if (PktParserCfgField *pFieldPtr =
-                     dynamic_cast<PktParserCfgField *>(pNode))
+        else if (const PktParserCfgField *pFieldPtr =
+                     dynamic_cast<const PktParserCfgField *>(pNode))
         {
             uint32_t lengthBits = 0;
 
@@ -127,8 +127,8 @@ PktData *PktParser::ParsePkt(PktParserCfg *pParserCfg,
             totalBitOffset += lengthBits;
             pNode = pFieldPtr->Next();
         }
-        else if (PktParserCfgDecision *pDecisionPtr =
-                     dynamic_cast<PktParserCfgDecision *>(pNode))
+        else if (const PktParserCfgDecision *pDecisionPtr =
+                     dynamic_cast<const PktParserCfgDecision *>(pNode))
         {
             if (pDecisionPtr->CompareFieldStr() != "")
             {
