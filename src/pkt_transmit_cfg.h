@@ -25,18 +25,36 @@
 #if !defined(PKT_TRANSMIT_CFG_H)
 #define PKT_TRANSMIT_CFG_H
 
-#include "pkt_parser_cfg.h"
-#include <map>
-#include <pkt_transmit_data.h>
+#include "common.h"
 #include <string>
+#include "tinyxml2.h"
+using namespace tinyxml2;
 
-class PktTransmitCfg : public std::map<std::string, PktTransmitData *>
+class PktTransmitCfg
 {
+    std::string m_name;
+    uint32_t m_periodUS;
+    uint32_t m_threadCount;
+
+    uint8_t m_packet[ETH_MAX_PKT_LEN_B];
+    uint32_t m_packetLengthBits;
+
   public:
     PktTransmitCfg();
     ~PktTransmitCfg();
-    int LoadFile(PktParserCfg *pParserCfg, std::string filePath);
+    int LoadFile(std::string filePath);
     void Clear(void);
+
+    const std::string & Name(void) const;
+    uint32_t ThreadCount(void) const;
+    uint32_t PeriodUS(void) const;
+    const uint8_t *Packet(void) const;
+    uint32_t PacketLength(void) const;
+
+    int DeterminePacketLength(XMLDocument *pDoc);
+    int BuildTransmitPacket(XMLDocument *pDoc);
+
+    friend std::ostream &operator<<(std::ostream &os, const PktTransmitCfg &txCfg);
 };
 
 #endif // PKT_TRANSMIT_CFG_H

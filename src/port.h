@@ -28,7 +28,6 @@ SOFTWARE.
 #include "common.h"
 #include "ipv4_address.h"
 #include "mac_address.h"
-#include "pkt_parser.h"
 #include <mutex>
 #include <net/if.h>
 #include <pcap.h>

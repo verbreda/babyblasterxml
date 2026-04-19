@@ -1,7 +1,0 @@
-<format name="igmp">
-    <field name="type" type="unsigned" format="dec" lengthBytes="1" />
-    <field name="max-response-time" type="unsigned" format="dec" lengthBytes="1" />
-    <field name="checksum" type="unsigned" format="hex" lengthBytes="2" />
-    <field name="group-address" type="ipv4-address" lengthBytes="4" />
-    <field name="payload" type="bytearray" format="hex" next="DONE" />
-</format>

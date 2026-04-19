@@ -7,9 +7,7 @@ ROOT_PATH=$(realpath "${ROOT_PATH}")
 echo "Root path: ${ROOT_PATH}"
 
 cppcheck src \
-    pages/src \
     -Isrc \
-    -Ipages/src \
     -I/usr/include \
     -I/usr/include/x86_64-linux-gnu \
     -I/usr/include/c++/12 \

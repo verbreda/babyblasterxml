@@ -1,6 +1,0 @@
-<format name="icmp">
-    <field name="type" type="unsigned" format="dec" lengthBytes="1" />
-    <field name="code" type="unsigned" format="dec" lengthBytes="1" />
-    <field name="checksum" type="unsigned" format="hex" lengthBytes="2" />
-    <field name="rest-of-header" type="bytearray" format="hex" next="DONE" />
-</format>

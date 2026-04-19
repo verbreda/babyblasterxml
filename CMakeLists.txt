@@ -17,12 +17,10 @@ SET(CMAKE_COLOR_DIAGNOSTICS ON)
 
 add_compile_definitions(VERSION=\"${CMAKE_PROJECT_VERSION}\")
 
-include_directories(PRIVATE src pages/src)
-add_subdirectory(pages)
 
 # Build main executable
 add_executable(${CMAKE_PROJECT_NAME} ${CPP_SOURCES} ${CMAKE_CURRENT_BINARY_DIR}/help.cpp)
-target_link_libraries(${CMAKE_PROJECT_NAME} PRIVATE pageslib pcap ncurses pthread)
+target_link_libraries(${CMAKE_PROJECT_NAME} PRIVATE pcap ncurses pthread)
 
 add_custom_command(
     OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/help.cpp

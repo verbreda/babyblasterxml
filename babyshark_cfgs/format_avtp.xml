@@ -1,6 +1,0 @@
-<format name="avtp">
-    <field name="subtype" type="unsigned" format="dec" lengthBytes="1" />
-    <field name="version" type="unsigned" format="dec" lengthBytes="1" />
-    <field name="length" type="unsigned" format="dec" lengthBytes="2" />
-    <field name="payload" type="bytearray" format="hex" lengthField="avtp.length" next="DONE" />
-</format>

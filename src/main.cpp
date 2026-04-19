@@ -21,21 +21,24 @@
 */
 
 #include "common.h"
-#include "data.h"
-#include "pages.h"
 #include <iostream>
 #include <thread>
+#include "pkt_transmit_cfg.h"
 
 int main(int argc, char *argv[])
 {
-    (void)argc;  // Suppress unused parameter warning
-    (void)argv;  // Suppress unused parameter warning
-    Data g_data;
-    Pages pages(g_data);
+    if(argc != 2)
+    {
+        std::cerr << "Invalid or missing argument. Syntax is babyblaster <tx_config>" << std::endl;
+        return -1;
+    }
 
-    std::thread guiThread(&Pages::GuiThread, &pages);
+    std::string filePath = std::string(argv[1]);
 
-    guiThread.join();
+    PktTransmitCfg txCfg;
+    txCfg.LoadFile(filePath);
+
+    std::cout << txCfg << std::endl;
 
     return 0;
 }
