@@ -1,6 +1,10 @@
 <transmit name="tx_udp" period="1000000" threads="1">
     <field name="eth.dst-mac" type="mac-address" lengthBytes="6" value="01-00-5E-00-00-01" />
     <field name="eth.src-mac" type="mac-address" lengthBytes="6" value="00-00-00-00-00-00" />
+    <field name="eth.ctag.tpid" type="unsigned" format="hex" lengthBytes="2" value="0x8100" />
+    <field name="eth.ctag-pcp" type="unsigned" format="dec" lengthBits="3" value="7" />
+    <field name="eth.ctag-dei" type="unsigned" format="dec" lengthBits="1" value="0" />
+    <field name="eth.ctag-vid" type="unsigned" format="dec" lengthBits="12" value="100" />
     <field name="eth.typelen" type="unsigned" format="hex" lengthBytes="2" value="0x0800" />
 
     <field name="ipv4.version" type="unsigned" format="dec" lengthBits="4" value="4" />
@@ -13,7 +17,7 @@
     <field name="ipv4.fragment-offset" type="unsigned" format="dec" lengthBits="13" value="0" />
     <field name="ipv4.ttl" type="unsigned" format="dec" lengthBits="8" value="128" />
     <field name="ipv4.protocol" type="unsigned" format="dec" lengthBits="8" value="17" />
-    <field name="ipv4.header-checksum" type="unsigned" format="hex" lengthBits="16" value="0xc26b" />
+    <field name="ipv4.header-checksum" type="unsigned" format="hex" lengthBits="16" value="0" />
     <field name="ipv4.src-address" type="ipv4-address" lengthBytes="4" value="192.168.1.1" />
     <field name="ipv4.dst-address" type="ipv4-address" lengthBytes="4" value="239.0.0.1" />
 

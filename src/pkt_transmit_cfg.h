@@ -39,6 +39,12 @@ class PktTransmitCfg
     uint8_t m_packet[ETH_MAX_PKT_LEN_B];
     uint32_t m_packetLengthBits;
 
+    uint32_t m_packetLengthBitsExpected;
+
+    int AddFieldElementToBuffer(XMLElement *pFieldNode);
+    int GetFieldLength(XMLElement *pFieldNode);
+    int DeterminePacketLength(XMLDocument *pDoc);
+
   public:
     PktTransmitCfg();
     ~PktTransmitCfg();
@@ -51,7 +57,6 @@ class PktTransmitCfg
     const uint8_t *Packet(void) const;
     uint32_t PacketLength(void) const;
 
-    int DeterminePacketLength(XMLDocument *pDoc);
     int BuildTransmitPacket(XMLDocument *pDoc);
 
     friend std::ostream &operator<<(std::ostream &os, const PktTransmitCfg &txCfg);

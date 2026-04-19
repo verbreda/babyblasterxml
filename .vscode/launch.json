@@ -10,6 +10,7 @@
             "request": "launch",
             "miDebuggerPath": "${workspaceFolder}/sgdb.sh",
             "program": "${workspaceFolder}/build/babysharkxml",
+            "args": ["${workspaceFolder}/babyshark_cfgs/tx_udp.xml"],
             "stopAtEntry": false,
             "cwd": "${workspaceFolder}",
             "environment": [],
