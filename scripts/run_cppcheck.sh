@@ -8,6 +8,7 @@ echo "Root path: ${ROOT_PATH}"
 
 cppcheck src \
     -Isrc \
+    -Ithird_party/pcap_iface_mgr/include \
     -I/usr/include \
     -I/usr/include/x86_64-linux-gnu \
     -I/usr/include/c++/12 \

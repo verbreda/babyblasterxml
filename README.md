@@ -1,78 +1,163 @@
-# BabyShark
+# babyblasterxml
 
-BabyShark is a text-based GUI network monitoring and debug tool. It is designed
-to be used on embedded linux systems where a display manager is not supported
-or X11 forwarding is too much of a pain or insecure. It fills the gap between
-a full featured WireShark and an overly complicated command line tool like TShark
-or TCPDump.
+`babyblasterxml` builds raw Ethernet test packets from XML definitions and
+prints the resulting frame as a hex dump. It is intended for packet-generation
+and protocol work on embedded Linux systems where a full GUI capture tool is
+not practical.
 
-The primary goal of BabyShark is to monitor specific packet "streams" (same source, destination MAC, IP, and UDP port, VLAN, and PCP value).
+## Features
 
-BabyShark supports the following features:
+- XML packet definitions with bit-level field placement.
+- Field types for signed/unsigned integers, MAC addresses, IPv4 addresses,
+  IPv6 addresses, and hex byte arrays.
+- Automatic IPv4 total length, IPv4 header checksum, and UDP length calculation.
+- Strict validation of packet size, field width, addresses, and numeric values.
+- Packet buffer limited to `ETH_MAX_PKT_LEN_B` (2000 bytes); oversized or
+  malformed configurations are rejected instead of overflowing memory.
+- `pcap_iface_mgr` is vendored as a git submodule and linked for interface
+  discovery, capture, raw-frame transmit, and packet statistics.
 
-* VLAN-tagged Ethernet frame monitoring
-* IPv4 monitoring
-* Raw packet hex view
-* ARP monitoring
-* Supports both wired and wireless (WiFi) Ethernet
-* Supports bluetooth monitoring
-* Test packet generation / transmittal
-  * Packet definitions stored in XML file
-* NCurses colorization
-* Per-stream data and wired bandwidth statistics.
+## Requirements
 
+- Linux
+- CMake 3.16 or newer
+- A C++20 compiler (`g++`)
+- `libpcap` development files (`libpcap-dev`)
+
+Raw capture and frame injection require `CAP_NET_RAW`/`CAP_NET_ADMIN` or root
+privileges.
 
 ## Building from source
 
-The following prerequites must be installed:
-
-* cmake
-* g++
-* libc6-dev
-* libpcap-dev (>=1.0)
-* libncurses-dev (>=6.0)
-* xxd
-
-Run the `build_all.sh` script to build both the debug and release versions as well as the .deb installer.
-
-## Building with unit tests
-
-The following additional prerequisites must be installed to build the unit tests:
-
-* govr
-* lcov
-
-From the root of the cloned directory, initialize and update the googletest-src git submodule:
+Clone with the submodule:
 
 ```bash
-git submodule update --init
+git clone --recurse-submodules <repository-url>
 ```
 
-Create and change to the debug build directory and initialize CMake build type as `tests`:
+Or initialize the submodule in an existing checkout:
 
 ```bash
-mkdir -p build/debug
-cd build/debug
-
-cmake -DCMAKE_BUILD_TYPE=tests ../..
-make
-
+git submodule update --init --recursive
 ```
 
-The unit test executable is located here:
+Configure and build:
 
 ```bash
-./parsers/parser_tests
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --parallel
 ```
 
+The executable is `build/babyblasterxml`.
 
-Since this program requires root (sudo) access to open raw sockets, gdb needs to 
-be run as root when debugging. One way to enable this without entering a password
-every time is to enable it with visudo. Run `sudo visudo` and add the following
-line:
+## Usage
 
 ```bash
-
-<username> ALL=(root) NOPASSWD:/usr/bin/gdb
-
+./build/babyblasterxml examples/tx_udp.xml
+./build/babyblasterxml --list-interfaces
+./build/babyblasterxml --help
 ```
+
+`--list-interfaces` calls `pcap_iface_mgr::discover_interfaces()` directly and
+prints the interface name, MAC address, and IPv4 address when available.
+
+`--help` prints a short summary. The complete documentation is provided by the
+installed man page:
+
+```bash
+man babyblasterxml
+```
+
+The command loads the transmit configuration, builds the complete Ethernet
+frame, and prints its metadata and hex contents. Invalid XML, malformed field
+values, unsupported field types, odd bit lengths, and packets larger than the
+internal buffer are reported as errors with a non-zero exit status.
+
+### Packet configuration
+
+A transmit configuration contains one `<transmit>` element and one or more
+`<field>` elements:
+
+```xml
+<transmit name="tx_udp" period="1000000" threads="1">
+    <field name="eth.dst-mac" type="mac-address" lengthBytes="6"
+           value="01-00-5E-00-00-01" />
+    <field name="eth.src-mac" type="mac-address" lengthBytes="6"
+           value="00-00-00-00-00-00" />
+    <field name="eth.typelen" type="unsigned" format="hex"
+           lengthBytes="2" value="0x0800" />
+
+    <field name="ipv4.version" type="unsigned" lengthBits="4" value="4" />
+    <field name="ipv4.ihl" type="unsigned" lengthBits="4" value="5" />
+    <field name="ipv4.dscp" type="unsigned" lengthBits="6" value="0" />
+    <field name="ipv4.ecn" type="unsigned" lengthBits="2" value="0" />
+    <field name="ipv4.total-length" type="unsigned" lengthBits="16" />
+    <field name="ipv4.identification" type="unsigned"
+           lengthBits="16" value="1" />
+    <field name="ipv4.flags" type="unsigned" lengthBits="3" value="0" />
+    <field name="ipv4.fragment-offset" type="unsigned"
+           lengthBits="13" value="0" />
+    <field name="ipv4.ttl" type="unsigned" lengthBits="8" value="64" />
+    <field name="ipv4.protocol" type="unsigned" lengthBits="8" value="17" />
+    <field name="ipv4.header-checksum" type="unsigned" lengthBits="16" />
+    <field name="ipv4.src-address" type="ipv4-address"
+           lengthBytes="4" value="192.168.1.1" />
+    <field name="ipv4.dst-address" type="ipv4-address"
+           lengthBytes="4" value="239.0.0.1" />
+
+    <field name="udp.src-port" type="unsigned" lengthBytes="2" value="1234" />
+    <field name="udp.dst-port" type="unsigned" lengthBytes="2" value="1234" />
+    <field name="udp.length" type="unsigned" lengthBytes="2" />
+    <field name="udp.checksum" type="unsigned" lengthBytes="2" value="0x0000" />
+    <field name="udp.payload" type="bytearray" format="hex">
+        00 01 02 03 04 05 06 07 08 09 0A 0B 0C 0D 0E 0F
+    </field>
+</transmit>
+```
+
+Field lengths may be specified with `lengthBits` or `lengthBytes`. Byte arrays
+may also derive their length from the value. `period` is the transmit pacing
+interval in microseconds and `threads` is the number of transmit workers; both
+are validated when the configuration is loaded.
+
+IPv6 fields use `type="ipv6-address"` with `lengthBytes="16"`. Integer fields
+support 1 to 32 bits; MAC addresses require 48 bits, IPv4 addresses require 32
+bits, and IPv6 addresses require 128 bits.
+
+## Interface and packet I/O
+
+Interface handling and raw packet I/O are owned by the vendored
+`third_party/pcap_iface_mgr` submodule. The legacy `PortPCAP` and `PortList`
+wrappers were removed so packet setup does not duplicate interface discovery,
+pcap filtering, or capture/transmit handling. The current command-line
+interface builds and prints frames and lists interfaces through
+`discover_interfaces()`; any capture or transmit command added later should call
+`pcap_iface_mgr` directly.
+
+## Testing
+
+The project does not currently ship an automated test suite. Builds in Release
+mode treat compiler warnings as errors.
+
+## Installing
+
+```bash
+sudo cmake --install build --config Release
+```
+
+The install step applies the `cap_net_raw` and `cap_net_admin` capabilities to
+the installed binary through `scripts/postinst`. It also installs:
+
+- `/usr/sbin/babyblasterxml`
+- `/usr/share/man/man1/babyblasterxml.1`
+- `/usr/share/babyblasterxml/examples/*.xml`
+
+The example configurations can be used directly with the installed binary:
+
+```bash
+babyblasterxml /usr/share/babyblasterxml/examples/tx_udp.xml
+```
+
+## License
+
+This project is licensed under the MIT License. See `LICENSE`.

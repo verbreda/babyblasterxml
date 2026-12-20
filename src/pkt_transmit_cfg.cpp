@@ -22,143 +22,293 @@
  * SOFTWARE.
  ******************************************************************************/
 
-#include <algorithm>
+#include <cstring>
 #include <iostream>
-#include "pkt_transmit_cfg.h"
-#include "pkt_data_value.h"
+#include <string>
+
 #include "checksum16.h"
+#include "pkt_data_value.h"
+#include "pkt_transmit_cfg.h"
 #include "tinyxml2.h"
+
 using namespace tinyxml2;
+
+namespace
+{
+constexpr uint32_t kPacketCapacityBits = ETH_MAX_PKT_LEN_B * 8;
+
+bool ParseUnsigned32(const std::string &text, uint32_t &value)
+{
+    if (text.empty() || (text.front() == '-'))
+    {
+        return false;
+    }
+
+    try
+    {
+        size_t consumed = 0;
+        const unsigned long long parsed = std::stoull(text, &consumed, 0);
+        if ((consumed != text.size()) || (parsed > UINT32_MAX))
+        {
+            return false;
+        }
+        value = static_cast<uint32_t>(parsed);
+        return true;
+    }
+    catch (const std::exception &)
+    {
+        return false;
+    }
+}
+
+DataFormat_t GetFieldFormat(const XMLElement *field, DataType_t type)
+{
+    const char *format = field->Attribute("format");
+    if ((format == nullptr) || (strcmp(format, "default") == 0))
+    {
+        return DataTypeDefaultFormat(type);
+    }
+    return DataFormatFromString(format);
+}
+
+bool ParseSigned64(const std::string &text, int64_t &value)
+{
+    if (text.empty())
+    {
+        return false;
+    }
+
+    try
+    {
+        size_t consumed = 0;
+        const long long parsed = std::stoll(text, &consumed, 0);
+        if (consumed != text.size())
+        {
+            return false;
+        }
+        value = static_cast<int64_t>(parsed);
+        return true;
+    }
+    catch (const std::exception &)
+    {
+        return false;
+    }
+}
+
+bool ParseHexByte(const std::string &text, size_t offset, uint8_t &value)
+{
+    const auto hexDigit = [](char c) {
+        if ((c >= '0') && (c <= '9'))
+        {
+            return c - '0';
+        }
+        if ((c >= 'a') && (c <= 'f'))
+        {
+            return c - 'a' + 10;
+        }
+        if ((c >= 'A') && (c <= 'F'))
+        {
+            return c - 'A' + 10;
+        }
+        return -1;
+    };
+
+    if ((offset + 1) >= text.size())
+    {
+        return false;
+    }
+
+    const int high = hexDigit(text[offset]);
+    const int low = hexDigit(text[offset + 1]);
+    if ((high < 0) || (low < 0))
+    {
+        return false;
+    }
+
+    value = static_cast<uint8_t>((high << 4) | low);
+    return true;
+}
+
+void WriteU16(uint8_t *packet, uint32_t byteOffset, uint16_t value)
+{
+    packet[byteOffset] = static_cast<uint8_t>(value >> 8);
+    packet[byteOffset + 1] = static_cast<uint8_t>(value & 0xFF);
+}
+} // namespace
 
 PktTransmitCfg::PktTransmitCfg()
 {
-    m_name = "";
-    m_periodUS = 1000000;
-    m_packetLengthBits = 0;
 }
 
 PktTransmitCfg::~PktTransmitCfg()
 {
 }
 
-int PktTransmitCfg::GetFieldLength(XMLElement *pFieldNode)
+int PktTransmitCfg::GetFieldLength(const XMLElement *pFieldNode)
 {
-    const char * nodeName = pFieldNode->Attribute("name");
+    const char *nodeName = pFieldNode->Attribute("name");
     if (!nodeName)
     {
-        std::cerr << "ERROR: node missing name attribute" << std::endl;
+        std::cerr << "ERROR: field missing name attribute" << std::endl;
         return -1;
     }
 
-    std::string fieldName = std::string(nodeName);
+    const char *nodeType = pFieldNode->Attribute("type");
+    if (!nodeType)
+    {
+        std::cerr << "ERROR: field " << nodeName << " missing type attribute"
+                  << std::endl;
+        return -1;
+    }
 
-    uint32_t lengthBits;
+    const DataType_t dataType = DataTypeFromString(nodeType);
+    if (dataType == DataTypeUnknown)
+    {
+        std::cerr << "ERROR: field " << nodeName << " has unknown type "
+                  << nodeType << std::endl;
+        return -1;
+    }
+
+    unsigned int lengthBits = 0;
     if (XML_SUCCESS ==
         pFieldNode->QueryUnsignedAttribute("lengthBits", &lengthBits))
     {
-        return (int)lengthBits;
+        if ((lengthBits == 0) || (lengthBits > kPacketCapacityBits))
+        {
+            std::cerr << "ERROR: field " << nodeName
+                      << " has invalid lengthBits" << std::endl;
+            return -1;
+        }
+        return static_cast<int>(lengthBits);
     }
 
     unsigned int lengthBytes = 0;
     if (XML_SUCCESS ==
         pFieldNode->QueryUnsignedAttribute("lengthBytes", &lengthBytes))
     {
-        return (int)lengthBytes * 8;
+        if ((lengthBytes == 0) || (lengthBytes > (kPacketCapacityBits / 8)))
+        {
+            std::cerr << "ERROR: field " << nodeName
+                      << " has invalid lengthBytes" << std::endl;
+            return -1;
+        }
+        return static_cast<int>(lengthBytes * 8);
     }
 
-    //Else try to determine length based on hex value
-
-    const char *nodeType = pFieldNode->Attribute("type");
-    if (!nodeType)
+    if (dataType != DataTypeByteArray)
     {
-        std::cerr  << "ERROR: node missing type attribute" << std::endl;
+        std::cerr << "ERROR: field " << nodeName
+                  << " is missing lengthBits or lengthBytes" << std::endl;
         return -1;
     }
 
-    DataType_t dataType = DataTypeFromString(nodeType);
-    DataFormat_t dataFormat = DataTypeDefaultFormat(dataType);
+    const DataFormat_t dataFormat = GetFieldFormat(pFieldNode, dataType);
+    if (dataFormat != DataFormatHex)
+    {
+        std::cerr << "ERROR: field " << nodeName
+                  << " is a byte array without a hex format" << std::endl;
+        return -1;
+    }
 
     const char *nodeValue = pFieldNode->Attribute("value");
-    if(!nodeValue)
+    if (!nodeValue)
     {
         nodeValue = pFieldNode->GetText();
     }
-
-    if((!nodeValue) || (dataFormat!=DataFormatHex) || (dataType != DataTypeByteArray))
+    if (!nodeValue)
     {
-        std::cerr  << "ERROR: node missing length attribute" << std::endl;
+        std::cerr << "ERROR: field " << nodeName
+                  << " is missing lengthBits, lengthBytes, and value"
+                  << std::endl;
         return -1;
     }
 
-    std::string strValue = std::string(nodeValue);
-    // Expecting hex string
+    std::string strValue(nodeValue);
     strRemoveNonHex(strValue);
-    uint32_t strLen = strValue.length();
-    uint32_t strByteCnt = strLen / 2;
+    if (strValue.empty() || ((strValue.size() % 2) != 0))
+    {
+        std::cerr << "ERROR: field " << nodeName
+                  << " has an invalid hex byte array" << std::endl;
+        return -1;
+    }
 
-    return strByteCnt * 8;
+    const size_t lengthBytesFromValue = strValue.size() / 2;
+    if (lengthBytesFromValue > (kPacketCapacityBits / 8))
+    {
+        std::cerr << "ERROR: field " << nodeName
+                  << " is larger than the packet buffer" << std::endl;
+        return -1;
+    }
+
+    return static_cast<int>(lengthBytesFromValue * 8);
 }
 
-int PktTransmitCfg::AddFieldElementToBuffer(XMLElement *pFieldNode)
+int PktTransmitCfg::AddFieldElementToBuffer(const XMLElement *pFieldNode)
 {
     const char *nodeName = pFieldNode->Attribute("name");
     if (!nodeName)
     {
-        std::cerr << "ERROR: node missing name attribute" << std::endl;
+        std::cerr << "ERROR: field missing name attribute" << std::endl;
         return 1;
     }
 
-    std::string fieldName = std::string(nodeName);
-
-    std::cout << "Parsing field " << fieldName << std::endl;
+    const std::string fieldName(nodeName);
 
     const char *nodeType = pFieldNode->Attribute("type");
     if (!nodeType)
     {
-        std::cerr  << "ERROR: node missing type attribute" << std::endl;
+        std::cerr << "ERROR: field " << fieldName << " missing type attribute"
+                  << std::endl;
         return 1;
     }
 
-    DataType_t dataType = DataTypeFromString(nodeType);
-
-    const char *nodeFormat = pFieldNode->Attribute("format");
-    if (!nodeFormat)
+    const DataType_t dataType = DataTypeFromString(nodeType);
+    if (dataType == DataTypeUnknown)
     {
-        nodeFormat = "default";
+        std::cerr << "ERROR: field " << fieldName << " has unknown type "
+                  << nodeType << std::endl;
+        return 1;
     }
-    DataFormat_t dataFormat = DataFormatFromString(nodeFormat);
-    if(dataFormat == DataFormatUnknown)
+
+    const DataFormat_t dataFormat = GetFieldFormat(pFieldNode, dataType);
+    if (dataFormat == DataFormatUnknown)
     {
-        dataFormat = DataTypeDefaultFormat(dataType);
+        const char *nodeFormat = pFieldNode->Attribute("format");
+        std::cerr << "ERROR: field " << fieldName << " has unknown format "
+                  << (nodeFormat ? nodeFormat : "default") << std::endl;
+        return 1;
     }
 
     const char *nodeValue = pFieldNode->Attribute("value");
-    if(!nodeValue)
+    if (!nodeValue)
     {
         nodeValue = pFieldNode->GetText();
     }
 
     std::string strValue;
+    bool autoTotalLength = false;
+    bool autoUdpLength = false;
 
-    if(!nodeValue)
+    if (!nodeValue)
     {
-        if(fieldName == "ipv4.total-length")
+        if (fieldName == "ipv4.total-length")
         {
-            strValue = std::to_string(((m_packetLengthBitsExpected - m_packetLengthBits)/8)+2);
+            strValue = "0";
+            autoTotalLength = true;
         }
-        else if(fieldName == "udp.length")
+        else if (fieldName == "udp.length")
         {
-            strValue = std::to_string(((m_packetLengthBitsExpected - m_packetLengthBits)/8)+4);
+            strValue = "0";
+            autoUdpLength = true;
         }
-        else if(fieldName == "ipv4.header-checksum")
+        else if (fieldName == "ipv4.header-checksum")
         {
-            strValue = "0x0000";
-            //actual checksum is calculated after ipv4-dst-address is added below
+            strValue = "0";
         }
         else
         {
-            std::cerr << "WARNING: node missing value attribute missing"
-                    << std::endl;
+            std::cerr << "WARNING: field " << fieldName
+                      << " is missing a value attribute" << std::endl;
             return 1;
         }
     }
@@ -167,258 +317,510 @@ int PktTransmitCfg::AddFieldElementToBuffer(XMLElement *pFieldNode)
         strValue = std::string(nodeValue);
     }
 
-
-    int fieldLengthBits = GetFieldLength(pFieldNode);
-
-    if(fieldLengthBits < 0)
+    const int fieldLengthBits = GetFieldLength(pFieldNode);
+    if (fieldLengthBits <= 0)
     {
         return 1;
     }
 
-    uint32_t lengthBits = (uint32_t)fieldLengthBits;
-
-
-    std::cout << "Field " << fieldName << " at offset " << m_packetLengthBits << " and length " << lengthBits << " bits" << std::endl;
-
-    switch(dataType)
+    const uint32_t lengthBits = static_cast<uint32_t>(fieldLengthBits);
+    if ((m_packetLengthBits > kPacketCapacityBits) ||
+        (lengthBits > (kPacketCapacityBits - m_packetLengthBits)))
     {
-        case DataTypeInteger:
-        {
-            int32_t val = std::stoi(strValue, nullptr, 0);
-            uint32_t leftAlignedVal = static_cast<uint32_t>(val)
-                << (32 - lengthBits);
+        std::cerr << "ERROR: field " << fieldName
+                  << " does not fit in the packet buffer" << std::endl;
+        return 1;
+    }
 
-            for (uint32_t srcBitPos = 0; srcBitPos < lengthBits;
-                srcBitPos++)
-            {
-                if (leftAlignedVal & (1 << (31 - srcBitPos)))
-                {
-                    BitSet(m_packet, m_packetLengthBits);
-                }
-                m_packetLengthBits++;
-            }
-        }
-        break;
+    const uint32_t fieldStartBits = m_packetLengthBits;
+    const uint32_t fieldStartBytes = fieldStartBits / 8;
 
-        case DataTypeUnsigned:
-        {
-            uint32_t val = std::stoul(strValue, nullptr, 0);
-
-            uint32_t leftAlignedVal = static_cast<uint32_t>(val)
-                << (32 - lengthBits);
-
-            for (uint32_t srcBitPos = 0; srcBitPos < lengthBits;
-                srcBitPos++)
-            {
-                if (leftAlignedVal & (1 << (31 - srcBitPos)))
-                {
-                    BitSet(m_packet, m_packetLengthBits);
-                }
-                else
-                {
-                    BitClr(m_packet, m_packetLengthBits);
-                }
-                m_packetLengthBits++;
-            }
-        }
-        break;
-
-        case DataTypeMacAddr:
-        {
-            if(m_packetLengthBits % 8 != 0)
-            {
-                std::cerr << "ERROR: trying to place MAC address at non byte aligned offset" << std::endl;
-                return 1;
-            }
-            uint32_t dstOffset = m_packetLengthBits/8;
-            MACAddress mac;
-            if (mac.FromString(strValue.c_str()) != STATUS_OK)
-            {
-                return -1;
-            }
-            mac.ToByteArray(&m_packet[dstOffset]);
-            m_packetLengthBits += lengthBits;
-        }
-        break;
-
-        case DataTypeIpv4Addr:
-        {
-            if(m_packetLengthBits % 8 != 0)
-            {
-                std::cerr << "ERROR: trying to place IPv4 address at non byte aligned offset" << std::endl;
-                return 1;
-            }
-            uint32_t dstOffset = m_packetLengthBits/8;
-            IPv4Address ipv4;
-            if (ipv4.FromString(strValue.c_str()) != STATUS_OK)
-            {
-                return -1;
-            }
-            ipv4.ToByteArray(&m_packet[dstOffset]);
-            m_packetLengthBits += lengthBits;
-        }
-        break;
-
-        case DataTypeByteArray:
-        {
-            if(m_packetLengthBits % 8 != 0)
-            {
-                std::cerr << "ERROR: trying to append byte array at non byte aligned offset" << std::endl;
-                return 1;
-            }
-
-            if (dataFormat == DataFormatHex)
-            {
-                strRemoveNonHex(strValue);
-            }
-
-            // Expecting hex string
-            uint32_t strLen = strValue.length();
-            uint32_t strByteCnt = strLen / 2;
-
-            uint32_t byteCnt = lengthBits / 8;
-            uint32_t byteOffset = m_packetLengthBits / 8;
-
-            if (strByteCnt > byteCnt)
-            {
-                std::cerr << "PktDataValue::FromString: input string too long "
-                            "for field"
-                        << std::endl;
-                return -1;
-            }
-
-            for (uint32_t i = 0; i < byteCnt; i++)
-            {
-                std::string byteStr = strValue.substr(i * 2, 2);
-                uint8_t byteVal =
-                    static_cast<uint8_t>(std::stoul(byteStr, nullptr, 16));
-                m_packet[byteOffset + i] = byteVal;
-            }
-
-            m_packetLengthBits += lengthBits;
-        }
-        break;
-
-        default:
-        break;
-    };
-
-
-    if(fieldName == "ipv4.dst-address")
+    if ((autoTotalLength || autoUdpLength ||
+            (fieldName == "ipv4.header-checksum")) &&
+        (lengthBits != 16))
     {
-        uint32_t ipv4_hdr_start_offset = (m_packetLengthBits/8)-20;
-        uint32_t ipv4_checksum_offset = (m_packetLengthBits/8)-10;
-        uint16_t ipv4_checksum = checksum16(0, &m_packet[ipv4_hdr_start_offset], 20);
+        std::cerr << "ERROR: field " << fieldName
+                  << " must be 16 bits wide" << std::endl;
+        return 1;
+    }
 
-        m_packet[ipv4_checksum_offset] = (uint8_t)(ipv4_checksum >>8);
-        m_packet[ipv4_checksum_offset+1] = (uint8_t)(ipv4_checksum & 0xff);
+    if (fieldName == "ipv4.version")
+    {
+        m_ipv4HeaderOffsetBits = fieldStartBits;
+    }
+    else if (fieldName == "ipv4.ihl")
+    {
+        uint32_t ihl = 0;
+        if (ParseUnsigned32(strValue, ihl) && (ihl <= 15))
+        {
+            m_ipv4Ihl = ihl;
+        }
+    }
+    else if (fieldName == "ipv4.header-checksum")
+    {
+        m_ipv4ChecksumOffsetBits = fieldStartBits;
+    }
+    else if (fieldName == "udp.src-port")
+    {
+        m_udpHeaderOffsetBits = fieldStartBits;
+    }
+    else if (autoTotalLength)
+    {
+        m_ipv4TotalLengthOffsetBits = fieldStartBits;
+    }
+    else if (autoUdpLength)
+    {
+        m_udpLengthOffsetBits = fieldStartBits;
+    }
+
+    std::cout << "Field " << fieldName << " at offset " << fieldStartBits
+              << " and length " << lengthBits << " bits" << std::endl;
+
+    switch (dataType)
+    {
+    case DataTypeInteger:
+    {
+        if (lengthBits > 32)
+        {
+            std::cerr << "ERROR: field " << fieldName
+                      << " is too wide for an integer" << std::endl;
+            return 1;
+        }
+
+        int64_t value = 0;
+        if (!ParseSigned64(strValue, value))
+        {
+            std::cerr << "ERROR: field " << fieldName
+                      << " has an invalid integer value" << std::endl;
+            return 1;
+        }
+
+        if (lengthBits < 32)
+        {
+            const int64_t minValue = -(int64_t(1) << (lengthBits - 1));
+            const int64_t maxValue = (int64_t(1) << (lengthBits - 1)) - 1;
+            if ((value < minValue) || (value > maxValue))
+            {
+                std::cerr << "ERROR: field " << fieldName
+                          << " does not fit in " << lengthBits << " bits"
+                          << std::endl;
+                return 1;
+            }
+        }
+        else if ((value < INT32_MIN) || (value > INT32_MAX))
+        {
+            std::cerr << "ERROR: field " << fieldName
+                      << " does not fit in 32 bits" << std::endl;
+            return 1;
+        }
+
+        const uint32_t mask = (lengthBits == 32)
+            ? UINT32_MAX
+            : ((uint32_t(1) << lengthBits) - 1);
+        const uint32_t rawValue = static_cast<uint32_t>(value) & mask;
+        const uint32_t leftAligned = rawValue << (32 - lengthBits);
+
+        for (uint32_t srcBitPos = 0; srcBitPos < lengthBits; srcBitPos++)
+        {
+            if (leftAligned & (uint32_t(1) << (31 - srcBitPos)))
+            {
+                BitSet(m_packet, m_packetLengthBits);
+            }
+            else
+            {
+                BitClr(m_packet, m_packetLengthBits);
+            }
+            m_packetLengthBits++;
+        }
+    }
+    break;
+
+    case DataTypeUnsigned:
+    {
+        if (lengthBits > 32)
+        {
+            std::cerr << "ERROR: field " << fieldName
+                      << " is too wide for an unsigned integer" << std::endl;
+            return 1;
+        }
+
+        uint32_t value = 0;
+        if (!ParseUnsigned32(strValue, value))
+        {
+            std::cerr << "ERROR: field " << fieldName
+                      << " has an invalid unsigned value" << std::endl;
+            return 1;
+        }
+
+        const uint32_t mask = (lengthBits == 32)
+            ? UINT32_MAX
+            : ((uint32_t(1) << lengthBits) - 1);
+        if ((value & ~mask) != 0)
+        {
+            std::cerr << "ERROR: field " << fieldName
+                      << " does not fit in " << lengthBits << " bits"
+                      << std::endl;
+            return 1;
+        }
+
+        const uint32_t leftAligned = value << (32 - lengthBits);
+        for (uint32_t srcBitPos = 0; srcBitPos < lengthBits; srcBitPos++)
+        {
+            if (leftAligned & (uint32_t(1) << (31 - srcBitPos)))
+            {
+                BitSet(m_packet, m_packetLengthBits);
+            }
+            else
+            {
+                BitClr(m_packet, m_packetLengthBits);
+            }
+            m_packetLengthBits++;
+        }
+    }
+    break;
+
+    case DataTypeMacAddr:
+    {
+        if ((lengthBits != 48) || ((fieldStartBits % 8) != 0))
+        {
+            std::cerr << "ERROR: field " << fieldName
+                      << " must be a byte-aligned 48-bit MAC address"
+                      << std::endl;
+            return 1;
+        }
+
+        MACAddress mac;
+        if (mac.FromString(strValue.c_str()) != STATUS_OK)
+        {
+            std::cerr << "ERROR: field " << fieldName
+                      << " has an invalid MAC address" << std::endl;
+            return 1;
+        }
+        mac.ToByteArray(&m_packet[fieldStartBytes]);
+        m_packetLengthBits += lengthBits;
+    }
+    break;
+
+    case DataTypeIpv4Addr:
+    {
+        if ((lengthBits != 32) || ((fieldStartBits % 8) != 0))
+        {
+            std::cerr << "ERROR: field " << fieldName
+                      << " must be a byte-aligned 32-bit IPv4 address"
+                      << std::endl;
+            return 1;
+        }
+
+        IPv4Address ipv4;
+        if (ipv4.FromString(strValue.c_str()) != STATUS_OK)
+        {
+            std::cerr << "ERROR: field " << fieldName
+                      << " has an invalid IPv4 address" << std::endl;
+            return 1;
+        }
+        ipv4.ToByteArray(&m_packet[fieldStartBytes]);
+        m_packetLengthBits += lengthBits;
+    }
+    break;
+
+    case DataTypeIpv6Addr:
+    {
+        if ((lengthBits != 128) || ((fieldStartBits % 8) != 0))
+        {
+            std::cerr << "ERROR: field " << fieldName
+                      << " must be a byte-aligned 128-bit IPv6 address"
+                      << std::endl;
+            return 1;
+        }
+
+        IPv6Address ipv6;
+        if (ipv6.FromString(strValue.c_str()) != STATUS_OK)
+        {
+            std::cerr << "ERROR: field " << fieldName
+                      << " has an invalid IPv6 address" << std::endl;
+            return 1;
+        }
+        ipv6.ToByteArray(&m_packet[fieldStartBytes]);
+        m_packetLengthBits += lengthBits;
+    }
+    break;
+
+    case DataTypeByteArray:
+    {
+        if ((dataFormat != DataFormatHex) || ((lengthBits % 8) != 0) ||
+            ((fieldStartBits % 8) != 0))
+        {
+            std::cerr << "ERROR: field " << fieldName
+                      << " must be a byte-aligned hex byte array" << std::endl;
+            return 1;
+        }
+
+        std::string hexValue = strValue;
+        strRemoveNonHex(hexValue);
+        if (((hexValue.size() % 2) != 0) ||
+            (hexValue.size() / 2 != (lengthBits / 8)))
+        {
+            std::cerr << "ERROR: field " << fieldName
+                      << " value does not match its declared length"
+                      << std::endl;
+            return 1;
+        }
+
+        const uint32_t byteCount = lengthBits / 8;
+        for (uint32_t i = 0; i < byteCount; i++)
+        {
+            uint8_t byteValue = 0;
+            if (!ParseHexByte(hexValue, i * 2, byteValue))
+            {
+                std::cerr << "ERROR: field " << fieldName
+                          << " has an invalid hex byte array" << std::endl;
+                return 1;
+            }
+            m_packet[fieldStartBytes + i] = byteValue;
+        }
+        m_packetLengthBits += lengthBits;
+    }
+    break;
+
+    default:
+        std::cerr << "ERROR: field " << fieldName
+                  << " uses an unsupported data type" << std::endl;
+        return 1;
     }
 
     return 0;
 }
 
-
-int PktTransmitCfg::DeterminePacketLength(XMLDocument *pDoc)
+int PktTransmitCfg::DeterminePacketLength(const XMLDocument *pDoc)
 {
-    int packetLengthBits = 0;
-
-    XMLElement *pTransmitNode = pDoc->FirstChildElement("transmit");
-    while (pTransmitNode)
+    const XMLElement *pTransmitNode = pDoc->FirstChildElement("transmit");
+    if (pTransmitNode == nullptr)
     {
-        XMLElement *pFieldNode = pTransmitNode->FirstChildElement("field");
-        while (pFieldNode)
-        {
-            int bitsAdded = GetFieldLength(pFieldNode);
-            if(bitsAdded < 0)
-            {
-                return -1;
-            }
-
-            packetLengthBits += bitsAdded;
-
-            pFieldNode = pFieldNode->NextSiblingElement("field");
-        }
-
-        //Only support 1 per file for now
-        break;
-        //pTransmitNode = pTransmitNode->NextSiblingElement("transmit");
-    }
-
-    if(packetLengthBits % 8 != 0)
-    {
-        std::cerr << "ERROR: total packet length has odd number of bits (must be divisible by 8)" << std::endl;
+        std::cerr << "ERROR: transmit config has no <transmit> element"
+                  << std::endl;
         return -1;
     }
 
+    if (pTransmitNode->NextSiblingElement("transmit") != nullptr)
+    {
+        std::cerr << "ERROR: only one <transmit> element is supported"
+                  << std::endl;
+        return -1;
+    }
 
-    return packetLengthBits/8;
+    uint64_t packetLengthBits = 0;
+    const XMLElement *pFieldNode = pTransmitNode->FirstChildElement("field");
+    while (pFieldNode)
+    {
+        const int bitsAdded = GetFieldLength(pFieldNode);
+        if (bitsAdded <= 0)
+        {
+            return -1;
+        }
+
+        packetLengthBits += static_cast<uint64_t>(bitsAdded);
+        if (packetLengthBits > kPacketCapacityBits)
+        {
+            std::cerr << "ERROR: packet is larger than "
+                      << ETH_MAX_PKT_LEN_B << " bytes" << std::endl;
+            return -1;
+        }
+
+        pFieldNode = pFieldNode->NextSiblingElement("field");
+    }
+
+    if ((packetLengthBits == 0) || ((packetLengthBits % 8) != 0))
+    {
+        std::cerr << "ERROR: total packet length must be a non-zero multiple "
+                     "of 8 bits"
+                  << std::endl;
+        return -1;
+    }
+
+    return static_cast<int>(packetLengthBits / 8);
 }
 
-int PktTransmitCfg::BuildTransmitPacket(XMLDocument *pDoc)
+int PktTransmitCfg::FinalizeDerivedFields(void)
 {
-
-    int totalPktLengthBytes = DeterminePacketLength(pDoc);
-
-    if(totalPktLengthBytes == -1)
+    if ((m_packetLengthBits % 8) != 0)
     {
+        std::cerr << "ERROR: packet is not byte aligned" << std::endl;
         return 1;
     }
 
+    const uint32_t packetLengthBytes = m_packetLengthBits / 8;
 
-    std::cout << "Packet is expected to be " << totalPktLengthBytes << " bytes " <<std::endl;
-
-    m_packetLengthBitsExpected = (uint32_t)totalPktLengthBytes *  8;
-
-
-    XMLElement *pTransmitNode = pDoc->FirstChildElement("transmit");
-    while (pTransmitNode)
-    {
-        memset(m_packet, 0, ETH_MAX_PKT_LEN_B);
-
-        const char *pName = pTransmitNode->Attribute("name");
-
-
-        if (pName == NULL)
+    const auto writeU16At = [this, packetLengthBytes](uint32_t bitOffset,
+                              uint32_t value) {
+        if (((bitOffset % 8) != 0) || ((bitOffset / 8) + 2 > packetLengthBytes) ||
+            (value > UINT16_MAX))
         {
-            std::cerr << "Transmit config missing name attribute " << std::endl;
+            return false;
+        }
+        WriteU16(m_packet, bitOffset / 8, static_cast<uint16_t>(value));
+        return true;
+    };
+
+    if (m_ipv4TotalLengthOffsetBits != kUnsetOffset)
+    {
+        if ((m_ipv4HeaderOffsetBits == kUnsetOffset) ||
+            ((m_ipv4HeaderOffsetBits % 8) != 0) ||
+            (m_ipv4HeaderOffsetBits / 8 >= packetLengthBytes))
+        {
+            std::cerr << "ERROR: cannot compute ipv4.total-length"
+                      << std::endl;
             return 1;
         }
-        else
+
+        const uint32_t totalLength =
+            packetLengthBytes - (m_ipv4HeaderOffsetBits / 8);
+        if (!writeU16At(m_ipv4TotalLengthOffsetBits, totalLength))
         {
-            std::cout << "Parsing transmit config " << std::string(pName)
+            std::cerr << "ERROR: cannot write ipv4.total-length" << std::endl;
+            return 1;
+        }
+    }
+
+    if (m_udpLengthOffsetBits != kUnsetOffset)
+    {
+        if ((m_udpHeaderOffsetBits == kUnsetOffset) ||
+            ((m_udpHeaderOffsetBits % 8) != 0) ||
+            (m_udpHeaderOffsetBits / 8 >= packetLengthBytes))
+        {
+            std::cerr << "ERROR: cannot compute udp.length" << std::endl;
+            return 1;
+        }
+
+        const uint32_t udpLength =
+            packetLengthBytes - (m_udpHeaderOffsetBits / 8);
+        if (!writeU16At(m_udpLengthOffsetBits, udpLength))
+        {
+            std::cerr << "ERROR: cannot write udp.length" << std::endl;
+            return 1;
+        }
+    }
+
+    if (m_ipv4ChecksumOffsetBits != kUnsetOffset)
+    {
+        if ((m_ipv4HeaderOffsetBits == kUnsetOffset) ||
+            ((m_ipv4HeaderOffsetBits % 8) != 0) ||
+            ((m_ipv4ChecksumOffsetBits % 8) != 0))
+        {
+            std::cerr << "ERROR: cannot compute ipv4.header-checksum"
                       << std::endl;
+            return 1;
         }
 
-        m_name = std::string(pName);
-        m_periodUS = pTransmitNode->UnsignedAttribute("period");
-        m_threadCount = pTransmitNode->UnsignedAttribute("threads");
-        m_packetLengthBits = 0;
-
-        XMLElement *pFieldNode = pTransmitNode->FirstChildElement("field");
-        while (pFieldNode)
+        const uint32_t headerLengthBytes = m_ipv4Ihl * 4;
+        const uint32_t headerStartBytes = m_ipv4HeaderOffsetBits / 8;
+        const uint32_t checksumStartBytes = m_ipv4ChecksumOffsetBits / 8;
+        if ((headerLengthBytes < 20) || (headerLengthBytes > 60) ||
+            (headerStartBytes + headerLengthBytes > packetLengthBytes) ||
+            (checksumStartBytes < headerStartBytes) ||
+            ((checksumStartBytes + 2) >
+                (headerStartBytes + headerLengthBytes)))
         {
-            if(AddFieldElementToBuffer(pFieldNode))
-            {
-                return 1;
-            }
-
-            pFieldNode = pFieldNode->NextSiblingElement("field");
+            std::cerr << "ERROR: invalid IPv4 header layout" << std::endl;
+            return 1;
         }
 
-        //Only support 1 per file for now
-        break;
-        //pTransmitNode = pTransmitNode->NextSiblingElement("transmit");
+        m_packet[checksumStartBytes] = 0;
+        m_packet[checksumStartBytes + 1] = 0;
+        const uint16_t checksum = checksum16(
+            0, &m_packet[headerStartBytes], headerLengthBytes);
+        WriteU16(m_packet, checksumStartBytes, checksum);
     }
 
     return 0;
 }
 
-int PktTransmitCfg::LoadFile(std::string filePath)
+int PktTransmitCfg::BuildTransmitPacket(const XMLDocument *pDoc)
 {
-    // std::cout << "Loading transmit config from " << filePath << std::endl;
+    const int totalPktLengthBytes = DeterminePacketLength(pDoc);
+    if (totalPktLengthBytes <= 0)
+    {
+        return 1;
+    }
 
+    if (totalPktLengthBytes > ETH_MAX_PKT_LEN_B)
+    {
+        std::cerr << "ERROR: packet is larger than " << ETH_MAX_PKT_LEN_B
+                  << " bytes" << std::endl;
+        return 1;
+    }
+
+    const XMLElement *pTransmitNode = pDoc->FirstChildElement("transmit");
+    const char *pName = pTransmitNode->Attribute("name");
+    if ((pName == nullptr) || (pName[0] == '\0'))
+    {
+        std::cerr << "ERROR: transmit config missing name attribute"
+                  << std::endl;
+        return 1;
+    }
+
+    m_name = std::string(pName);
+
+    m_periodUS = 1000000;
+    const char *period = pTransmitNode->Attribute("period");
+    if ((period != nullptr) &&
+        (!ParseUnsigned32(period, m_periodUS) || (m_periodUS == 0)))
+    {
+        std::cerr << "ERROR: transmit config has an invalid period" << std::endl;
+        return 1;
+    }
+
+    m_threadCount = 1;
+    const char *threads = pTransmitNode->Attribute("threads");
+    if ((threads != nullptr) &&
+        (!ParseUnsigned32(threads, m_threadCount) ||
+            (m_threadCount == 0) || (m_threadCount > kMaxThreads)))
+    {
+        std::cerr << "ERROR: transmit config has an invalid thread count"
+                  << std::endl;
+        return 1;
+    }
+
+    std::cout << "Packet is expected to be " << totalPktLengthBytes
+              << " bytes" << std::endl;
+
+    m_packetLengthBitsExpected = static_cast<uint32_t>(totalPktLengthBytes) * 8;
+    m_packetLengthBits = 0;
+    m_ipv4HeaderOffsetBits = kUnsetOffset;
+    m_ipv4ChecksumOffsetBits = kUnsetOffset;
+    m_ipv4TotalLengthOffsetBits = kUnsetOffset;
+    m_ipv4Ihl = 5;
+    m_udpHeaderOffsetBits = kUnsetOffset;
+    m_udpLengthOffsetBits = kUnsetOffset;
+    memset(m_packet, 0, sizeof(m_packet));
+
+    std::cout << "Parsing transmit config " << m_name << std::endl;
+
+    const XMLElement *pFieldNode = pTransmitNode->FirstChildElement("field");
+    while (pFieldNode)
+    {
+        if (AddFieldElementToBuffer(pFieldNode))
+        {
+            return 1;
+        }
+
+        pFieldNode = pFieldNode->NextSiblingElement("field");
+    }
+
+    if (m_packetLengthBits != m_packetLengthBitsExpected)
+    {
+        std::cerr << "ERROR: built packet length does not match the declared "
+                     "packet length"
+                  << std::endl;
+        return 1;
+    }
+
+    return FinalizeDerivedFields();
+}
+
+int PktTransmitCfg::LoadFile(const std::string &filePath)
+{
     XMLDocument doc;
-    XMLError xmlResult = doc.LoadFile(filePath.c_str());
+    const XMLError xmlResult = doc.LoadFile(filePath.c_str());
     if (xmlResult != XML_SUCCESS)
     {
         doc.PrintError();
@@ -426,7 +828,6 @@ int PktTransmitCfg::LoadFile(std::string filePath)
     }
 
     return BuildTransmitPacket(&doc);
-
 }
 
 const std::string & PktTransmitCfg::Name(void) const
@@ -436,7 +837,18 @@ const std::string & PktTransmitCfg::Name(void) const
 
 void PktTransmitCfg::Clear(void)
 {
+    m_name.clear();
+    m_periodUS = 1000000;
+    m_threadCount = 1;
     m_packetLengthBits = 0;
+    m_packetLengthBitsExpected = 0;
+    m_ipv4HeaderOffsetBits = kUnsetOffset;
+    m_ipv4ChecksumOffsetBits = kUnsetOffset;
+    m_ipv4TotalLengthOffsetBits = kUnsetOffset;
+    m_ipv4Ihl = 5;
+    m_udpHeaderOffsetBits = kUnsetOffset;
+    m_udpLengthOffsetBits = kUnsetOffset;
+    memset(m_packet, 0, sizeof(m_packet));
 }
 
 uint32_t PktTransmitCfg::ThreadCount(void) const
@@ -456,7 +868,7 @@ const uint8_t * PktTransmitCfg::Packet(void) const
 
 uint32_t PktTransmitCfg::PacketLength(void) const
 {
-    return (m_packetLengthBits + 7)/8;
+    return (m_packetLengthBits + 7) / 8;
 }
 
 std::ostream &operator<<(std::ostream &os, const PktTransmitCfg &txCfg)

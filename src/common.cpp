@@ -24,6 +24,7 @@
 #include <time.h>
 
 #include <algorithm>
+#include <cctype>
 #include <iomanip>
 #include <string>
 
@@ -41,7 +42,10 @@ bool stringToBool(std::string const &s)
 {
     // Convert to lowercase for case-insensitive comparison
     std::string lower_s = s;
-    std::transform(lower_s.begin(), lower_s.end(), lower_s.begin(), ::tolower);
+    std::transform(lower_s.begin(),
+        lower_s.end(),
+        lower_s.begin(),
+        [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
 
     if (lower_s == "true" || lower_s == "1")
     {
@@ -216,7 +220,7 @@ void replaceAll(std::string &str,
 
 void removeSubscripts(std::string &str)
 {
-    static const std::regex subscripts("\[[0-9]+]");
+    static const std::regex subscripts("\\[[0-9]+\\]");
     str = std::regex_replace(str, subscripts, "");
 }
 

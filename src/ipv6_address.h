@@ -26,12 +26,7 @@ SOFTWARE.
 #define IPV6_ADDRESS_H
 
 #define IPV6_ADDRESS_SIZE 16
-#define IPV6_MAX_STR_LEN  20 // includes null
-
-#define IPV6_FORMAT       "%02hhx%02hhx:%02hhx%02hhx:%02hhx%02hhx:%02hhx%02hhx"
-#define IPV6_VARS(var)                                                    \
-    (var)[0], (var)[1], (var)[2], (var)[3], (var)[4], (var)[5], (var)[6], \
-        (var)[7]
+#define IPV6_MAX_STR_LEN  46 // includes null
 
 #include "common.h"
 

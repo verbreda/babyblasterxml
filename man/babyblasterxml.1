@@ -1,0 +1,125 @@
+.TH BABYBLASTERXML 1 "2026-12-20" "babyblasterxml 1.0" "User Commands"
+.SH NAME
+babyblasterxml \- build raw Ethernet test packets from XML definitions
+.SH SYNOPSIS
+.B babyblasterxml
+.I tx_config
+.br
+.B babyblasterxml
+.B \-\-list\-interfaces
+.br
+.B babyblasterxml
+.B \-\-help
+.SH DESCRIPTION
+.B babyblasterxml
+loads an XML packet definition, builds the complete Ethernet frame, and
+prints the packet metadata and a hexadecimal dump. It is intended for
+packet-generation and protocol work on Linux systems where a full graphical
+capture tool is not practical.
+.PP
+Packet definitions are validated before a frame is produced. Invalid XML,
+malformed field values, unsupported field types, unaligned fields, and packets
+larger than
+.B ETH_MAX_PKT_LEN_B
+(2000 bytes) are rejected.
+.SH OPTIONS
+.TP
+.B \-\-list\-interfaces
+List interfaces discovered through
+including the interface name and, when available, the MAC address and IPv4
+address.
+.TP
+.BR \-h ", " \-\-help
+Print a short usage summary. The full documentation is available in this man
+page.
+.SH CONFIGURATION
+A configuration contains exactly one
+.B <transmit>
+element with a required
+.B name
+attribute, an optional
+.B period
+pacing interval in microseconds, and an optional
+.B threads
+worker count. Both values are validated when the configuration is loaded.
+.PP
+Each
+.B <field>
+element has a required
+.B name
+and
+.B type
+attribute. A field length is supplied with either
+.B lengthBits
+or
+.B lengthBytes
+; a hex byte array may also derive its length from the value.
+.PP
+Supported field types are:
+.BR integer ,
+.BR unsigned ,
+.BR mac-address ,
+.BR ipv4-address ,
+.BR ipv6-address ,
+and
+.BR bytearray .
+Integer fields support 1 to 32 bits. MAC addresses require 48 bits, IPv4
+addresses require 32 bits, and IPv6 addresses require 128 bits.
+.PP
+The field names
+.BR ipv4.total-length ,
+.BR ipv4.header-checksum ,
+and
+.B udp.length
+are calculated automatically when their value is omitted. The IPv4 checksum
+uses the configured
+.B ipv4.ihl
+value, so IPv4 options are supported.
+.SH FILES
+.TP
+.I /usr/share/babyblasterxml/examples/tx_udp.xml
+Example XML transmit configuration installed with the package. Additional
+examples are available in the same directory.
+.TP
+.I /usr/sbin/babyblasterxml
+The installed executable.
+.SH EXAMPLES
+Build and print the packet for an example configuration:
+.PP
+.RS 4
+.EX
+babyblasterxml /usr/share/babyblasterxml/examples/tx_udp.xml
+.EE
+.RE
+.PP
+List available interfaces:
+.PP
+.RS 4
+.EX
+babyblasterxml \-\-list\-interfaces
+.EE
+.RE
+.SH EXIT STATUS
+.TP
+.B 0
+The packet was built and printed successfully, or the requested information
+was listed.
+.TP
+.B 1
+The configuration was missing, unreadable, invalid, or too large; or interface
+discovery failed.
+.SH NOTES
+Raw capture and frame injection require
+.BR CAP_NET_RAW
+and
+.BR CAP_NET_ADMIN
+or root privileges. The installed package applies these capabilities to the
+executable through its post-install script.
+.SH SEE ALSO
+.BR pcap (3),
+.BR tcpdump (8),
+.BR man (1)
+.SH LICENSE
+MIT License.
+.SH AUTHOR
+David Verbree <david@verbree.org>

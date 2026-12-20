@@ -26,29 +26,44 @@
 #define PKT_TRANSMIT_CFG_H
 
 #include "common.h"
+#include <cstdint>
 #include <string>
 #include "tinyxml2.h"
 using namespace tinyxml2;
 
 class PktTransmitCfg
 {
+  public:
+    static constexpr uint32_t kMaxThreads = 32;
+
+  private:
+    static constexpr uint32_t kUnsetOffset = UINT32_MAX;
+
     std::string m_name;
-    uint32_t m_periodUS;
-    uint32_t m_threadCount;
+    uint32_t m_periodUS = 1000000;
+    uint32_t m_threadCount = 1;
 
-    uint8_t m_packet[ETH_MAX_PKT_LEN_B];
-    uint32_t m_packetLengthBits;
+    uint8_t m_packet[ETH_MAX_PKT_LEN_B] = {};
+    uint32_t m_packetLengthBits = 0;
+    uint32_t m_packetLengthBitsExpected = 0;
 
-    uint32_t m_packetLengthBitsExpected;
+    uint32_t m_ipv4HeaderOffsetBits = kUnsetOffset;
+    uint32_t m_ipv4ChecksumOffsetBits = kUnsetOffset;
+    uint32_t m_ipv4TotalLengthOffsetBits = kUnsetOffset;
+    uint32_t m_ipv4Ihl = 5;
 
-    int AddFieldElementToBuffer(XMLElement *pFieldNode);
-    int GetFieldLength(XMLElement *pFieldNode);
-    int DeterminePacketLength(XMLDocument *pDoc);
+    uint32_t m_udpHeaderOffsetBits = kUnsetOffset;
+    uint32_t m_udpLengthOffsetBits = kUnsetOffset;
+
+    int AddFieldElementToBuffer(const XMLElement *pFieldNode);
+    int GetFieldLength(const XMLElement *pFieldNode);
+    int DeterminePacketLength(const XMLDocument *pDoc);
+    int FinalizeDerivedFields(void);
 
   public:
     PktTransmitCfg();
     ~PktTransmitCfg();
-    int LoadFile(std::string filePath);
+    int LoadFile(const std::string &filePath);
     void Clear(void);
 
     const std::string & Name(void) const;
@@ -57,7 +72,7 @@ class PktTransmitCfg
     const uint8_t *Packet(void) const;
     uint32_t PacketLength(void) const;
 
-    int BuildTransmitPacket(XMLDocument *pDoc);
+    int BuildTransmitPacket(const XMLDocument *pDoc);
 
     friend std::ostream &operator<<(std::ostream &os, const PktTransmitCfg &txCfg);
 };

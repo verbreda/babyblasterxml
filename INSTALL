@@ -1,5 +1,19 @@
-To build both release and debug executables as well as the release installer
-(.deb package), run the build_all.sh script. The .deb package is located in the
-build/release folder.
+To build a release executable and the .deb package:
 
-To install on debian, run sudo dpkg -i <path to .deb package>
+    mkdir -p build
+    cd build
+    cmake -DCMAKE_BUILD_TYPE=Release ..
+    make
+    make package
+
+The executable is build/babyblasterxml and the .deb package is also written to
+the build directory.
+
+The install also provides the manual page at
+/usr/share/man/man1/babyblasterxml.1 and example configurations under
+/usr/share/babyblasterxml/examples/.
+
+The pcap_iface_mgr dependency is included as a git submodule. If it is not
+already checked out, run `git submodule update --init --recursive` first.
+
+To install on Debian, run sudo dpkg -i <path to .deb package>.

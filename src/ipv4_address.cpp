@@ -24,6 +24,7 @@ SOFTWARE.
 
 #include "ipv4_address.h"
 #include "mac_address.h"
+#include <arpa/inet.h>
 #include <cstdio>
 #include <cstring>
 
@@ -42,8 +43,11 @@ IPv4Address::IPv4Address(uint8_t b0, uint8_t b1, uint8_t b2, uint8_t b3)
 
 std::string IPv4Address::ToString() const
 {
-    char str[IPV4_MAX_STR_LEN];
-    sprintf(str, IPV4_FORMAT, IPV4_VARS(ipAddr));
+    char str[INET_ADDRSTRLEN];
+    if (inet_ntop(AF_INET, ipAddr, str, sizeof(str)) == nullptr)
+    {
+        return std::string();
+    }
     return std::string(str);
 }
 
@@ -78,20 +82,19 @@ MACAddress IPv4Address::ToMulticastMac(void) const
 
 Status_t IPv4Address::FromString(const char *const str)
 {
-    if (4 ==
-        sscanf(str,
-            IPV4_FORMAT,
-            &ipAddr[0],
-            &ipAddr[1],
-            &ipAddr[2],
-            &ipAddr[3]))
-    {
-        return STATUS_OK;
-    }
-    else
+    if (str == nullptr)
     {
         return STATUS_ERROR;
     }
+
+    struct in_addr parsed;
+    if (inet_pton(AF_INET, str, &parsed) != 1)
+    {
+        return STATUS_ERROR;
+    }
+
+    memcpy(ipAddr, &parsed, IPV4_ADDRESS_SIZE);
+    return STATUS_OK;
 }
 
 uint32_t IPv4Address::ToUint32(void) const

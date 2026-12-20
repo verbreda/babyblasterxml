@@ -27,10 +27,13 @@ SOFTWARE.
 
 #include <cassert>
 #include <inttypes.h>
+#include <ostream>
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdexcept>
 #include <stdint.h>
+#include <string>
+#include <string_view>
 
 #define ETH_MAX_PKT_LEN_B 2000
 
@@ -82,15 +85,6 @@ typedef enum Status_e
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 
 uint64_t getTimeUS();
-
-namespace std
-{
-template <class T> inline void hash_combine(std::size_t &seed, const T &v)
-{
-    std::hash<T> hasher;
-    seed ^= hasher(v) + 0x9e3779b9 + (seed << 6) + (seed >> 2);
-}
-} // namespace std
 
 bool stringToBool(std::string const &s);
 

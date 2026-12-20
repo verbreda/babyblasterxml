@@ -23,9 +23,43 @@ SOFTWARE.
 */
 
 #include "mac_address.h"
+#include <algorithm>
 #include <cstdio>
 #include <cstring>
 #include <ostream>
+
+namespace
+{
+int HexDigit(const char c)
+{
+    if ((c >= '0') && (c <= '9'))
+    {
+        return c - '0';
+    }
+    if ((c >= 'a') && (c <= 'f'))
+    {
+        return c - 'a' + 10;
+    }
+    if ((c >= 'A') && (c <= 'F'))
+    {
+        return c - 'A' + 10;
+    }
+    return -1;
+}
+
+bool ParseHexByte(const char *str, uint8_t &value)
+{
+    const int high = HexDigit(str[0]);
+    const int low = HexDigit(str[1]);
+    if ((high < 0) || (low < 0))
+    {
+        return false;
+    }
+
+    value = static_cast<uint8_t>((high << 4) | low);
+    return true;
+}
+} // namespace
 
 MACAddress::MACAddress()
 {
@@ -64,46 +98,51 @@ std::string MACAddress::ToString(void) const
 
 Status_t MACAddress::FromString(const char *const str)
 {
-    if (6 ==
-        sscanf(str,
-            MAC_FORMAT1,
-            &m_macAddr[0],
-            &m_macAddr[1],
-            &m_macAddr[2],
-            &m_macAddr[3],
-            &m_macAddr[4],
-            &m_macAddr[5]))
+    if (str == nullptr)
     {
-        return STATUS_OK;
+        return STATUS_ERROR;
     }
-    else if (6 ==
-        sscanf(str,
-            MAC_FORMAT2,
-            &m_macAddr[0],
-            &m_macAddr[1],
-            &m_macAddr[2],
-            &m_macAddr[3],
-            &m_macAddr[4],
-            &m_macAddr[5]))
+
+    const size_t length = strlen(str);
+    uint8_t parsed[MAC_ADDRESS_SIZE];
+
+    if (length == 12)
     {
-        return STATUS_OK;
+        for (size_t i = 0; i < MAC_ADDRESS_SIZE; i++)
+        {
+            if (!ParseHexByte(&str[i * 2], parsed[i]))
+            {
+                return STATUS_ERROR;
+            }
+        }
     }
-    else if (6 ==
-        sscanf(str,
-            MAC_FORMAT3,
-            &m_macAddr[0],
-            &m_macAddr[1],
-            &m_macAddr[2],
-            &m_macAddr[3],
-            &m_macAddr[4],
-            &m_macAddr[5]))
+    else if ((length == 17) && ((str[2] == ':') || (str[2] == '-')))
     {
-        return STATUS_OK;
+        const char separator = str[2];
+        const size_t separatorPositions[] = {2, 5, 8, 11, 14};
+        if (!std::all_of(separatorPositions,
+                separatorPositions + (sizeof(separatorPositions) /
+                                         sizeof(separatorPositions[0])),
+                [separator, str](size_t pos) { return str[pos] == separator; }))
+        {
+            return STATUS_ERROR;
+        }
+
+        for (size_t i = 0; i < MAC_ADDRESS_SIZE; i++)
+        {
+            if (!ParseHexByte(&str[i * 3], parsed[i]))
+            {
+                return STATUS_ERROR;
+            }
+        }
     }
     else
     {
         return STATUS_ERROR;
     }
+
+    memcpy(m_macAddr, parsed, MAC_ADDRESS_SIZE);
+    return STATUS_OK;
 }
 
 void MACAddress::FromByteArray(const uint8_t *const pArray)

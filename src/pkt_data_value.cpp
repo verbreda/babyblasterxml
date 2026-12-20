@@ -136,6 +136,10 @@ DataFormat_t DataFormatFromString(const std::string &str)
     {
         return DataFormatIpv4Addr;
     }
+    else if (str == "ipv6-address")
+    {
+        return DataFormatIpv6Addr;
+    }
     else if (str == "hex")
     {
         return DataFormatHex;
@@ -165,6 +169,9 @@ DataFormat_t DataTypeDefaultFormat(DataType_t dataType)
         break;
     case DataTypeIpv4Addr:
         return DataFormatIpv4Addr;
+        break;
+    case DataTypeIpv6Addr:
+        return DataFormatIpv6Addr;
         break;
     case DataTypeByteArray:
         return DataFormatHex;
