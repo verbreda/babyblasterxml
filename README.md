@@ -7,6 +7,8 @@ prints the resulting frame as a hex dump. It is intended for packet-generation
 and protocol work on embedded Linux systems where a full GUI capture tool is
 not practical.
 
+Full documentation is available in the [GitHub Wiki](https://github.com/verbreda/babyblasterxml/wiki).
+
 ## Features
 
 - XML packet definitions with bit-level field placement.
