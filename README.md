@@ -173,8 +173,8 @@ GitHub Actions workflows in `.github/workflows` provide:
 To publish a release, create and push a `v*` tag:
 
 ```bash
-git tag v1.0.0
-git push github v1.0.0
+git tag v0.1.0
+git push github v0.1.0
 ```
 
 The release workflow builds and tests the project, creates the Debian package,

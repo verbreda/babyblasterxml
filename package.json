@@ -1,6 +1,6 @@
 {
   "name": "babyblasterxml",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "description": "Builds raw Ethernet test packets from XML packet definitions.",
   "main": "index.js",
   "scripts": {

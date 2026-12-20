@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-set(BABYBLARTHOR_VERSION "1.0" CACHE STRING "babyblasterxml project version")
+set(BABYBLARTHOR_VERSION "0.1.0" CACHE STRING "babyblasterxml project version")
 project(babyblasterxml VERSION ${BABYBLARTHOR_VERSION} LANGUAGES CXX)
 
 # message("${CMAKE_PROJECT_NAME} version ${CMAKE_PROJECT_VERSION}")
