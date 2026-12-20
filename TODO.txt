@@ -47,6 +47,8 @@ Completed in the cleanup pass
       checksum validation, the example packet, and rejected configurations.
 - [x] Added GitHub Actions build/test and tagged-release workflows, and made
       the GitLab build job run CTest.
+- [x] Added ARP request, gratuitous ARP, ICMP echo request, and raw L2
+      examples with regression tests for each frame.
 
 Remaining improvements
 ----------------------

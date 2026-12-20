@@ -138,6 +138,110 @@ void TestIpv6Field()
         "IPv6 source bytes are written");
 }
 
+void TestArpRequest()
+{
+    PktTransmitCfg cfg;
+    Check(cfg.LoadFile(std::string(BABYBL_EXAMPLES_DIR) +
+              "/tx_arp_req.xml") == 0,
+        "ARP request example loads");
+    Check(cfg.PacketLength() == 60, "ARP request is padded to 60 bytes");
+
+    const uint8_t *packet = cfg.Packet();
+    Check(packet[12] == 0x08 && packet[13] == 0x06,
+        "ARP request EtherType is 0x0806");
+    Check(packet[14] == 0x00 && packet[15] == 0x01,
+        "ARP hardware type is Ethernet");
+    Check(packet[16] == 0x08 && packet[17] == 0x00,
+        "ARP protocol type is IPv4");
+    Check(packet[18] == 6 && packet[19] == 4,
+        "ARP hardware/protocol lengths are 6/4");
+    Check(packet[20] == 0x00 && packet[21] == 0x01,
+        "ARP operation is request");
+    Check(packet[38] == 192 && packet[39] == 168 && packet[40] == 1 &&
+            packet[41] == 1,
+        "ARP target address is 192.168.1.1");
+
+    for (size_t i = 42; i < 60; i++)
+    {
+        Check(packet[i] == 0, "ARP request padding is zero");
+    }
+}
+
+void TestGratuitousArp()
+{
+    PktTransmitCfg cfg;
+    Check(cfg.LoadFile(std::string(BABYBL_EXAMPLES_DIR) +
+              "/tx_arp_grat.xml") == 0,
+        "gratuitous ARP example loads");
+    Check(cfg.PacketLength() == 60, "gratuitous ARP is padded to 60 bytes");
+
+    const uint8_t *packet = cfg.Packet();
+    Check(packet[12] == 0x08 && packet[13] == 0x06,
+        "gratuitous ARP EtherType is 0x0806");
+    Check(packet[20] == 0x00 && packet[21] == 0x01,
+        "gratuitous ARP uses a request operation");
+    Check(std::memcmp(packet + 28, packet + 38, 4) == 0,
+        "gratuitous ARP sender and target IP match");
+    Check(std::memcmp(packet + 32, "\0\0\0\0\0\0", 6) == 0,
+        "gratuitous ARP target MAC is zero");
+}
+
+void TestIcmpEchoRequest()
+{
+    PktTransmitCfg cfg;
+    Check(cfg.LoadFile(std::string(BABYBL_EXAMPLES_DIR) +
+              "/tx_icmp_echo_req.xml") == 0,
+        "ICMP echo request example loads");
+    Check(cfg.PacketLength() == 74, "ICMP echo request packet length is 74");
+
+    const uint8_t *packet = cfg.Packet();
+    Check(packet[12] == 0x08 && packet[13] == 0x00,
+        "ICMP Echo EtherType is IPv4");
+    Check(packet[14] == 0x45, "ICMP Echo IPv4 version/IHL is correct");
+    Check(packet[16] == 0x00 && packet[17] == 0x3c,
+        "ICMP Echo IPv4 total length is 60");
+    Check(packet[23] == 1, "ICMP Echo IPv4 protocol is ICMP");
+    Check(packet[34] == 8 && packet[35] == 0,
+        "ICMP Echo type/code is 8/0");
+    Check(packet[36] == 0xf4 && packet[37] == 0xc9,
+        "ICMP Echo checksum is correct");
+    Check(packet[38] == 0x12 && packet[39] == 0x34,
+        "ICMP Echo identifier is correct");
+    Check(packet[40] == 0x00 && packet[41] == 0x01,
+        "ICMP Echo sequence is correct");
+
+    uint8_t ipHeader[20];
+    std::memcpy(ipHeader, packet + 14, sizeof(ipHeader));
+    Check(checksum16(0, ipHeader, sizeof(ipHeader)) == 0,
+        "ICMP Echo IPv4 header checksum verifies");
+
+    uint8_t icmpSegment[40];
+    std::memcpy(icmpSegment, packet + 34, sizeof(icmpSegment));
+    Check(checksum16(0, icmpSegment, sizeof(icmpSegment)) == 0,
+        "ICMP Echo checksum verifies");
+}
+
+void TestRawL2()
+{
+    PktTransmitCfg cfg;
+    Check(cfg.LoadFile(std::string(BABYBL_EXAMPLES_DIR) +
+              "/tx_eth_raw.xml") == 0,
+        "raw L2 example loads");
+    Check(cfg.PacketLength() == 60, "raw L2 packet length is 60");
+
+    const uint8_t *packet = cfg.Packet();
+    Check(packet[12] == 0x00 && packet[13] == 0x2e,
+        "raw L2 length field is 46");
+    Check((static_cast<uint32_t>(packet[13]) + 14u) == cfg.PacketLength(),
+        "raw L2 length field matches the payload length");
+
+    for (size_t i = 0; i < 46; i++)
+    {
+        Check(packet[14 + i] == static_cast<uint8_t>(i),
+            "raw L2 payload bytes are sequential");
+    }
+}
+
 void TestRejectedConfigs()
 {
     PktTransmitCfg cfg;
@@ -186,6 +290,10 @@ int main()
     TestIpv6();
     TestExamplePacket();
     TestIpv6Field();
+    TestArpRequest();
+    TestGratuitousArp();
+    TestIcmpEchoRequest();
+    TestRawL2();
     TestRejectedConfigs();
 
     if (g_failures != 0)

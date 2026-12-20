@@ -124,6 +124,19 @@ IPv6 fields use `type="ipv6-address"` with `lengthBytes="16"`. Integer fields
 support 1 to 32 bits; MAC addresses require 48 bits, IPv4 addresses require 32
 bits, and IPv6 addresses require 128 bits.
 
+The bundled examples include:
+
+- `tx_udp.xml` — VLAN-tagged IPv4/UDP frame.
+- `tx_arp_req.xml` — broadcast ARP request for `192.168.1.1`, padded to the
+  60-byte Ethernet minimum.
+- `tx_arp_grat.xml` — gratuitous ARP announcement (request opcode) for
+  `192.168.1.10`.
+- `tx_icmp_echo_req.xml` — IPv4 ICMP echo request with a 32-byte payload. Its
+  ICMP checksum is precomputed for the included payload; update it if you
+  change the ICMP fields.
+- `tx_eth_raw.xml` — raw IEEE 802.3-style L2 frame whose two-byte length field
+  is `46` and whose payload contains 46 sequential bytes.
+
 ## Interface and packet I/O
 
 Interface handling and raw packet I/O are owned by the vendored
