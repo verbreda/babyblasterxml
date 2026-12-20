@@ -43,6 +43,10 @@ Completed in the cleanup pass
 - [x] Restored release optimization flags and target-scoped warning options.
 - [x] Updated README.md, INSTALL, package.json, prompt text, CI, and the VS Code
       launch configuration.
+- [x] Added CTest coverage for address parsing, IPv6 packet fields,
+      checksum validation, the example packet, and rejected configurations.
+- [x] Added GitHub Actions build/test and tagged-release workflows, and made
+      the GitLab build job run CTest.
 
 Remaining improvements
 ----------------------
@@ -72,23 +76,16 @@ Correctness and packet building
       caller's stream in hex mode. File: src/common.cpp.
 
 Tests and automation
-- [ ] Add a CTest suite covering:
-      address parser valid/invalid cases; IPv4 checksum vectors; IPv6
-      compression/expansion; packet capacity limits; every field type; short,
-      long, odd, and malformed byte arrays; missing/invalid XML attributes;
-      automatic total-length/UDP-length fields; and multiple <transmit>
-      rejection.
+- [ ] Expand the CTest suite with every field type, additional malformed XML
+      cases, automatic total-length/UDP-length edge cases, and packet capacity
+      boundaries.
 - [ ] Add a fuzz harness for XML packet configurations and packet byte output.
 - [ ] Add AddressSanitizer/UBSan and ThreadSanitizer CI jobs. The critical
       overflow paths were exercised manually but are not regression-tested.
-- [ ] Add Debug and Release builds plus ctest to the GitLab pipeline. The
-      cppcheck job is still commented out.
 - [ ] Decide whether the byte-array value should accept an optional "0x" prefix
       or reject it explicitly; non-hex characters are currently stripped.
 
 Build, packaging, and documentation
-- [ ] Replace FILE(GLOB ...) in CMakeLists.txt with CONFIGURE_DEPENDS or an
-      explicit source list.
 - [ ] Decide whether install(CODE) and CPACK_DEBIAN_PACKAGE_CONTROL_EXTRA should
       both run scripts/postinst or whether packaging should own that step.
 - [ ] Add CLI transmit/capture commands using pcap_iface_mgr. Interface

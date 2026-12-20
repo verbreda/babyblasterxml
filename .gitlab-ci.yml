@@ -13,10 +13,11 @@ build-job:       # This job runs in the build stage, which runs first.
     - echo "Building babyblasterxml with release config..."
     - mkdir -p build
     - cd build
-    - cmake -DCMAKE_BUILD_TYPE=Release ../
-    - make babyblasterxml
-    - make package
-    - echo "Compile complete."
+    - cmake -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON ../
+    - cmake --build . --parallel 2
+    - ctest --output-on-failure
+    - cmake --build . --target package
+    - echo "Compile and test complete."
   artifacts:
     paths:
       - build/babyblasterxml

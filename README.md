@@ -136,8 +136,32 @@ interface builds and prints frames and lists interfaces through
 
 ## Testing
 
-The project does not currently ship an automated test suite. Builds in Release
-mode treat compiler warnings as errors.
+The project builds a small regression suite with CTest:
+
+```bash
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON
+cmake --build build --parallel
+cd build
+ctest --output-on-failure
+```
+
+## Continuous integration and releases
+
+GitHub Actions workflows in `.github/workflows` provide:
+
+- Debug and Release builds with CTest on pushes and pull requests;
+- a cppcheck static-analysis job;
+- tagged release publishing.
+
+To publish a release, create and push a `v*` tag:
+
+```bash
+git tag v1.0.0
+git push github v1.0.0
+```
+
+The release workflow builds and tests the project, creates the Debian package,
+generates `SHA256SUMS`, uploads the artifacts, and creates a GitHub Release.
 
 ## Installing
 

@@ -1,0 +1,64 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build, test, and publish release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes cmake g++ libpcap-dev
+
+      - name: Configure
+        run: >-
+          cmake -S . -B build/release
+          -DCMAKE_BUILD_TYPE=Release
+          -DBUILD_TESTING=ON
+
+      - name: Build
+        run: cmake --build build/release --parallel 2
+
+      - name: Run tests
+        run: ctest --test-dir build/release --output-on-failure
+
+      - name: Build Debian package
+        run: cmake --build build/release --target package
+
+      - name: Generate checksums
+        run: |
+          sha256sum build/release/babyblasterxml \
+            build/release/*.deb > build/release/SHA256SUMS
+
+      - name: Upload release files as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: babyblasterxml-release
+          path: |
+            build/release/babyblasterxml
+            build/release/*.deb
+            build/release/SHA256SUMS
+
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: ${{ github.ref_name }}
+          files: |
+            build/release/babyblasterxml
+            build/release/*.deb
+            build/release/SHA256SUMS
+          generate_release_notes: true
