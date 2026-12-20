@@ -1,5 +1,7 @@
 # babyblasterxml
 
+[![CI](https://github.com/verbreda/babyblasterxml/actions/workflows/ci.yml/badge.svg)](https://github.com/verbreda/babyblasterxml/actions/workflows/ci.yml)
+
 `babyblasterxml` builds raw Ethernet test packets from XML definitions and
 prints the resulting frame as a hex dump. It is intended for packet-generation
 and protocol work on embedded Linux systems where a full GUI capture tool is
@@ -175,6 +177,12 @@ git push github v1.0.0
 
 The release workflow builds and tests the project, creates the Debian package,
 generates `SHA256SUMS`, uploads the artifacts, and creates a GitHub Release.
+The tag version is passed to CMake so package filenames match the tag (for
+example `v1.2.3` produces `babyblasterxml-1.2.3-Linux.deb`).
+
+A manual dry run can be started from the Actions tab with a release tag and
+`publish` disabled; the workflow builds and uploads artifacts without creating
+a GitHub Release.
 
 ## Installing
 

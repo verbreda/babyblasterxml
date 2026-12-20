@@ -49,6 +49,9 @@ Completed in the cleanup pass
       the GitLab build job run CTest.
 - [x] Added ARP request, gratuitous ARP, ICMP echo request, and raw L2
       examples with regression tests for each frame.
+- [x] Added Dependabot action updates, security policy, CODEOWNERS, issue/PR
+      templates, concurrency limits, job timeouts, SHA-pinned actions, and
+      tag/version-aware releases.
 
 Remaining improvements
 ----------------------

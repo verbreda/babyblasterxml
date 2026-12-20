@@ -1,0 +1,11 @@
+# Reviewers are responsible for keeping the following areas healthy:
+# default owners for everything in this repository
+* @verbreda
+
+# Build, packaging, CI, and release automation
+/.github/ @verbreda
+/CMakeLists.txt @verbreda
+
+# Packet-building and parsing code
+/src/ @verbreda
+/tests/ @verbreda

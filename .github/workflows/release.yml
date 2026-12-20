@@ -4,19 +4,56 @@ on:
   push:
     tags:
       - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to use, for example v1.2.3"
+        required: true
+        type: string
+      publish:
+        description: "Publish the GitHub release"
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   release:
     name: Build, test, and publish release
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: release
     steps:
       - name: Check out source
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           submodules: recursive
+          persist-credentials: false
+
+      - name: Determine release version
+        id: version
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+            tag="${{ inputs.tag }}"
+          else
+            tag="${GITHUB_REF_NAME}"
+          fi
+
+          if [[ ! "${tag}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]]; then
+            echo "Release tag must look like vMAJOR.MINOR.PATCH (optionally with a suffix): ${tag}" >&2
+            exit 1
+          fi
+
+          echo "tag=${tag}" >> "${GITHUB_OUTPUT}"
+          echo "version=${tag#v}" >> "${GITHUB_OUTPUT}"
 
       - name: Install dependencies
         run: |
@@ -28,6 +65,7 @@ jobs:
           cmake -S . -B build/release
           -DCMAKE_BUILD_TYPE=Release
           -DBUILD_TESTING=ON
+          -DBABYBLARTHOR_VERSION=${{ steps.version.outputs.version }}
 
       - name: Build
         run: cmake --build build/release --parallel 2
@@ -44,21 +82,23 @@ jobs:
             build/release/*.deb > build/release/SHA256SUMS
 
       - name: Upload release files as workflow artifact
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
         with:
-          name: babyblasterxml-release
+          name: babyblasterxml-release-${{ steps.version.outputs.version }}
           path: |
             build/release/babyblasterxml
             build/release/*.deb
             build/release/SHA256SUMS
 
       - name: Publish GitHub release
-        uses: softprops/action-gh-release@v2
+        if: ${{ github.event_name == 'push' || inputs.publish }}
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
         with:
-          tag_name: ${{ github.ref_name }}
-          name: ${{ github.ref_name }}
+          tag_name: ${{ steps.version.outputs.tag }}
+          name: ${{ steps.version.outputs.tag }}
           files: |
             build/release/babyblasterxml
             build/release/*.deb
             build/release/SHA256SUMS
+          fail_on_unmatched_files: true
           generate_release_notes: true
