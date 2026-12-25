@@ -288,6 +288,7 @@ int PktTransmitCfg::AddFieldElementToBuffer(const XMLElement *pFieldNode)
     std::string strValue;
     bool autoTotalLength = false;
     bool autoUdpLength = false;
+    bool autoUdpChecksum = false;
 
     if (!nodeValue)
     {
@@ -301,13 +302,18 @@ int PktTransmitCfg::AddFieldElementToBuffer(const XMLElement *pFieldNode)
             strValue = "0";
             autoUdpLength = true;
         }
+        else if (fieldName == "udp.checksum")
+        {
+            strValue = "0";
+            autoUdpChecksum = true;
+        }
         else if (fieldName == "ipv4.header-checksum")
         {
             strValue = "0";
         }
         else
         {
-            std::cerr << "WARNING: field " << fieldName
+            std::cerr << "ERROR: field " << fieldName
                       << " is missing a value attribute" << std::endl;
             return 1;
         }
@@ -335,7 +341,7 @@ int PktTransmitCfg::AddFieldElementToBuffer(const XMLElement *pFieldNode)
     const uint32_t fieldStartBits = m_packetLengthBits;
     const uint32_t fieldStartBytes = fieldStartBits / 8;
 
-    if ((autoTotalLength || autoUdpLength ||
+    if ((autoTotalLength || autoUdpLength || autoUdpChecksum ||
             (fieldName == "ipv4.header-checksum")) &&
         (lengthBits != 16))
     {
@@ -371,6 +377,10 @@ int PktTransmitCfg::AddFieldElementToBuffer(const XMLElement *pFieldNode)
     else if (autoUdpLength)
     {
         m_udpLengthOffsetBits = fieldStartBits;
+    }
+    else if (autoUdpChecksum)
+    {
+        m_udpChecksumOffsetBits = fieldStartBits;
     }
 
     std::cout << "Field " << fieldName << " at offset " << fieldStartBits
@@ -601,10 +611,19 @@ int PktTransmitCfg::DeterminePacketLength(const XMLDocument *pDoc)
         return -1;
     }
 
-    if (pTransmitNode->NextSiblingElement("transmit") != nullptr)
+    // tinyxml2 tolerates multiple top-level elements, so reject anything that
+    // is not exactly one <transmit> root before building the packet.
+    if (pDoc->FirstChildElement() != pTransmitNode)
     {
-        std::cerr << "ERROR: only one <transmit> element is supported"
+        std::cerr << "ERROR: the <transmit> element must be the only root "
+                     "element"
                   << std::endl;
+        return -1;
+    }
+
+    if (pTransmitNode->NextSiblingElement() != nullptr)
+    {
+        std::cerr << "ERROR: unexpected element after </transmit>" << std::endl;
         return -1;
     }
 
@@ -700,6 +719,65 @@ int PktTransmitCfg::FinalizeDerivedFields(void)
         }
     }
 
+    if (m_udpChecksumOffsetBits != kUnsetOffset)
+    {
+        // IPv4 UDP checksum over the pseudo-header plus the UDP datagram.
+        // IPv6 is not supported, so only the IPv4 pseudo-header is built.
+        if ((m_udpHeaderOffsetBits == kUnsetOffset) ||
+            (m_ipv4HeaderOffsetBits == kUnsetOffset) ||
+            ((m_udpHeaderOffsetBits % 8) != 0) ||
+            ((m_ipv4HeaderOffsetBits % 8) != 0) ||
+            ((m_udpChecksumOffsetBits % 8) != 0))
+        {
+            std::cerr << "ERROR: cannot compute udp.checksum" << std::endl;
+            return 1;
+        }
+
+        const uint32_t ipv4HeaderStartBytes = m_ipv4HeaderOffsetBits / 8;
+        const uint32_t udpStartBytes = m_udpHeaderOffsetBits / 8;
+        const uint32_t checksumStartBytes = m_udpChecksumOffsetBits / 8;
+
+        if ((ipv4HeaderStartBytes + 20 > packetLengthBytes) ||
+            (udpStartBytes + 8 > packetLengthBytes) ||
+            (checksumStartBytes < udpStartBytes) ||
+            ((checksumStartBytes + 2) > packetLengthBytes))
+        {
+            std::cerr << "ERROR: invalid UDP layout for udp.checksum"
+                      << std::endl;
+            return 1;
+        }
+
+        const uint32_t udpLengthBytes = packetLengthBytes - udpStartBytes;
+        if ((udpLengthBytes < 8) || (udpLengthBytes > UINT16_MAX))
+        {
+            std::cerr << "ERROR: invalid UDP length for udp.checksum"
+                      << std::endl;
+            return 1;
+        }
+
+        uint8_t pseudoHeader[12];
+        memcpy(&pseudoHeader[0], &m_packet[ipv4HeaderStartBytes + 12], 4);
+        memcpy(&pseudoHeader[4], &m_packet[ipv4HeaderStartBytes + 16], 4);
+        pseudoHeader[8] = 0;
+        pseudoHeader[9] = 17; // UDP
+        pseudoHeader[10] = static_cast<uint8_t>(udpLengthBytes >> 8);
+        pseudoHeader[11] = static_cast<uint8_t>(udpLengthBytes & 0xFF);
+
+        m_packet[checksumStartBytes] = 0;
+        m_packet[checksumStartBytes + 1] = 0;
+        const uint16_t partial =
+            checksum16(0, pseudoHeader, sizeof(pseudoHeader));
+        uint16_t checksum =
+            checksum16(partial, &m_packet[udpStartBytes], udpLengthBytes);
+
+        // A computed checksum of zero is transmitted as 0xFFFF for UDP.
+        if (checksum == 0)
+        {
+            checksum = 0xFFFF;
+        }
+        WriteU16(m_packet, checksumStartBytes, checksum);
+    }
+
     if (m_ipv4ChecksumOffsetBits != kUnsetOffset)
     {
         if ((m_ipv4HeaderOffsetBits == kUnsetOffset) ||
@@ -791,6 +869,7 @@ int PktTransmitCfg::BuildTransmitPacket(const XMLDocument *pDoc)
     m_ipv4Ihl = 5;
     m_udpHeaderOffsetBits = kUnsetOffset;
     m_udpLengthOffsetBits = kUnsetOffset;
+    m_udpChecksumOffsetBits = kUnsetOffset;
     memset(m_packet, 0, sizeof(m_packet));
 
     std::cout << "Parsing transmit config " << m_name << std::endl;
@@ -823,6 +902,8 @@ int PktTransmitCfg::LoadFile(const std::string &filePath)
     const XMLError xmlResult = doc.LoadFile(filePath.c_str());
     if (xmlResult != XML_SUCCESS)
     {
+        std::cerr << "ERROR: failed to parse XML config " << filePath
+                  << std::endl;
         doc.PrintError();
         return -1;
     }
@@ -848,6 +929,7 @@ void PktTransmitCfg::Clear(void)
     m_ipv4Ihl = 5;
     m_udpHeaderOffsetBits = kUnsetOffset;
     m_udpLengthOffsetBits = kUnsetOffset;
+    m_udpChecksumOffsetBits = kUnsetOffset;
     memset(m_packet, 0, sizeof(m_packet));
 }
 

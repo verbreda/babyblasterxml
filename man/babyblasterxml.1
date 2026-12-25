@@ -41,7 +41,10 @@ attribute, an optional
 .B period
 pacing interval in microseconds, and an optional
 .B threads
-worker count. Both values are validated when the configuration is loaded.
+worker count. Both values are validated when the configuration is loaded. The
+.B <transmit>
+element must be the only root element; any XML parse error or malformed field
+is reported on standard error and causes a non-zero exit.
 .PP
 Each
 .B <field>
@@ -69,12 +72,14 @@ addresses require 32 bits, and IPv6 addresses require 128 bits.
 The field names
 .BR ipv4.total-length ,
 .BR ipv4.header-checksum ,
+.BR udp.length ,
 and
-.B udp.length
+.B udp.checksum
 are calculated automatically when their value is omitted. The IPv4 checksum
 uses the configured
 .B ipv4.ihl
-value, so IPv4 options are supported.
+value, so IPv4 options are supported. The UDP checksum is computed over the
+IPv4 pseudo-header and the UDP datagram; IPv6 is not supported.
 .SH FILES
 .TP
 .I /usr/share/babyblasterxml/examples/tx_udp.xml

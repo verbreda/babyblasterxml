@@ -14,7 +14,8 @@ Full documentation is available in the [GitHub Wiki](https://github.com/verbreda
 - XML packet definitions with bit-level field placement.
 - Field types for signed/unsigned integers, MAC addresses, IPv4 addresses,
   IPv6 addresses, and hex byte arrays.
-- Automatic IPv4 total length, IPv4 header checksum, and UDP length calculation.
+- Automatic IPv4 total length, IPv4 header checksum, UDP length, and IPv4 UDP
+  checksum calculation.
 - Strict validation of packet size, field width, addresses, and numeric values.
 - Packet buffer limited to `ETH_MAX_PKT_LEN_B` (2000 bytes); oversized or
   malformed configurations are rejected instead of overflowing memory.
@@ -80,7 +81,8 @@ internal buffer are reported as errors with a non-zero exit status.
 ### Packet configuration
 
 A transmit configuration contains one `<transmit>` element and one or more
-`<field>` elements:
+`<field>` elements. The `<transmit>` element must be the only root element;
+any XML parse error or malformed field is reported and causes a non-zero exit:
 
 ```xml
 <transmit name="tx_udp" period="1000000" threads="1">
@@ -112,7 +114,7 @@ A transmit configuration contains one `<transmit>` element and one or more
     <field name="udp.src-port" type="unsigned" lengthBytes="2" value="1234" />
     <field name="udp.dst-port" type="unsigned" lengthBytes="2" value="1234" />
     <field name="udp.length" type="unsigned" lengthBytes="2" />
-    <field name="udp.checksum" type="unsigned" lengthBytes="2" value="0x0000" />
+    <field name="udp.checksum" type="unsigned" lengthBytes="2" />
     <field name="udp.payload" type="bytearray" format="hex">
         00 01 02 03 04 05 06 07 08 09 0A 0B 0C 0D 0E 0F
     </field>
@@ -123,6 +125,13 @@ Field lengths may be specified with `lengthBits` or `lengthBytes`. Byte arrays
 may also derive their length from the value. `period` is the transmit pacing
 interval in microseconds and `threads` is the number of transmit workers; both
 are validated when the configuration is loaded.
+
+The fields `ipv4.total-length`, `ipv4.header-checksum`, `udp.length`, and
+`udp.checksum` are computed automatically when their `value` is omitted. The
+IPv4 header checksum uses the configured `ipv4.ihl`, so IPv4 options are
+supported. The UDP checksum is generated over the IPv4 pseudo-header plus the
+UDP datagram (IPv6 is not supported); when a `value` is present it is used
+as-is.
 
 IPv6 fields use `type="ipv6-address"` with `lengthBytes="16"`. Integer fields
 support 1 to 32 bits; MAC addresses require 48 bits, IPv4 addresses require 32

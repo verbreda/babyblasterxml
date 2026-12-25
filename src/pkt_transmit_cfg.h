@@ -54,6 +54,7 @@ class PktTransmitCfg
 
     uint32_t m_udpHeaderOffsetBits = kUnsetOffset;
     uint32_t m_udpLengthOffsetBits = kUnsetOffset;
+    uint32_t m_udpChecksumOffsetBits = kUnsetOffset;
 
     int AddFieldElementToBuffer(const XMLElement *pFieldNode);
     int GetFieldLength(const XMLElement *pFieldNode);

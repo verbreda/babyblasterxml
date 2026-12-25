@@ -5,98 +5,44 @@ Review date: 2026-12-20
 Scope: src/*.cpp, src/*.h (excluding vendored tinyxml2), CMakeLists.txt,
 scripts/, README.md, INSTALL, and .gitlab-ci.yml.
 
-Completed in the cleanup pass
------------------------------
-
-- [x] Removed the unused legacy PortPCAP and PortList wrappers
-      (src/port.h/.cpp and src/port_list.h/.cpp). Interface discovery and
-      packet I/O now belong to pcap_iface_mgr; `--list-interfaces` calls
-      `discover_interfaces()` directly.
-- [x] Renamed the project, binary, install path, configuration directory,
-      workspace file, package metadata, CI target, and documentation from the
-      old template names to babyblasterxml. Packet examples now live in
-      examples/ and install to /usr/share/babyblasterxml/examples.
-- [x] Removed the old generated-help build dependency. `--help` now uses a
-      built-in summary and the full documentation is installed as
-      /usr/share/man/man1/babyblasterxml.1.
-- [x] Bounded every write into PktTransmitCfg::m_packet and rejected packets
-      larger than ETH_MAX_PKT_LEN_B before writing.
-- [x] Replaced the truncated IPv6 parser/formatter with inet_pton/inet_ntop.
-- [x] Replaced loose IPv4/MAC sscanf parsing with strict, atomic parsers that
-      reject trailing junk and out-of-range components.
-- [x] Validated field widths, requiring 1..32-bit integers, 48-bit MACs,
-      32-bit IPv4 addresses, 128-bit IPv6 addresses, and byte-aligned hex
-      arrays of the declared length.
-- [x] Removed undefined signed shifts and integer truncation in bit-field
-      construction.
-- [x] Made byte-array loading reject short, long, odd-length, and malformed
-      values instead of throwing or reading out of bounds.
-- [x] Added IPv6 field support and the missing IPv6 format/type mappings.
-- [x] Rejected unknown and unsupported field types instead of silently
-      dropping them.
-- [x] Initialized all PktTransmitCfg members, made Clear() complete, and
-      validated period/threads/name/root-element requirements.
-- [x] Made main() report load failures and return a non-zero exit status.
-- [x] Computed IPv4 total length and checksum from recorded offsets and the
-      declared IHL instead of assuming a fixed 20-byte header layout.
-- [x] Fixed the postinst capability path and removed sudo.
-- [x] Restored release optimization flags and target-scoped warning options.
-- [x] Updated README.md, INSTALL, package.json, prompt text, CI, and the VS Code
-      launch configuration.
-- [x] Added CTest coverage for address parsing, IPv6 packet fields,
-      checksum validation, the example packet, and rejected configurations.
-- [x] Added GitHub Actions build/test and tagged-release workflows, and made
-      the GitLab build job run CTest.
-- [x] Added ARP request, gratuitous ARP, ICMP echo request, and raw L2
-      examples with regression tests for each frame.
-- [x] Added Dependabot action updates, security policy, CODEOWNERS, issue/PR
-      templates, concurrency limits, job timeouts, SHA-pinned actions, and
-      tag/version-aware releases.
-
 Remaining improvements
 ----------------------
 
 Correctness and packet building
-- [ ] Add an explicit UDP checksum implementation. IPv4 currently emits a zero
-      UDP checksum (legal for IPv4) and IPv6 has no checksum support.
-      File: src/pkt_transmit_cfg.cpp.
-- [ ] Decide whether IPv4/IPv6 addresses and MAC values should be zeroed on a
-      failed parse or retain their previous value. The parsers now leave the
-      object unchanged on failure; document that contract.
-- [ ] Remove or document the IPv4/IPv6 ToUint32()/FromUint32() helpers, which
+- [ ] 1. Remove or document the IPv4/IPv6 ToUint32()/FromUint32() helpers, which
       only touch part of an IPv6 address and can be misleading.
-- [ ] Reconsider the magic field-name handling ("ipv4.*", "udp.*") in
+- [ ] 2. Reconsider the magic field-name handling ("ipv4.*", "udp.*") in
       AddFieldElementToBuffer(). A declarative section/offset model would make
       checksum and derived-length handling less coupled to field names.
-- [ ] Validate that automatic fields are not duplicated and that a
+- [ ] 3. Validate that automatic fields are not duplicated and that a
       "ipv4.version" field exists whenever checksum/total-length computation is
       requested.
-- [ ] Audit `ordered_hash_map` (currently unused): insert() can duplicate keys
+- [ ] 4. Audit `ordered_hash_map` (currently unused): insert() can duplicate keys
       in the ordered list, remove() needs <algorithm>, and inheriting from
       std::unordered_map with an overloaded operator[](size_t) is fragile.
       File: src/orderedhashmap.h.
-- [ ] Replace MAX/MIN macros with constexpr helpers and avoid double evaluation.
+- [ ] 5. Replace MAX/MIN macros with constexpr helpers and avoid double evaluation.
       File: src/common.h.
-- [ ] Save/restore stream formatting in HexDump(), which currently leaves the
+- [ ] 6. Save/restore stream formatting in HexDump(), which currently leaves the
       caller's stream in hex mode. File: src/common.cpp.
 
 Tests and automation
-- [ ] Expand the CTest suite with every field type, additional malformed XML
+- [ ] 7. Expand the CTest suite with every field type, additional malformed XML
       cases, automatic total-length/UDP-length edge cases, and packet capacity
       boundaries.
-- [ ] Add a fuzz harness for XML packet configurations and packet byte output.
-- [ ] Add AddressSanitizer/UBSan and ThreadSanitizer CI jobs. The critical
+- [ ] 8. Add a fuzz harness for XML packet configurations and packet byte output.
+- [ ] 9. Add AddressSanitizer/UBSan and ThreadSanitizer CI jobs. The critical
       overflow paths were exercised manually but are not regression-tested.
-- [ ] Decide whether the byte-array value should accept an optional "0x" prefix
+- [ ] 10. Decide whether the byte-array value should accept an optional "0x" prefix
       or reject it explicitly; non-hex characters are currently stripped.
 
 Build, packaging, and documentation
-- [ ] Decide whether install(CODE) and CPACK_DEBIAN_PACKAGE_CONTROL_EXTRA should
+- [ ] 11. Decide whether install(CODE) and CPACK_DEBIAN_PACKAGE_CONTROL_EXTRA should
       both run scripts/postinst or whether packaging should own that step.
-- [ ] Add CLI transmit/capture commands using pcap_iface_mgr. Interface
+- [ ] 12. Add CLI transmit/capture commands using pcap_iface_mgr. Interface
       discovery already calls discover_interfaces() directly; the current
       binary only builds/prints packets and lists interfaces.
-- [ ] Keep the vendored tinyxml2 copy (9.0.0) updated or consume a maintained
+- [ ] 13. Keep the vendored tinyxml2 copy (9.0.0) updated or consume a maintained
       system package.
-- [ ] Add install/export metadata for the executable and package documentation;
+- [ ] 14. Add install/export metadata for the executable and package documentation;
       document the full .deb workflow.

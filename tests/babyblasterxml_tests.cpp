@@ -108,6 +108,21 @@ void TestExamplePacket()
     Check(packet[42] == 0x00 && packet[43] == 0x28,
         "example UDP length is 40");
 
+    // The UDP checksum field is generated because the example omits its value.
+    // Verify the pseudo-header plus UDP datagram sums to zero.
+    uint8_t pseudo[12];
+    std::memcpy(pseudo, packet + 30, 4);     // IPv4 source address
+    std::memcpy(pseudo + 4, packet + 34, 4); // IPv4 destination address
+    pseudo[8] = 0;
+    pseudo[9] = 17; // UDP
+    pseudo[10] = 0x00;
+    pseudo[11] = 0x28; // UDP length 40
+    uint8_t udpSegment[40];
+    std::memcpy(udpSegment, packet + 38, sizeof(udpSegment));
+    const uint16_t partial = checksum16(0, pseudo, sizeof(pseudo));
+    Check(checksum16(partial, udpSegment, sizeof(udpSegment)) == 0,
+        "example UDP checksum verifies");
+
     uint8_t header[20];
     std::memcpy(header, packet + 18, sizeof(header));
     Check(checksum16(0, header, sizeof(header)) == 0,
@@ -280,6 +295,22 @@ void TestRejectedConfigs()
         <transmit name="two"><field name="b" type="bytearray" lengthBytes="1"
             value="00"/></transmit>
     )", cfg), "multiple transmit elements are rejected");
+    Check(!BuildFromXml(R"(
+        <extra/><transmit name="leading"><field name="data" type="bytearray"
+            lengthBytes="1" value="00"/></transmit>
+    )", cfg), "leading top-level element is rejected");
+    Check(!BuildFromXml(R"(
+        <transmit name="trailing"><field name="data" type="bytearray"
+            lengthBytes="1" value="00"/></transmit><extra/>
+    )", cfg), "trailing top-level element is rejected");
+    Check(!BuildFromXml(R"(
+        <transmit name="malformed"><field name="data" type="bytearray"
+            lengthBytes="1" value="00"/>
+    )", cfg), "malformed XML is rejected");
+    Check(!BuildFromXml(R"(
+        <transmit name="missing-value"><field name="data" type="bytearray"
+            lengthBytes="1"/></transmit>
+    )", cfg), "field without a value is rejected");
 }
 } // namespace
 
