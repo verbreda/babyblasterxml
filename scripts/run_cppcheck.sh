@@ -15,6 +15,7 @@ cppcheck src \
     -I/usr/include/linux \
     --relative-paths=${ROOT_PATH} \
     -DVERSION=1.0 \
+    -D__linux__ \
     -q \
     --check-level=exhaustive \
     --enable=style,performance,warning,portability,missingInclude \

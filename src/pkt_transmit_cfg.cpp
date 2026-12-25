@@ -748,12 +748,6 @@ int PktTransmitCfg::FinalizeDerivedFields(void)
         }
 
         const uint32_t udpLengthBytes = packetLengthBytes - udpStartBytes;
-        if ((udpLengthBytes < 8) || (udpLengthBytes > UINT16_MAX))
-        {
-            std::cerr << "ERROR: invalid UDP length for udp.checksum"
-                      << std::endl;
-            return 1;
-        }
 
         uint8_t pseudoHeader[12];
         memcpy(&pseudoHeader[0], &m_packet[ipv4HeaderStartBytes + 12], 4);
