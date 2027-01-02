@@ -120,7 +120,7 @@ jobs:
 
       - name: Run fuzzer over the seed corpus
         run: |
-          mkdir -p /tmp/fuzz-corpus
+          mkdir -p /tmp/fuzz-corpus /tmp/fuzz-artifacts
           cp tests/fuzz_corpus/*.xml /tmp/fuzz-corpus/
           ./build/fuzz/fuzz_packet_builder /tmp/fuzz-corpus \
             -runs=100000 -max_len=8192 -timeout=25 \

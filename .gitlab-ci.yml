@@ -55,7 +55,7 @@ fuzz-job:        # libFuzzer packet-builder harness; needs Clang on the runner.
     - cd build/fuzz
     - CC=clang CXX=clang++ cmake -DCMAKE_BUILD_TYPE=Debug -DBABYBLARTHOR_BUILD_FUZZERS=ON ../..
     - cmake --build . --target fuzz_packet_builder --parallel 2
-    - mkdir -p /tmp/fuzz-corpus
+    - mkdir -p /tmp/fuzz-corpus /tmp/fuzz-artifacts
     - cp ../../tests/fuzz_corpus/*.xml /tmp/fuzz-corpus/
     - ./fuzz_packet_builder /tmp/fuzz-corpus -runs=50000 -max_len=8192 -timeout=25 -artifact_prefix=/tmp/fuzz-artifacts/
 
