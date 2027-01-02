@@ -80,9 +80,18 @@ typedef enum Status_e
     ((b0 << 0) | (b1 << 1) | (b2 << 2) | (b3 << 3) | (b4 << 4) | (b5 << 5) | \
         (b6 << 6) | (b7 << 7))
 
-#define MAX(a, b) ((a) > (b) ? (a) : (b))
+// Evaluate each argument exactly once (unlike function-like macros).
+template <typename T>
+constexpr T Max(const T &a, const T &b)
+{
+    return (a > b) ? a : b;
+}
 
-#define MIN(a, b) ((a) < (b) ? (a) : (b))
+template <typename T>
+constexpr T Min(const T &a, const T &b)
+{
+    return (a < b) ? a : b;
+}
 
 uint64_t getTimeUS();
 
@@ -109,6 +118,11 @@ std::ostream &HexDump(const uint8_t *pPtr, uint32_t lenBytes, std::ostream &os);
 std::ostream &HexLine(const uint8_t *pPtr, uint32_t lenBytes, std::ostream &os);
 
 void strRemoveNonHex(std::string &str);
+
+// Removes an optional leading "0x"/"0X" prefix (ignoring leading whitespace).
+// Call this before strRemoveNonHex() so a hex value may be written either as
+// "AABB" or "0xAABB" without the prefix breaking up the nibble pairs.
+void strRemoveHexPrefix(std::string &str);
 
 bool ends_with(std::string_view str, std::string_view suffix);
 

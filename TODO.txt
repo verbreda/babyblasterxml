@@ -9,40 +9,44 @@ Remaining improvements
 ----------------------
 
 Correctness and packet building
-- [ ] 1. Remove or document the IPv4/IPv6 ToUint32()/FromUint32() helpers, which
-      only touch part of an IPv6 address and can be misleading.
-- [ ] 2. Reconsider the magic field-name handling ("ipv4.*", "udp.*") in
-      AddFieldElementToBuffer(). A declarative section/offset model would make
-      checksum and derived-length handling less coupled to field names.
-- [ ] 3. Validate that automatic fields are not duplicated and that a
-      "ipv4.version" field exists whenever checksum/total-length computation is
-      requested.
-- [ ] 4. Audit `ordered_hash_map` (currently unused): insert() can duplicate keys
-      in the ordered list, remove() needs <algorithm>, and inheriting from
-      std::unordered_map with an overloaded operator[](size_t) is fragile.
-      File: src/orderedhashmap.h.
-- [ ] 5. Replace MAX/MIN macros with constexpr helpers and avoid double evaluation.
-      File: src/common.h.
-- [ ] 6. Save/restore stream formatting in HexDump(), which currently leaves the
-      caller's stream in hex mode. File: src/common.cpp.
+- [x] 1. Removed the unused IPv4/IPv6 ToUint32()/FromUint32() helpers and
+      uint32_t assignment operators (the IPv6 versions only touched the first
+      4 of 16 bytes).
+- [x] 2. Replaced magic field-name handling with declarative section/role tables
+      (kSections, kFieldDescriptors, kRoleNames) driving a single generic
+      derived-field pass; explicit section/role XML attributes are supported
+      and legacy field names remain compatible.
+- [x] 3. Added duplicate detection for protocol-role fields and require
+      "ipv4.version" whenever IPv4 total-length, IPv4 header checksum, or UDP
+      checksum is computed.
+- [x] 4. Removed the unused src/orderedhashmap.h (`ordered_hash_map`); auditing
+      its insert(), remove(), and operator[](size_t) issues is no longer needed.
+- [x] 5. Replaced MAX/MIN macros with constexpr Max()/Min() helpers that evaluate
+      each argument once. File: src/common.h.
+- [x] 6. HexDump() now saves and restores stream flags and fill character.
+      File: src/common.cpp.
 
 Tests and automation
-- [ ] 7. Expand the CTest suite with every field type, additional malformed XML
-      cases, automatic total-length/UDP-length edge cases, and packet capacity
-      boundaries.
-- [ ] 8. Add a fuzz harness for XML packet configurations and packet byte output.
-- [ ] 9. Add AddressSanitizer/UBSan and ThreadSanitizer CI jobs. The critical
-      overflow paths were exercised manually but are not regression-tested.
-- [ ] 10. Decide whether the byte-array value should accept an optional "0x" prefix
-      or reject it explicitly; non-hex characters are currently stripped.
+- [x] 7. Expanded the CTest suite with every field type, malformed XML cases,
+      automatic total-length/UDP-length/checksum edge cases, CLI error checks,
+      and packet capacity boundaries.
+- [x] 8. Added a libFuzzer harness (tests/fuzz_packet_builder.cpp) with a seed
+      corpus (tests/fuzz_corpus/), the BABYBLARTHOR_BUILD_FUZZERS CMake option,
+      a standalone smoke driver, and CI jobs. Input size is bounded and builder
+      diagnostics are swallowed while fuzzing.
+- [x] 9. Added AddressSanitizer/UBSan and ThreadSanitizer jobs to GitHub Actions
+      and GitLab CI.
+- [x] 10. Byte-array values now accept an optional leading "0x"/"0X" prefix
+      (strRemoveHexPrefix() in src/common.cpp) before non-hex characters are
+      stripped; a bare or odd "0x" prefix is still rejected.
 
 Build, packaging, and documentation
-- [ ] 11. Decide whether install(CODE) and CPACK_DEBIAN_PACKAGE_CONTROL_EXTRA should
-      both run scripts/postinst or whether packaging should own that step.
-- [ ] 12. Add CLI transmit/capture commands using pcap_iface_mgr. Interface
-      discovery already calls discover_interfaces() directly; the current
-      binary only builds/prints packets and lists interfaces.
-- [ ] 13. Keep the vendored tinyxml2 copy (9.0.0) updated or consume a maintained
-      system package.
-- [ ] 14. Add install/export metadata for the executable and package documentation;
-      document the full .deb workflow.
+- [x] 11. Packaging owns scripts/postinst via CPACK_DEBIAN_PACKAGE_CONTROL_EXTRA;
+      cmake --install does not set capabilities (opt-in `setcap` target instead).
+- [x] 12. Added transmit CLI `<interface> <tx_config> [--duration <sec>]
+      [--count <packets>]` (transmission is assumed unless --list-interfaces is
+      given) using pcap_iface_mgr::InterfaceManager.
+- [x] 13. Kept the vendored tinyxml2 copy (9.0.0) as-is; it stays maintained
+      in-tree and no system package is consumed.
+- [x] 14. Added CMake install/export metadata, full CPack Debian metadata, and
+      documented the .deb build/inspect/install workflow in README.md and INSTALL.

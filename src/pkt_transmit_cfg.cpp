@@ -22,9 +22,15 @@
  * SOFTWARE.
  ******************************************************************************/
 
+#include <algorithm>
+#include <array>
 #include <cstring>
 #include <iostream>
+#include <iterator>
 #include <string>
+#include <string_view>
+#include <tuple>
+#include <utility>
 
 #include "checksum16.h"
 #include "pkt_data_value.h"
@@ -36,6 +42,297 @@ using namespace tinyxml2;
 namespace
 {
 constexpr uint32_t kPacketCapacityBits = ETH_MAX_PKT_LEN_B * 8;
+
+// Declarative section/role model for derived protocol fields. Legacy XML
+// configs using "ipv4.*"/"udp.*" field names are resolved through
+// kFieldDescriptors; configs can also assign roles explicitly with the
+// "section" and "role" attributes on a <field> element.
+enum class SectionId
+{
+    Ipv4,
+    Udp,
+    Count
+};
+
+enum class FieldRole
+{
+    Ipv4Version,
+    Ipv4Ihl,
+    Ipv4HeaderChecksum,
+    Ipv4TotalLength,
+    UdpHeader,
+    UdpLength,
+    UdpChecksum,
+    Count
+};
+
+enum class SpanKind
+{
+    RestOfPacket,
+    IhlHeader
+};
+
+enum class DerivedKind
+{
+    None,
+    Length,
+    Ipv4HeaderChecksum,
+    UdpChecksum
+};
+
+struct FieldDescriptor
+{
+    const char *name;
+    SectionId section;
+    FieldRole role;
+};
+
+struct DerivedSpec
+{
+    FieldRole role;
+    DerivedKind kind;
+    SpanKind span;
+    uint32_t minSpanBytes;
+    uint32_t maxSpanBytes;   // 0 means no protocol-specific upper bound
+    SectionId pseudoSection; // Count = no IP pseudo-header
+    uint8_t pseudoProtocol;  // IP protocol number in the pseudo-header
+};
+
+struct SectionSpec
+{
+    const char *name;
+    FieldRole anchorRole;
+    uint32_t srcAddrOffsetBytes;
+    uint32_t dstAddrOffsetBytes;
+    std::array<DerivedSpec, 2> derived;
+};
+
+constexpr FieldDescriptor kFieldDescriptors[] = {
+    {"ipv4.version", SectionId::Ipv4, FieldRole::Ipv4Version},
+    {"ipv4.ihl", SectionId::Ipv4, FieldRole::Ipv4Ihl},
+    {"ipv4.header-checksum", SectionId::Ipv4, FieldRole::Ipv4HeaderChecksum},
+    {"ipv4.total-length", SectionId::Ipv4, FieldRole::Ipv4TotalLength},
+    {"udp.src-port", SectionId::Udp, FieldRole::UdpHeader},
+    {"udp.length", SectionId::Udp, FieldRole::UdpLength},
+    {"udp.checksum", SectionId::Udp, FieldRole::UdpChecksum},
+};
+
+constexpr std::pair<const char *, FieldRole> kRoleNames[] = {
+    {"version", FieldRole::Ipv4Version},
+    {"ihl", FieldRole::Ipv4Ihl},
+    {"header-checksum", FieldRole::Ipv4HeaderChecksum},
+    {"total-length", FieldRole::Ipv4TotalLength},
+    {"header", FieldRole::UdpHeader},
+    {"length", FieldRole::UdpLength},
+    {"checksum", FieldRole::UdpChecksum},
+};
+
+constexpr SectionSpec kSections[] = {
+    {
+        "ipv4",
+        FieldRole::Ipv4Version,
+        12,
+        16,
+        {{
+            {FieldRole::Ipv4TotalLength, DerivedKind::Length,
+                SpanKind::RestOfPacket, 20, UINT16_MAX,
+                SectionId::Count, 0},
+            {FieldRole::Ipv4HeaderChecksum, DerivedKind::Ipv4HeaderChecksum,
+                SpanKind::IhlHeader, 20, 60,
+                SectionId::Count, 0},
+        }},
+    },
+    {
+        "udp",
+        FieldRole::UdpHeader,
+        0,
+        0,
+        {{
+            {FieldRole::UdpLength, DerivedKind::Length,
+                SpanKind::RestOfPacket, 8, UINT16_MAX,
+                SectionId::Count, 0},
+            {FieldRole::UdpChecksum, DerivedKind::UdpChecksum,
+                SpanKind::RestOfPacket, 8, UINT16_MAX,
+                SectionId::Ipv4, 17},
+        }},
+    },
+};
+
+constexpr size_t kSectionCount = std::size(kSections);
+constexpr size_t kDerivedFieldCount = kSections[0].derived.size();
+
+static_assert(std::size(kFieldDescriptors) ==
+    static_cast<size_t>(FieldRole::Count));
+static_assert(std::size(kRoleNames) == static_cast<size_t>(FieldRole::Count));
+
+constexpr SectionId SectionFromName(std::string_view name)
+{
+    const auto it = std::find_if(std::begin(kSections), std::end(kSections),
+        [name](const SectionSpec &section) { return name == section.name; });
+    return (it == std::end(kSections))
+        ? SectionId::Count
+        : static_cast<SectionId>(it - std::begin(kSections));
+}
+
+constexpr FieldRole FieldRoleFromName(std::string_view name)
+{
+    const auto it = std::find_if(std::begin(kRoleNames), std::end(kRoleNames),
+        [name](const std::pair<const char *, FieldRole> &entry) {
+            return name == entry.first;
+        });
+    return (it == std::end(kRoleNames)) ? FieldRole::Count : it->second;
+}
+
+constexpr const char *RoleName(FieldRole role)
+{
+    const auto it = std::find_if(std::begin(kRoleNames), std::end(kRoleNames),
+        [role](const std::pair<const char *, FieldRole> &entry) {
+            return entry.second == role;
+        });
+    return (it == std::end(kRoleNames)) ? "unknown" : it->first;
+}
+
+constexpr SectionId SectionForRole(FieldRole role)
+{
+    const auto it = std::find_if(std::begin(kFieldDescriptors),
+        std::end(kFieldDescriptors),
+        [role](const FieldDescriptor &descriptor) {
+            return descriptor.role == role;
+        });
+    return (it == std::end(kFieldDescriptors)) ? SectionId::Count
+                                               : it->section;
+}
+
+constexpr const FieldDescriptor *FindFieldDescriptor(std::string_view fieldName)
+{
+    const auto it = std::find_if(std::begin(kFieldDescriptors),
+        std::end(kFieldDescriptors),
+        [fieldName](const FieldDescriptor &descriptor) {
+            return fieldName == descriptor.name;
+        });
+    return (it == std::end(kFieldDescriptors)) ? nullptr : &*it;
+}
+
+struct DerivedLookup
+{
+    SectionId section = SectionId::Count;
+    size_t index = 0;
+    const DerivedSpec *spec = nullptr;
+};
+
+DerivedLookup FindDerivedSpec(FieldRole role)
+{
+    for (size_t s = 0; s < kSectionCount; ++s)
+    {
+        for (size_t d = 0; d < kDerivedFieldCount; ++d)
+        {
+            if (kSections[s].derived[d].role == role)
+            {
+                return {static_cast<SectionId>(s), d, &kSections[s].derived[d]};
+            }
+        }
+    }
+    return {};
+}
+
+consteval bool ValidateSectionTables()
+{
+    for (size_t s = 0; s < kSectionCount; ++s)
+    {
+        if (SectionFromName(kSections[s].name) != static_cast<SectionId>(s))
+        {
+            return false;
+        }
+        for (size_t d = 0; d < kDerivedFieldCount; ++d)
+        {
+            const DerivedSpec &spec = kSections[s].derived[d];
+            if ((spec.kind == DerivedKind::None) ||
+                (SectionForRole(spec.role) != static_cast<SectionId>(s)) ||
+                ((spec.maxSpanBytes != 0) &&
+                    (spec.maxSpanBytes < spec.minSpanBytes)) ||
+                ((spec.pseudoSection != SectionId::Count) &&
+                    ((spec.pseudoSection >= SectionId::Count) ||
+                        (spec.pseudoProtocol == 0))))
+            {
+                return false;
+            }
+        }
+    }
+    return std::all_of(std::begin(kFieldDescriptors),
+        std::end(kFieldDescriptors),
+        [](const FieldDescriptor &descriptor) {
+            return (descriptor.role != FieldRole::Count) &&
+                (descriptor.role < FieldRole::Count) &&
+                (descriptor.section < SectionId::Count) &&
+                (SectionForRole(descriptor.role) == descriptor.section);
+        });
+}
+
+static_assert(ValidateSectionTables());
+
+struct ResolvedField
+{
+    SectionId section = SectionId::Count;
+    FieldRole role = FieldRole::Count;
+};
+
+bool ResolveField(const XMLElement *field,
+    const std::string &fieldName,
+    ResolvedField &out,
+    std::string &error)
+{
+    const char *sectionAttr = field->Attribute("section");
+    SectionId attrSection = SectionId::Count;
+    if (sectionAttr != nullptr)
+    {
+        attrSection = SectionFromName(sectionAttr);
+        if (attrSection == SectionId::Count)
+        {
+            error = "unknown section " + std::string(sectionAttr);
+            return false;
+        }
+    }
+
+    const char *roleAttr = field->Attribute("role");
+    if (roleAttr != nullptr)
+    {
+        const FieldRole role = FieldRoleFromName(roleAttr);
+        if (role == FieldRole::Count)
+        {
+            error = "unknown role " + std::string(roleAttr);
+            return false;
+        }
+        const SectionId roleSection = SectionForRole(role);
+        if ((attrSection != SectionId::Count) && (attrSection != roleSection))
+        {
+            error = std::string("role ") + roleAttr +
+                " does not belong to section " + sectionAttr;
+            return false;
+        }
+        out.section = roleSection;
+        out.role = role;
+        return true;
+    }
+
+    const FieldDescriptor *descriptor = FindFieldDescriptor(fieldName);
+    if (descriptor != nullptr)
+    {
+        if ((attrSection != SectionId::Count) &&
+            (attrSection != descriptor->section))
+        {
+            error = "field " + fieldName +
+                " does not belong to section " + sectionAttr;
+            return false;
+        }
+        out.section = descriptor->section;
+        out.role = descriptor->role;
+    }
+    else
+    {
+        out.section = attrSection;
+    }
+    return true;
+}
 
 bool ParseUnsigned32(const std::string &text, uint32_t &value)
 {
@@ -69,6 +366,30 @@ DataFormat_t GetFieldFormat(const XMLElement *field, DataType_t type)
         return DataTypeDefaultFormat(type);
     }
     return DataFormatFromString(format);
+}
+
+bool ParseUnsigned64(const std::string &text, uint64_t &value)
+{
+    if (text.empty() || (text.front() == '-'))
+    {
+        return false;
+    }
+
+    try
+    {
+        size_t consumed = 0;
+        const unsigned long long parsed = std::stoull(text, &consumed, 0);
+        if (consumed != text.size())
+        {
+            return false;
+        }
+        value = static_cast<uint64_t>(parsed);
+        return true;
+    }
+    catch (const std::exception &)
+    {
+        return false;
+    }
 }
 
 bool ParseSigned64(const std::string &text, int64_t &value)
@@ -224,6 +545,7 @@ int PktTransmitCfg::GetFieldLength(const XMLElement *pFieldNode)
     }
 
     std::string strValue(nodeValue);
+    strRemoveHexPrefix(strValue);
     strRemoveNonHex(strValue);
     if (strValue.empty() || ((strValue.size() % 2) != 0))
     {
@@ -253,6 +575,27 @@ int PktTransmitCfg::AddFieldElementToBuffer(const XMLElement *pFieldNode)
     }
 
     const std::string fieldName(nodeName);
+    ResolvedField resolved;
+    std::string resolveError;
+    if (!ResolveField(pFieldNode, fieldName, resolved, resolveError))
+    {
+        std::cerr << "ERROR: field " << fieldName << " " << resolveError
+                  << std::endl;
+        return 1;
+    }
+
+    const FieldRole fieldRole = resolved.role;
+    const DerivedLookup derived = FindDerivedSpec(fieldRole);
+    if (fieldRole != FieldRole::Count)
+    {
+        const auto roleIndex = static_cast<size_t>(fieldRole);
+        if (m_seenFieldRoles.test(roleIndex))
+        {
+            std::cerr << "ERROR: duplicate field " << fieldName << std::endl;
+            return 1;
+        }
+        m_seenFieldRoles.set(roleIndex);
+    }
 
     const char *nodeType = pFieldNode->Attribute("type");
     if (!nodeType)
@@ -286,33 +629,25 @@ int PktTransmitCfg::AddFieldElementToBuffer(const XMLElement *pFieldNode)
     }
 
     std::string strValue;
-    bool autoTotalLength = false;
-    bool autoUdpLength = false;
-    bool autoUdpChecksum = false;
+    bool autoDerived = false;
 
     if (!nodeValue)
     {
-        if (fieldName == "ipv4.total-length")
+        const DerivedKind kind = (derived.spec != nullptr)
+            ? derived.spec->kind
+            : DerivedKind::None;
+        switch (kind)
         {
+        case DerivedKind::Length:
+        case DerivedKind::UdpChecksum:
             strValue = "0";
-            autoTotalLength = true;
-        }
-        else if (fieldName == "udp.length")
-        {
+            autoDerived = true;
+            break;
+        case DerivedKind::Ipv4HeaderChecksum:
+            // Kept for compatibility with configs that provide value="0".
             strValue = "0";
-            autoUdpLength = true;
-        }
-        else if (fieldName == "udp.checksum")
-        {
-            strValue = "0";
-            autoUdpChecksum = true;
-        }
-        else if (fieldName == "ipv4.header-checksum")
-        {
-            strValue = "0";
-        }
-        else
-        {
+            break;
+        default:
             std::cerr << "ERROR: field " << fieldName
                       << " is missing a value attribute" << std::endl;
             return 1;
@@ -341,20 +676,22 @@ int PktTransmitCfg::AddFieldElementToBuffer(const XMLElement *pFieldNode)
     const uint32_t fieldStartBits = m_packetLengthBits;
     const uint32_t fieldStartBytes = fieldStartBits / 8;
 
-    if ((autoTotalLength || autoUdpLength || autoUdpChecksum ||
-            (fieldName == "ipv4.header-checksum")) &&
-        (lengthBits != 16))
+    if ((derived.spec != nullptr) && (lengthBits != 16))
     {
         std::cerr << "ERROR: field " << fieldName
                   << " must be 16 bits wide" << std::endl;
         return 1;
     }
 
-    if (fieldName == "ipv4.version")
+    for (size_t s = 0; s < kSectionCount; ++s)
     {
-        m_ipv4HeaderOffsetBits = fieldStartBits;
+        if (kSections[s].anchorRole == fieldRole)
+        {
+            m_sections[s].anchorOffsetBits = fieldStartBits;
+        }
     }
-    else if (fieldName == "ipv4.ihl")
+
+    if (fieldRole == FieldRole::Ipv4Ihl)
     {
         uint32_t ihl = 0;
         if (ParseUnsigned32(strValue, ihl) && (ihl <= 15))
@@ -362,25 +699,13 @@ int PktTransmitCfg::AddFieldElementToBuffer(const XMLElement *pFieldNode)
             m_ipv4Ihl = ihl;
         }
     }
-    else if (fieldName == "ipv4.header-checksum")
+
+    if ((derived.spec != nullptr) &&
+        (autoDerived ||
+            (derived.spec->kind == DerivedKind::Ipv4HeaderChecksum)))
     {
-        m_ipv4ChecksumOffsetBits = fieldStartBits;
-    }
-    else if (fieldName == "udp.src-port")
-    {
-        m_udpHeaderOffsetBits = fieldStartBits;
-    }
-    else if (autoTotalLength)
-    {
-        m_ipv4TotalLengthOffsetBits = fieldStartBits;
-    }
-    else if (autoUdpLength)
-    {
-        m_udpLengthOffsetBits = fieldStartBits;
-    }
-    else if (autoUdpChecksum)
-    {
-        m_udpChecksumOffsetBits = fieldStartBits;
+        m_sections[static_cast<size_t>(derived.section)]
+            .derivedOffsetBits[derived.index] = fieldStartBits;
     }
 
     std::cout << "Field " << fieldName << " at offset " << fieldStartBits
@@ -566,6 +891,7 @@ int PktTransmitCfg::AddFieldElementToBuffer(const XMLElement *pFieldNode)
         }
 
         std::string hexValue = strValue;
+        strRemoveHexPrefix(hexValue);
         strRemoveNonHex(hexValue);
         if (((hexValue.size() % 2) != 0) ||
             (hexValue.size() / 2 != (lengthBits / 8)))
@@ -661,6 +987,10 @@ int PktTransmitCfg::DeterminePacketLength(const XMLDocument *pDoc)
 
 int PktTransmitCfg::FinalizeDerivedFields(void)
 {
+    static_assert(std::tuple_size_v<decltype(m_sections)> == kSectionCount);
+    static_assert(std::tuple_size_v<decltype(m_sections[0].derivedOffsetBits)> ==
+        kDerivedFieldCount);
+
     if ((m_packetLengthBits % 8) != 0)
     {
         std::cerr << "ERROR: packet is not byte aligned" << std::endl;
@@ -669,138 +999,127 @@ int PktTransmitCfg::FinalizeDerivedFields(void)
 
     const uint32_t packetLengthBytes = m_packetLengthBits / 8;
 
-    const auto writeU16At = [this, packetLengthBytes](uint32_t bitOffset,
-                              uint32_t value) {
-        if (((bitOffset % 8) != 0) || ((bitOffset / 8) + 2 > packetLengthBytes) ||
-            (value > UINT16_MAX))
-        {
-            return false;
-        }
-        WriteU16(m_packet, bitOffset / 8, static_cast<uint16_t>(value));
-        return true;
-    };
-
-    if (m_ipv4TotalLengthOffsetBits != kUnsetOffset)
+    // Any section with a derived field requires its anchor field (for example,
+    // "ipv4.version" for IPv4 length/checksum and "udp.src-port" for UDP).
+    for (size_t s = 0; s < kSectionCount; ++s)
     {
-        if ((m_ipv4HeaderOffsetBits == kUnsetOffset) ||
-            ((m_ipv4HeaderOffsetBits % 8) != 0) ||
-            (m_ipv4HeaderOffsetBits / 8 >= packetLengthBytes))
+        const SectionLayout &layout = m_sections[s];
+        const bool hasDerived = std::any_of(layout.derivedOffsetBits.begin(),
+            layout.derivedOffsetBits.end(),
+            [](uint32_t offset) { return offset != kUnsetOffset; });
+        if (hasDerived && (layout.anchorOffsetBits == kUnsetOffset))
         {
-            std::cerr << "ERROR: cannot compute ipv4.total-length"
+            std::cerr << "ERROR: " << RoleName(kSections[s].anchorRole)
+                      << " field is required for automatic "
+                      << kSections[s].name << " length or checksum computation"
                       << std::endl;
-            return 1;
-        }
-
-        const uint32_t totalLength =
-            packetLengthBytes - (m_ipv4HeaderOffsetBits / 8);
-        if (!writeU16At(m_ipv4TotalLengthOffsetBits, totalLength))
-        {
-            std::cerr << "ERROR: cannot write ipv4.total-length" << std::endl;
             return 1;
         }
     }
 
-    if (m_udpLengthOffsetBits != kUnsetOffset)
+    for (size_t s = 0; s < kSectionCount; ++s)
     {
-        if ((m_udpHeaderOffsetBits == kUnsetOffset) ||
-            ((m_udpHeaderOffsetBits % 8) != 0) ||
-            (m_udpHeaderOffsetBits / 8 >= packetLengthBytes))
+        const SectionSpec &section = kSections[s];
+        const SectionLayout &layout = m_sections[s];
+        const uint32_t anchorBits = layout.anchorOffsetBits;
+
+        for (size_t d = 0; d < kDerivedFieldCount; ++d)
         {
-            std::cerr << "ERROR: cannot compute udp.length" << std::endl;
-            return 1;
+            const uint32_t fieldBits = layout.derivedOffsetBits[d];
+            if (fieldBits == kUnsetOffset)
+            {
+                continue;
+            }
+
+            const DerivedSpec &spec = section.derived[d];
+            if ((anchorBits == kUnsetOffset) ||
+                ((anchorBits % 8) != 0) || ((fieldBits % 8) != 0) ||
+                (anchorBits / 8 >= packetLengthBytes))
+            {
+                std::cerr << "ERROR: cannot compute " << RoleName(spec.role)
+                          << std::endl;
+                return 1;
+            }
+
+            const uint32_t sectionStartBytes = anchorBits / 8;
+            const uint32_t fieldStartBytes = fieldBits / 8;
+            uint32_t spanBytes = 0;
+            switch (spec.span)
+            {
+            case SpanKind::RestOfPacket:
+                spanBytes = packetLengthBytes - sectionStartBytes;
+                break;
+            case SpanKind::IhlHeader:
+                spanBytes = m_ipv4Ihl * 4;
+                break;
+            }
+
+            if ((spanBytes < spec.minSpanBytes) ||
+                ((spec.maxSpanBytes != 0) &&
+                    (spanBytes > spec.maxSpanBytes)) ||
+                (spanBytes > UINT16_MAX) ||
+                (sectionStartBytes + spanBytes > packetLengthBytes) ||
+                (fieldStartBytes < sectionStartBytes) ||
+                (fieldStartBytes + 2 > sectionStartBytes + spanBytes))
+            {
+                std::cerr << "ERROR: invalid " << section.name
+                          << " layout for " << RoleName(spec.role) << std::endl;
+                return 1;
+            }
+
+            if (spec.kind == DerivedKind::Length)
+            {
+                WriteU16(m_packet, fieldStartBytes,
+                    static_cast<uint16_t>(spanBytes));
+                continue;
+            }
+
+            uint16_t partialChecksum = 0;
+            if (spec.pseudoSection != SectionId::Count)
+            {
+                const uint32_t pseudoAnchorBits =
+                    m_sections[static_cast<size_t>(spec.pseudoSection)]
+                        .anchorOffsetBits;
+                const SectionSpec &pseudoSection =
+                    kSections[static_cast<size_t>(spec.pseudoSection)];
+                if ((pseudoAnchorBits == kUnsetOffset) ||
+                    ((pseudoAnchorBits % 8) != 0) ||
+                    (pseudoAnchorBits / 8 + pseudoSection.dstAddrOffsetBytes + 4 >
+                        packetLengthBytes))
+                {
+                    std::cerr << "ERROR: cannot build pseudo-header for "
+                              << RoleName(spec.role) << std::endl;
+                    return 1;
+                }
+
+                const uint32_t pseudoStartBytes = pseudoAnchorBits / 8;
+                uint8_t pseudoHeader[12];
+                memcpy(&pseudoHeader[0],
+                    &m_packet[pseudoStartBytes + pseudoSection.srcAddrOffsetBytes],
+                    4);
+                memcpy(&pseudoHeader[4],
+                    &m_packet[pseudoStartBytes + pseudoSection.dstAddrOffsetBytes],
+                    4);
+                pseudoHeader[8] = 0;
+                pseudoHeader[9] = spec.pseudoProtocol;
+                pseudoHeader[10] = static_cast<uint8_t>(spanBytes >> 8);
+                pseudoHeader[11] = static_cast<uint8_t>(spanBytes & 0xFF);
+                partialChecksum = checksum16(0, pseudoHeader,
+                    sizeof(pseudoHeader));
+            }
+
+            m_packet[fieldStartBytes] = 0;
+            m_packet[fieldStartBytes + 1] = 0;
+            uint16_t checksum = checksum16(partialChecksum,
+                &m_packet[sectionStartBytes], spanBytes);
+
+            // A computed checksum of zero is transmitted as 0xFFFF for UDP.
+            if ((spec.kind == DerivedKind::UdpChecksum) && (checksum == 0))
+            {
+                checksum = 0xFFFF;
+            }
+            WriteU16(m_packet, fieldStartBytes, checksum);
         }
-
-        const uint32_t udpLength =
-            packetLengthBytes - (m_udpHeaderOffsetBits / 8);
-        if (!writeU16At(m_udpLengthOffsetBits, udpLength))
-        {
-            std::cerr << "ERROR: cannot write udp.length" << std::endl;
-            return 1;
-        }
-    }
-
-    if (m_udpChecksumOffsetBits != kUnsetOffset)
-    {
-        // IPv4 UDP checksum over the pseudo-header plus the UDP datagram.
-        // IPv6 is not supported, so only the IPv4 pseudo-header is built.
-        if ((m_udpHeaderOffsetBits == kUnsetOffset) ||
-            (m_ipv4HeaderOffsetBits == kUnsetOffset) ||
-            ((m_udpHeaderOffsetBits % 8) != 0) ||
-            ((m_ipv4HeaderOffsetBits % 8) != 0) ||
-            ((m_udpChecksumOffsetBits % 8) != 0))
-        {
-            std::cerr << "ERROR: cannot compute udp.checksum" << std::endl;
-            return 1;
-        }
-
-        const uint32_t ipv4HeaderStartBytes = m_ipv4HeaderOffsetBits / 8;
-        const uint32_t udpStartBytes = m_udpHeaderOffsetBits / 8;
-        const uint32_t checksumStartBytes = m_udpChecksumOffsetBits / 8;
-
-        if ((ipv4HeaderStartBytes + 20 > packetLengthBytes) ||
-            (udpStartBytes + 8 > packetLengthBytes) ||
-            (checksumStartBytes < udpStartBytes) ||
-            ((checksumStartBytes + 2) > packetLengthBytes))
-        {
-            std::cerr << "ERROR: invalid UDP layout for udp.checksum"
-                      << std::endl;
-            return 1;
-        }
-
-        const uint32_t udpLengthBytes = packetLengthBytes - udpStartBytes;
-
-        uint8_t pseudoHeader[12];
-        memcpy(&pseudoHeader[0], &m_packet[ipv4HeaderStartBytes + 12], 4);
-        memcpy(&pseudoHeader[4], &m_packet[ipv4HeaderStartBytes + 16], 4);
-        pseudoHeader[8] = 0;
-        pseudoHeader[9] = 17; // UDP
-        pseudoHeader[10] = static_cast<uint8_t>(udpLengthBytes >> 8);
-        pseudoHeader[11] = static_cast<uint8_t>(udpLengthBytes & 0xFF);
-
-        m_packet[checksumStartBytes] = 0;
-        m_packet[checksumStartBytes + 1] = 0;
-        const uint16_t partial =
-            checksum16(0, pseudoHeader, sizeof(pseudoHeader));
-        uint16_t checksum =
-            checksum16(partial, &m_packet[udpStartBytes], udpLengthBytes);
-
-        // A computed checksum of zero is transmitted as 0xFFFF for UDP.
-        if (checksum == 0)
-        {
-            checksum = 0xFFFF;
-        }
-        WriteU16(m_packet, checksumStartBytes, checksum);
-    }
-
-    if (m_ipv4ChecksumOffsetBits != kUnsetOffset)
-    {
-        if ((m_ipv4HeaderOffsetBits == kUnsetOffset) ||
-            ((m_ipv4HeaderOffsetBits % 8) != 0) ||
-            ((m_ipv4ChecksumOffsetBits % 8) != 0))
-        {
-            std::cerr << "ERROR: cannot compute ipv4.header-checksum"
-                      << std::endl;
-            return 1;
-        }
-
-        const uint32_t headerLengthBytes = m_ipv4Ihl * 4;
-        const uint32_t headerStartBytes = m_ipv4HeaderOffsetBits / 8;
-        const uint32_t checksumStartBytes = m_ipv4ChecksumOffsetBits / 8;
-        if ((headerLengthBytes < 20) || (headerLengthBytes > 60) ||
-            (headerStartBytes + headerLengthBytes > packetLengthBytes) ||
-            (checksumStartBytes < headerStartBytes) ||
-            ((checksumStartBytes + 2) >
-                (headerStartBytes + headerLengthBytes)))
-        {
-            std::cerr << "ERROR: invalid IPv4 header layout" << std::endl;
-            return 1;
-        }
-
-        m_packet[checksumStartBytes] = 0;
-        m_packet[checksumStartBytes + 1] = 0;
-        const uint16_t checksum = checksum16(
-            0, &m_packet[headerStartBytes], headerLengthBytes);
-        WriteU16(m_packet, checksumStartBytes, checksum);
     }
 
     return 0;
@@ -832,38 +1151,53 @@ int PktTransmitCfg::BuildTransmitPacket(const XMLDocument *pDoc)
 
     m_name = std::string(pName);
 
-    m_periodUS = 1000000;
+    uint32_t periodUS = 1000000;
     const char *period = pTransmitNode->Attribute("period");
-    if ((period != nullptr) &&
-        (!ParseUnsigned32(period, m_periodUS) || (m_periodUS == 0)))
+    if (((period != nullptr) && !ParseUnsigned32(period, periodUS)) ||
+        !SetPeriodUS(periodUS))
     {
         std::cerr << "ERROR: transmit config has an invalid period" << std::endl;
         return 1;
     }
 
-    m_threadCount = 1;
+    uint32_t threadCount = 1;
     const char *threads = pTransmitNode->Attribute("threads");
-    if ((threads != nullptr) &&
-        (!ParseUnsigned32(threads, m_threadCount) ||
-            (m_threadCount == 0) || (m_threadCount > kMaxThreads)))
+    if (((threads != nullptr) && !ParseUnsigned32(threads, threadCount)) ||
+        !SetThreadCount(threadCount))
     {
         std::cerr << "ERROR: transmit config has an invalid thread count"
                   << std::endl;
         return 1;
     }
 
+    uint64_t durationSeconds = 0;
+    const char *duration = pTransmitNode->Attribute("duration");
+    if (((duration != nullptr) &&
+            !ParseUnsigned64(duration, durationSeconds)))
+    {
+        std::cerr << "ERROR: transmit config has an invalid duration"
+                  << std::endl;
+        return 1;
+    }
+    SetDurationSeconds(durationSeconds);
+
+    uint64_t count = 0;
+    const char *countAttr = pTransmitNode->Attribute("count");
+    if (((countAttr != nullptr) && !ParseUnsigned64(countAttr, count)))
+    {
+        std::cerr << "ERROR: transmit config has an invalid count" << std::endl;
+        return 1;
+    }
+    SetCount(count);
+
     std::cout << "Packet is expected to be " << totalPktLengthBytes
               << " bytes" << std::endl;
 
     m_packetLengthBitsExpected = static_cast<uint32_t>(totalPktLengthBytes) * 8;
     m_packetLengthBits = 0;
-    m_ipv4HeaderOffsetBits = kUnsetOffset;
-    m_ipv4ChecksumOffsetBits = kUnsetOffset;
-    m_ipv4TotalLengthOffsetBits = kUnsetOffset;
+    m_sections.fill(SectionLayout {});
     m_ipv4Ihl = 5;
-    m_udpHeaderOffsetBits = kUnsetOffset;
-    m_udpLengthOffsetBits = kUnsetOffset;
-    m_udpChecksumOffsetBits = kUnsetOffset;
+    m_seenFieldRoles.reset();
     memset(m_packet, 0, sizeof(m_packet));
 
     std::cout << "Parsing transmit config " << m_name << std::endl;
@@ -915,15 +1249,13 @@ void PktTransmitCfg::Clear(void)
     m_name.clear();
     m_periodUS = 1000000;
     m_threadCount = 1;
+    m_durationSeconds = 0;
+    m_count = 0;
     m_packetLengthBits = 0;
     m_packetLengthBitsExpected = 0;
-    m_ipv4HeaderOffsetBits = kUnsetOffset;
-    m_ipv4ChecksumOffsetBits = kUnsetOffset;
-    m_ipv4TotalLengthOffsetBits = kUnsetOffset;
+    m_sections.fill(SectionLayout {});
     m_ipv4Ihl = 5;
-    m_udpHeaderOffsetBits = kUnsetOffset;
-    m_udpLengthOffsetBits = kUnsetOffset;
-    m_udpChecksumOffsetBits = kUnsetOffset;
+    m_seenFieldRoles.reset();
     memset(m_packet, 0, sizeof(m_packet));
 }
 
@@ -935,6 +1267,46 @@ uint32_t PktTransmitCfg::ThreadCount(void) const
 uint32_t PktTransmitCfg::PeriodUS(void) const
 {
     return m_periodUS;
+}
+
+uint64_t PktTransmitCfg::DurationSeconds(void) const
+{
+    return m_durationSeconds;
+}
+
+uint64_t PktTransmitCfg::Count(void) const
+{
+    return m_count;
+}
+
+bool PktTransmitCfg::SetThreadCount(uint32_t threadCount)
+{
+    if ((threadCount == 0) || (threadCount > kMaxThreads))
+    {
+        return false;
+    }
+    m_threadCount = threadCount;
+    return true;
+}
+
+bool PktTransmitCfg::SetPeriodUS(uint32_t periodUS)
+{
+    if (periodUS == 0)
+    {
+        return false;
+    }
+    m_periodUS = periodUS;
+    return true;
+}
+
+void PktTransmitCfg::SetDurationSeconds(uint64_t durationSeconds)
+{
+    m_durationSeconds = durationSeconds;
+}
+
+void PktTransmitCfg::SetCount(uint64_t count)
+{
+    m_count = count;
 }
 
 const uint8_t * PktTransmitCfg::Packet(void) const

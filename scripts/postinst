@@ -1,3 +1,6 @@
 #!/bin/bash
-echo "Running setcap on executable"
-setcap cap_net_raw,cap_net_admin=eip /usr/sbin/babyblasterxml
+set -euo pipefail
+
+target="${1:-/usr/sbin/babyblasterxml}"
+echo "Running setcap on ${target}"
+setcap cap_net_raw,cap_net_admin=eip "${target}"

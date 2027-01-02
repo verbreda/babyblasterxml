@@ -1,0 +1,50 @@
+<transmit name="tx_icmp_echo_req" period="1000000" threads="1">
+    <field name="eth.dst-mac" type="mac-address" lengthBytes="6"
+           value="00:11:22:33:44:66" />
+    <field name="eth.src-mac" type="mac-address" lengthBytes="6"
+           value="00:11:22:33:44:55" />
+    <field name="eth.typelen" type="unsigned" format="hex" lengthBytes="2"
+           value="0x0800" />
+
+    <field name="ipv4.version" type="unsigned" format="dec" lengthBits="4"
+           value="4" />
+    <field name="ipv4.ihl" type="unsigned" format="dec" lengthBits="4"
+           value="5" />
+    <field name="ipv4.dscp" type="unsigned" format="dec" lengthBits="6"
+           value="0" />
+    <field name="ipv4.ecn" type="unsigned" format="dec" lengthBits="2"
+           value="0" />
+    <field name="ipv4.total-length" type="unsigned" format="dec"
+           lengthBits="16" />
+    <field name="ipv4.identification" type="unsigned" format="hex"
+           lengthBits="16" value="0x0001" />
+    <field name="ipv4.flags" type="unsigned" format="hex" lengthBits="3"
+           value="0" />
+    <field name="ipv4.fragment-offset" type="unsigned" format="dec"
+           lengthBits="13" value="0" />
+    <field name="ipv4.ttl" type="unsigned" format="dec" lengthBits="8"
+           value="64" />
+    <field name="ipv4.protocol" type="unsigned" format="dec" lengthBits="8"
+           value="1" />
+    <field name="ipv4.header-checksum" type="unsigned" format="hex"
+           lengthBits="16" />
+    <field name="ipv4.src-address" type="ipv4-address" lengthBytes="4"
+           value="192.168.1.10" />
+    <field name="ipv4.dst-address" type="ipv4-address" lengthBytes="4"
+           value="192.168.1.1" />
+
+    <field name="icmp.type" type="unsigned" format="dec" lengthBytes="1"
+           value="8" />
+    <field name="icmp.code" type="unsigned" format="dec" lengthBytes="1"
+           value="0" />
+    <field name="icmp.checksum" type="unsigned" format="hex" lengthBytes="2"
+           value="0xf4c9" />
+    <field name="icmp.identifier" type="unsigned" format="hex"
+           lengthBytes="2" value="0x1234" />
+    <field name="icmp.sequence" type="unsigned" format="dec" lengthBytes="2"
+           value="1" />
+    <field name="icmp.payload" type="bytearray" format="hex">
+        00 01 02 03 04 05 06 07 08 09 0A 0B 0C 0D 0E 0F
+        10 11 12 13 14 15 16 17 18 19 1A 1B 1C 1D 1E 1F
+    </field>
+</transmit>

@@ -1,9 +1,17 @@
-.TH BABYBLASTERXML 1 "2026-12-20" "babyblasterxml 0.1.0" "User Commands"
+.TH BABYBLASTERXML 1 "2027-01-02" "babyblasterxml 0.1.0" "User Commands"
 .SH NAME
-babyblasterxml \- build raw Ethernet test packets from XML definitions
+babyblasterxml \- build and transmit raw Ethernet test packets from XML definitions
 .SH SYNOPSIS
 .B babyblasterxml
-.I tx_config
+.I interface tx_config
+.RB [ \-\-duration
+.IR sec ]
+.RB [ \-\-count
+.IR packets ]
+.RB [ \-\-period
+.IR us ]
+.RB [ \-\-threads
+.IR count ]
 .br
 .B babyblasterxml
 .B \-\-list\-interfaces
@@ -13,19 +21,71 @@ babyblasterxml \- build raw Ethernet test packets from XML definitions
 .SH DESCRIPTION
 .B babyblasterxml
 loads an XML packet definition, builds the complete Ethernet frame, and
-prints the packet metadata and a hexadecimal dump. It is intended for
-packet-generation and protocol work on Linux systems where a full graphical
-capture tool is not practical.
+injects it on the named network interface through pcap_iface_mgr. Transmission
+is assumed unless
+.B \-\-list\-interfaces
+or
+.B \-\-help
+is given. It is intended for packet-generation and protocol work on Linux
+systems where a full graphical capture tool is not practical.
 .PP
 Packet definitions are validated before a frame is produced. Invalid XML,
 malformed field values, unsupported field types, unaligned fields, and packets
 larger than
 .B ETH_MAX_PKT_LEN_B
 (2000 bytes) are rejected.
+.SH ARGUMENTS
+.TP
+.I interface
+Network interface on which to inject the generated frames.
+.TP
+.I tx_config
+Path to the XML transmit configuration file.
 .SH OPTIONS
+.TP
+.B \-\-duration
+.IR sec
+Stop after
+.I sec
+seconds (0 means until interrupted; default 0). Overrides the
+.B duration
+attribute of the
+.B <transmit>
+element.
+.TP
+.B \-\-count
+.IR packets
+Stop after generating
+.I packets
+frames (0 means unlimited; default 0). Overrides the
+.B count
+attribute of the
+.B <transmit>
+element.
+.TP
+.B \-\-period
+.IR us
+Set the transmit pacing interval to
+.I us
+microseconds (must be greater than 0; default 1000000). Overrides the
+.B period
+attribute of the
+.B <transmit>
+element.
+.TP
+.B \-\-threads
+.IR count
+Use
+.I count
+transmit worker threads (from 1 to 32; default 1). Overrides the
+.B threads
+attribute of the
+.B <transmit>
+element.
 .TP
 .B \-\-list\-interfaces
 List interfaces discovered through
+.B pcap_iface_mgr
 including the interface name and, when available, the MAC address and IPv4
 address.
 .TP
@@ -37,11 +97,30 @@ A configuration contains exactly one
 .B <transmit>
 element with a required
 .B name
-attribute, an optional
+attribute and four optional run attributes:
+.B duration
+(run duration in seconds, 0 means until interrupted, default 0),
+.B count
+(maximum number of frames to generate, 0 means unlimited, default 0),
 .B period
-pacing interval in microseconds, and an optional
+(transmit pacing interval in microseconds, greater than 0, default 1000000),
+and
 .B threads
-worker count. Both values are validated when the configuration is loaded. The
+(number of transmit workers, 1 to 32, default 1).
+All four values are validated when the configuration is loaded. Each value can
+also be supplied with the matching command-line option
+.BR \-\-duration ,
+.BR \-\-count ,
+.BR \-\-period ,
+or
+.BR \-\-threads ;
+a command-line option overrides the XML attribute, including an explicit
+.B 0
+for
+.B duration
+or
+.BR count .
+The
 .B <transmit>
 element must be the only root element; any XML parse error or malformed field
 is reported on standard error and causes a non-zero exit.
@@ -56,7 +135,17 @@ attribute. A field length is supplied with either
 .B lengthBits
 or
 .B lengthBytes
-; a hex byte array may also derive its length from the value.
+; a hex byte array may also derive its length from the value. A hex byte-array
+value may be written with or without a leading
+.B 0x
+or
+.B 0X
+prefix, so
+.B 0x0011
+and
+.B 00 11
+are equivalent; non-hex characters (spaces, colons, dashes) are ignored. The
+prefix must introduce an even number of hex digits.
 .PP
 Supported field types are:
 .BR integer ,
@@ -89,11 +178,11 @@ examples are available in the same directory.
 .I /usr/sbin/babyblasterxml
 The installed executable.
 .SH EXAMPLES
-Build and print the packet for an example configuration:
+Transmit 100 frames of an example configuration on eth0:
 .PP
 .RS 4
 .EX
-babyblasterxml /usr/share/babyblasterxml/examples/tx_udp.xml
+babyblasterxml eth0 /usr/share/babyblasterxml/examples/tx_udp.xml \-\-count 100
 .EE
 .RE
 .PP
@@ -107,11 +196,10 @@ babyblasterxml \-\-list\-interfaces
 .SH EXIT STATUS
 .TP
 .B 0
-The packet was built and printed successfully, or the requested information
-was listed.
+Transmission completed, or the requested information or help was printed.
 .TP
 .B 1
-The configuration was missing, unreadable, invalid, or too large; or interface
+The arguments, configuration, or interface were invalid; or interface
 discovery failed.
 .SH NOTES
 Raw capture and frame injection require

@@ -48,7 +48,83 @@ jobs:
       - name: Run CLI smoke checks
         run: |
           ./build/ci/babyblasterxml --help > /dev/null
-          ./build/ci/babyblasterxml examples/tx_udp.xml > /dev/null
+          ./build/ci/babyblasterxml --list-interfaces > /dev/null
+
+  sanitizers:
+    name: ${{ matrix.name }} sanitizer
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: asan-ubsan
+            flags: "-fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all"
+            run_env: "ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1"
+          - name: tsan
+            flags: "-fsanitize=thread -fno-omit-frame-pointer"
+            run_env: "TSAN_OPTIONS=halt_on_error=1"
+    steps:
+      - name: Check out source
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes cmake g++ libpcap-dev
+
+      - name: Configure
+        run: >-
+          cmake -S . -B build/san
+          -DCMAKE_BUILD_TYPE=Debug
+          -DBUILD_TESTING=ON
+          "-DCMAKE_CXX_FLAGS=${{ matrix.flags }}"
+          "-DCMAKE_EXE_LINKER_FLAGS=${{ matrix.flags }}"
+
+      - name: Build
+        run: cmake --build build/san --parallel 2
+
+      - name: Run tests under sanitizer
+        run: ${{ matrix.run_env }} ctest --test-dir build/san --output-on-failure
+
+  fuzzing:
+    name: libFuzzer packet builder
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out source
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes cmake clang libpcap-dev
+
+      - name: Configure
+        env:
+          CC: clang
+          CXX: clang++
+        run: >-
+          cmake -S . -B build/fuzz
+          -DCMAKE_BUILD_TYPE=Debug
+          -DBABYBLARTHOR_BUILD_FUZZERS=ON
+
+      - name: Build fuzz target
+        run: cmake --build build/fuzz --target fuzz_packet_builder --parallel 2
+
+      - name: Run fuzzer over the seed corpus
+        run: |
+          mkdir -p /tmp/fuzz-corpus
+          cp tests/fuzz_corpus/*.xml /tmp/fuzz-corpus/
+          ./build/fuzz/fuzz_packet_builder /tmp/fuzz-corpus \
+            -runs=100000 -max_len=8192 -timeout=25 \
+            -artifact_prefix=/tmp/fuzz-artifacts/
 
   static-analysis:
     name: cppcheck

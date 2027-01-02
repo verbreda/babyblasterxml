@@ -1,0 +1,32 @@
+<transmit name="tx_arp_req" period="1000000" threads="1">
+    <field name="eth.dst-mac" type="mac-address" lengthBytes="6"
+           value="ff:ff:ff:ff:ff:ff" />
+    <field name="eth.src-mac" type="mac-address" lengthBytes="6"
+           value="00:11:22:33:44:55" />
+    <field name="eth.typelen" type="unsigned" format="hex" lengthBytes="2"
+           value="0x0806" />
+
+    <field name="arp.htype" type="unsigned" format="hex" lengthBytes="2"
+           value="0x0001" />
+    <field name="arp.ptype" type="unsigned" format="hex" lengthBytes="2"
+           value="0x0800" />
+    <field name="arp.hlen" type="unsigned" format="dec" lengthBytes="1"
+           value="6" />
+    <field name="arp.plen" type="unsigned" format="dec" lengthBytes="1"
+           value="4" />
+    <field name="arp.oper" type="unsigned" format="dec" lengthBytes="2"
+           value="1" />
+    <field name="arp.sha" type="mac-address" lengthBytes="6"
+           value="00:11:22:33:44:55" />
+    <field name="arp.spa" type="ipv4-address" lengthBytes="4"
+           value="192.168.1.10" />
+    <field name="arp.tha" type="mac-address" lengthBytes="6"
+           value="00:00:00:00:00:00" />
+    <field name="arp.tpa" type="ipv4-address" lengthBytes="4"
+           value="192.168.1.1" />
+
+    <field name="eth.padding" type="bytearray" format="hex" lengthBytes="18">
+        00 00 00 00 00 00 00 00 00
+        00 00 00 00 00 00 00 00 00
+    </field>
+</transmit>

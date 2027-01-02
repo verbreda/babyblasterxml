@@ -97,16 +97,6 @@ Status_t IPv4Address::FromString(const char *const str)
     return STATUS_OK;
 }
 
-uint32_t IPv4Address::ToUint32(void) const
-{
-    return PACK_U32_ARR(ipAddr, 0);
-}
-
-void IPv4Address::FromUint32(uint32_t val)
-{
-    UNPACK_U32_ARR(ipAddr, 0, val);
-}
-
 void IPv4Address::FromByteArray(const uint8_t *const pArray)
 {
     memcpy(ipAddr, pArray, IPV4_ADDRESS_SIZE);
@@ -120,12 +110,6 @@ void IPv4Address::ToByteArray(uint8_t *const pArray) const
 void IPv4Address::operator=(const IPv4Address &other)
 {
     memcpy(ipAddr, other.ipAddr, IPV4_ADDRESS_SIZE);
-}
-
-IPv4Address &IPv4Address::operator=(uint32_t val)
-{
-    FromUint32(val);
-    return *this;
 }
 
 bool IPv4Address::operator==(const IPv4Address &other) const

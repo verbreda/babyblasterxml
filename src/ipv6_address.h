@@ -43,15 +43,9 @@ class IPv6Address
 
     Status_t FromString(const char *const str);
 
-    uint32_t ToUint32(void) const;
-
-    void FromUint32(uint32_t val);
-
     void FromByteArray(const uint8_t *const pArray);
 
     void ToByteArray(uint8_t *const pArray) const;
-
-    IPv6Address &operator=(uint32_t val);
 
     bool operator==(const IPv6Address &other) const;
 

@@ -64,16 +64,6 @@ Status_t IPv6Address::FromString(const char *const str)
     return STATUS_OK;
 }
 
-uint32_t IPv6Address::ToUint32(void) const
-{
-    return PACK_U32_ARR(ipAddr, 0);
-}
-
-void IPv6Address::FromUint32(uint32_t val)
-{
-    UNPACK_U32_ARR(ipAddr, 0, val);
-}
-
 void IPv6Address::FromByteArray(const uint8_t *const pArray)
 {
     memcpy(ipAddr, pArray, IPV6_ADDRESS_SIZE);
@@ -82,12 +72,6 @@ void IPv6Address::FromByteArray(const uint8_t *const pArray)
 void IPv6Address::ToByteArray(uint8_t *const pArray) const
 {
     memcpy(pArray, ipAddr, IPV6_ADDRESS_SIZE);
-}
-
-IPv6Address &IPv6Address::operator=(uint32_t val)
-{
-    FromUint32(val);
-    return *this;
 }
 
 bool IPv6Address::operator==(const IPv6Address &other) const

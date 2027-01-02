@@ -2,6 +2,7 @@
 
 stages:          # List of stages for jobs, and their order of execution
   - build
+  - test
   - deploy
 
 variables:
@@ -23,8 +24,43 @@ build-job:       # This job runs in the build stage, which runs first.
       - build/babyblasterxml
       - build/*.deb
 
+sanitizer-job:   # ASan/UBSan and TSan regression runs.
+  stage: test
+  parallel:
+    matrix:
+      - SANITIZER: [asan-ubsan, tsan]
+  script:
+    - echo "Running ${SANITIZER} sanitizer build and tests..."
+    - mkdir -p build/san
+    - cd build/san
+    - |
+      if [ "${SANITIZER}" = "asan-ubsan" ]; then
+        FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all"
+        export ASAN_OPTIONS="detect_leaks=1:halt_on_error=1"
+        export UBSAN_OPTIONS="halt_on_error=1:print_stacktrace=1"
+      else
+        FLAGS="-fsanitize=thread -fno-omit-frame-pointer"
+        export TSAN_OPTIONS="halt_on_error=1"
+      fi
+    - cmake -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON -DCMAKE_CXX_FLAGS="${FLAGS}" -DCMAKE_EXE_LINKER_FLAGS="${FLAGS}" ../..
+    - cmake --build . --parallel 2
+    - ctest --output-on-failure
+
+fuzz-job:        # libFuzzer packet-builder harness; needs Clang on the runner.
+  stage: test
+  allow_failure: true
+  script:
+    - echo "Building and running the libFuzzer packet-builder harness..."
+    - mkdir -p build/fuzz
+    - cd build/fuzz
+    - CC=clang CXX=clang++ cmake -DCMAKE_BUILD_TYPE=Debug -DBABYBLARTHOR_BUILD_FUZZERS=ON ../..
+    - cmake --build . --target fuzz_packet_builder --parallel 2
+    - mkdir -p /tmp/fuzz-corpus
+    - cp ../../tests/fuzz_corpus/*.xml /tmp/fuzz-corpus/
+    - ./fuzz_packet_builder /tmp/fuzz-corpus -runs=50000 -max_len=8192 -timeout=25 -artifact_prefix=/tmp/fuzz-artifacts/
+
 deploy-job:      # This job runs in the deploy stage.
-  stage: deploy  # It only runs when *both* jobs in the test stage complete successfully.
+  stage: deploy
   environment: production
   script:
     - echo "Deploying application not implemented."

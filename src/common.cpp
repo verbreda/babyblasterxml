@@ -109,6 +109,9 @@ int BitCompare(const uint8_t *pBuf1,
 
 std::ostream &HexDump(const uint8_t *pPtr, uint32_t lenBytes, std::ostream &os)
 {
+    const std::ios_base::fmtflags savedFlags = os.flags();
+    const char savedFill = os.fill();
+
     uint32_t displayMaxBytes = ((lenBytes + 15) / 16) * 16;
 
     bool showAscii = false;
@@ -170,6 +173,8 @@ std::ostream &HexDump(const uint8_t *pPtr, uint32_t lenBytes, std::ostream &os)
         }
     }
     os << std::endl;
+    os.flags(savedFlags);
+    os.fill(savedFill);
     return os;
 }
 
@@ -191,6 +196,22 @@ void strRemoveNonHex(std::string &str)
                   str.end(),
                   [](unsigned char c) { return !std::isxdigit(c); }),
         str.end());
+}
+
+void strRemoveHexPrefix(std::string &str)
+{
+    size_t pos = 0;
+    while ((pos < str.size()) &&
+        std::isspace(static_cast<unsigned char>(str[pos])))
+    {
+        ++pos;
+    }
+
+    if (((pos + 1) < str.size()) && (str[pos] == '0') &&
+        ((str[pos + 1] == 'x') || (str[pos + 1] == 'X')))
+    {
+        str.erase(pos, 2);
+    }
 }
 
 bool ends_with(std::string_view str, std::string_view suffix)
