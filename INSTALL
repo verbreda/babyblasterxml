@@ -2,14 +2,14 @@ To build a release executable and the .deb package:
 
     mkdir -p build
     cd build
-    cmake -DCMAKE_BUILD_TYPE=Release -DBABYBLARTHOR_VERSION=0.1.0 ..
+    cmake -DCMAKE_BUILD_TYPE=Release -DBABYBLARTHOR_VERSION=1.0.0 ..
     make
     ctest --output-on-failure
     make package
 
 The executable is build/babyblasterxml and the .deb package is written to the
 build directory as babyblasterxml-<version>-Linux.deb (for example
-babyblasterxml-0.1.0-Linux.deb).
+babyblasterxml-1.0.0-Linux.deb).
 
 To inspect and install the package on Debian/Ubuntu:
 
